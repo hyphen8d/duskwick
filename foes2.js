@@ -47,7 +47,7 @@ export class Hollowcoat extends Foe {
   wake() { if (this.awake) return; super.wake(); this.G.sound('bossRoar', { pitch: 1.6, vol: .5 }); this.G.zone?.first?.('hollow'); }
   hurt(n, from, kick) {
     const G = this.G; if (this.st === 'open') return super.hurt(n * this.T.wide / (this.lit ? 1 : TUNE.dark), from, 0);
-    if (!this.gone && G.t > (this.told || 0)) { this.knocks = (this.knocks || 0) + 1; if (this.knocks > 2) { this.knocks = 0; this.told = G.t + 9; G.ui.hint(HINTS.hollow, 4); } } return super.hurt(n * this.T.shut, from, 0);
+    if (!this.gone && G.t > (this.told || 0)) { this.knocks = (this.knocks || 0) + 1; if (this.knocks > 2) { this.knocks = 0; this.told = G.t + 9; G.ui.hint(HINTS.coatTip); } } return super.hurt(n * this.T.shut, from, 0);
   }
   stun() { this.bashed(); }
   bashed() { if (this.gone || this.st === 'open') return; this.wake(); this.unmark(); this.go('open', 'open'); this.s.dir = 'f'; const G = this.G; G.sound('stun'); G.sparks.burst(this.x, 1, this.z, 16, ['#c08a58', '#8f7fe8', '#ffe7a8'], { speed: 3, up: 2.4 }); for (; this.holds > 0; this.holds--) { const a = this.holds * 2.6 + Math.random(), s = G.spawn('smudge', this.x + Math.cos(a) * .5, this.z + Math.sin(a) * .5, true); s.push(Math.cos(a), Math.sin(a), 9); s.go('stun', 'hurt'); s.stunFor = this.T.daze; s.rest = 1; } }

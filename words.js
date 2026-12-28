@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.6';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.7';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak' };
 
@@ -58,9 +58,19 @@ export const TALK = {
     colson('Then I’m staying until they’re all lit.'),
   ],
   bettAgain: [bett('The Foreman is trying to creep back into Penny Cut. Would you chase him off again?')],
-  wren: [wren('The mill is gone! Look, I drew it on my map yesterday.'), colson('Then I’ll find out where it went.')],
+  wren: [
+    wren('My map is blank past the gate. If you find anything out there, will you tell me about it?'),
+    wren('Watch for gold fireflies. They always gather around lost things.'),
+    wren('And the mill is gone! I drew it on my map only yesterday.'),
+    colson('Then I’ll find out where it went.'),
+  ],
   wrenAfter: [wren('I told you there was a mill! I’m going to draw everything from now on.')],
-  odo: [odo('Wren keeps talking about a mill. There’s never been a mill here.')],
+  odo: [
+    odo('I’m Odo, the blacksmith. Bring me wickstone, and I’ll make your gear stronger.'),
+    odo('There’s still some in the old carts and in the ground. Look for the glow.'),
+    odo('Wren keeps talking about a mill, too. There’s never been a mill here.'),
+  ],
+  odoWait: [odo('No wickstone yet? Look for the glow, and bring me what you find.')],
   // he calls this after the hero, if they haven’t talked yet
   odoCall: [odo('Off already, Warden? I’m Odo, the blacksmith!'), odo('Bring me any wickstone you find. I can use it to make your gear stronger.')],
   // Colson to himself, before the mine, when he can pay for an upgrade. The second is for when he hasn’t met Odo
@@ -132,8 +142,9 @@ export const TALK = {
   hattieAfter: [hattie('Forty carts a week used to cross here. I knew every driver by name.')],
   hattieMill: [hattie('I can see the mill again! I’d forgotten how much I missed it.')],
   // Wren's blank map: a reason to look around
-  wrenAsk: [wren('My map is blank past the gate. If you find anything out there, will you tell me about it?'), wren('Watch for gold fireflies. They always gather around lost things.'), colson('I’ll look for things you can draw.')],
+  wrenAsk: [wren('Did you find anything I can draw? Follow the gold fireflies!'), colson('I’ll keep looking, Wren.')],
   wrenSome: [wren('Ooh, I’ll draw that! Is there anything else out there?')],
+  wrenFull: [wren('My map is full of things now. I’m going to draw all of it, so nobody can forget!')],
   wrenAll: [wren('Forty carts, hot soup and a party! Our town was amazing.'), wren('Here, I found this wickstone. You can have it.')],
   // ---- Odo's workshop
   odoShop: [odo('Is that wickstone? Bring me enough, and I’ll make your gear stronger.')],
@@ -326,23 +337,27 @@ export const GOALS = {
   gate: { name: 'Open the big gate', t: 'Take both sparks to it. The Foreman is on the other side.' },
   boss: { name: 'Beat the Foreman', t: 'He has the stolen flame. Fight him in your lantern light.' },
   back: { name: 'Take the flame to Leona', t: 'It will light his tower lantern and push back the Dim.' },
+  far: { name: 'Look at the iron gate', t: 'It is at the far end of Mill Row, past the mill.' },
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
 };
+// The pause menu keeps these: the first three from the start, the rest once they have come up
+export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'loaf'];
 export const HINTS = {
-  pipe: 'Hit a stone pipe to stun creatures near it.',
+  pipeTip: 'Hit a stone pipe to stun creatures near it.',
   shush: 'Shush can’t hide in lantern light. Plant a copy and wait.',
   copycat: 'Look at the floor. Only the real Copycat has a shadow.',
   choir: 'A stone pipe or a flare gets rid of the copies.',
   truelight: 'Plant your lantern where you see a shimmer.',
   loaf: 'Osric’s bread gets you back up once on each trip.',
   hushStars: 'You found all three things in the Hush.',
-  smudge: 'Smudges are weak. One swing can hit a whole group.',
+  smudgeTip: 'Smudges are weak. One swing can hit a whole group.',
   ring: 'Roll through the ring as it reaches you.',
   woodFinds: 'You found everything in Candlewood. Go and tell Wren.',
-  hollow: 'Bash a Hollowcoat to knock it open. Then hit it as much as you can.',
+  coatTip: 'Bash a Hollowcoat to knock it open. Then hit it as much as you can.',
   isle: 'Face the lamp on the island and send a flare.',
   flare: 'Flare stuns creatures and lights lamps that are far away.',
   cart: 'Old carts may still have wickstone in them.', fireflies: 'Gold fireflies gather wherever something is hidden.', sign: 'Signs tell you what is down each path.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo, the blacksmith in town, trades wickstone for better gear.',
+  roll: 'A red patch shows where a blow will land. Roll away before it fills up.',
   shroud: 'The dark protects them. Plant a copy of your lantern and fight in its light.',
   bash: 'Bash with your shield when one is about to strike.',
   west: 'If Nip puts out the copy, roll away and plant another.',
@@ -359,7 +374,7 @@ export const GLASS = {
   fern: { name: 'Fern Glass', t: 'Turns your lantern light green.' },
   honey: { name: 'Honey Glass', t: 'Turns your lantern light deep gold.' },
 };
-export const MENU = { done: 'Done', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sure: 'Erase and Start Over?' };
+export const MENU = { done: 'Done', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sure: 'Erase and Start Over?' };
 // the menu for testing (dev.js)
 export const DEV = { button: 'Dev', title: 'Dev Mode', line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers', truelight: 'Truelight', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
   iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door' };

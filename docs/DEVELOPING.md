@@ -40,6 +40,8 @@ Merging to `main` publishes through GitHub Actions. This needs Settings > Pages 
 - `Game.aside(person)` moves the hero so he hides nobody. `Game.leave(person, to)` lets someone walk home and out of sight; their sprite needs a `walk` (see `walker` in `art/folk.js`).
 - `Game.say` waits its turn, so two talks can start at once.
 - `Area.rock({ smooth: true })` draws the steps of the grid as slopes, so rock never ends in even points. `Area.patches(texture, how)` lays earth over the floor with crumbling edges: `how(x, z)` says how much, best from `drift` in `tex.js`. Use these two for any cave floor instead of mixing textures in `floor`.
+- `ui.hint(text)` puts a tip in line: one at a time, each long enough to read. `ui.hint(text, seconds)` is a passing remark, dropped when a tip is up. Tips named in `TIPS` stay in the pause menu.
+- `Game.save(true)` also tells the player. Continue starts beside the last lit lamp of the place he was in, if that place is in `RESTS` (`main.js`).
 
 ## Dev mode
 Add `?dev` to the address, live or on your own computer. The Dev button, or the ` key, opens a menu that goes to any place, fight or story moment and sets hearts, gear, wickstone and powers. `?dev=foreman` goes straight there. The ids are in `JUMPS` in `dev.js`.
