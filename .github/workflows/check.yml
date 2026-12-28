@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [mines, wild, mill, paths, wood, hush, gear, story, boss, screens, touch, dev, quests]
+        part: [mines, wild, mill, paths, wood, hush, gear, story, boss, screens, touch, dev, quests, favours]
         engine: [chromium]
         include:
           - part: touch
