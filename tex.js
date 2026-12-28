@@ -33,4 +33,6 @@ const T = {
   iron: (g) => speckle(g, '#3c4250', ['#454c5c', '#333947', '#525a6c'], 160),
 };
 const cache = {};
+// smooth noise from 0 to 1, about one hill per unit
+export const drift = (x, z, k = 0) => { const i = Math.floor(x), j = Math.floor(z), e = (t) => t * t * (3 - 2 * t), u = e(x - i), v = e(z - j), m = (a, b, t) => a + (b - a) * t; return m(m(hash(i, j, k), hash(i + 1, j, k), u), m(hash(i, j + 1, k), hash(i + 1, j + 1, k), u), v); };
 export const tex = (name) => (cache[name] ||= make(T[name], name.length * 31 + name.charCodeAt(0)));

@@ -21,7 +21,7 @@ export function cartway(state) {
   for (let z = 28; z < 40; z++) for (let x = 0; x < W; x++) if (wet(x + .5, z + .5)) A.set(x, z, 1);
   A.start = { x: 31, z: 67.5 }; A.exits = [{ test: (h) => h.z > 70, to: 'town', at: { x: 22.5, z: 9.4 } }];
   // ---- the hill with the mine in it
-  A.fill(0, 0, W, 8); A.fill(22, 8, 28, 9); A.fill(29, 6, 32, 8, 0); at(4, () => A.rock({ tall: 2.8, only: (x, z) => z < 10 && x > 12 && x < 52 })); A.fill(29, 6, 32, 7, 1);
+  A.fill(0, 0, W, 8); A.fill(22, 8, 28, 9); A.fill(29, 6, 32, 8, 0); at(4, () => A.rock({ tall: 2.8, only: (x, z) => z < 10 && x > 12 && x < 52 })); A.fill(29, 6, 32, 8, 1); /* nobody walks past the way in */
   at(4, (b) => { b.quad('top', [29, 0, 6.3], [32, 0, 6.3], [32, 2.4, 6.3], [29, 2.4, 6.3], [[0, 0], [1, 0], [1, 1], [0, 1]], [.25, .25, .2, .2]); for (const x of [28.9, 32.1]) b.box('beam', x, 0, 8.2, .34, 2.3, .34); b.box('beam', 30.5, 2.2, 8.2, 4, .36, .4); b.box('plank', 30.5, 2.62, 8.35, 1.9, .55, .1); }); A.round.push({ x: 28.9, z: 8.2, r: .3 }, { x: 32.1, z: 8.2, r: .3 }); A.mouthAt = { x: 30.5, z: 8.6 }; A.light({ x: 30.5, y: 1.3, z: 9.2, color: '#9fc4ff', power: 5, range: 5 });
   // ---- ground: grass, the road, and the stream
   const near = new Uint8Array(W * H); for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (!A.solid(x, z)) for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (x + i >= 0 && z + j >= 0 && x + i < W && z + j < H) near[(z + j) * W + x + i] = 1;

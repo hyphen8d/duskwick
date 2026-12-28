@@ -29,3 +29,4 @@ Merging to `main` publishes through GitHub Actions. This needs Settings > Pages 
 - `Game.secret(o)` puts down something to find. `Game.fireflies(x, z)` draws the gold fireflies that mark anything hidden: call it every step. `Game.reveal(at, name, text)` is the moment it turns up.
 - `Game.aside(person)` moves the hero so he hides nobody. `Game.leave(person, to)` lets someone walk home and out of sight; their sprite needs a `walk` (see `walker` in `art/folk.js`).
 - `Game.say` waits its turn, so two talks can start at once.
+- `Area.rock({ smooth: true })` draws the steps of the grid as slopes, so rock never ends in even points. `Area.patches(texture, how)` lays earth over the floor with crumbling edges: `how(x, z)` says how much, best from `drift` in `tex.js`. Use these two for any cave floor instead of mixing textures in `floor`.
