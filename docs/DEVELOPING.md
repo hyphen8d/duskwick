@@ -23,3 +23,9 @@
 
 ## Publishing
 Merging to `main` publishes through GitHub Actions. This needs Settings > Pages > Source: "GitHub Actions".
+
+## Shared helpers for every place
+- `Area.signPost`, `Area.tent`, `Area.lampPost`: scenery that faces the camera and lights itself.
+- `Game.secret(o)` puts down something to find. `Game.fireflies(x, z)` draws the gold fireflies that mark anything hidden: call it every step. `Game.reveal(at, name, text)` is the moment it turns up.
+- `Game.aside(person)` moves the hero so he hides nobody. `Game.leave(person, to)` lets someone walk home and out of sight; their sprite needs a `walk` (see `walker` in `art/folk.js`).
+- `Game.say` waits its turn, so two talks can start at once.
