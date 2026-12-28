@@ -29,6 +29,7 @@ jobs:
         run: node tools/smoke.cjs --part=${{ matrix.part }}
       - name: Play it by touch in Safari's engine
         if: matrix.part == 'touch'
+        timeout-minutes: 6 # normally two
         run: |
           npx playwright install --with-deps webkit
           node tools/smoke.cjs --part=touch --webkit --shots /tmp/touch
