@@ -15,7 +15,7 @@ export const TUNE = {
   east: { hp: 50, speed: 1.4, r: .65, dmg: 1, sweep: 1, wind: 1.2, fast: 1, rest: 1.5, dark: .4, stunAfter: 14, stun: 3, relight: 2.5, ease: .15, easeMax: .45, reach: 3.1, slam: 0, far: 0, stop: 2.2, hunts: '', gloat: 0, call: { below: 1.1, chance: .8, beat: .95, stun: 3.4 } },
   dark: .5, // how much of a blow gets through outside the light
 };
-const STEP = { dirt: 'stepDirt', grass: 'stepGrass', plank: 'stepWood' }; // every other ground: stepStone
+const STEP = { dirt: 'stepDirt', grass: 'stepGrass', moss: 'stepGrass', plank: 'stepWood' }; // every other ground: stepStone
 const DARK = ['#8f7fe8', '#5a4bb0', '#c9c2ff'], WARM = ['#ffe7a8', '#ffc25e', '#fff6dc'], len = Math.hypot, turnTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 class Actor {
@@ -28,7 +28,7 @@ class Actor {
 }
 
 export class Hero extends Actor {
-  constructor(G, x, z) { super(G, warden, x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0, flare: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
+  constructor(G, x, z) { super(G, warden, x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0) + (G.state.wood.heart ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0, flare: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
   go(st, anim) { this.st = st; this.t = 0; this.did = false; if (anim) this.s.play(anim, true); }
   dir() { const m = Input.move; return m.x || m.y ? { x: RIGHT.x * m.x + UP.x * m.y, z: RIGHT.z * m.x + UP.z * m.y } : null; }
   // the mouse decides where a blow goes. Without one: the way you push, bent towards the nearest creature
@@ -67,7 +67,7 @@ export class Hero extends Actor {
   heal(n) { const was = this.hp, G = this.G; this.hp = Math.min(this.max, this.hp + n); if (this.hp > was && G.playing) { G.ui.gain(was, this, G.view.toPage(this.x, 1.6, this.z)); G.sparks.burst(this.x, .9, this.z, 18, ['#ff5468', '#ffb0b8', '#fff0d8'], { speed: 1.6, up: 2.6, g: .6, life: .9 }); } else G.ui.hearts(this.hp, this.max); }
 }
 
-class Foe extends Actor {
+export class Foe extends Actor {
   constructor(G, kind, sh, x, z) { super(G, sh, x, z, TUNE[kind].r); this.kind = kind; this.T = TUNE[kind]; this.hp = this.max = this.T.hp; this.st = 'idle'; this.t = Math.random(); this.rest = .5 + Math.random(); this.side = Math.random() < .5 ? -1 : 1; this.awake = false; this.lit = false; }
   go(st, anim) { this.st = st; this.t = 0; this.did = false; if (anim) this.s.play(anim, true); }
   hurt(n, from, kick = 3) {
@@ -78,7 +78,7 @@ class Foe extends Actor {
   unmark() { this.mark?.dispose(); this.mark = null; }
   wake() { if (!this.awake) { this.awake = true; for (const f of this.G.foes) if (f.room === this.room && f.room) f.awake = true; } }
   die() { const G = this.G; this.gone = true; this.unmark(); this.go('die', 'die'); G.sound('dieFoe'); G.sparks.burst(this.x, .5, this.z, 16, [...DARK, '#ffe7a8'], { speed: 1.6, up: 2.6, g: -1.5, life: .9 }); G.died(this); }
-  shade(dt) { const F = this.G.view.focus; this.s.obj.visible = this.blob.o.visible = !this.hidden && len(this.x - F.x, this.z - F.z) < 21; this.lit = this.G.litAt(this.x, this.z); const u = this.s.u.uShroud; u.value += ((this.lit || this.gone ? 0 : .75) - u.value) * Math.min(1, dt * 8); }
+  shade(dt) { const F = this.G.view.focus, far = len(this.x - F.x, this.z - F.z); this.s.obj.visible = this.blob.o.visible = !this.hidden && far < 21; this.s.obj.castShadow = far < 10; /* one shadow costs up to seven draws */ this.lit = this.G.litAt(this.x, this.z); const u = this.s.u.uShroud; u.value += ((this.lit || this.gone ? 0 : .75) - u.value) * Math.min(1, dt * 8); }
   walk(dt, x, z, v) { const l = len(x, z); if (l < .01) return; const slow = this.lit ? .72 : 1; let ax = x / l, az = z / l; for (const f of this.G.foes) if (f !== this && !f.gone) { const dx = this.x - f.x, dz = this.z - f.z, q = len(dx, dz); if (q < 1.1 && q > .01) { ax += dx / q * (1.1 - q) * 1.4; az += dz / q * (1.1 - q) * 1.4; } } this.look(x, z); this.G.area.move(this, ax * v * slow * dt, az * v * slow * dt); this.s.play('walk'); }
   toHero() { const h = this.G.hero, x = h.x - this.x, z = h.z - this.z; return { x, z, l: len(x, z) }; }
   chase(dt, v) { const h = this.toHero(); if (h.l < 7 && this.G.area.sees(this, this.G.hero)) this.walk(dt, h.x, h.z, v); else { const w = this.G.area.way(this); if (w) this.walk(dt, w[0], w[1], v); else this.s.play('idle'); } }

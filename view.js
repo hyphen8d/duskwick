@@ -18,7 +18,11 @@ export function patch(mat, kind = 'world') {
     s.vertexShader = 'varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec3 uHero; uniform vec2 uRes; uniform float uTime;\n' + s.vertexShader
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${kind === 'tuft' ? `transformed.xz += vec2(.7071,-.7071) * floor(sin(uTime*1.6 + position.x*.7 + position.z*.5)*1.4 + .5) * .05 * uv.y;` : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
-        vW = (modelMatrix * vec4(transformed, 1.)).xyz; vV = mvPosition.xyz; vH = (viewMatrix * vec4(uHero, 1.)).xyz;
+        vec4 wp = vec4(transformed, 1.);
+        #ifdef USE_INSTANCING
+        wp = instanceMatrix * wp;
+        #endif
+        vW = (modelMatrix * wp).xyz; vV = mvPosition.xyz; vH = (viewMatrix * vec4(uHero, 1.)).xyz;
         ${kind === 'sprite' ? `vec4 an = projectionMatrix * modelViewMatrix * vec4(0.,0.,0.,1.); vec2 px = (an.xy*.5+.5)*uRes; gl_Position.xy += (floor(px+.5)-px)/uRes*2.;
         gl_Position.z -= (max(0., -vW.y)/${SIN.toFixed(4)} + .12) * ${(2 / (FAR - NEAR)).toFixed(5)};` : ''}`);
     s.fragmentShader = `varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec4 uSafe; uniform vec3 uPools[4]; uniform float uTime; uniform vec2 uCut; ${kind === 'sprite' ? 'uniform float uFlash, uShroud, uFade;' : ''}\n${NOISE}\n` + s.fragmentShader

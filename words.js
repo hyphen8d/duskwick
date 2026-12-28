@@ -3,7 +3,7 @@
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
 export const TITLE = 'Duskwick', VERSION = 'Alpha 1.2';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman' };
-export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road' };
+export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood' };
 
 const bett = (t) => ({ who: 'keeper', t }), colson = (t) => ({ who: 'warden', t }), wren = (t) => ({ who: 'child', t }), odo = (t) => ({ who: 'smith', t }), tam = (t) => ({ who: 'brother', t }), mathias = (t) => ({ who: 'trainer', t }), carved = (t) => ({ who: null, t }), boss = (t) => ({ who: 'boss', t });
 const perrin = (t) => ({ who: 'perrin', t });
@@ -97,7 +97,7 @@ export const TALK = {
   perrinOut: [perrin('I only stopped to fix a wheel! How long was I down here?'), colson('Long enough. Tam is waiting for you.')],
   tamThanks: [tam('Perrin is back! You had us both worried.'), tam('Thank you, Colson. Take this wickstone, we were saving it to sell.')],
   perrinAfter: [perrin('We used to cart wickstone to every town in the land. One day we will again.')],
-  farGate: [carved('An iron gate, locked from the other side. A sign says “CANDLEWOOD”, but the road beyond is all Dim.')],
+  farGate: [carved('An iron gate, locked from the other side. The sign says “CANDLEWOOD”.'), colson('There’s a dark lamp behind the bars. My flare could reach it.')],
   // ---- the Cartway
   cartwayIn: [colson('So this is the road the wickstone carts used. It’s so quiet now.')],
   // The bridge is up and its lamp is dark
@@ -139,6 +139,51 @@ export const TALK = {
   odoShort: [odo('You need a bit more wickstone for that. Try the mine, or have a look around Mill Row.')],
   odoMade: [odo('There you go. Try not to dent it.')],
   odoFull: [odo('That’s the best I can make it. Go and show it to a Dimkeeper.')],
+  // ---- Candlewood
+  wrenAlone: [
+    colson('Wren, who looks after you?'),
+    wren('Nobody. I live here in the square, and Leona gives me soup.'),
+    colson('Don’t you have a mum or a dad?'),
+    wren('I don’t think so. Nobody ever asked me before.'),
+  ],
+  leonaWood: [
+    bett('Your next tower is in Candlewood, the forest past Mill Row.'),
+    bett('It used to be full of singing. Now there isn’t a sound.'),
+    colson('Another Dimkeeper?'),
+    bett('The Choirmaster. He taught every child in town to sing, and then he stole all the sound.'),
+    bett('Beat him and bring back his flame. There’s an iron gate at the end of Mill Row.'),
+  ],
+  leonaWren: [colson('Leona, does Wren have a family?'), bett('Of course she does! She has... oh, Colson, I can’t remember.')],
+  leonaWoodWait: [bett('Go through Mill Row to the iron gate. Candlewood is on the other side.')],
+  odoWood: [odo('It’s so quiet in that forest that you won’t hear anything coming. Keep your eyes open.')],
+  tamWood: [tam('I used to send flour to a baker. I still fill the sacks, but I can’t think who they’re for.')],
+  perrinWood: [perrin('I had the sweetest honey in Candlewood once. I wish I knew who sold it.')],
+  gateLit: [colson('Got it! No light, no entry, and now there’s light.')],
+  woodIn: [colson('I can’t hear the wind, or even my own boots. The Dim has taken every sound.'), colson('I’ll have to watch for trouble instead.')],
+  signWood: [carved('“CANDLEWOOD. Follow the lamps to the Singing Mine, and sing on the way!”')],
+  signStage: [carved('“THE LITTLE STAGE, this way. Concert tonight, and everyone gets a turn!”')],
+  signCampWood: [carved('“WOODCUTTERS’ CAMP, this way. Hang up your wet coat.”')],
+  signStream: [carved('“THE STREAM, this way. Honey stall on the other side.”')],
+  mineShut: [colson('Three lamps over the gate, all dark. There must be three more in the trees.')],
+  treeLamp1: [colson('Listen, that’s the wind! Lighting the lamps brings the sound back.')],
+  streamLamp: [colson('That lamp is across the water. A flare could reach it.')],
+  treeLamp2: [colson('Birds! I didn’t know I could miss birds.')],
+  stageLamp: [colson('There’s a lamp on the stage. That coat next to it just moved.')],
+  treeLamp3: [colson('Is that music? It’s coming from under the ground.'), colson('The mine should be open now.')],
+  smudge: [colson('Buttons, marbles and odd socks. So that’s where they all go.')],
+  hollow: [colson('There’s nobody inside that coat! A bash might open it up.')],
+  drum: [colson('That drum shakes the floor. I can roll through the ring.')],
+  purse: [colson('Did that purse just run away from me?')],
+  purseGot: [colson('Got you! It was stuffed with wickstone.')],
+  purseLost: [colson('It dug itself into the ground. I’ll be quicker next time.')],
+  log: [colson('Wickstone, right where the fireflies were. Hattie was right.')],
+  island: [colson('The lamp dropped a plank. I can get across now.')],
+  coats: [colson('Four coats on the line. I’m sure one of them is watching me.')],
+  shimmer: [colson('Something is shimmering here, but I can’t make it out. I’ll come back.')],
+  wrenWoodAsk: [wren('Will you look around Candlewood for me? I want to draw all of it.')],
+  wrenWoodSome: [wren('That’s going on the map! Did you see anything else?')],
+  wrenWoodAll: [wren('My name is on that tree too! Dad lifted me up to carve it.'), wren('This glowing stone was in my pencil box. It’s for you.')],
+  mineSoon: [carved('The Hush is still being built. Come back soon!')],
   fall: 'Far away, Leona is calling your name. You wake up.',
   end: ['The mill is back, and Tam is home.', 'But four more tower lanterns are dark, and most of the township is still lost.', 'To be continued.'],
 };
@@ -158,6 +203,12 @@ export const FINDS = {
   camp: { name: 'A Wagon Camp', t: 'Three beds, three bowls and a pot of soup. The soup is still warm.', say: 'Still warm. The Dim took them in the middle of supper.' },
   banner: { name: 'A Party Banner', t: '“LANTERN NIGHT! EVERYONE WELCOME!” The paint is still bright.', say: 'They had a party for their lanterns. I hope they get to have another.' },
 };
+// and in Candlewood
+export const WOOD_FINDS = {
+  chairs: { name: 'Tiny Chairs', t: 'Two rows of little chairs face the stage. Each one has a name painted on it.', say: 'The front one says “WREN”.' },
+  tree: { name: 'The Name Tree', t: 'Every child in Duskwick carved a name here. Moss has grown over some of them.', say: 'So many names. I’ll find every one of them.' },
+  stall: { name: 'A Honey Stall', t: '“Honey, two pennies. Back in a minute, Sorrel.”', say: 'That was a very long minute.' },
+};
 export const UPGRADES = {
   title: 'Odo’s Workshop', stone: 'Wickstone', cost: (n) => `${n} wickstone`,
   sword: { name: 'Sharper Sword', t: 'Your sword hits harder.' },
@@ -165,6 +216,10 @@ export const UPGRADES = {
   lantern: { name: 'Brighter Lantern', t: 'The copy of your lantern lights a wider circle.' },
 };
 export const GOALS = {
+  leonaWood: { name: 'Talk to Leona', t: 'She knows where the next tower lantern is.' },
+  ironGate: { name: 'Open the iron gate', t: 'It is at the end of Mill Row. Send a flare through the bars to its lamp.' },
+  treeLamps: (n) => ({ name: `Light the tree lamps: ${n} of 3`, t: 'They open the mine, and bring back the sound of the forest.' }),
+  hush: { name: 'Go into the Hush', t: 'The mine is open. It is at the end of the lamp path.' },
   perrin: { name: 'Find Perrin', t: 'He is lost in the Flour Cellar, past the mill.' },
   perrinLight: { name: 'Light the far lamp', t: 'Send a flare across, so Perrin can see the way out.' },
   tam: { name: 'Talk to Tam', t: 'Tell him that Perrin is safe. He is by the mill.' },
@@ -184,6 +239,10 @@ export const GOALS = {
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
 };
 export const HINTS = {
+  smudge: 'Smudges are weak. One swing can hit a whole group.',
+  ring: 'Roll through the ring as it reaches you.',
+  woodFinds: 'You found everything in Candlewood. Go and tell Wren.',
+  hollow: 'Bash a Hollowcoat to knock it open.',
   flare: 'Flare stuns creatures and lights lamps that are far away.',
   cart: 'Old carts may still have wickstone in them.', fireflies: 'Gold fireflies gather wherever something is hidden.', sign: 'Signs tell you what is down each path.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo trades wickstone for better gear.',
   shroud: 'The dark protects them. Plant a copy of your lantern and fight in its light.',
