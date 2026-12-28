@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 2.3';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 2.4';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
@@ -44,6 +44,7 @@ export const TALK = {
     bett('In the old mine, Penny Cut. A lamplighter let the Dim in, and he is down there with a stolen flame.'),
     bett('We call him a Dimkeeper. Beat him and bring me his flame, and we can light his tower lantern again.'),
     bett('His two apprentices are down there too. Each one has a spark you’ll need to reach him.'),
+    bett('The Dimkeepers keep moving the tunnels, so a mine is different on every trip. Light its tower, and it’ll stay put.'),
     bett('Go out through the gate and follow the Cartway, our old trade road. The mine is across the bridge.'),
     bett('Talk to Odo and Wren before you go. They both know things that will help you.'),
     bett('Look around on the way. Creatures are weak in your light, and there may be people left to find.'),
@@ -86,6 +87,11 @@ export const TALK = {
   lamp1: [colson('The lamp opened its gate. The sign was right.')],
   lampGate: [colson('Both sparks are burning. The big gate is open.'), boss('Who lit my lamps?')],
   moved: [colson('These tunnels were different last time. The Dimkeeper must be moving them.')],
+  // the later mines: the first time he finds one changed
+  hushMoved: [colson('These tunnels have moved, and I didn’t hear a thing. That must be the Choirmaster.')],
+  stairMoved: [colson('The walls aren’t where I left them. The Waymaster has changed the whole mine.')],
+  sumpsMoved: [colson('All the cellars have swapped places. The Innkeeper must be moving the rooms around.')],
+  underMoved: [colson('This tunnel went the other way last time. The Lampwright is moving them too.')],
   settled: [colson('The tunnels have stopped moving. The mine remembers its own shape.')],
   westIn: [nip('Ooh, a lantern! I love putting those out.'), colson('Not this one.')],
   westOut: [nip('Wait. Nip isn’t my name.'), ada('I’m Ada! The Foreman made me forget.'), ada('Can I go home now?'), colson('Yes, Ada. Follow the light back to Duskwick.')],
@@ -959,3 +965,32 @@ Object.assign(TALK, {
 Object.assign(DO, { relight: 'Light', ready: 'Light It', night: 'Lantern Night' });
 Object.assign(MENU, { yes: 'Put His Name On It', no: 'Leave It Blank', now: 'Light the Lantern', later: 'Look Around First' });
 Object.assign(DEV, { wright3: 'The Last Fight, Second Half', last: 'The Old Works', worksHook: 'The Lantern Flickers', worksIn: 'Into the Old Works', works2: 'The Glass Yard', works3: 'The Canal', works4: 'The Last Door', cooling: 'The Cooling Tunnels', under: 'The Underwick', shade: 'Shade', prism: 'Prism', wright: 'The Lampwright', wrightDark: 'The Lampwright, Part Two', lastFlame: 'The Last Flame', night: 'Lantern Night', after: 'After the Ending' });
+
+// What townspeople say when he comes back and has already heard their usual words (chat.js picks). usual: the talks in TALK that may give way to these, never one that holds directions
+// more: [from, line, needs]. from: how many tower lanterns must be lit. needs: someone who must be home, or a sheep that must be found
+export const MORE = {
+  child: { usual: ['wrenDad', 'wrenFull', 'wrenAfter', 'wrenLast'], more: [[1, [wren('If you draw something, you have to look at it properly first. That’s the best part.')]], [2, [wren('Dad lets me make the small loaves. Mine all look like hedgehogs.')]], [3, [wren('Hamish let me name one of his sheep! She already had a name, so now she has two.')], 'hamish'], [4, [wren('Bea let me steer the ferry! We went round in a circle.')], 'bea']] },
+  smith: { usual: ['odoFull'], more: [[1, [odo('Your shield has more dents than Joss’s helmet. I’m proud of every one.')]], [3, [odo('A traveller asked me who made your sword. I pretended not to hear, so that they’d ask again.')]], [4, [odo('Ilse wants hooks, chains and a new bell. It’s good to be busy.')], 'ilse']] },
+  brother: { usual: ['tamAfter', 'tamHome'], more: [[1, [tam('The mill grumbles when it’s hungry. So do I.')]], [2, [tam('Osric wants the flour finer. Osric always wants the flour finer.')]], [3, [tam('A driver came up the Market Road for flour. I gave her an extra sack, just for finding us.')]], [4, [tam('Now the harbour wants flour too. I’ll have to get up even earlier!')]]] },
+  hattie: { usual: ['hattieAfter', 'hattieMill', 'hattieLast'], more: [[1, [hattie('Mind the third plank on my bridge, dear. It only creaks to say hello.')]], [2, [hattie('Sorrel sent me a jar of honey. It lasted until lunch.')], 'sorrel'], [3, [hattie('Nan says my ropes are too old. I told her I’m older, and nobody’s changing me!')], 'nan'], [4, [hattie('I’ve never been on a ferry. I like to know that my floor is staying put.')]]] },
+  perrin: { usual: ['perrinAfter'], more: [[1, [perrin('When the cart’s heavy, I try to think light thoughts. It never works, but it passes the time.')]], [2, [perrin('Sorrel gave me three jars of honey to deliver. I’m only delivering two of them.')], 'sorrel'], [3, [perrin('Gil sings when he drives. That’s why I always go in front.')], 'gil'], [4, [perrin('You can’t drive a cart to an island. I asked Ilse twice.')], 'ilse']] },
+  ada: { usual: ['adaBoth', 'adaAfter'], more: [[1, [ada('Always light a lamp on the way in. Then it’s there for you on the way out.')]], [2, [ada('I hum while I dig now. Posy says I’m nearly in tune.')], 'posy'], [3, [ada('I went all the way to the Moor on my day off. There’s so much sky out there!')]], [4, [ada('Cellars under a lake? Joss says he isn’t going down there without a boat.')]]] },
+  joss: { usual: ['jossBoth', 'jossAfter'], more: [[1, [joss('Do you see this dent in my helmet? You should see the rock.')]], [2, [joss('Osric gave me a loaf for lunch. I had it for breakfast.')]], [3, [joss('One of the sheep was looking at my sandwich. I had to eat it very fast.')], 'hamish'], [4, [joss('Dov says I can have soup at the inn whenever I like. I don’t think he knows me very well.')], 'dov']] },
+  posy: { usual: ['posyAfter'], more: [[2, [posy('Bram says I can sing in his play! I just have to stand very far away.')], 'bram'], [3, [posy('The Moor is a wonderful place to sing. Nobody says shh!')]], [4, [posy('I sang to the lake, and a fish jumped right out. I think it liked it.')]]] },
+  bram: { usual: ['bramAfter', 'playAfter'], more: [[2, [bram('Do you want to know the secret of acting? Believe every word, and wear a good hat.')]], [3, [bram('Two travellers stopped to watch me practise. They clapped, so I did it all again.')]], [4, [bram('I went to the harbour to practise my sailor voice. Ilse asked me to stop.')], 'ilse']] },
+  osric: { usual: ['osricAfter'], more: [[2, [osric('Wren counts my loaves every morning. There’s always one less when she’s finished.')]], [3, [osric('People on the Market Road can smell my bread before they can see the town.')]], [4, [osric('The inn wants twenty loaves before breakfast. I’ve never been so happy to be so tired.')]]] },
+  sorrel: { usual: ['sorrelAfter', 'beesAfter'], more: [[2, [sorrel('Bees dance to show each other the way. It works better than a signpost.')]], [3, [sorrel('My bees have found the heather on the Moor. The honey tastes of hills now.')]], [4, [sorrel('One of my bees rode on the ferry this morning. She didn’t pay.')]]] },
+  saffi: { usual: ['dyerAfter'], more: [[2, [saffi('Blue and yellow make green. I found that out when I dropped my hat in.')]], [3, [saffi('I’m dyeing a flag for every cart on the Market Road. You’ll see them coming for miles!')]], [4, [saffi('Nell wants a blue hat, so that the fish can’t see her.')], 'nell']] },
+  gil: { usual: ['gilAfter'], more: [[3, [gil('I took a wrong turn this morning, and I was so happy. You need roads to take a wrong turn!')]], [4, [gil('So there are boats now? Then I’ll race a boat.')]]] },
+  nan: { usual: ['nanAfter'], more: [[3, [nan('Hattie’s bridge needs new ropes, and she won’t hear of it. I’ll do it while she’s asleep.')], 'hattie'], [4, [nan('That jetty on the Mere is good, honest work, dear. I jumped up and down on it to make sure.')]]] },
+  hamish: { usual: ['hamishAfter'], more: [[3, [hamish('Button follows me everywhere now. I think she’s worried that I’ll get lost.')]], [4, [hamish('Sheep don’t like boats. I don’t like boats either, so we get along very well.')]]] },
+  trainer: { usual: ['mathiasAfter'], more: [[3, [mathias('I’ve slept in a hundred barns. This is the first town where somebody saved me a chair.')]], [4, [mathias('Your feet are quicker than they used to be. Your shield arm still drops a bit, though.')]], [5, [mathias('I was going to teach you one more thing. I can’t think what’s left.')]]] },
+  ilse: { usual: ['ilseAfter'], more: [[4, [ilse('The lake’s as flat as a plate today. Where would you like to go?')]], [5, [ilse('Boats go out, and boats come back. I write down every one of them.')]]] },
+  dov: { usual: ['dovAfter'], more: [[4, [dov('I hold the door for everybody. I even held it for the wind this morning.')]], [5, [dov('Nobody pays for soup on a rainy night. That’s the new rule here, and I made it up myself.')]]] },
+  bea: { usual: ['beaAfter'], more: [[4, [bea('Ilse shouts, and I row. We tried it the other way round, and we went backwards.')]], [5, [bea('I’ve named all of the oars. That one is Gerald, and so is that one.')]]] },
+  nell: { usual: ['nellAfter'], more: [[4, [nell('You have to sit very still to catch a fish. I’ve never seen you sit still, Colson.')]], [5, [nell('My street has its lights on again. I can see my own window from the jetty.')]]] },
+  kit: { usual: ['kitAfter', 'lampsAfter'], more: [[5, [kit('Breathe on the glass, then rub it. When it squeaks, it’s clean!')]], [5, [kit('I can reach the top of the great lantern now. I can see my own house from up there!')]]] },
+  edda: { usual: ['eddaAfter'], more: [[5, [edda('Hot glass has to cool down slowly. Hurry it, and it cracks.')]], [5, [edda('Wren keeps all my little bits of broken glass. She says they’re for the sea on her map.')]]] },
+  rafe: { usual: ['rafeAfter'], more: [[5, [rafe('I shouted “All’s well!” at breakfast. My wife says I have to stop doing that.')]], [5, [rafe('I found a door that nobody had locked. Then I remembered that nobody needs to.')]]] },
+  aldous: { usual: ['aldousAfter', 'aldousYes', 'aldousNo', 'platesAfter'], more: [[5, [aldous('A boy brought me a lamp that wasn’t broken. I think he just wanted to look inside.')]], [5, [aldous('I still wake up when it’s windy. Then I look out, and every light is burning.')]]] },
+};

@@ -32,6 +32,8 @@
 | `market.js` | The Market Road, Marlo's stall (prices in `GOODS`) and what he can give hints about (`rumours`) |
 | `fold.js` | The Shepherd's Hole |
 | `art/moor.js`, `art/road-folk.js` | Pictures of the Moor's creatures and people |
+| `chat.js` | What townspeople say when their usual words are already heard. The lines are in `MORE` in `words.js` |
+| `stroll.js` | The short walks townspeople take now and then. Numbers are in `TUNE.stroll`; the player test turns them off, so that people stand where it looks for them |
 | `favours.js` | The two quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
 | `errands.js` | The six quests of the last three zones, in the same way |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
@@ -98,7 +100,7 @@ Merging to `main` publishes through GitHub Actions. This needs Settings > Pages 
 ## Shared helpers for every place
 - `Area.signPost`, `Area.tent`, `Area.lampPost`: scenery that faces the camera and lights itself.
 - `Game.secret(o)` puts down something to find. `Game.fireflies(x, z)` draws the gold fireflies that mark anything hidden: call it every step. `Game.reveal(at, name, text)` is the moment it turns up.
-- `Game.aside(person)` moves the hero so he hides nobody. `Game.leave(person, to)` lets someone walk home and out of sight; their sprite needs a `walk` (see `walker` in `art/folk.js`).
+- `Game.aside(person)` moves the hero so he hides nobody. `Game.leave(person, to)` lets someone walk home and out of sight; their sprite needs a `walk` (see `walker` in `art/folk.js`). Everyone has one: `pair` and `strides` in `art/wood-folk.js` make the steps from the standing picture, and `rear` draws the person from behind.
 - `Game.say` waits its turn, so two talks can start at once.
 - `Area.rock({ smooth: true })` draws the steps of the grid as slopes, so rock never ends in even points. `Area.patches(texture, how)` lays earth over the floor with crumbling edges: `how(x, z)` says how much, best from `drift` in `tex.js`. Use these two for any cave floor instead of mixing textures in `floor`.
 - `ui.hint(text)` puts a tip in line: one at a time, each long enough to read. `ui.hint(text, seconds)` is a passing remark, dropped when a tip is up. Tips named in `TIPS` stay in the pause menu.
