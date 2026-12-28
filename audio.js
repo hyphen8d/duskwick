@@ -6,7 +6,7 @@
 //   Sound.danger(0..1)       a heartbeat and thin high strings over the music
 //   Sound.dark(0..1)         muffles the music and lets the dark breathe
 //   Sound.hush(0..1)         muffles the music and every effect but the buttons and the speech. At 1 there is still something to hear
-//   Sound.layers(0..3)       how much of 'wood' is there: a faint hum, then wind, birds and the tune. Each fades in
+//   Sound.layers(0..3)       how much of a piece that comes in layers is there: 'wood', 'moor' and 'mere'. At 0 there is only a faint hum. Each fades in
 // Nothing here throws when there is no sound: every call is simply remembered or skipped.
 const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const hz = (n) => { const m = /^([A-G])([#b]?)(\d)$/.exec(n); return 440 * 2 ** ((NOTE[m[1]] + (m[2] === '#') - (m[2] === 'b') + (+m[3] + 1) * 12 - 69) / 12); };
@@ -133,6 +133,31 @@ const FX = {
   smudge: { vol: 2.2, vary: 0.12, go(V, g, t, p) { for (let i = 0; i < 5; i++) { const t1 = t + i * 0.035 + rnd(0, 0.02); V.tone({ t: t1, to: g, type: 'triangle', f: rnd(900, 1900) * p, a: 0.001, d: 0.035, vol: rnd(0.1, 0.2) }); V.noise({ t: t1, to: g, f: rnd(1800, 3200) * p, q: 3, a: 0.001, d: 0.02, vol: 0.14 }); } } },
   pop: { vol: 1.9, vary: 0.08, wet: 0.3, go(V, g, t, p) { V.tone({ t, to: g, f: 260 * p, f2: 1050 * p, st: 0.06, a: 0.002, d: 0.08, vol: 0.45 }); V.noise({ t: t + 0.045, to: g, f: 1500 * p, f2: 3800, q: 0.7, a: 0.002, d: 0.16, vol: 0.35 }); V.tone({ t: t + 0.05, to: g, type: 'triangle', f: 170 * p, f2: 70, d: 0.12, vol: 0.3 }); } },
   coins: { vol: 1.5, vary: 0.06, wet: 0.1, go(V, g, t, p) { for (let i = 0; i < 4; i++) V.bell({ t: t + i * 0.05 + rnd(0, 0.025), to: g, f: rnd(1700, 2900) * p, r: 2.76, i: 0.8, d: rnd(0.12, 0.25), vol: rnd(0.12, 0.2) }); V.noise({ t, to: g, f: 700 * p, q: 1, a: 0.01, d: 0.07, vol: 0.12 }); } },
+  // walls that move: three seconds of shaking and falling dust, the wall itself, light that holds it, and a wall that bursts
+  rumble: { vol: 0.65, wet: 0.2, go(V, g, t, p) { V.noise({ t, to: g, type: 'lowpass', f: 90 * p, f2: 210 * p, q: 2, a: 1.6, h: 0.9, d: 0.6, vol: 0.75 }); V.tone({ t, to: g, type: 'triangle', f: 41 * p, f2: 55 * p, vib: [11, 0.12], a: 1.4, h: 1, d: 0.6, vol: 0.4 }); for (let i = 0; i < 9; i++) V.noise({ t: t + 0.2 + i * 0.29 + rnd(0, 0.15), to: g, f: rnd(1200, 3200) * p, q: 2.5, a: 0.004, d: rnd(0.04, 0.12), vol: 0.05 + i * 0.012 }); } },
+  wallMove: { vol: 1.3, vary: 0.04, wet: 0.3, go(V, g, t, p) { V.noise({ t, to: g, type: 'lowpass', f: 330 * p, f2: 210 * p, a: 0.08, h: 0.5, d: 0.2, vol: 0.6 }); for (let i = 0; i < 5; i++) V.noise({ t: t + 0.05 + i * 0.12, to: g, f: rnd(400, 800) * p, q: 2.5, a: 0.02, d: 0.1, vol: 0.25 }); V.tone({ t: t + 0.7, to: g, f: 100 * p, f2: 36, d: 0.35, vol: 0.9 }); V.noise({ t: t + 0.7, to: g, f: 420, q: 0.7, a: 0.002, d: 0.14, vol: 0.5 }); } },
+  wallHeld: { vol: 1.3, wet: 0.5, go(V, g, t, p) { V.noise({ t, to: g, type: 'lowpass', f: 300, f2: 120, d: 0.3, vol: 0.4 }); ['G4', 'D5', 'G5'].forEach((n, i) => V.bell({ t: t + 0.05 + i * 0.05, to: g, f: hz(n) * p, r: 2.01, i: 0.5, d: 1.3, vol: 0.2 })); V.tone({ t, to: g, type: 'triangle', f: hz('G3') * p, a: 0.08, h: 0.3, d: 0.8, vol: 0.2 }); } },
+  wallBreak: { vol: 1.2, vary: 0.04, wet: 0.4, go(V, g, t, p) { V.tone({ t, to: g, f: 150 * p, f2: 34, st: 0.3, d: 0.5, vol: 0.9 }); V.noise({ t, to: g, f: 1700 * p, f2: 300, q: 0.5, a: 0.001, d: 0.4, vol: 0.6 }); for (let i = 0; i < 8; i++) V.tone({ t: t + 0.08 + i * 0.06 + rnd(0, 0.05), to: g, type: 'triangle', f: rnd(160, 420) * p, f2: 90, d: 0.07, vol: rnd(0.12, 0.28) }); } },
+  windGust: { vol: 1.3, vary: 0.08, wet: 0.3, go(V, g, t, p) { V.noise({ t, to: g, f: 280 * p, f2: 900 * p, q: 1.3, a: 0.7, h: 0.3, d: 1, vol: 0.6 }); V.noise({ t: t + 0.25, to: g, f: 1100 * p, f2: 2100 * p, q: 5, a: 0.6, h: 0.1, d: 0.8, vol: 0.18 }); V.noise({ t: t + 0.7, to: g, f: 700 * p, f2: 300 * p, q: 1, a: 0.3, h: 0.1, d: 0.9, vol: 0.3 }); } },
+  // a jump through light: a breath in, then a small warm burst
+  lightstep: { vol: 1.5, vary: 0.02, wet: 0.45, go(V, g, t, p) { V.noise({ t, to: g, f: 700 * p, f2: 5200 * p, q: 1.2, a: 0.1, d: 0.1, vol: 0.35 }); V.tone({ t, to: g, f: 294 * p, f2: 1175 * p, st: 0.13, a: 0.03, d: 0.16, vol: 0.3 }); [880, 1175, 1760].forEach((f, i) => V.bell({ t: t + 0.13 + i * 0.025, to: g, f: f * p, r: 2.01, i: 0.5, d: 0.6 - i * 0.12, vol: 0.2 })); V.tone({ t: t + 0.13, to: g, f: 160 * p, f2: 70, d: 0.16, vol: 0.4 }); } },
+  boots: { vol: 2, vary: 0.08, wet: 0.1, go(V, g, t, p) { for (const dt of [0, 0.045]) { V.tone({ t: t + dt, to: g, f: 120 * p, f2: 55, d: 0.09, vol: 0.4 }); V.noise({ t: t + dt, to: g, f: 700 * p, q: 0.9, a: 0.002, d: 0.06, vol: 0.28 }); } } },
+  creak: { vol: 1.2, vary: 0.12, wet: 0.2, go(V, g, t, p) { V.tone({ t, to: g, type: 'sawtooth', f: 210 * p, f2: 330 * p, vib: [21, 0.06], lp: 1100, a: 0.1, h: 0.08, d: 0.2, vol: 0.28 }); V.tone({ t: t + 0.26, to: g, type: 'triangle', f: 240 * p, f2: 150 * p, a: 0.002, d: 0.08, vol: 0.4 }); } },
+  swoop: { vol: 1.7, vary: 0.08, wet: 0.15, go(V, g, t, p) { V.noise({ t, to: g, f: 2600 * p, f2: 700 * p, q: 1.6, a: 0.22, d: 0.25, vol: 0.45 }); V.tone({ t, to: g, f: 980 * p, f2: 330 * p, a: 0.15, d: 0.28, vol: 0.12 }); for (let i = 0; i < 5; i++) V.noise({ t: t + i * 0.07, to: g, f: 1500 * p, q: 1, a: 0.004, d: 0.04, vol: 0.2 }); } }, // with the flap of loose cloth
+  sheep: { vol: 1.5, vary: 0.1, wet: 0.15, go(V, g, t, p) { V.tone({ t, to: g, type: 'sawtooth', f: 330 * p, f2: 285 * p, vib: [8.5, 0.07], lp: 1500, lp2: 800, a: 0.05, h: 0.35, d: 0.3, vol: 0.28 }); V.tone({ t, to: g, type: 'square', f: 662 * p, f2: 570 * p, vib: [8.5, 0.07], lp: 1900, a: 0.05, h: 0.3, d: 0.25, vol: 0.07 }); } },
+  fogLift: { vol: 1.2, wet: 0.7, go(V, g, t, p) { V.noise({ t, to: g, f: 260 * p, f2: 1900 * p, q: 0.7, a: 1.1, h: 0.2, d: 1.5, vol: 0.4 }); ['G3', 'D4', 'G4', 'A4', 'D5'].forEach((n, i) => V.tone({ t: t + 0.25 + i * 0.2, to: g, type: 'triangle', f: hz(n) * p, a: 0.5, h: 0.3, d: 1.5, vol: 0.12 })); } },
+  // water: a step in the shallows, something falling in, a room filling up and running dry
+  stepWater: { vol: 2.4, vary: 0.14, wet: 0.12, go(V, g, t, p) { V.noise({ t, to: g, f: 700 * p, f2: 1500 * p, q: 1, a: 0.015, d: 0.12, vol: 0.3 }); for (let i = 0; i < 2; i++) { const f = rnd(500, 900) * p; V.tone({ t: t + 0.05 + i * 0.05, to: g, f, f2: f * 1.7, a: 0.004, d: 0.05, vol: 0.13 }); } } },
+  splash: { vol: 2.3, vary: 0.1, wet: 0.2, go(V, g, t, p) { V.noise({ t, to: g, f: 900 * p, f2: 2600 * p, q: 0.6, a: 0.01, d: 0.4, vol: 0.5 }); V.tone({ t, to: g, f: 210 * p, f2: 80, d: 0.15, vol: 0.4 }); for (let i = 0; i < 6; i++) { const f = rnd(600, 1500) * p; V.tone({ t: t + 0.12 + i * 0.06 + rnd(0, 0.04), to: g, f, f2: f * 1.6, a: 0.003, d: 0.05, vol: rnd(0.06, 0.14) }); } } },
+  flood: { vol: 1.2, wet: 0.25, go(V, g, t, p) { V.noise({ t, to: g, f: 260 * p, f2: 900 * p, q: 0.6, a: 0.35, h: 1, d: 0.8, vol: 0.6 }); V.noise({ t: t + 0.1, to: g, f: 1500 * p, f2: 2400 * p, q: 0.8, a: 0.5, h: 0.7, d: 0.8, vol: 0.2 }); for (let i = 0; i < 8; i++) { const f = 260 * (1 + i * 0.13) * p; V.tone({ t: t + 0.3 + i * 0.18, to: g, f, f2: f * 1.5, a: 0.01, d: 0.1, vol: 0.13 }); } } },
+  drain: { vol: 1.2, wet: 0.25, go(V, g, t, p) { V.noise({ t, to: g, f: 1100 * p, f2: 240 * p, q: 0.7, a: 0.15, h: 1, d: 0.8, vol: 0.5 }); for (let i = 0; i < 12; i++) { const f = (620 - i * 34) * p * rnd(0.94, 1.06); V.tone({ t: t + 0.1 + i * 0.15 - i * i * 0.002, to: g, f, f2: f * 0.6, a: 0.012, d: 0.11, vol: 0.2 }); } V.tone({ t: t + 1.7, to: g, f: 130 * p, f2: 330 * p, vib: [13, 0.1], a: 0.05, d: 0.3, vol: 0.3 }); } },
+  wheel: { vol: 1.3, vary: 0.03, wet: 0.35, go(V, g, t, p) { V.tone({ t, to: g, f: 170 * p, f2: 60, d: 0.2, vol: 0.6 }); V.bell({ t, to: g, f: 262 * p, r: 1.41, i: 2, d: 0.7, vol: 0.3 }); for (let i = 0; i < 4; i++) { const t1 = t + 0.2 + i * 0.24; V.tone({ t: t1, to: g, type: 'sawtooth', f: 160 * p, f2: 235 * p, vib: [24, 0.07], lp: 1000, a: 0.05, d: 0.14, vol: 0.16 }); V.noise({ t: t1 + 0.12, to: g, f: 1200 * p, q: 2, a: 0.001, d: 0.05, vol: 0.3 }); } } },
+  shipBell: { vol: 1.4, vary: 0.01, wet: 0.45, go(V, g, t, p) { for (const [dt, v] of [[0, 1], [0.24, 0.7]]) { V.bell({ t: t + dt, to: g, f: 988 * p, r: 2.76, i: 1, d: 1.2, vol: 0.26 * v }); V.bell({ t: t + dt, to: g, f: 1482 * p, r: 1.41, i: 0.6, d: 0.6, vol: 0.1 * v }); } } },
+  doorSlam: { vol: 1.5, vary: 0.05, wet: 0.35, go(V, g, t, p) { V.noise({ t, to: g, f: 500 * p, f2: 1400 * p, q: 1.2, a: 0.07, d: 0.03, vol: 0.2 }); V.tone({ t: t + 0.08, to: g, type: 'triangle', f: 150 * p, f2: 52, d: 0.25, vol: 0.9 }); V.noise({ t: t + 0.08, to: g, f: 650, f2: 250, q: 0.6, a: 0.001, d: 0.16, vol: 0.6 }); V.bell({ t: t + 0.15, to: g, f: 830 * p, r: 1.47, i: 1.6, d: 0.1, vol: 0.12 }); } },
+  keys: { vol: 1.5, vary: 0.08, wet: 0.12, go(V, g, t, p) { for (let i = 0; i < 6; i++) V.bell({ t: t + i * 0.045 + rnd(0, 0.03), to: g, f: rnd(2100, 3900) * p, r: 1.83, i: 0.8, d: rnd(0.08, 0.2), vol: rnd(0.1, 0.2) }); } },
+  hull: { vol: 1.8, vary: 0.06, wet: 0.2, go(V, g, t, p) { V.tone({ t, to: g, type: 'triangle', f: 235 * p, f2: 165 * p, a: 0.002, d: 0.22, vol: 0.6 }); V.tone({ t, to: g, f: 505 * p, f2: 420 * p, a: 0.001, d: 0.1, vol: 0.25 }); V.noise({ t, to: g, f: 900, q: 1, a: 0.001, d: 0.05, vol: 0.35 }); } },
+  // a line of light that burns for about three seconds
+  beam: { vol: 0.75, wet: 0.4, go(V, g, t, p) { V.noise({ t, to: g, f: 600 * p, f2: 4600 * p, q: 0.9, a: 0.05, d: 0.25, vol: 0.5 }); for (const [n, v] of [['D4', 0.16], ['A4', 0.13], ['F#5', 0.07]]) V.tone({ t, to: g, type: 'sawtooth', f: hz(n) * p, vib: [7, 0.006], lp: 2600, lp2: 700, a: 0.04, h: 1.2, d: 1.6, vol: v }); for (let i = 0; i < 9; i++) V.noise({ t: t + 0.2 + i * 0.3 + rnd(0, 0.15), to: g, f: rnd(2200, 4200), q: 3, a: 0.001, d: 0.04, vol: 0.2 - i * 0.015 }); } },
   fall: { wet: 0.6, go(V, g, t, p) { ['A4', 'F4', 'D4', 'A3'].forEach((n, i) => V.bell({ t: t + i * 0.28, to: g, f: hz(n) * p, r: 2.01, i: 0.7, d: 1.1, vol: 0.25 })); V.tone({ t, to: g, f: 150, f2: 36, st: 1.3, d: 1.6, vol: 0.4 }); V.noise({ t, to: g, f: 1200, f2: 180, q: 0.7, a: 0.1, d: 1.4, vol: 0.2 }); } },
 };
 
@@ -141,7 +166,7 @@ const FX = {
 const TUNE = ['A5 . . F5 . D5 E5 .', 'G5 . . E5 . . . .', 'D5 . E5 . B4 . . D5', 'A4 . . . . . . .', 'A5 . . C6 . A5 G5 .', 'E5 . . G5 . . . .', 'B5 . A5 . G5 . D5 .', 'E5 . . D5 . . . .',
   'C6 . . B5 . A5 . E5', 'B5 . . G5 . . D5 .', 'A5 . G5 . F5 . C5 .', 'G5 . . E5 . . . .', 'F5 . G5 . A5 . . D6', 'B5 . . . A5 . G5 .', 'A5 . E5 . C5 . . .', 'D5 . . . . . . .'].map(b => b.split(' '));
 const CHORD = { Dm: ['D3', 'A3', 'F4'], C: ['C3', 'G3', 'E4'], G: ['G2', 'D3', 'B3'], F: ['F2', 'C3', 'A3'], Am: ['A2', 'E3', 'C4'], D: ['D3', 'A3', 'F#4'], A: ['A2', 'E3', 'C#4'], Fsm: ['F#2', 'C#3', 'A3'], Bm: ['B2', 'F#3', 'D4'],
-  Gm: ['G2', 'D3', 'Bb3'], Eb: ['Eb2', 'Bb2', 'G3'], Cm: ['C3', 'G3', 'Eb4'], Bb: ['Bb2', 'F3', 'D4'], Em: ['E2', 'B2', 'G3'], B: ['B2', 'F#3', 'D#4'] };
+  Gm: ['G2', 'D3', 'Bb3'], Eb: ['Eb2', 'Bb2', 'G3'], Cm: ['C3', 'G3', 'Eb4'], Bb: ['Bb2', 'F3', 'D4'], Em: ['E2', 'B2', 'G3'], B: ['B2', 'F#3', 'D#4'], Ab: ['Ab2', 'Eb3', 'C4'], E: ['E2', 'B2', 'G#3'] };
 const TOWN = 'Dm C G Dm F C G Dm Am G F C Dm G Am Dm'.split(' '), HOME = 'D A G D Fsm A G D A G Fsm A Bm G A D'.split(' ');
 const major = (n) => n.replace('F', 'F#').replace('C', 'C#');
 const pad = (M, T, t, ch, dur, v, bright) => ch.forEach((n, i) => { const o = { t, type: 'sawtooth', lp: bright, a: dur * 0.35, h: dur * 0.3, d: dur * 0.65, vol: v }; M.tone({ ...o, to: i % 2 ? T.L : T.R, f: hz(n) * (i % 2 ? 1.003 : 0.997) }); });
@@ -157,9 +182,27 @@ const HOP = bars('E5 . G5 F#5 E5 . B4 . | E5 . G5 F#5 E5 . . . | A5 . C6 B5 A5 .
 const SONG = bars('C5 . A4 . C5 . . . | D5 . C5 . A4 . . . | G4 . A4 . G4 . E4 . | F4 . . . . . . .', 'C5 . A4 . C5 . . . | D5 . F5 . D5 . . . | C5 . A4 . G4 . A4 . | F4 . . . . . . .',
   'D5 . . . F5 . . . | C5 . . . A4 . . . | Bb4 . A4 . G4 . Bb4 . | C5 . . . . . . .', 'C5 . A4 . C5 . . . | D5 . F5 . D5 . . . | C5 . A4 . G4 . E4 . | F4 . . . . . . .'), SONGS = chords('F Bb C F F Bb C F Bb F Gm C F Bb C F');
 const NIGHT = SONG.map(b => b.map(n => ({ F5: 'D5', D5: 'Bb4', C5: 'A4', Bb4: 'G4', A4: 'F4', G4: 'E4', F4: 'D4', E4: 'C#4' })[n] || '.')), NIGHTS = chords('Dm Gm A Dm Dm Bb A Dm Gm Dm C A Dm Gm A Dm');
+// ROVE is a road tune in nine. ROAM is the same tune in a darker mode, WAYS is what is left of it in a fight, in ten
+const ROVE = bars('G4 . B4 D5 . B4 D5 . . | E5 . D5 B4 . G4 B4 . . | C5 . E5 G5 . E5 D5 . C5 | A4 . B4 A4 . F#4 D4 . .', 'G4 . B4 D5 . B4 D5 . . | E5 . F#5 G5 . E5 D5 . B4 | A4 . D5 C5 . A4 F#4 . A4 | G4 . A4 G4 . . . . .',
+  'G5 . D5 B4 . D5 G5 . . | A5 . F#5 D5 . F#5 A5 . . | B5 . G5 E5 . G5 B5 . A5 | G5 . E5 C5 . E5 G5 . .', 'A5 . F#5 D5 . E5 F#5 . D5 | G5 . E5 B4 . D5 E5 . . | C5 . E5 D5 . C5 A4 . F#4 | G4 . . G4 . . . . .'), ROVES = chords('G Em C D G Em D G G D Em C D Em D G');
+const ROAM = ROVE.map(b => b.map(n => n.replace('F#', 'F').replace('B', 'Bb'))), ROAMS = chords('Gm C C Dm Gm C F Gm Gm Dm C C Dm C F Gm');
+const WAYS = bars('G4 . . Bb4 . . D5 . Bb4 . | Eb5 . . D5 . . Bb4 . G4 . | C5 . . Eb5 . . G5 . Eb5 . | D5 . . F#5 . . A5 . . .', 'G5 . . F5 . . D5 . Bb4 . | Eb5 . . G5 . . Bb5 . G5 . | A5 . . G5 . . F#5 . D5 . | G5 . . . . . . . . .',
+  'Bb5 . . A5 . . G5 . D5 . | C6 . . Bb5 . . G5 . Eb5 . | A5 . . F5 . . C5 . F5 . | Bb5 . . F5 . . D5 . . .', 'G5 . . Eb5 . . C5 . Eb5 . | Ab5 . . G5 . . Eb5 . C5 . | F#5 . . A5 . . C6 . A5 . | D5 . . . . . F#5 . A5 .'), WAYSS = chords('Gm Eb Cm D Gm Eb D Gm Gm Cm F Bb Cm Ab D D');
 const held = (b, k) => { let l = 1; while (k + l < b.length && b[k + l] === '.') l++; return l; }; // steps until the next note
 const sing = (M, T, t, f, h, vol, bright = 1100) => { for (const [to, c, v] of [[T.L, 0.996, 5.1], [T.R, 1.005, 5.8]]) M.tone({ t, to, type: 'sawtooth', f: f * c, vib: [v, 0.007], lp: bright, a: 0.14, h, d: 0.5, vol }); }; // two voices going "ooh"
 const pluck = (M, t, to, f, vol, d = 0.7) => M.tone({ t, to, type: 'triangle', f, lp: 2400, lp2: 350, a: 0.003, d, vol });
+// HAUL is a rowing tune in six, HOIST the same one with the sun out, REEL what it turns into when nobody may stop dancing
+const HAUL = bars('E4 . E4 G4 . A4 | B4 . . B4 . D5 | E5 . D5 B4 . G4 | A4 . . . . .', 'E4 . E4 G4 . A4 | B4 . B4 D5 . E5 | D5 . B4 A4 . F#4 | E4 . . . . .',
+  'G5 . . F#5 . E5 | D5 . B4 G4 . . | A4 . B4 C5 . E5 | D5 . . B4 . .', 'G5 . . F#5 . E5 | D5 . B4 G4 . B4 | A4 . G4 F#4 . D4 | E4 . . . . .'), HAULS = chords('Em G Em D Em G Bm Em Em G Am G Em G D Em');
+const HOIST = HAUL.map(b => b.map(n => n.replace(/^([GC])(\d)/, '$1#$2'))), HOISTS = chords('E E E D E Bm Bm E E E A E E E D E');
+const REEL = bars('E5 . G5 . B5 . | B5 . A5 . G5 . | A5 . C6 . A5 . | B5 . F#5 . . .', 'E5 . G5 . B5 . | C6 . B5 . G5 . | F#5 . A5 . D#5 . | E5 . . . . .',
+  'G5 . B5 . D6 . | C6 . A5 . F#5 . | B5 . G5 . E5 . | A5 . E5 . C5 .', 'G5 . B5 . D6 . | C6 . G5 . E5 . | D#5 . F#5 . A5 . | B5 . . B4 . .'), REELS = chords('Em Em Am B Em C B Em G D Em Am G C B B');
+// a wooden whistle with a little breath in it, and a drum skin struck by hand
+const whistle = (M, t, to, f, h, vol, d = 0.35) => { M.tone({ t, to, type: 'triangle', f, vib: [4.9, 0.006], lp: 2800, a: 0.045, h, d, vol, must: true }); M.noise({ t, to, f: f * 2, q: 4, a: 0.03, d: 0.12, vol: vol * 0.3 }); };
+const skin = (M, t, to, f, vol, d = 0.16) => { M.tone({ t, to, type: 'triangle', f, f2: f * 0.5, a: 0.002, d, vol }); M.noise({ t, to, f: f * 7, q: 0.8, a: 0.001, d: 0.04, vol: vol * 0.3 }); };
+// a squeezebox: two reeds a hair apart. A drop: one drip and its echo
+const reed = (M, t, to, f, h, vol, lp = 1500, a = 0.06) => { for (const c of [0.997, 1.004]) M.tone({ t, to, type: 'square', f: f * c, lp, a, h, d: 0.16, vol: vol / 2, must: true }); };
+const drop = (M, t, to, vol) => { const f = rnd(700, 1600); [1, 0.4, 0.16].forEach((v, i) => M.tone({ t: t + i * 0.33, to, f, f2: f * 1.55, st: 0.05, a: 0.002, d: 0.09, vol: vol * v })); };
 const MUSIC = {
   town: { vol: 0.78, len: 60 / 70 / 2, at(M, T, s, t) {
     const n = Math.floor(s / 8), bar = n % 18, k = s % 8, round = Math.floor(n / 18); if (bar > 15) { if (k === 0) pad(M, T, t, CHORD.Dm, 3.4, 0.05, 500); return; } // two bars to breathe between rounds
@@ -228,6 +271,86 @@ const MUSIC = {
     if (k === 0) for (const c of [1, 2]) M.tone({ t, to: c === 1 ? T.L : T.R, type: 'square', f: hz(ch[c]), lp: 900, a: 0.02, h: 1.3, d: 0.4, vol: 0.05 });
     if (k % 4 === 2) M.noise({ t, to: T.R, f: 2100, q: 0.8, a: 0.001, d: 0.05, vol: 0.14 });
     if (note !== '.') { const f = hz(note), h = held(NIGHT[bar], k) * this.len * 0.7; M.tone({ t, to: T.C, type: 'square', f: f * 2, lp: 1900, a: 0.015, h, d: 0.18, vol: 0.085, must: true }); M.tone({ t, to: T.C, type: 'triangle', f, a: 0.015, h, d: 0.2, vol: 0.14, must: true }); if (round % 2) sing(M, T, t, f, h, 0.075, 1400); }
+  } },
+  moor: { vol: 0.72, len: 0.29, at(M, T, s, t) { // comes in layers: wind, a far bird and a hum, then a harp, then a tune that keeps losing its way, then all of it
+    const k = s % 9, bar = Math.floor(s / 9), [, harp, tune, whole] = T.lay;
+    if (k === 0 && bar % 2 === 0) { M.tone({ t, to: T.C, type: 'triangle', f: hz('G2'), a: 1.8, h: 1.6, d: 3, vol: 0.15, must: true }); M.tone({ t, to: T.R, type: 'triangle', f: hz('D3') * 1.002, a: 2.2, h: 1.2, d: 3, vol: 0.08 }); M.noise({ t, to: pick([T.L, T.R]), f: rnd(260, 420), f2: rnd(500, 1000), q: 1.1, a: 2, h: 0.5, d: 2.6, vol: 0.2 }); }
+    if (k === 4 && bar % 4 === 3 && Math.random() < 0.7) { const to = pick([T.L, T.R]), f = rnd(1150, 1400); for (let i = 0; i < 4; i++) M.tone({ t: t + i * 0.24, to, f, f2: f * (1.18 + i * 0.05), a: 0.05, h: 0.03, d: 0.14, vol: 0.05 - i * 0.008 }); }
+    if (harp < 0.02) { T.from = null; return; } if (T.from == null) { if (k) return; T.from = bar; } // starts from the first note
+    const n = (bar - T.from) % 18, ch = n < 16 ? ROAMS[n] : CHORD.Gm, note = n < 16 ? ROAM[n][k] : '.', lost = n % 4 === 3 || (n % 4 === 2 && k > 5);
+    if (k % 3 === 0 || (k === 4 && n % 2)) pluck(M, t + rnd(0, 0.015), [T.C, T.L, T.L, T.R, T.R, 0, T.R][k], hz(ch[[0, 0, 0, 1, 2, 0, 2][k]]) * (k === 6 ? 2 : 1), (k ? 0.13 : 0.24) * harp, 1.5);
+    if (note === '.' || tune < 0.02) return; const v = lost ? whole : tune; if (v < 0.02) return; // the ends of the lines are missing until the last layer
+    const f = hz(note), h = held(ROAM[n], k) * this.len * 0.75; whistle(M, t, T.C, f, h, 0.17 * v); if (!lost) M.tone({ t: t + 0.44, to: T.R, type: 'triangle', f, lp: 1100, a: 0.05, h: h * 0.5, d: 0.5, vol: 0.04 * v });
+    if (whole > 0.02 && k % 3 === 0) M.tone({ t, to: T.L, type: 'sawtooth', f: hz(ch[2]), vib: [5, 0.005], lp: 1000, a: 0.15, h: 0.5, d: 0.6, vol: 0.05 * whole });
+  } },
+  stair: { vol: 0.85, len: 0.31, at(M, T, s, t) { // steps that climb for ever and never get any higher, and a tune that answers itself from the other side
+    const k = s % 9, bar = Math.floor(s / 9), up = [0, 2, 3, 5, 7, 9, 10], i = (Math.floor(s / 3) + s % 3) % 7, part = Math.floor(bar / 4) % 4;
+    for (let o = 0; o < 4; o++) { const n = up[i] + o * 12, v = Math.exp(-(((n - 21) / 9) ** 2)); if (v > 0.12) M.tone({ t, to: [T.L, T.C, T.R][s % 3], type: 'triangle', f: hz('G2') * 2 ** (n / 12), lp: 1600, lp2: 300, a: 0.003, d: 0.55, vol: 0.16 * v }); }
+    if (k === 0 && bar % 2 === 0) { const f = hz(['G2', 'F2', 'C2', 'D2'][part]); M.tone({ t, to: T.C, type: 'triangle', f, a: 1.4, h: 2, d: 2.6, vol: 0.2, must: true }); M.tone({ t, to: T.L, type: 'sawtooth', f: f * 1.503, lp: 260, a: 1.8, h: 1.5, d: 2.6, vol: 0.08 }); }
+    if (bar % 4 === 0 && k === 0) T.line = pick([0, 1, 5, 8, 13]); const b = bar % 4 === 0 && ROAM[T.line], n = b?.[k];
+    if (n && n !== '.') [[T.L, 0, 1], [T.R, 9, 0.6], [T.L, 18, 0.3]].forEach(([to, late, v]) => M.tone({ t: t + late * this.len, to, type: 'triangle', f: hz(n), vib: [4.6, 0.006], lp: 2200 * v + 300, a: 0.04, h: 0.2, d: 0.7, vol: 0.2 * v, must: true }));
+    if (k === 6 && bar % 4 === 3) M.noise({ t, to: pick([T.L, T.R]), type: 'lowpass', f: 120, f2: 190, a: 0.5, h: 0.4, d: 0.9, vol: 0.28 }); // stone shifting, far off
+  } },
+  fold: { vol: 0.95, len: 0.3, at(M, T, s, t) { // the road tune by a small fire, with dull little bells wandering about
+    const bar = Math.floor(s / 9) % 10, k = s % 9, on = bar < 8, ch = on ? ROVES[bar] : CHORD.G, note = on ? ROVE[bar][k] : '.';
+    if (k === 0) { pluck(M, t, T.C, hz(ch[0]), 0.26, 1.7); pad(M, T, t, ch, 2.7, 0.026, 520); } else if (k === 3 || k === 6) pluck(M, t, k === 3 ? T.L : T.R, hz(ch[k / 3]), 0.11, 1);
+    if (note !== '.') pluck(M, t + rnd(0, 0.02), T.C, hz(note), 0.27, 1.2);
+    if (Math.random() < 0.14) { const to = pick([T.L, T.R]), f = pick([620, 700, 830]) * rnd(0.99, 1.01); for (let i = 0; i < pick([1, 2, 3]); i++) M.bell({ t: t + i * 0.17 + rnd(0, 0.04), to, f, r: 1.47, i: 1.4, d: 0.22, vol: 0.055 }); }
+  } },
+  market: { vol: 0.7, len: 60 / 112 / 3, at(M, T, s, t) { // the whole road tune at walking pace: hand drum, strings, and a fiddle from the second time round
+    const n = Math.floor(s / 9), bar = (n + 16) % 18, k = s % 9, on = bar < 16, round = Math.floor((n - 2) / 18), ch = on ? ROVES[bar] : CHORD[bar % 2 ? 'D' : 'G'], note = on ? ROVE[bar][k] : '.';
+    if (k % 3 === 0) { pluck(M, t, T.C, hz(ch[k === 3 ? 1 : 0]) * (hz(ch[0]) < 90 ? 2 : 1), k ? 0.18 : 0.3, 0.45); skin(M, t, T.C, k ? 120 : 92, k ? 0.2 : 0.34); }
+    else { if (k % 3 === 2) { for (const c of [1, 2]) pluck(M, t, c === 1 ? T.L : T.R, hz(ch[c]) * 2, 0.09, 0.25); skin(M, t, T.R, 190, 0.1, 0.07); } }
+    if (note === '.') return; const f = hz(note), h = held(ROVE[bar], k) * this.len * 0.6;
+    if (round < 0 || round % 3 !== 1) whistle(M, t, T.C, f * (bar < 8 ? 2 : 1), h, 0.13, 0.16); if (round % 3 > 0) M.tone({ t, to: T.L, type: 'sawtooth', f, vib: [5.6, 0.007], lp: 2100, a: 0.03, h, d: 0.16, vol: 0.11, must: true });
+  } },
+  way: { vol: 0.56, len: 60 / 142 / 2, at(M, T, s, t) { // long strides in ten: 3 + 3 + 2 + 2
+    const n = Math.floor(s / 10), k = s % 10, intro = n < 2, bar = (n + 14) % 16, round = Math.floor((n - 2) / 16), ch = intro ? CHORD.Gm : WAYSS[bar], root = hz(ch[0]) / (hz(ch[0]) > 120 ? 2 : 1), big = [0, 3, 6, 8].includes(k), note = intro ? '.' : WAYS[bar][k];
+    M.tone({ t, to: T.C, type: 'sawtooth', f: root * (big ? 1 : k === 9 ? 1.5 : 2), lp: big ? 750 : 420, lp2: 130, d: 0.2, vol: big ? 0.36 : 0.18, must: true });
+    if (big) skin(M, t, T.C, k ? 118 : 86, k ? 0.42 : 0.7, 0.2); if (k === 5 || k === 9) M.noise({ t, to: T.R, f: 2000, q: 0.8, a: 0.001, d: 0.06, vol: 0.16 });
+    if (k === 0) for (const c of [1, 2]) M.tone({ t, to: c === 1 ? T.L : T.R, type: 'sawtooth', f: hz(ch[c]), lp: 1100, a: 0.05, h: 1, d: 0.7, vol: 0.055 });
+    if (round % 2 && big) M.bell({ t, to: k % 2 ? T.L : T.R, f: hz(ch[k % 3]) * 4, r: 3.5, i: 0.6, d: 0.3, vol: 0.05 });
+    if (note !== '.') { const f = hz(note), h = Math.min(6, held(WAYS[bar], k)) * this.len * 0.7; M.tone({ t, to: T.C, type: 'square', f, lp: 2000, a: 0.012, h, d: 0.16, vol: 0.12, must: true }); M.tone({ t, to: T.L, type: 'sawtooth', f: f / 2, lp: 1500, a: 0.02, h, d: 0.2, vol: 0.12, must: true }); }
+  } },
+  mere: { vol: 0.62, len: 0.33, at(M, T, s, t) { // comes in layers: small waves and a hum, then a slow squeezebox, then a tune heard as if through water, then the tune in the open
+    const k = s % 6, bar = Math.floor(s / 6), [, rock, deep, open] = T.lay;
+    if (k === 0) M.noise({ t, to: bar % 2 ? T.L : T.R, f: 420, f2: rnd(700, 1100), q: 0.6, a: 0.7, h: 0.1, d: 1.3, vol: 0.13 });
+    if (k === 0 && bar % 4 === 0) { M.tone({ t, to: T.C, type: 'triangle', f: hz('E2'), a: 2, h: 3.5, d: 3.5, vol: 0.18, must: true }); M.tone({ t, to: T.L, type: 'triangle', f: hz('B2') * 1.003, a: 2.4, h: 3, d: 3.5, vol: 0.08 }); }
+    if (k === 2 && bar % 5 === 4) for (const [i, v] of [[0, 1], [0.9, 0.5]]) M.bell({ t: t + i, to: T.R, f: hz('B4'), r: 2.76, i: 0.7, d: 1.6, vol: 0.05 * v }); // a buoy
+    if (rock < 0.02) { T.from = null; return; } if (T.from == null) { if (k) return; T.from = bar; }
+    const n = (bar - T.from) % 18, ch = n < 16 ? HAULS[n] : CHORD.Em, note = n < 16 ? HAUL[n][k] : '.';
+    if (k % 3 === 0) { M.tone({ t, to: T.C, type: 'triangle', f: hz(ch[0]) * (k ? 1.5 : 1), a: 0.03, d: 0.8, vol: 0.17 * rock }); for (const c of [1, 2]) reed(M, t + 0.05, c === 1 ? T.L : T.R, hz(ch[c]), 0.35, (k ? 0.045 : 0.065) * rock, 900, 0.18); }
+    if (note === '.' || deep < 0.02) return; const f = hz(note), h = held(HAUL[n], k) * this.len * 0.7;
+    M.tone({ t, to: T.C, type: 'triangle', f, vib: [3.2, 0.012], lp: 480 + 2400 * open, a: 0.08, h, d: 0.6, vol: 0.23 * deep, must: true });
+    if (open > 0.02) reed(M, t, T.L, f, h, 0.09 * open, 1900); if (open > 0.5 && k === 3 && Math.random() < 0.06) { const g = rnd(1300, 1600); for (let i = 0; i < 3; i++) M.tone({ t: t + i * 0.22, to: T.R, f: g, f2: g * 0.72, a: 0.03, d: 0.15, vol: 0.045 }); } // a gull
+  } },
+  sumps: { vol: 0.7, len: 0.27, at(M, T, s, t) { // round wooden notes that go under and come up again, over water moving in the dark
+    const k = s % 8, bar = Math.floor(s / 8), tide = 0.5 - 0.5 * Math.cos(s / 64 * Math.PI * 2), wet = 1 - tide, ch = [['E3', 'B3', 'D4', 'G4', 'A4'], ['E3', 'B3', 'D4', 'G4', 'B4'], ['D3', 'A3', 'C4', 'F#4', 'A4'], ['C3', 'G3', 'B3', 'E4', 'G4']][Math.floor(bar / 2) % 4];
+    if (s % 16 === 0) { const f = hz(ch[0]) / 2; M.tone({ t, to: T.C, type: 'triangle', f, a: 1.4, h: 1.8, d: 2.8, vol: 0.24, must: true }); M.noise({ t, to: T.R, type: 'lowpass', f: 160 + 200 * wet, f2: 160 + 300 * wet, a: 1.4, h: 1, d: 2.2, vol: 0.1 + 0.16 * wet }); }
+    const i = [0, 2, 1, 3, 2, 4, 3, 1][k]; if (k % 2 === 0 || (k + bar) % 3) M.tone({ t, to: [T.L, T.C, T.R][s % 3], f: hz(ch[i]), vib: wet > 0.6 ? [5, 0.012] : null, lp: 350 + 1900 * tide, a: 0.004 + 0.02 * wet, d: 0.55 + 0.3 * wet, vol: k ? 0.17 : 0.23 });
+    if (Math.random() < 0.05 + 0.05 * tide) drop(M, t + rnd(0, 0.2), pick([T.L, T.R]), 0.1); if (wet > 0.7 && Math.random() < 0.14) { const f = rnd(170, 300); for (let j = 0; j < 3; j++) M.tone({ t: t + j * 0.08, to: pick([T.L, T.R]), f: f * (1 + j * 0.2), f2: f * (1.5 + j * 0.2), a: 0.01, d: 0.07, vol: 0.1 }); } // bubbles
+  } },
+  boathouse: { vol: 0.65, len: 0.36, at(M, T, s, t) { // somebody humming the rowing tune over a few plucked strings, a rope creaking, frogs
+    const bar = Math.floor(s / 6) % 20, k = s % 6, ch = bar < 16 ? HAULS[bar] : CHORD.Em, note = bar < 16 ? HAUL[bar][k] : '.';
+    if (k % 2 === 0) pluck(M, t + rnd(0, 0.015), [T.C, 0, T.L, 0, T.R][k], hz(ch[k / 2]) * (k === 4 ? 1 : 2), k ? 0.12 : 0.2, 1.4);
+    if (note !== '.') { const f = hz(note), h = held(HAUL[bar], k) * this.len * 0.75; M.tone({ t, to: T.C, f, vib: [4.4, 0.009], a: 0.1, h, d: 0.4, vol: 0.15, must: true }); M.tone({ t, to: T.C, type: 'triangle', f: f / 2, vib: [4.4, 0.009], lp: 700, a: 0.12, h, d: 0.4, vol: 0.13, must: true }); }
+    if (k === 0 && bar % 3 === 2) M.tone({ t, to: T.L, type: 'sawtooth', f: 175, f2: 205, vib: [16, 0.05], lp: 700, a: 0.25, h: 0.1, d: 0.4, vol: 0.04 });
+    if (k === 4 && Math.random() < 0.3) for (let i = 0; i < 2; i++) M.tone({ t: t + i * 0.2, to: T.R, type: 'square', f: 145, f2: 190, vib: [34, 0.12], lp: 900, a: 0.02, h: 0.05, d: 0.06, vol: 0.05 });
+  } },
+  harbour: { vol: 0.62, len: 60 / 96 / 3, at(M, T, s, t) { // the rowing tune with the sun out: squeezebox, stamping, everyone joining in on the second half
+    const n = Math.floor(s / 6), bar = (n + 16) % 18, k = s % 6, on = bar < 16, round = Math.floor((n - 2) / 18), ch = on ? HOISTS[bar] : CHORD.E, note = on ? HOIST[bar][k] : '.';
+    if (k === 0) { skin(M, t, T.C, 95, 0.36); M.tone({ t, to: T.C, type: 'triangle', f: hz(ch[0]), a: 0.01, d: 0.6, vol: 0.32 }); } if (k === 3) { skin(M, t, T.R, 185, 0.2, 0.1); M.noise({ t, to: T.L, f: 1500, q: 0.9, a: 0.001, d: 0.07, vol: 0.15 }); M.tone({ t, to: T.C, type: 'triangle', f: hz(ch[1]), a: 0.01, d: 0.4, vol: 0.2 }); }
+    if (k === 2 || k === 3 || k === 5) for (const c of [1, 2]) M.tone({ t, to: c === 1 ? T.L : T.R, type: 'square', f: hz(ch[c]) * 2, lp: 1400, a: 0.012, h: 0.03, d: 0.14, vol: 0.045 });
+    if (note !== '.') { const f = hz(note), h = held(HOIST[bar], k) * this.len * 0.65; reed(M, t, T.C, f * 2, h, 0.13, 2600, 0.02); M.tone({ t, to: T.C, type: 'triangle', f, a: 0.02, h, d: 0.2, vol: 0.12, must: true }); if (bar > 7 && round >= 0) sing(M, T, t, f, h, 0.05, 1300); }
+    if (bar > 11 && k === 1 && Math.random() < 0.12) { const f = rnd(1300, 1600), to = pick([T.L, T.R]); for (let i = 0; i < 3; i++) M.tone({ t: t + i * 0.2, to, f, f2: f * 0.72, a: 0.03, d: 0.14, vol: 0.05 }); }
+  } },
+  inn: { vol: 0.5, len: 60 / 184 / 2, at(M, T, s, t) { // a waltz that is far too cheerful and will not let go
+    const n = Math.floor(s / 6), k = s % 6, intro = n < 4, bar = (n + 12) % 16, round = Math.floor((n - 4) / 16), ch = intro ? CHORD.Em : REELS[bar], note = intro ? '.' : REEL[bar][k], low = hz(ch[bar % 2 ? 1 : 0]);
+    if (k === 0) { M.tone({ t, to: T.C, type: 'sawtooth', f: low / (low > 125 ? 2 : 1), lp: 800, lp2: 150, a: 0.004, d: 0.32, vol: 0.5, must: true }); skin(M, t, T.C, 100, 0.7, 0.2); }
+    else if (k % 2 === 0) { for (const c of [1, 2]) reed(M, t, c === 1 ? T.L : T.R, hz(ch[c]) * 2, 0.04, 0.11, 1500, 0.01); M.noise({ t, to: T.R, f: 1700, q: 0.8, a: 0.001, d: 0.06, vol: 0.17 }); }
+    if (note !== '.') { const f = hz(note), h = held(REEL[bar], k) * this.len * 0.7; reed(M, t, T.C, f, h, 0.2, 2300, 0.012); if (round % 2) M.bell({ t, to: T.L, f: f * 2, r: 4, i: 0.4, d: 0.35, vol: 0.06 }); if (round % 4 > 1) M.tone({ t, to: T.R, type: 'sawtooth', f: f / 2, vib: [6, 0.012], lp: 1400, a: 0.03, h, d: 0.2, vol: 0.12 }); }
+    if (bar % 8 === 7 && k === 2) M.tone({ t, to: T.R, type: 'sawtooth', f: hz('B3'), f2: hz('E5'), st: 0.55, vib: [7, 0.02], lp: 1500, a: 0.05, h: 0.3, d: 0.25, vol: 0.12 }); // a slide up, like a laugh
+    if (k === 0 && bar % 4 === 3) M.bell({ t, to: T.L, f: hz('B4'), r: 2.76, i: 1, d: 0.9, vol: 0.12 });
   } },
   boss: { vol: 0.72, len: 60 / 118 / 2, at(M, T, s, t) { // 7/8, felt as 2 + 2 + 3
     const bar = Math.floor(s / 7), k = s % 7, root = hz(['D2', 'D2', 'Bb1', 'C2', 'D2', 'D2', 'Eb2', 'A1'][Math.floor(bar / 2) % 8]), big = k === 0 || k === 2 || k === 4, part = bar % 32;
