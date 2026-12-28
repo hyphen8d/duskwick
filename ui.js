@@ -3,8 +3,9 @@ import { Px } from './art/kit.js';
 import { portraits } from './art/folk.js';
 import { perrinFace } from './art/carter.js';
 import { AMBER, HEART, RED, STONE } from './art/things.js';
+import { gear, GOLD, SUN } from './art/gear.js';
 import { nip, snuffer, tally } from './art/creatures.js';
-import { DO, FINDS, MEMORIES, MENU, NAMES, PLACES, TITLE, UPGRADES, VERSION } from './words.js';
+import { DO, FINDS, MEMORIES, MENU, NAMES, PLACES, TALK, TITLE, UPGRADES, VERSION } from './words.js';
 import { Input } from './input.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const canvas = (p) => { const c = el('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.c), p.w, p.h), 0, 0); return c; };
@@ -34,11 +35,16 @@ export class UI {
   hearts(hp, max) { this.heartsEl.replaceChildren(...Array.from({ length: max / 2 }, (_, i) => canvas(hp >= i * 2 + 2 ? art(HEART, H) : hp > i * 2 ? art(half(HEART), H) : art(HEART, E)))); this.heartsEl.classList.toggle('low', hp <= 2); this.heartsEl.setAttribute('aria-label', `${hp / 2} / ${max / 2}`); }
   // the purse. It shows once there has been something in it
   stones(n, seen, bump) { this.stoneEl.classList.toggle('on', seen); this.stoneEl.lastChild.textContent = n; this.stoneEl.setAttribute('aria-label', `${UPGRADES.stone}: ${n}`); if (bump) { this.stoneEl.classList.remove('gain'); void this.stoneEl.offsetWidth; this.stoneEl.classList.add('gain'); } }
-  // Odo's workshop: three things to improve, each in a few steps
+  // Odo's workshop: three pieces, each with its next step beside what he has now. The second step also takes a sunstone
   shop(state, costs, buy, close) {
-    const list = el('div', 'shop'); for (const k of ['sword', 'shield', 'lantern']) { const u = UPGRADES[k], n = state.gear[k], cost = costs[n], c = el('div', 'ware'), b = this.button(cost ? UPGRADES.cost(cost) : MENU.full, () => buy(k, cost)); b.disabled = !cost || state.stone < cost; b.dataset.of = k; c.append(canvas(ICONS[{ sword: 'attack', shield: 'bash', lantern: 'lantern' }[k]]), el('strong', '', u.name), el('p', '', u.t), el('div', 'steps', costs.map((_, i) => (i < n ? '◆' : '◇')).join(' ')), b); list.append(c); }
-    const purse = el('div', 'purse'); purse.append(canvas(art(STONE, AMBER)), `${UPGRADES.stone}: ${state.stone}`); this.open('store', el('h2', '', UPGRADES.title), purse, list, this.button(MENU.done, close, 'quiet'));
+    const list = el('div', 'shop'), kinds = ['sword', 'shield', 'lantern']; for (const k of kinds) {
+      const n = state.gear[k], cost = costs[n], u = UPGRADES[k][Math.min(n, costs.length - 1)], c = el('div', 'ware'), b = this.button(cost ? UPGRADES.cost(cost, n > 0) : MENU.full, () => buy(k, cost)), pics = el('div', 'pics'); b.disabled = !cost || state.stone < cost || (n > 0 && !state.sun); b.dataset.of = k;
+      if (cost) pics.append(canvas(gear(k, n)), el('i', '', '▶')); pics.append(canvas(gear(k, Math.min(n + 1, costs.length)))); c.append(pics, el('strong', '', u.name), el('p', '', u.t), el('div', 'steps', costs.map((_, i) => (i < n ? '◆' : '◇')).join(' ')), b); list.append(c);
+    }
+    const purse = el('div', 'purse'), sun = state.suns.length || kinds.some(k => state.gear[k] === 1), odo = el('div', 'odo'); purse.append(canvas(art(STONE, AMBER)), `${UPGRADES.stone}: ${state.stone}`); if (sun) purse.append(canvas(art(SUN, GOLD)), `${UPGRADES.suns}: ${state.sun}`); const face = canvas(portraits.smith); odo.append(face, el('span', '', TALK.odoPick)); this.open('store', el('h2', '', UPGRADES.title), odo, purse, list, this.button(MENU.done, close, 'quiet'));
   }
+  // the buttons show his gear as it is now
+  geared(g) { for (const [n, k] of [['attack', 'sword'], ['bash', 'shield'], ['lantern', 'lantern']]) if (this.sk[n].gear !== g[k]) { this.sk[n].gear = g[k]; const c = canvas(g[k] ? gear(k, g[k]) : ICONS[n]); c.classList.toggle('made', g[k] > 0); this.sk[n].b.firstChild.replaceWith(c); } }
   goal(g) { if (!g) { this.goalText = null; this.goalEl.replaceChildren(); return; } if (this.goalText === g.name) return; this.goalText = g.name; this.goalEl.replaceChildren(el('strong', '', g.name), el('span', '', g.t)); this.pop(); }
   // a new goal shows large first. It waits while a place name or a name card is up, so the two never overlap
   pop() { this.goalEl.classList.remove('new'); if (this.goalLater = this.root.classList.contains('carding')) return; void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.goalEl.onanimationend = () => this.goalEl.classList.remove('new'); }
@@ -63,7 +69,7 @@ export class UI {
     if (!this.line) return false; const n = this.full.length, tap = ['use', 'attack', 'roll', 'tap'].filter(k => Input.take(k)).length > 0; this.age += dt; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = tap && this.age > .35 ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.type(now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5, west: 1.7, ada: 1.25, east: .6, joss: .8, hattie: 1, perrin: .7, trainer: .7 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
     this.held += dt; return tap && this.held > .45;
   }
-  text(t, sub) { const again = this.goalLater || this.goalEl.classList.contains('new'); this.card.classList.toggle('on', !!t); this.root.classList.toggle('carding', !!t); if (again) this.pop(); if (t) this.card.replaceChildren(el('p', '', t), ...(sub ? [el('small', '', sub)] : [])); }
+  text(t, sub, pic) { const again = this.goalLater || this.goalEl.classList.contains('new'); this.card.classList.toggle('on', !!t); this.root.classList.toggle('carding', !!t); if (again) this.pop(); if (t) this.card.replaceChildren(...(pic ? [canvas(pic)] : []), el('p', '', t), ...(sub ? [el('small', '', sub)] : [])); }
   // a scene: black bars, no hearts or buttons, and a way to skip it
   film(skip) { this.root.classList.toggle('film', !!skip); this.show(!skip); this.skipBtn?.remove(); this.skipBtn = null; if (skip) { this.skipBtn = this.button(MENU.skip, skip, 'skip'); this.root.append(this.skipBtn); } }
   button(t, f, cls) { const b = el('button', cls, t); b.type = 'button'; b.onclick = () => { this.G.sound('ui'); f(); }; return b; }

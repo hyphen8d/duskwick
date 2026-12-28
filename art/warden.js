@@ -2,8 +2,10 @@
 // One small rig draws every frame from a pose (see stand). Faces the camera and a little right ('f') or away and a little right ('b').
 import { Px, sheet } from './kit.js';
 const INK = '#1a1426';
+// what Odo has made of his gear so far, 0 to 2 each. Only wardenOf() at the end changes it
+let LOOK = { sword: 0, shield: 0, lantern: 0 };
 const CLOAK = ['#123040', '#1a4a56', '#257070', '#3d9688'], PLATE = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'];
-const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], HAIR = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'], BOOT = ['#241a2c', '#3d2b38', '#5e4244', '#85604e'], STEEL = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'];
+const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], HAIR = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'], BOOT = ['#241a2c', '#3d2b38', '#5e4244', '#85604e'], STEEL = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], RUST = ['#4a1c26', '#7c2f2c', '#ae4c32', '#d97a44'], MIRROR = ['#6d7a80', '#a3b1b2', '#d5dfdb', '#fbfff8'];
 // a round thing lit from the upper left, in four tones
 export function orb(p, cx, cy, rx, ry, ramp, lift = 0) {
   for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
@@ -22,23 +24,27 @@ export function cloth(p, rows, ramp, fold = 0) {
 }
 function sword(p, hx, hy, ang, len = 15) { // ang: 0 points right, 90 points down
   const a = ang * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c, up = nx * -0.5 + ny * -0.8 > 0 ? 1 : -1;
+  const L = LOOK.sword, edge = L > 1 ? '#fff6cf' : L ? '#ffe08a' : STEEL[3], mid = L > 1 ? '#ffc85a' : STEEL[2], back = L > 1 ? '#e8963a' : STEEL[1]; len += L;
   part(p, INK, (q) => {
-    for (let i = 3; i <= len; i += 0.5) { const w = Math.min(1.5, Math.max(0, (len - i) * 0.6)); for (let j = -w; j <= w; j += 0.5) q.set(hx + c * i + nx * j, hy + s * i + ny * j, j * up > 0.6 ? STEEL[3] : j * up > -0.6 ? STEEL[2] : STEEL[1]); }
+    for (let i = 3; i <= len; i += 0.5) { const w = Math.min(L > 1 ? 2 : 1.5, Math.max(0, (len - i) * 0.6)); for (let j = -w; j <= w; j += 0.5) { const k = j * up > 0.6 ? 2 : j * up > -0.6 ? 1 : 0; q.set(hx + c * i + nx * j, hy + s * i + ny * j, [back, mid, edge][k], L > 1 || (L && k > 1)); } }
     q.line(hx + c * 2.6 - nx * 3, hy + s * 2.6 - ny * 3, hx + c * 2.6 + nx * 3, hy + s * 2.6 + ny * 3, BRASS[2], 2); q.set(hx + c * 2.6 + nx * 3 * up, hy + s * 2.6 + ny * 3 * up, BRASS[3]);
     q.line(hx - c * 2, hy - s * 2, hx + c * 2, hy + s * 2, BOOT[2], 1); q.set(hx - c * 3, hy - s * 3, BRASS[2]);
   });
 }
 function smear(p, cx, cy, r, a0, a1) { // the pale trail of a fast blade, widest at a1
-  for (let a = Math.min(a0, a1); a <= Math.max(a0, a1); a += 1.5) { const k = (a - a0) / (a1 - a0), t = a * Math.PI / 180; for (let q = r - 4.5 * k; q <= r; q += 0.5) { const x = cx + Math.cos(t) * q, y = cy + Math.sin(t) * q * 0.72; p.set(x, y, q > r - 1.2 ? '#f4fbf6' : k > 0.6 ? '#bfe3dc' : '#7fb8b8'); } }
+  for (let a = Math.min(a0, a1); a <= Math.max(a0, a1); a += 1.5) { const k = (a - a0) / (a1 - a0), t = a * Math.PI / 180; for (let q = r - 4.5 * k; q <= r; q += 0.5) { const x = cx + Math.cos(t) * q, y = cy + Math.sin(t) * q * 0.72; p.set(x, y, ...(LOOK.sword ? [q > r - 1.2 ? '#fff6cf' : k > 0.6 ? '#ffd27a' : '#e8963a', true] : [q > r - 1.2 ? '#f4fbf6' : k > 0.6 ? '#bfe3dc' : '#7fb8b8'])); } }
 }
 function shield(p, x, y, sx = 1, back = false) { // sx squeezes it when it is seen from the side
-  part(p, INK, (q) => {
-    orb(q, x, y, 6.6 * sx + 0.3, 7.2, BRASS, 0.05); if (back) { orb(q, x, y, 5 * sx + 0.3, 5.6, BOOT); q.line(x - 1, y - 3, x - 1, y + 3, BRASS[1]); return; }
-    orb(q, x, y, 5 * sx + 0.3, 5.6, CLOAK, 0.1);
+  const L = LOOK.shield; part(p, INK, (q) => {
+    if (L) for (const [a, b] of [[0, -8.6], [0, 8.6], [-7.8, 0], [7.8, 0], [-5.6, -6], [5.6, -6], [-5.6, 6], [5.6, 6]]) q.rect(x + a * sx - 1, y + b - 1, 2, 2, BRASS[a + b < 0 ? 3 : 2]); // studs round the rim
+    orb(q, x, y, 6.6 * sx + 0.3, 7.2, BRASS, L ? 0.3 : 0.05); if (back) { orb(q, x, y, 5 * sx + 0.3, 5.6, BOOT); q.line(x - 1, y - 3, x - 1, y + 3, BRASS[1]); return; }
+    if (L > 1) { orb(q, x, y, 5.4 * sx + 0.3, 6, MIRROR, 0.15); for (const o of [0, 1, 4]) q.line(x - 3 * sx + o, y + 3 - o * 0.4, x + 1 * sx + o * 0.6, y - 4 + o * 0.5, '#ffffff'); return; }
+    orb(q, x, y, 5 * sx + 0.3, 5.6, L ? RUST : CLOAK, 0.1); if (L) { for (let i = 0; i < 8; i++) q.line(x + Math.cos(i * 0.785) * 2 * sx, y + Math.sin(i * 0.785) * 2, x + Math.cos(i * 0.785) * 4.4 * sx, y + Math.sin(i * 0.785) * 4.6, BRASS[2]); q.ellipse(x, y, 2 * sx + 0.3, 2.2, '#ffe08a', true); q.set(x, y, '#fff6cf', true); return; }
     q.rect(x - 1, y - 3, 3, 1, BRASS[2]); q.set(x, y - 4, BRASS[2]); q.rect(x - 1, y - 2, 3, 4, BRASS[3]); q.rect(x, y - 1, 1, 2, '#fff6cf', true); q.rect(x - 2, y + 2, 5, 1, BRASS[2]); if (sx > 0.8) { q.set(x - 3, y, BRASS[2]); q.set(x + 3, y, BRASS[1]); }
   });
 }
 export function lantern(p, x, y, on = 1) { // 5 wide, 7 tall, hangs from (x, y)
+  if (LOOK.lantern && on) { const G = LOOK.lantern > 1; part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 2, y + 1, 5, 1, BRASS[3]); q.rect(x - 3, y + 2, 7, 5, G ? '#ffe08a' : '#ff9a3c', true); q.rect(x - 2, y + 3, 4, 3, '#fff3c4', true); q.set(x - 1, y + 2, '#fff3c4', true); q.rect(x - 3, y + 7, 7, 1, BRASS[2]); if (G) for (const s of [-1, 1]) { q.line(x + s * 4, y + 4, x + s * 6, y + 1, '#fff3c4', 1, true); q.set(x + s * 5, y + 4, '#ffd27a', true); q.set(x + s * 6, y + 2, '#ffd27a', true); } }); return; }
   part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 1, y + 1, 3, 1, BRASS[2]); q.rect(x - 2, y + 2, 5, 3, on ? '#ffd27a' : '#6d7f8a', !!on); if (on) q.rect(x - 1, y + 2, 2, 2, '#fff3c4', true); q.set(x + 2, y + 3, on ? '#f09a3e' : '#4a5270', !!on); q.rect(x - 2, y + 5, 5, 1, BRASS[1]); });
 }
 function boot(p, x, y, lift = 0, dir = 'f') { // x = middle of the foot, y = ground row
@@ -128,4 +134,7 @@ const anims = {
   hurt: { ...frames([{ lean: -4, x: -1, head: [-2, 0], hand: [-13, -17], ang: 160, sh: [10, -18], sway: -3, L: [-2, 0], R: [5, 2], mood: 'shut' }, { lean: -2, head: [-1, 1], hand: [-12, -13], ang: 100, sh: [9, -15], sway: -1, mood: 'shut' }]), fps: 10, loop: false },
   fall: { n: 5, fps: 7, loop: false, draw(p, i, dir) { if (i > 3) lying(p, dir); else pose(p, [{ lean: -3, head: [-2, 0], hand: [-12, -14], ang: 120, sh: [9, -12], sway: -2, mood: 'shut' }, { lean: 1, sq: 5, head: [1, 2], hand: [-10, -5], ang: 80, sh: [9, -7], mood: 'shut' }, { lean: 3, sq: 7, head: [2, 3], hand: [-11, -3], ang: 170, sh: [10, -5], sx: 1, mood: 'shut' }, { lean: 6, sq: 8, head: [3, 5], hand: [-11, -2], ang: 178, sh: [12, -4], sx: 1, mood: 'shut', sway: 2 }][i], dir); p.outline(INK); } },
 };
-export const warden = sheet({ w: 72, h: 64, foot: 12, anims });
+const made = new Map();
+// the hero with his gear as good as it is by now: { sword, shield, lantern }. Drawn the first time it is needed
+export function wardenOf(gear) { const k = `${gear.sword}${gear.shield}${gear.lantern}`; if (!made.has(k)) { const was = LOOK; LOOK = { ...gear }; made.set(k, sheet({ w: 72, h: 64, foot: 12, anims })); LOOK = was; } return made.get(k); }
+export const warden = wardenOf(LOOK), wardenBest = import.meta.url.startsWith('file:') ? wardenOf({ sword: 2, shield: 2, lantern: 2 }) : null, wardenBetter = wardenBest && wardenOf({ sword: 1, shield: 1, lantern: 1 }); // the last two only for tools/sheet.mjs
