@@ -5,7 +5,12 @@ import { Build, ball, cone, cyl, glow, mat } from './geo.js';
 import { PPU, COS, SIN, S, patch } from './view.js';
 import { Px } from './art/kit.js';
 export class Area {
-  constructor(w, h, open = true) { this.w = w; this.h = h; this.grid = new Uint8Array(w * h).fill(open ? 0 : 1); this.group = new THREE.Group(); this.b = new Build(); this.round = []; this.things = []; this.lights = []; this.ticks = []; this.rooms = []; }
+  constructor(w, h, open = true) { this.w = w; this.h = h; this.grid = new Uint8Array(w * h).fill(open ? 0 : 1); this.group = new THREE.Group(); this.b = new Build(); this.round = []; this.things = []; this.lights = []; this.ticks = []; this.rooms = []; this.covers = []; }
+  // things tall enough to hide the hero: { x0, x1, z0, z1, h, ridge } with ridge = how much higher the middle is. Is he behind one?
+  hides(o) {
+    let n = 0; for (const y of [.35, .9, 1.4]) for (let t = .2; t < 6; t += .2) { const x = o.x + t * .743, z = o.z + t * .743, up = y + t * .946; if (this.covers.some(c => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && up < c.h + (c.ridge || 0) * (1 - Math.abs(z - (c.z0 + c.z1) / 2) / ((c.z1 - c.z0) / 2)))) { n++; break; } }
+    return n > 0;
+  }
   solid(x, z) { x = Math.floor(x); z = Math.floor(z); return x < 0 || z < 0 || x >= this.w || z >= this.h || this.grid[z * this.w + x] > 0; }
   set(x, z, v) { x = Math.floor(x); z = Math.floor(z); if (x >= 0 && z >= 0 && x < this.w && z < this.h) { this.grid[z * this.w + x] = v; this.nav = null; } }
   fill(x0, z0, x1, z1, v = 1) { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) this.set(x, z, v); }
@@ -62,7 +67,7 @@ export class Area {
   barrel(x, z) { this.b.shape('plank', cyl(.3, .26, .7, 9), x, 0, z); this.b.shape('iron', cyl(.32, .31, .07, 9), x, .16, z); this.b.shape('iron', cyl(.32, .32, .07, 9), x, .5, z); this.round.push({ x, z, r: .32 }); }
   boulder(x, z, r = .5, tint) { this.b.shape('rock', ball(r, 1), x, r * .45, z, { wob: r * .5, turn: x, scale: [1, .8, 1], low: .5, tint }); if (r > .3) this.round.push({ x, z, r: r * .85 }); }
   tree(x, z, s = 1, kind = 'leaf') {
-    const b = this.b, tint = [.85 + hash(x * 7, z * 7) * .35, .9 + hash(x * 7, z * 7, 1) * .2, .9]; b.shape('bark', cyl(.13 * s, .24 * s, 1.5 * s, 6), x, 0, z, { wob: .06, turn: x }); this.round.push({ x, z, r: .28 * s });
+    const b = this.b, tint = [.85 + hash(x * 7, z * 7) * .35, .9 + hash(x * 7, z * 7, 1) * .2, .9]; b.shape('bark', cyl(.13 * s, .24 * s, 1.5 * s, 6), x, 0, z, { wob: .06, turn: x }); this.round.push({ x, z, r: .28 * s }); this.covers.push({ x0: x - .8 * s, x1: x + .8 * s, z0: z - .8 * s, z1: z + .8 * s, h: 3 * s });
     if (hash(x * 3, z * 3, 2) < .5) for (const [y, r, h] of [[.8, 1.05, 1.3], [1.6, .8, 1.2], [2.35, .52, 1.1]]) b.shape(kind, cone(r * s, h * s, 8), x, y * s, z, { wob: .2, turn: x + y, tint, low: .6 }); else for (const [i, y, k, r] of [[0, 1.9, 0, .95], [.55, 1.55, .3, .6], [-.5, 1.6, .35, .62], [.1, 2.5, -.25, .6]]) b.shape(kind, ball(r * s, 1), x + i * s, y * s, z + k * s, { wob: .28, tint, low: .55 });
   }
   // a lantern on a post. on: burning now. Returns { x, z, on, set(on) }

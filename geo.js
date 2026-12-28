@@ -4,7 +4,7 @@ import { tex, hash } from './tex.js';
 import { patch } from './view.js';
 const mats = {};
 export const mat = (n, kind = 'world') => (mats[n + kind] ||= patch(new THREE.MeshLambertMaterial({ map: tex(n), vertexColors: true, side: THREE.FrontSide }), kind));
-const FLAT = new Set(['grass', 'dirt', 'cobble', 'stone']);
+const FLAT = new Set(['grass', 'dirt']);
 export class Build {
   constructor() { this.b = {}; }
   to(m) { return (this.b[m] ||= { p: [], n: [], u: [], c: [] }); }

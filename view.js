@@ -8,7 +8,7 @@ export const RIGHT = { x: S, z: -S }, UP = { x: -S, z: -S }; // the screen's rig
 const R3 = new THREE.Vector3(S, 0, -S), U3 = new THREE.Vector3(-S * SIN, COS, -S * SIN), F3 = new THREE.Vector3(-S * COS, -SIN, -S * COS);
 const NEAR = 1, FAR = 90, DIST = 45, SLOTS = 7;
 
-export const U = { uHero: { value: new THREE.Vector3() }, uSafe: { value: new THREE.Vector4(0, 0, 999, 4) }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uCut: { value: 1 } };
+export const U = { uHero: { value: new THREE.Vector3() }, uSafe: { value: new THREE.Vector4(0, 0, 999, 4) }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uCut: { value: new THREE.Vector2(1, 0) } }; // uCut: how far open, 0 to 1, and 0 = wide (caves) or 1 = just round the hero (town)
 const NOISE = `float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}`;
 // kinds: 'world' (walls near the camera open up round the hero), 'flat' (never opens), 'sprite', 'tuft' (sways)
 export function patch(mat, kind = 'world') {
@@ -21,10 +21,10 @@ export function patch(mat, kind = 'world') {
         vW = (modelMatrix * vec4(transformed, 1.)).xyz; vV = mvPosition.xyz; vH = (viewMatrix * vec4(uHero, 1.)).xyz;
         ${kind === 'sprite' ? `vec4 an = projectionMatrix * modelViewMatrix * vec4(0.,0.,0.,1.); vec2 px = (an.xy*.5+.5)*uRes; gl_Position.xy += (floor(px+.5)-px)/uRes*2.;
         gl_Position.z -= (max(0., -vW.y)/${SIN.toFixed(4)} + .12) * ${(2 / (FAR - NEAR)).toFixed(5)};` : ''}`);
-    s.fragmentShader = `varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec4 uSafe; uniform float uTime, uCut; ${kind === 'sprite' ? 'uniform float uFlash, uShroud, uFade;' : ''}\n${NOISE}\n` + s.fragmentShader
+    s.fragmentShader = `varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec4 uSafe; uniform float uTime; uniform vec2 uCut; ${kind === 'sprite' ? 'uniform float uFlash, uShroud, uFade;' : ''}\n${NOISE}\n` + s.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        ${kind === 'world' ? `{ vec2 q = (vV.xy - vH.xy - vec2(0., .5)) / vec2(2.5, 2.1); float near = vV.z - vH.z; vec2 g = mod(floor(gl_FragCoord.xy), 2.); float bay = (g.x + g.y*2. - g.x*g.y*2.)*.25;
-          if (uCut > .5 && near > .9 && vW.y > .35 && dot(q,q) < .8 + bay*.45) discard; }` : ''}
+        ${kind === 'world' ? `{ vec2 q = (vV.xy - vH.xy - vec2(0., mix(.5, .62, uCut.y))) / mix(vec2(2.5, 2.1), vec2(1.25, 1.4), uCut.y); float near = vV.z - vH.z; vec2 g = mod(floor(gl_FragCoord.xy), 2.); float bay = (g.x + g.y*2. - g.x*g.y*2.)*.25;
+          if ((uCut.y > .5 ? near - vW.y * ${SIN.toFixed(4)} > .35 : near > .9) && vW.y > .35 && dot(q,q) < uCut.x * mix(.8 + bay*.45, .3 + bay*.95, uCut.y)) discard; }` : ''}
         ${kind === 'sprite' ? `{ vec2 g = floor(gl_FragCoord.xy); if (uFade < .99 && hs(g) > uFade) discard; }` : ''}`)
       .replace('#include <opaque_fragment>', `
         ${kind === 'sprite' ? `outgoingLight = min(outgoingLight + diffuseColor.rgb*.07, diffuseColor.rgb*1.05 + totalEmissiveRadiance); outgoingLight = mix(outgoingLight, outgoingLight*vec3(.42,.36,.78) + vec3(.012,.008,.035), uShroud); outgoingLight += uFlash * vec3(1.,.93,.8);` : ''}
