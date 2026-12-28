@@ -10,25 +10,25 @@ const MIRROR = ['#4a5a84', '#7c90b4', '#aec2d8', '#dcebf4', '#ffffff'];
 const PATCH = [['#2a0f22', '#4a1830', '#6e2638', '#96404a', '#c87a74'], ['#231834', '#38264e', '#54396c', '#785690', '#aa8abc'], ['#141c34', '#20304e', '#324a6c', '#4c6c90', '#86a6c0'], ['#1c1430', '#2c2048', '#443464', '#645088', '#9a86b8'], ['#1a2230', '#2a3646', '#42505e', '#64747e', '#9aa8aa'], ['#30182c', '#4c2840', '#6c3c54', '#94586c', '#c48c94']]; // old theater curtain, dark and faded
 const LINE = '#0e0a1e', DARK = '#120d26', CYAN = '#c8fff6', CYAN2 = '#62d8e4', VIO = ['#6a35c8', '#a05cf0', '#d9a2ff', '#fff0ff'];
 
-const S = Math.sin, C = Math.cos, PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t, mix = (P, Q, t) => [lerp(P[0], Q[0], t), lerp(P[1], Q[1], t)];
-const noise = (x, y, s = 0) => { const n = S(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
-const tone = (ramp, l) => ramp[l > .9 ? 4 : l > .6 ? 3 : l > .2 ? 2 : l > -.3 ? 1 : 0];
-const light = (nx, ny, nz) => nx * -.52 + ny * -.68 + nz * .5; // from the upper left
+export const S = Math.sin, C = Math.cos, PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t, mix = (P, Q, t) => [lerp(P[0], Q[0], t), lerp(P[1], Q[1], t)];
+export const noise = (x, y, s = 0) => { const n = S(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
+export const tone = (ramp, l) => ramp[l > .9 ? 4 : l > .6 ? 3 : l > .2 ? 2 : l > -.3 ? 1 : 0];
+export const light = (nx, ny, nz) => nx * -.52 + ny * -.68 + nz * .5; // from the upper left
 // a rounded lump. paint(nx, ny) may pick another ramp for each spot
-function ball(p, cx, cy, rx, ry, ramp, bias = 0, paint = null) {
+export function ball(p, cx, cy, rx, ry, ramp, bias = 0, paint = null) {
   for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const nx = (x - cx) / rx, ny = (y - cy) / ry, d = nx * nx + ny * ny; if (d <= 1) p.set(x, y, tone(paint ? paint(nx, ny) : ramp, light(nx, ny, Math.sqrt(1 - d)) + bias)); }
 }
 // a tapering limb
-function limb(p, x0, y0, x1, y1, r0, r1, ramp, bias = 0) {
+export function limb(p, x0, y0, x1, y1, r0, r1, ramp, bias = 0) {
   const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1, R = Math.max(r0, r1) + 1;
   for (let y = Math.floor(Math.min(y0, y1) - R); y <= Math.max(y0, y1) + R; y++) for (let x = Math.floor(Math.min(x0, x1) - R); x <= Math.max(x0, x1) + R; x++) {
     const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / L)), r = lerp(r0, r1, t), ox = x - x0 - dx * t, oy = y - y0 - dy * t, d = (ox * ox + oy * oy) / (r * r); if (d <= 1) p.set(x, y, tone(ramp, light(ox / r, oy / r, Math.sqrt(1 - d)) + bias));
   }
 }
 // draw a part on its own picture, give it a dark edge, then lay it on top
-function part(p, draw) { const q = new Px(p.w, p.h); draw(q); q.outline(LINE); p.blit(q); }
+export function part(p, draw) { const q = new Px(p.w, p.h); draw(q); q.outline(LINE); p.blit(q); }
 // the figure comes apart and drifts up. t 0..1, 1 = gone
-function dissolve(p, t, rise, ramp) {
+export function dissolve(p, t, rise, ramp) {
   const q = new Px(p.w, p.h);
   if (t < 1) for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
     if (!p.has(x, y)) continue; const n = noise(x >> 1, y >> 1) * .65 + noise(x >> 2, y >> 2, 3) * .35, k = n - t * 1.05; if (k < 0) continue;
@@ -37,9 +37,9 @@ function dissolve(p, t, rise, ramp) {
   p.c.set(q.c); p.g.set(q.g);
 }
 // struck: everything flashes pale for a moment
-function flash(p) { for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.has(x, y)) { const i = (y * p.w + x) * 4, l = p.c[i] + p.c[i + 1] + p.c[i + 2]; p.set(x, y, l < 80 ? '#5f5cae' : l < 260 ? '#b9c4ff' : '#f4f6ff', l >= 80); } }
+export function flash(p) { for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.has(x, y)) { const i = (y * p.w + x) * 4, l = p.c[i] + p.c[i + 1] + p.c[i + 2]; p.set(x, y, l < 80 ? '#5f5cae' : l < 260 ? '#b9c4ff' : '#f4f6ff', l >= 80); } }
 // the pale trail of something fast, from angle a0 to a1, widest at a1. sq flattens it onto the ground
-function trail(p, cx, cy, r, a0, a1, wide, sq, cols) { for (let k = 0; k <= 90; k++) { const t = k / 90, a = lerp(a0, a1, t); for (let j = 0; j < wide * t; j++) { const x = cx + C(a) * (r - j), y = cy + S(a) * (r - j) * sq; if (!p.has(x, y)) p.glow(x, y, cols[j < wide * t * .35 ? 2 : j < wide * t * .7 ? 1 : 0]); } } }
+export function trail(p, cx, cy, r, a0, a1, wide, sq, cols) { for (let k = 0; k <= 90; k++) { const t = k / 90, a = lerp(a0, a1, t); for (let j = 0; j < wide * t; j++) { const x = cx + C(a) * (r - j), y = cy + S(a) * (r - j) * sq; if (!p.has(x, y)) p.glow(x, y, cols[j < wide * t * .35 ? 2 : j < wide * t * .7 ? 1 : 0]); } } }
 
 // ---- choirmaster
 // the brass snuffer he wears: (x, y) is the middle of the crown, tilt in radians, f shows the dark under the rim
@@ -51,7 +51,7 @@ function snuffer(p, x, y, tilt, f = true) {
   for (let u = -rim; u <= rim; u += .5) for (let v = 0; v < 7 * Math.sqrt(1 - (u / (rim + .5)) ** 2); v += .5) { const [a, b] = R(u, h - 1 + v); p.set(a, b, v < 1 ? BRASS[0] : DARK); }
   return [R(-3, h + 2.5), R(5, h + 2.5)];
 }
-function eye(p, x, y, r) { x = Math.round(x); y = Math.round(y); if (r <= 0) p.rect(x - 1, y, 3, 1, CYAN2, true); else if (r < 1.5) { p.rect(x - 1, y - 1, 2, 2, CYAN2, true); p.glow(x - 1, y - 1, CYAN); } else { p.ellipse(x - .5, y - .5, r, r, CYAN2, true); p.ellipse(x - .5, y - .5, r - .9, r - .9, CYAN, true); } }
+export function eye(p, x, y, r) { x = Math.round(x); y = Math.round(y); if (r <= 0) p.rect(x - 1, y, 3, 1, CYAN2, true); else if (r < 1.5) { p.rect(x - 1, y - 1, 2, 2, CYAN2, true); p.glow(x - 1, y - 1, CYAN); } else { p.ellipse(x - .5, y - .5, r, r, CYAN2, true); p.ellipse(x - .5, y - .5, r - .9, r - .9, CYAN, true); } }
 // a white baton with a cork grip. a: angle, len: how long, tip 0..4: how brightly the end glows
 function baton(p, x, y, a, len, tip) {
   const dx = C(a), dy = S(a), ex = x + dx * len, ey = y + dy * len; part(p, (q) => { q.line(x, y, ex, ey, WHITE[2], 2); q.line(x, y, ex, ey, WHITE[4]); limb(q, x - dx * 5, y - dy * 5, x - dx, y - dy, 2.4, 1.5, BRASS, .15); });
@@ -77,7 +77,7 @@ function master(p, dir, o) {
   if (f) lead(); if (eyes) for (const [x, y] of eyes) eye(p, x, y, e);
   for (let k = 0; k < notes * 6; k++) { const t = (k / 6 + ph / 7) % 1, x = Math.round(sx + S(k * 2.3) * 46), y = Math.round(G - 14 - t * 78); if (p.has(x, y) || p.has(x + 2, y - 5)) continue; p.rect(x, y, 3, 2, VIO[k % 2 ? 2 : 1], true); p.rect(x + 2, y - 5, 1, 5, VIO[2], true); p.glow(x + 3, y - 4, VIO[2]); }
 }
-const wave = (i, n = 6) => S(i / n * 2 * PI);
+export const wave = (i, n = 6) => S(i / n * 2 * PI);
 export const choirmaster = sheet({ w: 144, h: 136, foot: 16, anims: {
   idle: { n: 6, fps: 6, draw: (p, i, d) => master(p, d, { ph: i * PI / 3, bob: Math.round(wave(i)), tilt: wave(i) * .04, a: -.95 + wave(i + 1) * .16, h1: [17, -41 + wave(i + 1) * 1.5] }) },
   walk: { n: 6, fps: 8, draw: (p, i, d) => master(p, d, { ph: i * PI / 3, bob: Math.round(-1 + wave(i) * 1.4), lean: 4, sway: 2.2 + wave(i) * .5, tilt: .08, a: -.5 + wave(i) * .08, h1: [18, -38], h2: [-15, -33 + wave(i)] }) },

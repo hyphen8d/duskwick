@@ -15,8 +15,23 @@
 | `candle.js`, `wood.js`, `foes2.js` | Candlewood: what happens there and the town's side of it, its map, its creatures |
 | `singing.js`, `hush.js`, `rivals2.js` | The Hush, the mine under Candlewood: what happens there, its map, its two apprentices and its Dimkeeper |
 | `home.js`, `oak.js` | The way home from the Hush, hidden spots that the planted lantern shows, lantern glass, bread, and the Hollow Oak |
+| `lightstep.js` | The jump to the planted lantern, and the gaps its copy floats across. `gap(A, a, b)` puts a pair of landing stones into any place |
+| `shore.js`, `mere.js`, `boathouse.js` | The Mere: what happens there, the town's side of it, the ferry, the lake that sinks lamp by lamp, and the cave under the boathouse |
+| `deep.js`, `sumps.js`, `foes4.js`, `rivals4.js` | The Sumps, the mine under the lake: what happens there, its map, its creatures, its two apprentices and its Dimkeeper |
+| `tide.js` | Water that rises and falls, for any place: `new Pool(A, {...})`, `wheel(A, pool, x, z)` and `Tide.step` in the zone's `step` |
+| `beam.js` | The burning line a jump leaves behind. `Beam.tangle(G, A, {...})` puts black roots across a path |
+| `works.js`, `wright.js`, `foes5.js` | The Old Works and the Cooling Tunnels: their maps, what happens there, their creatures. `A.doors` holds the four doors |
+| `under.js`, `rivals5.js`, `together.js` | The Underwick: its map (`A.lamps` burn out), its three fights, and a scene in the last one |
+| `night.js`, `lane.js`, `folk5.js` | The town's side of the last zone, and who is in town. A new person in the town needs a line in `EVERYONE` (`folk5.js`) |
 | `street.js` | Mill Row's street lamps, which burn wickstone. `COST` holds the prices |
 | `quests.js` | The townspeople's quests: who asks, what happens out there, the rewards. The top of the file says how to add one |
+| `stair.js` | Walls that move: the rules at the top of the file, the numbers in `MOVE`. The Echo Stair uses them, and so does a test room (`?dev=walls`) |
+| `moor.js`, `roads.js` | The Moor: its map, and what happens on it. `Roads` is the town's side of that zone, the way home, the ledges in older places and the jar of fireflies |
+| `echo.js`, `echoing.js` | The Echo Stair: its map from a seed, and what happens in it |
+| `foes3.js`, `rivals3.js` | The Moor's creatures and its three fights, each with its numbers |
+| `market.js` | The Market Road, Marlo's stall (prices in `GOODS`) and what he can give hints about (`rumours`) |
+| `fold.js` | The Shepherd's Hole |
+| `art/moor.js`, `art/road-folk.js` | Pictures of the Moor's creatures and people |
 | `favours.js` | The quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
@@ -41,7 +56,7 @@ A new zone is its own files, plus one line in each of these places:
 2. `RESTS` in `main.js`, so that Continue can start there.
 3. `TIPS` in `words.js` for its tips, with the rest of its words.
 4. `JUMPS` in `dev.js`: one jump for each place, fight and story moment.
-5. `tools/smoke.cjs`: a part of its own in `PARTS`, and its places in the check that nothing holds the hero for good.
+5. `tools/smoke.cjs`: a part of its own in `PARTS`, and its places in the two checks of `mines`: nothing holds the hero for good, and nobody can walk past a doorway.
 6. `.github/workflows/check.yml`: the new part in the list.
 7. `SUNS` in `sunstones.js`, if it hides sunstones.
 
@@ -59,7 +74,7 @@ A new zone is its own files, plus one line in each of these places:
 Every fight number is in `TUNE` (`actors.js`). To try one without a reload, open the console and set it, such as `__dusk.TUNE.hero.speed = 5`. Most are read on every step. With `?dev`, the menu sets hearts, gear and wickstone, and the line under the Dev button shows how fast this device draws: frames each second, the slowest frame, and how often the lantern's shadows are redrawn.
 
 ## The test
-`tools/smoke.cjs` plays the game with a scripted player, in the parts named in `PARTS`. Without `--part` it plays them all side by side.
+`tools/smoke.cjs` plays the game with a scripted player, in the parts named in `PARTS`. Without `--part` it plays them all side by side. `whole` takes one save through all of the story, without the mines, and checks that saves from older versions carry on.
 - Chance comes from a seed, in the game and in the player. A part that fails prints its seed, and is played once more with another. If the second try passes, the first was chance or a trap that is rarely met: `--part=<name> --seed=<n>` plays it again to find out which.
 - The player steps the clock by itself and draws nothing, so a minute of play takes a few seconds.
 
@@ -80,7 +95,7 @@ Add `?dev` to the address, live or on your own computer. The Dev button, or the 
 - **A tab for each zone** goes to any place, fight or story moment, in the order they are played. What has been tried gets a tick, and the tab counts them. **Again** repeats the last one, **Next** goes on to the one after it.
 - **The hero's tab** sets gear, wickstone, sunstones, powers and hearts. No Damage, Strong Blows and Run Fast are on every tab, and the line under the Dev button says which are on. They go off with a reload.
 - `?dev=foreman` goes straight to a jump. The ids are in `JUMPS` in `dev.js`.
-- **To add a place, add a line to `JUMPS`**, where it comes in the story. The comment above it says what each part means. A new zone gets its tab from `group`, a new power needs a line in `POWERS`. `state` is what differs from a new game, and may name parts of nested progress, such as `wood: { gate: true }`. The smoke test visits every jump by itself (`--part=jumps1` and `--part=jumps2`), and `--part=dev` tries the menu.
+- **To add a place, add a line to `JUMPS`**, where it comes in the story. The comment above it says what each part means. A new zone gets its tab from `group`, a new power needs a line in `POWERS`. `state` is what differs from a new game, and may name parts of nested progress, such as `wood: { gate: true }`. The smoke test visits every jump by itself (`--part=jumps1` to `--part=jumps3`), and `--part=dev` tries the menu.
 - `?dev=<id>` jumps once. The address then turns into `?dev=`, so a reload goes on from the dev save.
 - It has its own save, `duskwick-dev`, so the real one is never read or written.
 

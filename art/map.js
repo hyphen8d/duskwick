@@ -1,0 +1,13 @@
+// Wren's map of the whole township, drawn with crayons on brown paper. kept: works.kept in save.js.
+import { Px } from './kit.js';
+const INK = '#4a3428';
+export function wrenMap(kept = '') {
+  const p = new Px(176, 118), n = (x, y) => Math.abs(Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1; for (let y = 2; y < 116; y++) for (let x = 2 + (n(0, y) > .7); x < 174 - (n(1, y) > .7); x++) p.set(x, y, n(x >> 1, y >> 1) > .82 ? '#d9b98a' : '#e6cb9c');
+  const road = (pts) => { for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], m = Math.hypot(c - a, d - b); for (let k = 0; k < m; k += 3) p.rect(a + (c - a) * k / m, b + (d - b) * k / m, 2, 1, '#a8744a'); } }, lamp = (x, y, c, s = 1) => { p.line(x, y + 9 * s, x, y, INK, s > .6 ? 2 : 1); p.ellipse(x, y - 1, 4.4 * s, 4.4 * s, c); p.ellipse(x, y - 1, 2 * s, 2 * s, '#fff3c4'); if (s > .6) for (const [i, j] of [[-7, -1], [7, -1], [0, -8], [-5, -6], [5, -6]]) p.set(x + i, y + j, '#d08a2c'); }, house = (x, y, c) => { p.rect(x, y, 8, 6, '#f2e2c0'); p.poly([[x - 1, y], [x + 4, y - 5], [x + 9, y]], c); p.rect(x + 3, y + 3, 2, 3, INK); };
+  road([[86, 58], [70, 34], [44, 26]]); road([[92, 56], [128, 50], [146, 30]]); road([[80, 64], [48, 76], [26, 82]]); road([[94, 66], [120, 82], [140, 88]]); road([[88, 68], [86, 88], [80, 98]]);
+  for (const [x, y] of [[132, 16], [140, 14], [154, 18], [160, 28], [156, 40], [132, 36]]) { p.poly([[x - 4, y + 7], [x, y - 3], [x + 4, y + 7]], '#4f8a52'); p.line(x, y + 7, x, y + 9, INK); } for (const [x, y] of [[26, 20], [36, 14], [54, 16]]) p.poly([[x - 9, y + 9], [x, y - 4], [x + 9, y + 9]], '#a08a88');
+  p.ellipse(22, 90, 15, 9, '#6fb0c4'); p.line(12, 88, 20, 88, '#d4f0f4'); p.line(20, 93, 30, 93, '#d4f0f4'); for (const [x, y] of [[126, 96], [140, 102], [154, 94]]) { p.ellipse(x, y, 10, 4, '#a89a5a'); p.line(x - 3, y - 4, x - 3, y - 8, '#7a6a3a'); p.line(x + 2, y - 4, x + 3, y - 9, '#7a6a3a'); } for (const x of [66, 76, 90]) { p.rect(x, 96, 4, 11, '#b0654a'); p.rect(x - 1, 95, 6, 2, '#7a4434'); }
+  house(72, 58, '#b8503c'); house(98, 60, '#3f7a86'); house(84, 72, '#c08a3c'); lamp(88, 50, '#ffc25e', 1.3); lamp(44, 26, '#e88a5a'); lamp(146, 26, '#8ac878'); lamp(142, 82, '#e0c060'); lamp(30, 74, '#7ab8e0'); lamp(82, 90, '#d88ab8');
+  for (const [x, y] of [[80, 45], [96, 46], [92, 78], [66, 66], [108, 68]]) { p.ellipse(x, y, 1.6, 1.6, '#f0c8a0'); p.line(x, y + 2, x, y + 5, n(x, y) > .5 ? '#3f6aa8' : '#a83f5a', 2); } for (let i = 0; i < 26; i += 2) { p.set(147 + i, 99, INK); p.set(147, 99 + Math.min(i, 15), INK); }
+  if (kept === 'yes') { lamp(154, 104, '#ffc25e', .5); for (const [x, w] of [[159, 3], [163, 1], [165, 4]]) p.rect(x, 107, w, 2, INK); } p.outline('#2a1c18'); return p;
+}

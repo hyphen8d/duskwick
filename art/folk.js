@@ -54,7 +54,7 @@ function smithAt(p, i, talk, { LINEN, LEATH, BEARD, hammer } = SMITH, work = fal
 }
 const CLOAK = ['#1c2c34', '#2c4a4e', '#46706a', '#7a9c88'], GREY = ['#4a4658', '#77748a', '#a8a8b8', '#dcdce0'];
 // the trainer: an old Warden in a worn travelling cloak
-function trainerAt(p, i, talk) {
+export function trainerAt(p, i, talk) {
   const G = 48, x = 23, d = [0, 0, 1, 1][i], hy = G - 25 + d, t = talk ? [0, -2, -1, -2][i] : 0, sway = [0, 1, 1, 0][i];
   feet(p, x, G, 4);
   part(p, INK, (q) => { q.rect(x - 5, G - 8, 11, 5, WOOD[1]); q.rect(x - 5, G - 8, 4, 5, WOOD[2]); q.line(x, G - 6, x, G - 3, WOOD[0]); });

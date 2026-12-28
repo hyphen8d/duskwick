@@ -37,7 +37,7 @@ export function mirror(G, b) {
 const wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0, .1, 0, .5, .55, 0, .1, .42, 0, 0, .1, 0, .42, .28, 0, .5, .55, 0], 3)); const wingMat = see('#fff3c4', 1.4, .8), flameMat = see('#ff8a3a', 1.8, .85);
 // the copy looks as good as the lantern it copies
 export function adorn(G, o) { if (!has(G, 'lantern')) return; const f = new THREE.Mesh(cone(.13, .34, 5), flameMat); f.position.y = .55; o.add(f); if (has(G, 'lantern', 2)) for (const s of [0, Math.PI]) { const w = new THREE.Mesh(wing, wingMat); w.rotation.y = Math.PI / 4 + s; w.position.y = .1; o.add(w); } }
-export const canCall = (G) => has(G, 'lantern', 2) && !!G.lantern && !G.lantern.fly;
+export const canCall = (G) => has(G, 'lantern', 2) && !!G.lantern && !G.lantern.fly && !G.lantern.held;
 export function call(G, h) { if (!canCall(G) || h.rest.call > 0) return; h.rest.call = TUNE.gear.call.rest; G.lantern.fly = true; G.sound('plant', { pitch: 1.3 }); }
 function lantern(G, dt) {
   const L = G.lantern; if (!L || !has(G, 'lantern')) return; const h = G.hero;

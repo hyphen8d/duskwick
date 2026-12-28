@@ -121,7 +121,7 @@ export const Quests = {
     const R = RIDES[A.name]; if (R && (A.name === 'town' ? S.done && S.perrin > 2 : Q.wheel > 2)) { cart(A, R.at, R.turn, Q.wheel < 3); if (Q.wheel > 2) G.things.push({ ...R.at, r: 2.1, do: 'ride', tall: 2.2, use: () => this.ride(G) }); }
     if (A.name === 'cartway') { if (Q.wheel === 1) { const p = free(A, { x: 49.5, z: 53.6 }); G.foes.push(new Runaway(G, p.x, p.z)); } this.meadow(G, A); }
     if (Q.flour === 1) this.trail(G, A); if (A.name !== 'town') return;
-    if (Q.flour > 1) { const p = { who: 'goat', ...free(A, { x: 60.6, z: 26.4 }, .5) }; G.person(p); A.round.push({ x: p.x, z: p.z, r: .45 }); } if (Q.flour > 2) this.dyes(G, A);
+    if (Q.flour > 1) { const p = { who: 'goat', ...free(A, { x: 60.6, z: 26.4 }, .5) }; G.person(p); A.round.push({ x: p.x, z: p.z, r: .45 }); } if (Q.flour > 2 || G.state.moor.dyer) this.dyes(G, A);
   },
   dyes(G, A) { G.things.push({ x: 47, z: 34.9, r: 2, do: 'dye', tall: 1.8, use: () => this.dye(G) }); },
   // ---- the hoofprints: where they lead in each place, and what there is at the end
@@ -173,7 +173,7 @@ export const Quests = {
   // ---- colours for his cloak, at the dye pots
   dye(G) {
     const S = G.state, d = document.createElement('div'), h = document.createElement('h2'), close = () => { G.paused = false; G.ui.close(); G.save(); }; h.textContent = CLOAKS.title; d.className = 'btns glass'; G.paused = true;
-    for (const [k, c] of [['', '#257070'], ['red', '#a8383a'], ['green', '#3f7d3a'], ['gold', '#c08a2c']]) { const b = G.ui.button(CLOAKS[k || 'own'], () => { S.cloak = k; close(); G.hero.dress(); G.sound('secret', { vol: .6 }); G.sparks.burst(G.hero.x, 1, G.hero.z, 30, [c, '#fff6dc'], { speed: 2.2, up: 2.4, life: .9 }); }, S.cloak === k ? '' : 'quiet'), i = document.createElement('i'); i.style.background = c; b.prepend(i); d.append(b); } G.ui.open('cloaks', h, d, G.ui.button(MENU.done, close, 'quiet'));
+    for (const [k, c] of [['', '#257070'], ['red', '#a8383a'], ['green', '#3f7d3a'], ['gold', '#c08a2c'], ...(S.moor.dyer ? [['plum', '#7a4a90'], ['blue', '#4a76a8'], ['gorse', '#dcb820']] : [])]) { const b = G.ui.button(CLOAKS[k || 'own'], () => { S.cloak = k; close(); G.hero.dress(); G.sound('secret', { vol: .6 }); G.sparks.burst(G.hero.x, 1, G.hero.z, 30, [c, '#fff6dc'], { speed: 2.2, up: 2.4, life: .9 }); }, S.cloak === k ? '' : 'quiet'), i = document.createElement('i'); i.style.background = c; b.prepend(i); d.append(b); } G.ui.open('cloaks', h, d, G.ui.button(MENU.done, close, 'quiet'));
   },
   // ---- once a step
   step(G, A, dt) {
@@ -195,6 +195,6 @@ export const Quests = {
   async reward(G, q, who) {
     const f = G.folk.find(p => p.who === who), h = G.hero, S = G.state; G.busy++;
     if (q === 'wheel') { G.fadeTo = 1; await G.wait(1); G.sound('anvil'); await G.wait(.4); G.sound('anvil', { pitch: 1.1 }); this.set(G, q, 3); G.enter('town', { x: h.x, z: h.z }); G.fadeTo = 0; await G.wait(.8); G.pan = { ...RIDES.town.at }; G.sound('secret'); await G.wait(.8); await G.say(S.wood.gate ? TALK.wheelDoneWood : TALK.wheelDone); G.pan = null; }
-    else { this.set(G, q, 3); G.sound('secret'); if (q === 'lunch') { h.max += 2; h.heal(h.max); G.ui.hint(HINTS.heart); } if (q === 'flour') this.dyes(G, G.area); if (q === 'meadow') G.shards(f.x, f.z + .6, 6); G.sparks.burst(h.x, 1, h.z, 34, GOLD, { speed: 2.6, up: 2.6, g: 1.5, life: 1 }); } G.busy--;
+    else { this.set(G, q, 3); G.sound('secret'); if (q === 'lunch') { h.max += 2; h.heal(h.max); G.ui.hint(HINTS.heart); } if (q === 'flour' && !S.moor.dyer) this.dyes(G, G.area); if (q === 'meadow') G.shards(f.x, f.z + .6, 6); G.sparks.burst(h.x, 1, h.z, 34, GOLD, { speed: 2.6, up: 2.6, g: 1.5, life: 1 }); } G.busy--;
   },
 };

@@ -1,14 +1,16 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.13.2';
-export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', dough: 'The Dough' };
-export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak' };
+export const TITLE = 'Duskwick', VERSION = 'Alpha 2';
+export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
+export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
 const bett = (t) => ({ who: 'keeper', t }), colson = (t) => ({ who: 'warden', t }), wren = (t) => ({ who: 'child', t }), odo = (t) => ({ who: 'smith', t }), tam = (t) => ({ who: 'brother', t }), mathias = (t) => ({ who: 'trainer', t }), carved = (t) => ({ who: null, t }), boss = (t) => ({ who: 'boss', t });
 const perrin = (t) => ({ who: 'perrin', t });
 // Candlewood's people, and who some of them were turned into.
 const [shush, posy, copycat, bram, choir, osric, sorrel] = ['shush', 'posy', 'copycat', 'bram', 'choir', 'osric', 'sorrel'].map(who => (t) => ({ who, t }));
+// the Moor's people, and who some of them were turned into
+const [wrong, gil, dead, nan, way, saffi, marlo, hamish] = ['wrong', 'gil', 'dead', 'nan', 'way', 'saffi', 'marlo', 'hamish'].map(who => (t) => ({ who, t }));
 const goat = (t) => ({ who: 'goat', t });
 const hattie = (t) => ({ who: 'hattie', t });
 // The Foreman's two apprentices, and the people they turn back into.
@@ -261,7 +263,6 @@ export const TALK = {
   sorrelAfter: [sorrel('The bees are awake, and very cross about it. Here, have this wickstone from their hive.')],
   hiddenFound: [colson('It was here the whole time. I walked right past it.')],
   odoGlass: [odo('That’s proper lantern glass. Pick a colour, and I’ll fit it for you.')],
-  endWood: ['Candlewood is singing, and Wren has her dad back.', 'But three more tower lanterns are dark, and people are still lost.', 'To be continued.'],
   // ---- the townspeople's quests
   leonaHelp: [bett('Everyone is asking for you, Colson! Hattie, Ada, Tam and Perrin could all use some help.')],
   lunchAsk: [joss('Somebody stole our lunch! We only put the sack down for a minute.'), ada('It was the Grumble, a huge hungry creature. It took everyone’s lunches!'), colson('Where is it now?'), ada('In Penny Cut, where the tunnels cross, past the first lamp.'), ada('It rolls into a ball to squash you. Get it to hit a wall, and it’ll be too dizzy to fight.')],
@@ -294,6 +295,123 @@ export const TALK = {
   meadowHeld: [colson('Every lantern is lit! Hattie should hear about this.')],
   meadowThanks: [hattie('I can see the glow from here! Thank you, dear.'), hattie('I’ll leave a pot of tea on the table. One cup will fill up your hearts.')],
   meadowAfter: [hattie('Stop at the meadow whenever you’re tired. The tea is always hot.')],
+  // ---- the test room with walls that move (stair.js)
+  stairMoves: [colson('The floor is shaking. The walls are moving!')],
+  stairHeld: [colson('My lantern stopped the wall! Light holds it still.')],
+  stairDone: [colson('Both lamps are lit, so the walls around them can’t move any more.')],
+  // ---- the Moor
+  leonaRoads: [
+    colson('Leona, where did all the wickstone carts go when they left town?'),
+    bett('Down the Market Road, to every town in the land. It starts at...'),
+    bett('Oh. I must have walked it a thousand times, and I can’t tell you where it starts.'),
+    colson('Another Dimkeeper?'),
+    bett('The Waymaster. She looked after our roads, and now she has stolen every one of them.'),
+    bett('A whole road can’t just vanish. Ask around, and watch for a shimmer near the square.'),
+  ],
+  leonaRoadsWait: [bett('The Market Road started somewhere near this square. Plant your lantern where you see a shimmer.')],
+  leonaMoorOn: [bett('The Echo Stair is the mine on the Moor. Three lamps on the hills open its gate.')],
+  leonaStairOn: [bett('The Echo Stair is open. Be careful, because the Waymaster moves the walls.')],
+  perrinRoads: [perrin('The Market Road? I drove it every day! It’s past the mill, on the left. Or was it the right?')],
+  tamRoads: [tam('It goes north. No, that’s the Cartway. Why can’t I think of it?')],
+  hattieRoads: [hattie('It goes over my bridge, dear. No, wait, it doesn’t.')],
+  odoRoads: [odo('South! I’m sure it was south. There’s only a fence there now, though.')],
+  wrenRoads: [wren('There’s a big empty space at the bottom of my map. I never noticed it before.')],
+  southGate: [colson('There was a road behind that fence all along! This must be where the carts went.')],
+  moorIn: [colson('I’ve never seen fog this thick. I can only see as far as my own light.'), colson('There must be a lamp out here somewhere that I can light.')],
+  signMoor: [carved('“THE MOOR. Lost? Look for a lamp on a hill, and walk to it.”')],
+  signCross: [carved('“NEAR HILL, left. FAR HILL, right. STANDING STONES, straight on.”'), carved('“THE ECHO STAIR, up the road.”')],
+  signNear: [carved('“NEAR HILL. Hold on to your hat.”')],
+  signStones: [carved('“THE STANDING STONES. There are nine of them. Count them if you like.”')],
+  signFar: [carved('“FAR HILL. Mind the gully. It’s a long way down.”')],
+  moorShut: [colson('Three lamps over the gate, and all of them are dark. I need to light the ones on the hills.')],
+  moorShutSome: [colson('Some of the lamps over the gate are still dark. There must be more on the hills.')],
+  moorLamp1: [colson('The fog is rolling back! I can see further already.')],
+  moorLamp2: [colson('I can see whole hills now. Somebody built these lamps for people who were lost.')],
+  moorLamp3: [colson('There’s the whole Moor! It’s beautiful without the fog.'), colson('And the gate to the mine is opening.')],
+  farLamp: [colson('That lamp is on the other side of the gully. A flare could reach it.')],
+  stones: [colson('Nine stones, the sign said. I count eight, and one signpost.')],
+  southRoad: [colson('Broken carts and big stones. This road goes south, but nobody can get through.')],
+  foldShut: [colson('There’s a little door over there! I can’t jump that far, though.')],
+  ledge: [colson('Something is glowing over there. I can’t reach it yet, but I’ll remember this place.')],
+  mislaid: [colson('That signpost was over there a moment ago. It only moves when I’m not looking!')],
+  march: [colson('Boots, with nobody in them! I bet the others would trip if I bashed the front pair.')],
+  trip: [colson('Ha! Down they go.')],
+  kite: [colson('That kite is diving at me! When it misses, it gets stuck.')],
+  dyerFound: [
+    saffi('Mmm. Five more minutes.'),
+    colson('Excuse me? You’re asleep in a bush.'),
+    saffi('I came out for yellow flowers. Then I walked for hours, and the road kept bringing me back here!'),
+    saffi('I’m Saffi, the dyer in Mill Row. At least, I think I am.'),
+    colson('The house with the big pots outside! Follow the road north, and I’ll see you there.'),
+  ],
+  dyerThanks: [saffi('My pots! I knew them as soon as I saw them.'), saffi('I picked a whole sack of flowers out there. Try my new colours, they’re in the pots.')],
+  dyerAfter: [saffi('Yellow is the hardest colour. You have to go such a long way for it.')],
+  leonaDyer: [bett('Saffi is home! I walked past those dye pots every day, and never wondered whose they were.')],
+  wrenMoorAsk: [wren('Can you look around the Moor for me? That part of my map is completely empty.')],
+  wrenMoorSome: [wren('Now there’s something on the empty part! What else is out there?')],
+  wrenMoorFull: [wren('That’s the whole Moor! It’s the biggest page I’ve ever drawn.'), wren('I found these in the old map box. They’re for you.')],
+  wrenMoorAfter: [wren('Maps are for people who aren’t here yet. That’s what the Waymaster used to say.')],
+  postHome: [colson('Hattie, I found a bag of old letters. This one’s for you.'), hattie('It’s from Nan! “The bridge is as good as new. Save me a slice of cake.”'), hattie('Nan built my bridge, and I forgot her. She must be out there, Colson.')],
+  // ---- the Echo Stair
+  stairIn: [carved('“THE ECHO STAIR. If you get lost, call out and follow the echo.”'), colson('Hello? ... Nothing came back.')],
+  stairLamp: [colson('The walls around this lamp have stopped moving. Lamps hold a whole room still!')],
+  logbook: [
+    carved('The Waymaster’s logbook. Every line is somebody she helped: “A family of four. Showed them the road.”'),
+    carved('“An old man and his dog. Showed them the road.” It goes on for pages and pages.'),
+    carved('The last line says: “A small boy, out on his own in the fog. I showed him the road.”'),
+    colson('She used to help people get home. I wonder what happened to that boy.'),
+  ],
+  wrongIn: [wrong('Looking for the way out? It’s through there. No, there. No, THERE!'), colson('I’m looking for you, actually.')],
+  wrongOut: [wrong('Left! Right! I mean... which way was I going?'), gil('I’m Gil, and I drive a cart. I’ve never been late in my life!'), colson('You’re very late now. Perrin’s waiting for you at home.'), gil('Perrin! Is that slowpoke still driving?')],
+  deadIn: [dead('Stop. Nobody gets through here.'), colson('I only need to get past.'), dead('There is no past. There is only wall.')],
+  deadOut: [dead('I don’t build walls. Why am I building walls?'), nan('Bridges! I’m Nan, and I build bridges!'), colson('Hattie’s been looking after one of yours. She’s saved you some cake.'), nan('Then what are we standing here for?')],
+  waySpark1: [colson('That’s one spark. The other apprentice has the second one.')],
+  waySpark2: [colson('I have both sparks. Now I can open the big gate.')],
+  wayGate: [colson('It’s open! There are footsteps in there, going round and round.'), way('Is somebody lost?')],
+  stairAll: [colson('A bridge, boots and a bell. She looked after everyone on this road.')],
+  wayIn: [way('Turn around, little one. There are no roads here, or anywhere else.'), colson('You used to help people find their way home.'), way('People leave. If there are no roads, then nobody can leave me again.'), colson('Nobody can come back, either.')],
+  wayOut: [way('I used to know the way.'), colson('You showed everyone else. I’ll take it from here.')],
+  stepGet: [colson('My lantern feels as light as a feather. It’s pulling at my hand!'), { who: null, title: 'Lightstep', t: 'Guides once used this light to cross the hills. Plant your lantern, then press the button again to jump to it.' }],
+  // ---- home again
+  leonaRoadFlame: [colson('I have her flame, Leona. The roads are waiting.'), bett('Then light it, Colson. Let’s see who comes walking in.')],
+  leonaRoadAgain: [colson('I have her flame again, Leona.')],
+  moorBack: 'The road is open again.',
+  marketBack: 'The Market Road',
+  gilBack: [gil('Perrin! I’m only a little bit late!'), perrin('Gil! You’re two years late, and I’m still faster than you.')],
+  mathiasBack: [mathias('So this is Duskwick! I followed the road, and there it was.'), colson('Mathias! How did you get here?'), mathias('On a road that wasn’t there yesterday! Come and see me soon, because there’s something I have to tell you.')],
+  mathiasTells: [
+    colson('What did you want to tell me?'),
+    mathias('You were very small when I found you. You were standing on this road, in the fog, all on your own.'),
+    mathias('You couldn’t say where you came from. I looked for your home, but there was no town on any map.'),
+    colson('Because everyone had forgotten it.'),
+    mathias('I think you were born here, Colson. I think I’ve sent you home.'),
+    colson('The boy in the logbook. The Waymaster showed me the road.'),
+  ],
+  mathiasAfter: [mathias('I came here to check on you. It looks like you’re the one looking after everybody.')],
+  leonaBorn: [bett('Born in Duskwick! There’s a name on that tree in Candlewood that none of us could place.'), bett('Go and look at the Name Tree. I think it’s yours.')],
+  nameTree: [carved('The moss has fallen off one of the names. It says “COLSON”, in small, wobbly letters.'), colson('That’s my name. Somebody held me up so I could carve it.'), colson('I do belong here.')],
+  gilAfter: [gil('Perrin says he’s faster than me. Perrin has never seen me go downhill.')],
+  nanAfter: [nan('A good bridge doesn’t care who walks on it. It’s just happy to help.')],
+  hattieNan: [hattie('Nan’s home! We had cake on the bridge, and we only stopped when it was gone.')],
+  perrinGil: [perrin('Gil’s back! We’re going to race to the next town. Loser buys the honey.')],
+  odoRoadAfter: [odo('I told you it was south! Nobody ever listens to the blacksmith.')],
+  leonaMarket: [bett('There are travellers on the Market Road again! Marlo the pedlar sells things you won’t find in town.')],
+  marketTalk1: [marlo('I’m Marlo, my friend, and this is my stall. If I don’t have it, you don’t need it!'), marlo('I hear things, too. For a few pieces of wickstone, I’ll tell you about something you’ve missed.')],
+  marloBoots: [marlo('Those boots have walked to the sea and back. They know where they’re going.')],
+  marloJar: [marlo('The fireflies in there are nosy. They wake up when something is hidden close by.')],
+  marloNone: [marlo('I’ve got nothing left to tell you! You’ve found everything I know about.')],
+  benTalk: [{ who: 'ben', t: 'We walked all night with no road. Then suddenly there was one!' }, { who: 'ben', t: 'It’s hard on the feet, though. I hope those boots on the stall are my size.' }],
+  rosaTalk: [{ who: 'rosa', t: 'Is that really Duskwick, over the hills? My grandmother told me about it.' }, { who: 'rosa', t: 'Everyone said she made it up. Wait until I tell them!' }],
+  marloAgain: [marlo('Back again, my friend? Have a look.')],
+  signSea: [{ who: null, t: '“To the sea, 58 miles. Toll bar closed until morning.”' }],
+  ledgeFound: [colson('Somebody hid their wickstone up here, a long time ago. I never could have reached it before.')],
+  // ---- the Shepherd's Hole
+  hamishIn: [hamish('Mind the step. Have you seen a sheep on your way in?'), colson('No, sorry. How many are you missing?'), hamish('Only one. I sent the other thirty-nine home, but Button went the wrong way.'), hamish('She’s in here somewhere. I can hear her, but I can’t get across.')],
+  hamishWait: [hamish('Button is across the gap. If only I could jump as far as you.')],
+  sheepFound: [{ who: 'sheep', t: 'Baa.' }, colson('You must be Button. Come on, I’ll show you the way.')],
+  sheepHome: [hamish('There she is! That makes forty.'), colson('Did you wait here all this time for one sheep?'), hamish('You don’t go home until everyone’s with you. You know that, lad.'), hamish('Take this. It’s been keeping me warm in here.')],
+  hamishAfter: [hamish('Forty sheep! I counted them twice, and then I fell asleep.')],
+  sheep: [{ who: 'sheep', t: 'Baa.' }],
   // ---- and those of Candlewood's people
   leonaHelpWood: [bett('Osric, Posy and Bram could all use some help. They’re right here in the square.'), bett('And look in on Sorrel at her honey stall in Candlewood. She’s missing some bees.')],
   doughAsk: [osric('Can you keep a secret, Colson? I left some dough to rise in the Flour Cellar, before the Dim came.'), colson('And you forgot about it?'), osric('Everyone did. It’s been rising ever since, and now it’s bigger than I am.'), osric('Swords bounce off dough. Bash it with your shield to knock the air out!')],
@@ -333,6 +451,13 @@ export const WOOD_CARDS = {
   copycat: { name: 'Copycat', t: 'The Choirmaster’s apprentice. Never alone.' },
   choir: { name: 'The Choirmaster', t: 'Dimkeeper of the forest.' },
 };
+// the same for the Waymaster and hers. And what her helpers' victims call out
+export const MOOR_CARDS = {
+  wrong: { name: 'Wrongway', t: 'The Waymaster’s apprentice. Always in the other doorway.' },
+  dead: { name: 'Dead End', t: 'The Waymaster’s apprentice. Builds walls in your way.' },
+  way: { name: 'The Waymaster', t: 'Dimkeeper of the roads.' },
+};
+export const WAY_SAY = { point: 'That way!', step: 'Lost?', broke: 'No!' };
 export const CHOIR_SAY = { ring: 'Hush!', split: 'Sing!', pipe: 'Too loud!' };
 export const MEMORIES = {
   tin: { name: 'A Lunch Tin', t: 'One lunch and two spoons. The lid says ADA AND JOSS.', say: 'Ada and Joss. I wonder if anyone in town remembers them.' },
@@ -356,6 +481,40 @@ export const HUSH_MEMORIES = {
   drops: { name: 'A Tin of Throat Sweets', t: '“For Posy, who sang so loudly that she cracked a window.”', say: 'I’d like to meet Posy.' },
   score: { name: 'A Song Sheet', t: 'Someone has written “Bram sings all five parts. Nobody does voices like him.”', say: 'I’d love to hear that.' },
   apron: { name: 'A Baker’s Apron', t: 'There’s a drawing in the pocket. It shows a man, a girl and a very large loaf.', say: 'That looks like one of Wren’s drawings.' },
+};
+// on the Moor
+export const MOOR_FINDS = {
+  mile: { name: 'An Old Milestone', t: '“DUSKWICK, 1 MILE. THE SEA, 60 MILES. YOU CAN DO IT!”', say: 'Sixty miles! I wonder if anyone ever walked all of it.' },
+  post: { name: 'A Bag of Letters', t: 'Dozens of letters, and none of them arrived. The top one says “To Hattie, at the bridge”.', say: 'I’ll take that one to her myself.' },
+  hat: { name: 'A Driver’s Hat', t: 'A label inside says “GIL AND PERRIN, THE FASTEST CART IN THE LAND”.', say: 'Perrin never said he had a partner. Maybe he can’t remember.' },
+};
+// and in the Echo Stair
+export const STAIR_MEMORIES = {
+  plan: { name: 'A Drawing of a Bridge', t: 'Every plank has a number. In the corner it says “Strong enough for a hundred carts, or one Hattie. Nan.”', say: 'That’s the bridge on the Cartway!' },
+  boots: { name: 'A Row of Boots', t: 'Old boots, each with a name tag. “Lent to Ben.” “Lent to Rosa.” “Lent to the boy with no shoes.”', say: 'She gave people her own boots.' },
+  bell: { name: 'A Guide’s Bell', t: '“When the fog comes down, ring this, and I will come and find you.”', say: 'Nobody has rung it for a long time.' },
+};
+// Marlo's stall
+export const STALL = { title: 'Marlo’s Stall', hint: 'A Hint', hintFor: 'Marlo tells you about something you’ve missed.', own: 'Yours Already', pick: 'What will it be, my friend?', cost: (n) => `${n} Wickstone`,
+  boots: { name: 'Traveller’s Boots', t: 'You run a little faster.' },
+  jar: { name: 'Jar of Fireflies', t: 'The fireflies glow when something hidden is close.' },
+};
+// what he can tell: where a missed secret is. The names are used in roads.js
+export const RUMOURS = {
+  finds: 'There’s still something to find on the Cartway. Look for the gold fireflies.',
+  memories: 'The miners left a few things behind in Penny Cut. Look in the small side tunnels.',
+  wood: 'Candlewood is hiding something from you. Look for fireflies between the trees.',
+  log: 'There’s a hollow log in Candlewood with something inside it.',
+  isle: 'Did you ever get to that little island in Candlewood? A flare will help.',
+  hush: 'Somebody left a few things in the Hush. One of them is behind a cracked wall.',
+  street: 'Some street lamps in Mill Row are still dark. A flare can reach the high ones.',
+  suns: 'Somebody hid sunstones long ago. There’s one you haven’t found yet.',
+  dyer: 'I heard somebody snoring on the Moor, out past Near Hill.',
+  moor: 'Somebody dropped their things on the Moor. I nearly tripped over them.',
+  stair: 'The Echo Stair still has a few old things in it, if you can find your way.',
+  heart: 'There’s a ledge across the gully on the Moor, next to Far Hill. Something is glowing there.',
+  fold: 'There’s a little door on the far side of the gully on the Moor. Somebody lives in there.',
+  ledges: 'With that jump of yours, you could reach ledges you only looked at before.',
 };
 export const UPGRADES = {
   title: 'Odo’s Workshop', stone: 'Wickstone', sun: 'A Sunstone!', suns: 'Sunstones', cost: (n, sun) => `${n} wickstone${sun ? '\n+ 1 sunstone' : ''}`,
@@ -391,8 +550,22 @@ export const CALLS = { attack: 'Swing your sword!', roll: 'Roll!', bash: 'Bash!'
 export const ECHO = { some: 'The echo: Hidden... hidden... Something is still hidden here.', none: 'The echo is quiet. You found everything that was hidden here.' };
 export const GRUMBLE_CARD = { name: 'The Grumble', t: 'It is always hungry.' };
 export const RIDE = 'Where To?';
-export const CLOAKS = { title: 'The Dye Pots', own: 'Warden Teal', red: 'Ember Red', green: 'Forest Green', gold: 'Wheat Gold' };
+export const CLOAKS = { title: 'The Dye Pots', own: 'Warden Teal', red: 'Ember Red', green: 'Forest Green', gold: 'Wheat Gold', plum: 'Sloe Purple', blue: 'Rain Blue', gorse: 'Gorse Yellow' };
 export const GOALS = {
+  leonaRoads: { name: 'Talk to Leona', t: 'Ask her where the wickstone carts used to go.' },
+  lostRoad: { name: 'Find the lost road', t: 'It starts near the town square. Plant your lantern where you see a shimmer.' },
+  hillLamps: (n) => ({ name: `Light the hill lamps: ${n} of 3`, t: 'They open the mine, and roll back the fog.' }),
+  stairs: { name: 'Go into the Echo Stair', t: 'The mine is open. It is at the top of the road, north of the crossroads.' },
+  stairLamp: { name: 'Light the lamp', t: 'It opens the way up into the Echo Stair.' },
+  waySparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Waymaster’s apprentices have them. The lamps at both ends open the way to them.' }),
+  wrong: { name: 'Beat Wrongway', t: 'His footprints show which doorway he will come out of.' },
+  dead: { name: 'Beat Dead End', t: 'Make her run into one of her own walls.' },
+  wayGate: { name: 'Open the big gate', t: 'Take both sparks to it. The Waymaster is on the other side.' },
+  way: { name: 'Beat the Waymaster', t: 'Plant your lantern in the way of her walls, then fight her in its light.' },
+  moorFlame: { name: 'Take the flame to Leona', t: 'It will light her tower lantern and open the road.' },
+  mathias: { name: 'Talk to Mathias', t: 'He is in the town square, and he has something to tell you.' },
+  market: { name: 'Visit the Market Road', t: 'Go south over the Moor. There are travellers on the road again.' },
+  stair: (n) => ({ name: `Light the lamps: ${n} of 2`, t: 'The walls move. Lantern light holds them still.' }),
   hushSparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Choirmaster’s apprentices have them. They open the big gate.' }),
   shush: { name: 'Beat Shush', t: 'Plant your lantern. She can’t hide in its light.' },
   copycat: { name: 'Beat Copycat', t: 'Only the real one has a shadow in your lantern light.' },
@@ -426,7 +599,7 @@ export const GOALS = {
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
 };
 // The pause menu keeps these: the first three from the start, the rest once they have come up
-export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'loaf', 'grumble', 'doughTip', 'beesTip'];
+export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'leapTip', 'gapTip', 'leapHold', 'mislaidTip', 'marchTip', 'wrong', 'dead', 'way', 'wallTip', 'loaf', 'grumble', 'doughTip', 'beesTip'];
 export const HINTS = {
   quests: 'The pause menu shows who you’re helping and where to go.',
   grumble: 'When the Grumble rolls, get out of the way and let it hit a wall.',
@@ -434,6 +607,19 @@ export const HINTS = {
   beesTip: 'Plant your lantern near the bees. They fly to its light.',
   meadowOut: 'The lanterns went out. Stay close to them next time.',
   teaFull: 'Your hearts are already full.',
+  gapTip: 'Stand on the landing stone, face across the gap and plant your lantern.',
+  leapTip: 'Press the lantern button again to jump to your light.',
+  leapHold: 'Tap the lantern button to jump to the copy. Hold it to call the copy back.',
+  gully: 'Face the lamp across the gully and send a flare.',
+  mislaidTip: 'A Mislaid can’t move while your light is on it. Keep it lit, and hit it.',
+  marchTip: 'Bash the front pair of boots, and the rest fall over.',
+  wallTip: 'Plant your lantern in a doorway to keep it open.',
+  wrong: 'Look for footprints. They show where Wrongway comes out.',
+  wrongLit: 'Your light dazzled him! Hit him now.',
+  dead: 'Roll away when she charges. She gets dizzy when she hits a wall.',
+  way: 'A planted lantern breaks the walls she sends.',
+  moorFinds: 'You found everything on the Moor. Go and tell Wren.',
+  stairStars: 'You found all three things in the Echo Stair.',
   pipeTip: 'Hit a stone pipe to stun creatures near it.',
   shush: 'Shush can’t hide in lantern light. Plant a copy and wait.',
   copycat: 'Look at the floor. Only the real Copycat has a shadow.',
@@ -461,7 +647,7 @@ export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all}
 // Mill Row's street lamps (street.js)
 export const STREET = { name: 'A Street Lamp Burns Again', count: (n, all) => (n < all ? `Lit ${n} of ${all} in Mill Row` : 'Every lamp in Mill Row is lit!'), heart: 'You feel stronger.' };
 export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
-export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass', ride: 'Ride', drink: 'Drink Tea', dye: 'Change Cloak', hat: 'Change Hat', honey: 'Eat Honey' };
+export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass', ride: 'Ride', drink: 'Drink Tea', dye: 'Change Cloak', buy: 'Buy', wake: 'Wake', hat: 'Change Hat', honey: 'Eat Honey' };
 export const GLASS = {
   title: 'Lantern Glass', plain: 'Clear Glass',
   berry: { name: 'Berry Glass', t: 'Turns your lantern light pink.' },
@@ -470,8 +656,258 @@ export const GLASS = {
 };
 export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Helping Out', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sure: 'Erase and Start Over?' };
 // the menu for testing (dev.js)
-export const DEV = { street: 'A Dark Street Lamp', button: 'Dev', title: 'Dev Mode', speed: (fps, worst, every) => `${fps} fps, slowest ${worst} ms${every > 1 ? `, shadows 1 in ${every}` : ''}`, line: 'This plays on its own save. The real one is never touched.', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', powers: 'Powers', truelight: 'Truelight', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
+export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 'Dev', title: 'Dev Mode', speed: (fps, worst, every) => `${fps} fps, slowest ${worst} ms${every > 1 ? `, shadows 1 in ${every}` : ''}`, line: 'This plays on its own save. The real one is never touched.', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', powers: 'Powers', truelight: 'Truelight', lightstep: 'Lightstep', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
   iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door',
-  quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done', asks2: 'Candlewood’s People Need Help', dough: 'The Giant Dough', echo: 'Posy’s Echo', echo2: 'Three Pipes', play: 'Bram’s Rehearsal', bees: 'Sorrel’s Bees', helped2: 'All Eight Done',
+  quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', moorQuest: 'Leona and the Lost Road', southGate: 'By the Hidden Road', moorIn: 'Onto the Moor', hill1: 'Near Hill', hill2: 'Far Hill', hill3: 'The Standing Stones', dyer: 'The Sleeping Dyer', ledges: 'A Ledge by the Stream', moorFlame: 'Bringing Her Flame Home', road: 'The Road Is Back', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done', asks2: 'Candlewood’s People Need Help', dough: 'The Giant Dough', echo: 'Posy’s Echo', echo2: 'Three Pipes', play: 'Bram’s Rehearsal', bees: 'Sorrel’s Bees', helped2: 'All Eight Done',
   again: 'Again', next: 'Next', first: 'Start', hero: 'Colson', fight: 'Fight', clear: 'Clear the Ticks', quick: 'All at Once', everything: 'Give Everything', nothing: 'Take Everything',
-  carry: 'Gear, wickstone and sunstones stay with him on a jump. Hearts and powers are set by each jump.' };
+  carry: 'Each jump gives him what he would have by then. Gear you set here stays, until you press Take Everything.' };
+// ---- the Mere, the Sumps and the harbour
+{
+  const [latch, dov, puddle, bea, inn, ilse, nell] = ['latch', 'dov', 'puddle', 'bea', 'innkeeper', 'ilse', 'nell'].map(who => (t) => ({ who, t }));
+  Object.assign(NAMES, { latch: 'Latch', dov: 'Dov', puddle: 'Puddle', bea: 'Bea', innkeeper: 'The Innkeeper', ilse: 'Ilse', nell: 'Nell' });
+  Object.assign(PLACES, { mere: 'The Mere', sumps: 'The Sumps', boathouse: 'Under the Boathouse', harbour: 'The Harbour' });
+  Object.assign(TALK, {
+    odoAnchors: [odo('I’ve got forty anchors in my shed, Colson. Forty! And I’ve no idea why I made them.'), colson('Is there a lake near here?'), odo('There’s the Mere, past Candlewood. But that lake has always been empty.')],
+    leonaMere: [bett('Another road has come back. It starts by the stream in Candlewood, and goes south to the Mere.'), colson('What’s at the Mere?'), bett('Only a big empty lake. But there’s a row of lamps in the water, and somebody must have put them there.')],
+    leonaMereWait: [bett('The road to the Mere starts by the stream in Candlewood. Follow the water south.')],
+    mereIn: [colson('That’s a big lake. And there’s a lamp out on the jetty.'), colson('There are more lamps, right out in the water. Why would anyone build them there?')],
+    lakeLamp1: [colson('The water went down! There were boats under there.')],
+    lakeLamp2: [colson('There’s a street down here! People used to live in this lake.')],
+    lakeLamp3: [colson('An inn, right at the bottom. And its door is open.')],
+    pier: [colson('The jetty is broken, and the last lamp is on the other side.'), colson('My lantern can float across, and I can jump to it.')],
+    signLake: [carved('“To the Mere.” Below it, in white paint: “DON’T BOTHER. IT’S EMPTY.”')],
+    signMere: [carved('“To the harbour. Mind the wet boards.”'), colson('Someone has painted over it. Now it says “NO HARBOUR HERE”.')],
+    signBoats: [carved('“Boats for hire. Ask at the inn.”')],
+    roots: [colson('Black roots, as thick as my arm. My sword can’t cut them.')],
+    rootsGone: [colson('The light burned right through those roots!')],
+    stepsSeen: [colson('Those steps go down under the shore. Is that a light?')],
+    nellFound: [nell('Shh! You’ll scare the fish.'), colson('How long have you been down here?'), nell('One night, I think. It has been a very long night.'), colson('Everyone in town says this lake was always empty.'), nell('Empty? My whole street is out there!')],
+    nellOut: [nell('I’m going up to have a look. Here, take this, I caught more than fish.')],
+    nellAfter: [nell('Fish like a bit of light in the evening. It turns out people do too.')],
+    sumpsIn: [colson('This is more than a cellar. There are tunnels under the inn.'), colson('And I can hear water. It comes up, and then it goes down again.')],
+    latchIn: [latch('Closed! Closed! Every door is closed!'), colson('Then how did you get in here?'), latch('I’m the one who closes them!')],
+    latchOut: [latch('Somebody has to mind the door. Who’s minding the door?'), dov('I’m Dov, the doorman. I used to hold doors open for people!'), colson('You’ll do it again soon. Go on up, Dov.')],
+    puddleIn: [puddle('Drip, drip, drip. Are your boots wet yet?'), colson('No.'), puddle('Give me a minute.')],
+    puddleOut: [puddle('I only wanted to keep the boat afloat.'), bea('I’m Bea, and I work on the ferry. Where did the harbour go?'), colson('I’m getting it back, Bea. Wait for me where it’s dry.')],
+    mereSpark1: [colson('One spark. The Innkeeper’s other apprentice has the second one.')],
+    mereSpark2: [colson('That’s both sparks. The big gate will open now.')],
+    mereGate: [colson('The gate is open. I can smell soup.'), inn('Come in, come in! There’s always room for one more.')],
+    innkeeperIn: [inn('Another guest! Take off your boots, dear. You’re staying.'), colson('I can’t stay. People are waiting for me.'), inn('Everyone stays. Nobody ever leaves, so nobody is ever left outside.'), colson('You put their whole harbour under water! They never got to choose.')],
+    innkeeperOut: [inn('I never turned anyone away. I couldn’t bear to watch them go.'), colson('She’s gone. All the doors are open now.')],
+    beamGet: [colson('My lantern is humming. I think it wants me to jump.'), { who: null, title: 'Beam', t: 'When you jump to your lantern, you leave a line of light behind you. It burns creatures, and thick black roots too.' }],
+    guestBook: [colson('Here’s the inn’s guest book. One page has a gold edge.'), { who: null, title: 'The Guest Book', t: '“The Foreman. The Choirmaster. The Waymaster. The Innkeeper.” They all signed on the same night.' }, { who: null, title: 'The Guest Book', t: 'One name is above the others: “The Lampwright. I am paying for everyone.”' }, colson('All five of them met here. And the Lampwright asked them to come.')],
+    leonaMereFlame: [colson('I have her flame, Leona. There was a whole harbour under the lake.'), bett('A harbour? Quick, light it, and let’s see!')],
+    leonaMereFlameAgain: [colson('I have her flame again, Leona.')],
+    harbourBack: 'The harbour is back.',
+    ilseBack: [ilse('Who put my harbour in the lake?'), colson('The Innkeeper did. It’s back now.'), ilse('And it’s staying where it is! I’m Ilse, the harbourmaster, and that’s my ferry.'), ilse('Hop on whenever you like. I’ll take you anywhere you’ve been.')],
+    leonaMereAfter: [bett('I learned to row on that lake. How could I forget it?'), colson('I found a guest book, Leona. The Lampwright’s name was at the top.'), bett('His tower is the last one, Colson. We’re nearly there.')],
+    odoAnchorsAfter: [odo('Forty boats! So that’s what the anchors were for.'), odo('Ilse took every one of them. She wants forty more.')],
+    ilseAfter: [ilse('The ferry is ready when you are.')],
+    dovAfter: [dov('Welcome to the inn! The door is open, and it’s staying open.')],
+    beaAfter: [bea('I’ve mopped the ferry twice today. Then I remembered it’s a boat.')],
+    wrenMere: [wren('There’s a harbour? I drew that lake as a big empty hole!'), wren('Did you see anything down there that I can put on my map?')],
+    wrenMereAll: [wren('A bell, forty boats and a row of keys! My map needs a bigger piece of paper.')],
+  });
+  Object.assign(HINTS, {
+    lampWet: 'Water puts out the copy of your lantern. Plant it on a high stone.', wade: 'Water slows you down. Keep to the dry ground.', wheelTip: 'Hit the big wheel to drain the room for a while.',
+    undertow: 'An Undertow can only pull you if you stand in water. Fight it from a high stone, or drain the room.', oarlock: 'Bash an Oarlock to flip it over. Then hit the inside.', clanger: 'A Clanger rings to call other creatures. Get to it first.',
+    latch: 'Stand by a doorway. Roll away when Latch rushes at you, and the door will catch him.', puddle: 'Plant your lantern on a high stone, and make Puddle come to you.', innkeeper: 'When a door glows, she is coming through it. Bash the door to stun her.',
+    beamTip: 'Plant your lantern, then jump to it. The line of light burns whatever it touches.', mereFinds: 'You found everything at the Mere. Go and tell Wren.', sumpsStars: 'You found all three things in the Sumps.',
+  });
+  TIPS.push('lampWet', 'wheelTip', 'undertow', 'oarlock', 'clanger', 'latch', 'puddle', 'innkeeper', 'beamTip');
+  Object.assign(GOALS, {
+    leonaMere: { name: 'Talk to Leona', t: 'Another road has come back. She knows where it goes.' },
+    mereRoad: { name: 'Go to the Mere', t: 'The road starts by the stream in Candlewood, and goes south.' },
+    lakeLamps: (n) => ({ name: `Light the lake lamps: ${n} of 3`, t: 'Each lamp lets the water down a little more.' }),
+    sumps: { name: 'Go into the inn', t: 'It is at the end of the street, at the bottom of the lake.' },
+    mereSparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Innkeeper’s apprentices have them. They open the big gate.' }),
+    latch: { name: 'Beat Latch', t: 'Stand by a doorway, and roll away when he rushes at you.' },
+    puddle: { name: 'Beat Puddle', t: 'Plant your lantern on a high stone, where the water can’t reach it.' },
+    mereGate: { name: 'Open the big gate', t: 'Take both sparks to it. The Innkeeper is on the other side.' },
+    innkeeper: { name: 'Beat the Innkeeper', t: 'Watch the doors. Bash the one that glows.' },
+    mereFlame: { name: 'Take the flame to Leona', t: 'It will light the tower at the Mere.' },
+  });
+}
+export const MERE_CARDS = {
+  latch: { name: 'Latch', t: 'The Innkeeper’s apprentice. Slams every door.' },
+  puddle: { name: 'Puddle', t: 'The Innkeeper’s apprentice. Never dry.' },
+  innkeeper: { name: 'The Innkeeper', t: 'Dimkeeper of the lake.' },
+};
+export const INN_SAY = { doors: 'More guests!', through: 'I’ll come round!', flood: 'Bath time!', tray: 'Soup’s up!' };
+export const MERE_FINDS = {
+  bell: { name: 'The Harbour Bell', t: '“Ring once for the ferry. Ring twice for soup.”', say: 'So people used to wait here for a ferry.' },
+  names: { name: 'The Boat Stone', t: 'Every boat in the harbour has its name here. There are forty of them.', say: 'Forty boats. And Odo has forty anchors!' },
+  keys: { name: 'A Row of Keys', t: 'Twelve keys for twelve rooms. The tags all say “WELCOME”.', say: 'It must have been a friendly place.' },
+};
+export const SUMPS_MEMORIES = {
+  trunk: { name: 'A Luggage Tag', t: '“Bea’s trunk. Please do not drop it in the lake again.”', say: 'Again? I’d like to hear that story.' },
+  cap: { name: 'A Doorman’s Cap', t: 'The name “DOV” is sewn inside. The badge still shines.', say: 'He looked after this. I’ll tell him it’s safe.' },
+  note: { name: 'A Kind Note', t: '“No rooms left? Then have mine. I’ll sleep by the fire.”', say: 'The Innkeeper wrote this. She was kind, once.' },
+};
+Object.assign(DEV, { mereRoad: 'The Road to the Mere', mereIn: 'By the Lake', lake1: 'Boats in the Mud', lake2: 'The Street Under the Lake', lake3: 'At the Inn', mereFlame: 'Bringing Her Flame Home', harbour: 'The Harbour Is Back', nell: 'Under the Boathouse', beam: 'Beam' });
+
+// ---- the last zone and what comes after it. All of its words are here, in one piece
+const [wright, shade, kit, prism, edda, rafe, aldous, wrenN, ilse, dov, bea, nell] = ['wright', 'shade', 'kit', 'prism', 'edda', 'rafe', 'aldous', 'child', 'ilse', 'dov', 'bea', 'nell'].map(who => (t) => ({ who, t }));
+Object.assign(NAMES, { wright: 'The Lampwright', shade: 'Shade', kit: 'Kit', prism: 'Prism', edda: 'Edda', rafe: 'Rafe', aldous: 'Aldous' });
+Object.assign(PLACES, { works: 'The Old Works', cooling: 'The Cooling Tunnels', under: 'The Underwick', night: 'Lantern Night' });
+Object.assign(TALK, {
+  // the lantern in the square begins to fail
+  leonaWorks: [
+    bett('My lantern flickered! It has never done that before.'),
+    colson('Somebody is putting it out.'),
+    bett('It’s the Lampwright. He built every lantern in this town, and mine was the first.'),
+    bett('The other four are beaten, so he’s doing it himself. If this lantern goes out, we have nothing left.'),
+    bett('His workshops are down the lane, south of the square. We called them the Old Works.'),
+    colson('Then that’s where I’m going. Keep it burning, Leona.'),
+  ],
+  leonaWorksWait: [bett('The lane to the Old Works is just south of here. I’ll keep this lantern burning as long as I can.')],
+  leonaWorksOn: [bett('It flickers more every hour. Please hurry, Colson.')],
+  leonaWorksWhy: [colson('What was the Lampwright like?'), bett('Quiet. He would mend your lamp and be gone before you could thank him.')],
+  closeWren: [wrenN('Can I stand next to you until it stops doing that?')],
+  closeOdo: [odo('I can mend a hinge, and I can mend a sword. I don’t know how to mend a light.')],
+  closeTam: [tam('We’re all standing close together, so nobody gets lost again.')],
+  closeAll: { saffi: [saffi('I’ve got one yellow flower left. I’m holding it up like a candle.')], gil: [gil('I’m not driving anywhere tonight. And I never say that.')], nan: [nan('A lantern’s like a bridge, dear. It holds as long as somebody looks after it.')], hamish: [hamish('Stay close, everybody. That goes for the sheep, and for you too.')], sheep: [{ who: 'sheep', t: 'Baa?' }], trainer: [mathias('Stand by me, Colson. We’ve both walked through worse than this.')], hattie: [hattie('I crossed that bridge in the dark for forty years. I don’t want to do it again.')], ada: [ada('Joss is holding my hand. He says it’s for me.')], joss: [joss('I’m not scared. I’m just holding Ada’s hand in case she is.')], posy: [posy('I’m singing very quietly. It helps.')], bram: [bram('I know a hundred brave speeches. I can’t remember one of them.')], osric: [osric('I baked for everybody tonight. Nobody should be scared and hungry.')], perrin: [perrin('My cart is ready if we have to leave. I hope we don’t.')], trainer: [mathias('I’d come with you, but someone has to stand guard here. You’re ready for this.')] },
+  // the workshops
+  worksIn: [colson('So this is where the lanterns were made. It should be the brightest place of all.')],
+  signWorks: [carved('“THE OLD WORKS. Lanterns made and mended. No job too small.”')],
+  signKilns: [carved('“GLASS YARD, this way. Mind your fingers!”')],
+  signTunnels: [carved('“COOLING TUNNELS. New glass is resting. Please walk softly.”')],
+  signUnder: [carved('“THE UNDERWICK. Lamp store. Master Lampwright only.”')],
+  door1: [colson('An iron door, with a dark lamp behind the bars. I’ve seen this trick before.'), colson('A flare could reach it.')],
+  door1Lit: [colson('That’s one door. He must have built these to keep everyone out.')],
+  door2: [colson('The cart tracks go straight into this wall. That can’t be right.')],
+  door2Tip: 'Plant your lantern by the wall where the tracks end.',
+  door2Open: [colson('There was a door here all along. He made people forget it.')],
+  door3: [colson('The bridge over the canal is gone. My light could get across.')],
+  door3Over: [colson('Lightstep, and I didn’t even get my boots wet.')],
+  bridgeDown: [colson('This lamp let the bridge down. Now I can walk back whenever I like.')],
+  door4: [colson('Something dark has grown all over the way in. My sword won’t cut it.'), colson('It needs burning.')],
+  door4Tip: 'Plant your lantern on the far side of the roots, then jump to it.',
+  door4Open: [colson('That’s the last door. Now there’s nothing between us.')],
+  snuff: [colson('That thing ran right past me! It only wants my light.')],
+  shardling: [colson('It broke into smaller ones! I’d better keep them all in one place.')],
+  worksLamp: [colson('That’s better. This yard hasn’t been lit for a long time.')],
+  furnace: [colson('The furnace is cold. There’s wickstone in the ashes.')],
+  // the night watchman
+  tunnelsIn: [colson('It’s cool in here. Rows and rows of lanterns, and nobody to carry them.')],
+  rafeFound: [rafe('Halt! Nobody comes through this door without a pass.'), colson('What door?'), rafe('This one! I’ve guarded it all night.'), colson('Rafe, there’s nothing there. It’s only a hole in the wall.')],
+  rafeWait: [rafe('I can’t go home until this door is locked. A watchman doesn’t leave his door.')],
+  rafeTip: 'Plant your lantern where the door used to be.',
+  rafeDoor: [rafe('There she is! Good solid oak.'), rafe('One turn of the key, and all’s well.'), colson('You can go home now, Rafe. Your watch is over.')],
+  rafeOut: [rafe('Is it morning already? My wife will think I got lost.')],
+  rafeHome: [rafe('I’ve walked round the square twelve times tonight. All’s well!')],
+  rafeAfter: [rafe('I still check every door in town before bed. All of them are there.')],
+  // the mine under the town
+  underIn: [colson('These are the cellars under Duskwick. He’s been right below us the whole time.')],
+  lampDies: [colson('The lamp went out behind me! At least the gate stayed open.')],
+  underLamp: 'These lamps go out again after a while. You can light them as often as you like.',
+  gust: [colson('He put out the light! I’ve still got my own.')],
+  mirrors: [colson('A tall mirror on a stand. It moves when I hit it.')],
+  shadeIn: [shade('I put all the lamps away. That one isn’t put away.'), colson('That’s because I’m using it.')],
+  shadeOut: [shade('It’s so warm. I used to polish these until they shone.'), kit('Kit! My name is Kit, and I cleaned every lamp in this town!'), kit('Sorry I took your lantern. I would have given it back clean.'), colson('Go on home, Kit. There’s a big lantern up there that could use you.')],
+  prismIn: [prism('Look at me, and you’ll only see your own light. It slides right off.'), colson('Then I’ll have to send it back to you.')],
+  prismOut: [prism('Every colour at once. I made that, didn’t I?'), edda('I’m Edda. I blew the glass for every lantern in this town.'), edda('He asked me to make a glass that no light could get through. I should have asked him why.'), colson('Come home, Edda. They’ll be glad to see you.')],
+  underSpark1: [colson('That’s one spark. The other apprentice must be on the far side.')],
+  underSpark2: [colson('Two sparks, and one more gate. He’s in there.')],
+  underGate: [colson('It’s open.'), wright('You’re early. I haven’t finished putting them out.')],
+  underAll: [colson('He made all of it. Every lamp, every lantern, and nobody ever wrote down who.')],
+  // the last fight
+  wrightIn: [colson('You built the light for this whole town. Why would you put it out?'), wright('They walked home by my lamps for fifty years. Not one of them ever asked who made them.'), wright('I taught the other four everything they know. Let me show you.')],
+  wrightDark: [wright('Enough. I made that lantern too.'), wright('And I can unmake it.')],
+  darkColson: [colson('It’s out. I can’t see anything.'), colson('Is anybody there?')],
+  darkBett: [bett('We’re here, Colson.')],
+  darkWren: [wrenN('We followed your lamps. You left them on for us!')],
+  darkMathias: [mathias('I told you I’d stand guard. I didn’t say where.')],
+  darkAll: [bett('You brought every one of us home. Did you think we’d let you do this alone?')],
+  together: [colson('Thank you. All of you.'), colson('Now let’s finish this.')],
+  wrightOut: [
+    wright('So many lights. I made every one of those.'), aldous('I only wanted somebody to remember me.'),
+    colson('So you made everybody forget everything else?'), aldous('It got away from me. First one lamp, and then I couldn’t stop.'),
+    bett('I never forgot you, Aldous. I’ve looked after your lantern every night of my life.'), aldous('You know my name.'),
+    bett('Of course I do, you silly old man.'), bett('Now come up out of the dark. It’s nearly time for supper.'),
+  ],
+  wrightAfter: [colson('He’s just an old man who was scared. I’m not angry any more.'), colson('Let’s take the last flame home.')],
+  // home with the last flame
+  leonaLast: [colson('This is the last one, Leona. That’s all of them.'), bett('Then let’s put it back where it belongs.')],
+  lastBack: 'Every lantern in Duskwick is burning.',
+  leonaNight: [bett('Look at it, Colson. You can see all the way to the hills.'), bett('We had a party for our lanterns every year. I think it’s time we had another.'), wrenN('Lantern Night! Can it be tonight, please?'), bett('I don’t see why not.')],
+  // the party
+  nightIn: [bett('Go and see everybody, Colson. When you’re ready, come and find me by the lantern.')],
+  nightLeona: [bett('There’s still time to go round. Shall we light the last lantern now?')],
+  knots: [bett('Do you remember my cord? One knot for every place I thought we’d lost.'), bett('Penny Cut, Candlewood, the Moor, the Mere and the Old Works.'), bett('That’s all of them. I don’t need my cord any more.')],
+  lastLight: [mathias('One lantern left. I carried a light to this town once, a long time ago.'), mathias('Will you do it with me?'), colson('On three. One, two...')],
+  wrenMap: [wrenN('I finished my map! Everybody and every place is on it, except for one corner.'), wrenN('Should I put the Lampwright on it? He did a very bad thing, but he made all the lanterns too.')],
+  mapYes: [wrenN('Just a small one, then. In the corner, next to the lamp.'), aldous('That’s more than I ever asked for. Thank you.')],
+  mapNo: [wrenN('Then I’ll leave the corner empty. Maybe I’ll draw something there one day.'), aldous('That’s fair. I’ll start by helping with the lamps.')],
+  chair: [carved('An empty chair, with a lantern on it. Someone in this town is still waiting to be found.')],
+  nightBack: [bett('We could have Lantern Night again, you know. I’d like that.')],
+  end5: ['Duskwick is a township built on top of its mines.', 'Every lantern in it is burning, and everybody knows the way home.', 'The End'],
+  // what each of them says at the party
+  party: {
+    keeper: [bett('I haven’t danced for years. My knees remember it better than I do.')], child: [wrenN('Dad says I can stay up as late as I want. I’m never going to bed again!')], smith: [odo('I made forty lantern hooks for tonight. Not one of them squeaks.')], brother: [tam('Forty loaves, and every crumb of the flour was mine!')], perrin: [perrin('I gave six people a ride here. Nobody fell off.')], hattie: [hattie('I left the bridge down tonight, dear. Anyone who wants to come, can come.')], ada: [ada('Joss and I are saving you a seat. He’s already eating your cake.')], joss: [joss('It’s very good cake.')],
+    posy: [posy('TONIGHT I DON’T HAVE TO BE QUIET AT ALL!')], bram: [bram('My play is called “The Boy with the Lantern”. You die beautifully in it, and then you get up again.')], osric: [osric('Three kinds of bread, and a cake as big as my daughter. Eat!')], sorrel: [sorrel('I’ll only be a minute. I left the bees dancing.')], goat: [goat('Meh-eh-eh!')], trainer: [mathias('I sent you down that road with one lantern. Look at what you did with it.')],
+    ilse: [ilse('I left the ferry tied up tonight. Everybody I know is already here.')], dov: [dov('This party has no door. I’ve never been so happy with nothing to do!')], bea: [bea('I brought a bucket, just in case. It’s full of lemonade now.')], nell: [nell('I brought fish for everybody. The big one got away, as usual.')],
+    saffi: [saffi('I dyed the ribbons for tonight. Don’t lean on them, they’re still wet!')], gil: [gil('I got here first! Perrin says he let me win.')], nan: [nan('Everybody I ever carried over a river is in this square, dear.')], hamish: [hamish('Button ate a tablecloth. She’s having a grand night.')],
+    kit: [kit('I cleaned every single lantern for tonight. Go on, find a smudge!')], edda: [edda('Five colours of glass, one for each tower. Hold yours up to the light.')], rafe: [rafe('Twelve o’clock, and all’s well. I’ve waited a long time to say that.')], aldous: [aldous('Nobody has asked me to leave. I keep waiting for it.'), aldous('A little girl gave me a slice of cake. She wanted to know how a wick works.')],
+  },
+  // and afterwards, in town
+  kitHome: [kit('I’ve washed Leona’s lantern twice already. He’s still down there, isn’t he?')],
+  eddaHome: [edda('The Lampwright was my teacher. Be careful, Colson, but be kind if you can.')],
+  kitAfter: [kit('I’ve got a ladder, a bucket and a hundred lamps to do. Best job in town!')],
+  eddaAfter: [edda('I’m making a new window for the bakery. It will have every colour in it.')],
+  aldousAfter: [aldous('I mend lamps in the mornings. People bring them to me and stay to talk.')],
+  aldousYes: [aldous('My name is on a map. It’s a very small name, and I look at it every day.')],
+  aldousNo: [aldous('There’s an empty corner on that map. I’d like to earn it.')],
+});
+export const LAST_CARDS = {
+  shade: { name: 'Shade', t: 'The Lampwright’s apprentice. Steals lanterns.' },
+  prism: { name: 'Prism', t: 'The Lampwright’s apprentice. Light slides off her.' },
+  wright: { name: 'The Lampwright', t: 'The first Dimkeeper. He taught all the others.' },
+};
+export const WRIGHT_SAY = { slam: 'The Foreman’s hammer!', ring: 'The Choirmaster’s song!', wall: 'The Waymaster’s road!', door: 'The Innkeeper’s welcome!', steal: 'Mine!', rain: 'Shatter!' };
+export const WORKS_FINDS = {
+  mould: { name: 'The First Mould', t: 'A lantern shape carved in stone. “NUMBER ONE. For the square.”', say: 'That’s Leona’s lantern. This is where it began.' },
+  heights: { name: 'A Marked Doorpost', t: 'Five names are cut into the wood at five heights. The top name has been scratched away.', say: 'They all learned to make light here, a long time ago.' },
+  window: { name: 'A Window of Five Colours', t: 'Each pane is a different colour. In one corner it says “Edda made this.”', say: 'I hope Edda is all right.' },
+};
+export const UNDER_MEMORIES = {
+  book: { name: 'The Lamp Book', t: 'Every lantern in Duskwick is in here, with the name of the person it was made for.', say: 'There’s no line for the person who made it.' },
+  plate: { name: 'A Brass Plate', t: '“THIS LANTERN WAS MADE BY”. The rest has been left empty.', say: 'There’s a whole box of these. He never put one on a lamp.' },
+  card: { name: 'A Birthday Card', t: '“To the man who mends the lamps. Sorry, I don’t know your name! Love, Wren.”', say: 'He kept it. It’s been folded and unfolded a hundred times.' },
+};
+Object.assign(GOALS, {
+  leonaWorks: { name: 'Talk to Leona', t: 'Something is wrong with her lantern.' },
+  toWorks: { name: 'Go to the Old Works', t: 'Take the road south, then turn west behind the bakery.' },
+  worksDoors: (n) => ({ name: `Open the way: ${n} of 4 doors`, t: ['The first door has a lamp behind its bars.', 'The cart tracks run into a wall in the glass yard.', 'The canal has no bridge. It is past the tall chimneys.', 'Dark roots cover the way to the mine.'][n] || '' }),
+  under: { name: 'Go into the Underwick', t: 'The mine is open. It runs right under the town.' },
+  underSparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Lampwright’s apprentices have them. They open the big gate.' }),
+  shade: { name: 'Beat Shade', t: 'When he takes your lantern, bash him so he drops it.' },
+  prism: { name: 'Beat Prism', t: 'Hit a mirror to turn its light on her. Then she can be hurt.' },
+  underGate: { name: 'Open the big gate', t: 'Take both sparks to it. The Lampwright is on the other side.' },
+  wright: { name: 'Beat the Lampwright', t: 'He fights like the other four. You know how to beat them.' },
+  wright3: { name: 'Finish it together', t: 'There is light everywhere now. He has nowhere left to hide.' },
+  rafe: { name: 'Help Rafe', t: 'He is in the Cooling Tunnels, guarding a door that isn’t there.' },
+  lastFlame: { name: 'Take the last flame to Leona', t: 'She is waiting by her lantern in the square.' },
+  goNight: { name: 'Talk to Leona', t: 'Everyone is ready for Lantern Night.' },
+  night: { name: 'Lantern Night', t: 'Go and see everybody. Then find Leona by the lantern.' },
+});
+Object.assign(HINTS, {
+  snuffTip: 'Snufflings run to any light. Plant your lantern and catch them on the way.',
+  shardTip: 'Each piece splits again. Hit them all at once, or bash them together.',
+  shadeTip: 'Bash Shade while he carries your lantern. He drops it and falls over.',
+  prismTip: 'Hit a mirror to turn its light on Prism. Then hit her while she glows.',
+  wrightTip: 'He calls out each trick before he does it. Listen, and get ready.',
+  slideTip: 'Roll through a sliding wall, or plant your lantern in front of it.',
+  doorTip: 'Creatures come out of the glowing doors. Bash a door to shut it.',
+  worksFinds: 'You found everything in the Old Works. Go and tell Wren.',
+  underStars: 'You found all three things in the Underwick.',
+});
+TIPS.push('snuffTip', 'shardTip', 'shadeTip', 'prismTip', 'wrightTip', 'slideTip', 'doorTip');
+Object.assign(TALK, {
+  wrenWorksAsk: [wrenN('My map has one empty side left. Will you look around the Old Works for me?')],
+  wrenWorksSome: [wrenN('I’m drawing that right now! Is there more?')],
+  wrenWorksFull: [wrenN('That’s the last side of my map. Take this, it glows in the dark!')],
+});
+Object.assign(DO, { relight: 'Light', ready: 'Light It', night: 'Lantern Night' });
+Object.assign(MENU, { yes: 'Put His Name On It', no: 'Leave It Blank', now: 'Light the Lantern', later: 'Look Around First' });
+Object.assign(DEV, { last: 'The Old Works', worksHook: 'The Lantern Flickers', worksIn: 'Into the Old Works', works2: 'The Glass Yard', works3: 'The Canal', works4: 'The Last Door', cooling: 'The Cooling Tunnels', under: 'The Underwick', shade: 'Shade', prism: 'Prism', wright: 'The Lampwright', wrightDark: 'The Lampwright, Part Two', lastFlame: 'The Last Flame', night: 'Lantern Night', after: 'After the Ending' });
