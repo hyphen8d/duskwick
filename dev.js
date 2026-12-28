@@ -65,6 +65,11 @@ export const JUMPS = [
   { id: 'hill2', group: PLACES.moor, name: DEV.hill2, area: 'moor', state: moor({ lamps: ['near'] }, 'moorIn'), gear: ready, at: (G, A) => A.bank },
   { id: 'hill3', group: PLACES.moor, name: DEV.hill3, area: 'moor', state: moor({ lamps: ['near', 'far'] }, 'moorIn'), gear: ready, at: () => ({ x: 49, z: 42.6 }) },
   { id: 'dyer', group: PLACES.moor, name: DEV.dyer, area: 'moor', state: moor({ lamps: ['near'] }, 'moorIn'), gear: ready, at: by('dyer', 2, 1) },
+  { id: 'stair', group: PLACES.moor, name: PLACES.stair, area: 'stair', state: moor({ lamps: hillLamps }, 'moorIn'), gear: ready },
+  { id: 'wrongway', group: PLACES.moor, name: NAMES.wrong, area: 'stair', state: moor({ ...STAIR, tunnels: ['hall', 'west'] }, 'moorIn', 'stairIn'), gear: ready, at: (G) => G.wake('wrong') },
+  { id: 'deadend', group: PLACES.moor, name: NAMES.dead, area: 'stair', state: moor({ ...STAIR, sparks: ['wrong'] }, 'moorIn', 'stairIn'), gear: ready, at: (G) => G.wake('dead') },
+  { id: 'waymaster', group: PLACES.moor, name: NAMES.way, area: 'stair', state: moor(WAY, 'moorIn', 'stairIn', 'logbook'), gear: ready, at: (G) => G.wake('way') },
+  { id: 'moorflame', group: PLACES.moor, name: DEV.moorFlame, area: 'town', state: moor({ ...WAY, boss: true, flame: true, lightstep: true, dyer: true, finds: ['mile', 'post', 'hat'] }, 'moorIn', 'stairIn', 'logbook'), gear: ready },
   { id: 'road2', group: PLACES.moor, name: DEV.road, area: 'moor', state: moor(OPEN, 'moorIn', ...home), gear: ready, at: () => ({ x: 34, z: 30 }) },
   { id: 'asks', group: DEV.quests, name: DEV.asks, area: 'town', state: PERRIN },
   { id: 'grumble', group: DEV.quests, name: DEV.grumble, area: 'cave', state: helping({ lunch: 1 }, { lamps: ['hall'] }), at: (G) => G.wake('hall') },
@@ -102,7 +107,7 @@ export class Dev {
   // gear, sunstones and the wickstone set in the menu go along. The rest of the story is as the jump says
   jump(j) {
     const G = this.G, { gear, sun, best } = G.state; this.halt(); G.seen = true; if (j.go) { j.go(G); return; }
-    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: j.gear && !Object.values(gear).some(Boolean) ? { ...j.gear } : gear, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if ('sun' in NEW) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.seed;
+    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: j.gear && !Object.values(gear).some(Boolean) ? { ...j.gear } : gear, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if ('sun' in NEW) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.moor.seed = S.seed;
     G.state = S; G.shown = new Set(S.hints); G.playing = true; G.fade = 1; G.fadeTo = 0; G.enter(j.area); const at = j.at?.(G, G.area); if (at) { if (at.room) G.cleared.add(at.room); G.enter(j.area, at); } G.foes = G.foes.filter(f => { const near = !f.id && !f.hung && Math.hypot(f.x - G.hero.x, f.z - G.hero.z) < 6.5; if (near) f.remove(); return !near; }); /* time to look round first */ G.ui.show(true); G.save(); j.then?.(G, G.area);
   }
   // ---- the menu

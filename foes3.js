@@ -14,7 +14,7 @@ const PLANE = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(.5, 
 export class Lane {
   constructor(scene, long, wide, color = '#ff5a6a') { this.long = long; const m = (a) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: a, depthWrite: false }); this.o = new THREE.Group(); this.back = new THREE.Mesh(PLANE, m(.22)); this.front = new THREE.Mesh(PLANE, m(.42)); this.o.add(this.back, this.front); this.back.scale.set(long, 1, wide); this.front.scale.set(.01, 1, wide); this.front.position.y = .01; for (const s of [-1, 1]) { const e = new THREE.Mesh(PLANE, m(.9)); e.scale.set(long, 1, .09); e.position.z = s * (wide / 2 - .045); e.position.y = .02; this.o.add(e); } this.o.position.y = .05; for (const c of this.o.children) c.renderOrder = 2; scene.add(this.o); }
   at(x, z, angle = 0) { this.o.position.x = x; this.o.position.z = z; this.o.rotation.y = -angle; return this; }
-  set fill(v) { this.front.scale.x = Math.max(.01, this.long * v); }
+  get fill() { return this.full || 0; } set fill(v) { this.full = v; this.front.scale.x = Math.max(.01, this.long * v); }
   set alpha(v) { this.o.visible = v > .02; }
   dispose() { this.o.removeFromParent(); for (const c of this.o.children) c.material.dispose(); }
 }
