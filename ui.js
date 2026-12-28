@@ -28,7 +28,7 @@ export class UI {
   mode(m) { this.root.dataset.mode = m; for (const n in this.sk) this.sk[n].k.textContent = KEYNAME[m][n]; this.key = KEYNAME[m].use; if (this.near) this.near = undefined; }
   show(on) { this.hud.classList.toggle('on', on); }
   hearts(hp, max) { this.heartsEl.replaceChildren(...Array.from({ length: max / 2 }, (_, i) => canvas(hp >= i * 2 + 2 ? art(HEART, H) : hp > i * 2 ? art(half(HEART), H) : art(HEART, E)))); this.heartsEl.classList.toggle('low', hp <= 2); this.heartsEl.setAttribute('aria-label', `${hp / 2} / ${max / 2}`); }
-  goal(t) { if (this.goalText === t) return; this.goalText = t; this.goalEl.textContent = t; this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); }
+  goal(g) { if (this.goalText === g.name) return; this.goalText = g.name; this.goalEl.replaceChildren(el('strong', '', g.name), el('span', '', g.t)); this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); }
   rest(rest, all) { for (const n of ['bash', 'lantern']) { const v = Math.ceil(rest[n] / all[n] * 20) / 20; if (this.sk[n].v !== v) { this.sk[n].v = v; this.sk[n].cd.style.height = v * 100 + '%'; this.sk[n].b.classList.toggle('ready', !v); } } }
   use(o) { if (this.near === o) return; this.near = o; this.prompt.classList.toggle('on', !!o); if (o) { this.prompt.replaceChildren(...(this.key ? [el('kbd', '', this.key)] : []), DO[o.do]); } this.sk.attack.b.classList.toggle('use', !!o && !this.G.fighting); this.sk.attack.b.lastChild.textContent = o ? DO[o.do] : MENU.attack; }
   place(e, p) { e.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`; }
@@ -37,18 +37,20 @@ export class UI {
   boss(v) { this.bossEl.classList.toggle('on', v !== null); if (v !== null) this.bossFill.style.width = v * 100 + '%'; }
   stick() { const s = Input.stick; this.stickEl.classList.toggle('on', !!s); if (s) { this.stickEl.style.transform = `translate(${s.ox}px, ${s.oy}px)`; this.stickEl.firstChild.style.transform = `translate(${s.x * 34}px, ${-s.y * 34}px)`; } }
   // speech: say() opens a box and types it out, step() runs with the game
-  say(line) { this.hintEl.classList.remove('on'); this.hud.classList.add('talking'); this.box.classList.add('on'); this.box.classList.toggle('plain', !line.who); this.face.replaceChildren(...(line.who ? [this.faces[line.who]] : [])); this.whoEl.textContent = line.who ? NAMES[line.who] : ''; this.line = line; this.shown = 0; this.full = line.t; this.textEl.textContent = ''; this.nextEl.textContent = ''; }
+  say(line) { this.hintEl.classList.remove('on'); this.hud.classList.add('talking'); this.box.classList.add('on'); this.box.classList.toggle('plain', !line.who); this.face.replaceChildren(...(line.who ? [this.faces[line.who]] : [])); this.whoEl.textContent = line.who ? NAMES[line.who] : line.title || ''; this.line = line; this.shown = 0; this.full = line.t; this.textEl.textContent = ''; this.nextEl.textContent = ''; }
   hush() { this.hud.classList.remove('talking'); this.box.classList.remove('on'); this.line = null; }
   step(dt) {
     if (!this.line) return false; const n = this.full.length; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = Input.take('use') || Input.take('attack') || Input.take('roll') ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.textEl.textContent = this.full.slice(0, now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
     return Input.take('use') || Input.take('attack') || Input.take('roll');
   }
   text(t, sub) { this.card.classList.toggle('on', !!t); if (t) this.card.replaceChildren(el('p', '', t), ...(sub ? [el('small', '', sub)] : [])); }
+  // a scene: black bars, no hearts or buttons, and a way to skip it
+  film(skip) { this.root.classList.toggle('film', !!skip); this.show(!skip); this.skipBtn?.remove(); this.skipBtn = null; if (skip) { this.skipBtn = this.button(MENU.skip, skip, 'skip'); this.root.append(this.skipBtn); } }
   button(t, f, cls) { const b = el('button', cls, t); b.type = 'button'; b.onclick = () => { this.G.sound('ui'); f(); }; return b; }
   open(cls, ...kids) { this.hintEl.classList.remove('on'); this.panel.className = 'panel on ' + cls; this.panel.replaceChildren(...kids); this.panel.querySelector('button')?.focus({ preventScroll: true }); }
   close() { this.panel.className = 'panel'; this.panel.replaceChildren(); document.activeElement?.blur?.(); }
   title(opts) { const h = el('h1', '', TITLE), g = el('div', 'btns'); g.append(...opts.map(([t, f], i) => this.button(t, f, i ? 'quiet' : ''))); this.open('title', h, el('p', '', opts.line), g, this.help()); }
   help() { const d = el('div', 'help'), M = { keys: [['W A S D', MENU.move], ['Click', MENU.attack], ['Space', MENU.roll], ['F', MENU.bash], ['Q', MENU.lantern], ['E', MENU.act]], pad: [['Stick', MENU.move], ['X', MENU.attack], ['B', MENU.roll], ['RB', MENU.bash], ['Y', MENU.lantern], ['A', MENU.act]] }; for (const m in M) { const r = el('div', m); for (const [k, t] of M[m]) { const s = el('span'); s.append(el('kbd', '', k), ' ' + t); r.append(s); } d.append(r); } return d; }
-  found(state) { const d = el('div', 'found'); d.append(el('h3', '', `${MENU.found}: ${state.memories.length} / 3`)); for (const id in MEMORIES) { const m = MEMORIES[id], has = state.memories.includes(id), r = el('div', has ? 'mem' : 'mem no'); r.append(el('strong', '', has ? m.name : MENU.unknown)); if (has) r.append(el('p', '', m.t)); d.append(r); } return d; }
+  found(state) { const d = el('div', 'found'); d.append(el('h3', '', `${MENU.found}: ${state.memories.length} / 3`)); for (const id in MEMORIES) { const m = MEMORIES[id], has = state.memories.includes(id), r = el('div', has ? 'mem' : 'mem no'); r.append(el('strong', '', has ? m.name : MENU.unknown)); if (has) r.append(el('p', '', m.t), el('p', 'said', m.say)); d.append(r); } return d; }
 }
 export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

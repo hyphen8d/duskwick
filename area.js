@@ -38,6 +38,8 @@ export class Area {
     const { w, h } = this, grid = this.walkable(), f = this.field ||= new Int16Array(w * h), q = this.queue ||= new Int32Array(w * h); f.fill(-1); let a = 0, b = 0; const s = Math.floor(z) * w + Math.floor(x); if (s < 0 || s >= f.length) return; f[s] = 0; q[b++] = s;
     while (a < b) { const c = q[a++], d = f[c]; if (d > 90) break; for (const o of [1, -1, w, -w]) { const n = c + o; if (n >= 0 && n < f.length && f[n] < 0 && !grid[n]) { f[n] = d + 1; q[b++] = n; } } }
   }
+  // the way to a place for the goal arrow: a point a few steps ahead of o, or null when there is no way
+  ahead(o, x, z, steps = 5) { const f = this.field, q = { x: o.x, z: o.z }; this.field = this.trail; this.flow(x, z); this.trail = this.field; let n = 0; for (; n < steps; n++) { const w = this.way(q); if (!w) break; q.x += w[0]; q.z += w[1]; } this.field = f; return n ? q : null; }
   way(o) { const f = this.field, w = this.w, x = Math.floor(o.x), z = Math.floor(o.z); if (!f) return null; let best = f[z * w + x], to = null; if (best < 0) best = 1e4; const shut = (a, b) => this.solid(a, b) || f[b * w + a] < 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (i && j && (shut(x + i, z) || shut(x, z + j))) continue; const v = this.solid(x + i, z + j) ? -1 : f[(z + j) * w + x + i]; if (v >= 0 && v < best) { best = v; to = [x + i + .5 - o.x, z + j + .5 - o.z]; } } return to; }
   // rock: walls round every open cell, dark tops behind them. only(x, z) limits it to part of the map
   rock({ tall = 1.9, wall = 'rock', only = () => true } = {}) {
