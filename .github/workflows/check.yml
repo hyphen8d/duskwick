@@ -1,4 +1,4 @@
-# Plays the game headless on every pull request (tools/smoke.cjs), its twelve parts side by side.
+# Plays the game headless on every pull request (tools/smoke.cjs), its thirteen parts side by side, and the touch part once more in Safari's engine.
 name: Check
 on:
   pull_request:
@@ -15,26 +15,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [mines, wild, mill, wood, hush, gear, story, boss, screens, touch, dev, quests]
+        part: [mines, wild, mill, paths, wood, hush, gear, story, boss, screens, touch, dev, quests]
+        engine: [chromium]
+        include:
+          - part: touch
+            engine: webkit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install headless Chromium
+        if: matrix.engine == 'chromium'
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps --only-shell chromium
       - name: Play it
+        if: matrix.engine == 'chromium'
         run: node tools/smoke.cjs --part=${{ matrix.part }}
       - name: Play it by touch in Safari's engine
-        if: matrix.part == 'touch'
-        timeout-minutes: 6 # normally two
+        if: matrix.engine == 'webkit'
+        timeout-minutes: 8 # normally two
         run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps webkit
           node tools/smoke.cjs --part=touch --webkit --shots /tmp/touch
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.part == 'touch'
+        if: always() && matrix.engine == 'webkit'
         with:
           name: touch-pictures
           path: /tmp/touch

@@ -71,6 +71,9 @@ export class Dev {
   constructor(G) {
     this.G = G; const strike = G.strike; G.strike = (h, reach, arc, dmg, kick) => strike.call(G, h, reach, arc, on.strong ? dmg * STRONG : dmg, kick);
     const b = this.tab = document.createElement('button'); b.type = 'button'; b.className = 'devbtn'; b.textContent = DEV.button; b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onclick = () => { b.blur(); this.toggle(); }; G.ui.root.append(b);
+    // how fast it draws on this device: frames in the last second, the slowest of them, and how often the lantern's shadows are redrawn
+    const sp = document.createElement('p'); sp.className = 'devspeed'; G.ui.root.append(sp); let n = 0, worst = 0, last = performance.now(), since = last;
+    const frame = (now) => { requestAnimationFrame(frame); n++; worst = Math.max(worst, now - last); last = now; if (now - since >= 1000) { sp.textContent = DEV.speed(Math.round(n * 1000 / (now - since)), Math.round(worst), G.view.every || 1); n = 0; worst = 0; since = now; } }; requestAnimationFrame(frame);
     addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat) { e.preventDefault(); this.toggle(); } });
     const id = new URLSearchParams(location.search).get('dev'), j = JUMPS.find(j => j.id === id); if (j) this.jump(j);
   }
