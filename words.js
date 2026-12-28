@@ -1,12 +1,14 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.7';
-export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman' };
-export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road' };
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.8';
+export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel' };
+export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak' };
 
 const bett = (t) => ({ who: 'keeper', t }), colson = (t) => ({ who: 'warden', t }), wren = (t) => ({ who: 'child', t }), odo = (t) => ({ who: 'smith', t }), tam = (t) => ({ who: 'brother', t }), mathias = (t) => ({ who: 'trainer', t }), carved = (t) => ({ who: null, t }), boss = (t) => ({ who: 'boss', t });
 const perrin = (t) => ({ who: 'perrin', t });
+// Candlewood's people, and who some of them were turned into.
+const [shush, posy, copycat, bram, choir, osric, sorrel] = ['shush', 'posy', 'copycat', 'bram', 'choir', 'osric', 'sorrel'].map(who => (t) => ({ who, t }));
 const hattie = (t) => ({ who: 'hattie', t });
 // The Foreman's two apprentices, and the people they turn back into.
 const nip = (t) => ({ who: 'west', t }), ada = (t) => ({ who: 'ada', t }), tally = (t) => ({ who: 'east', t }), joss = (t) => ({ who: 'joss', t });
@@ -107,10 +109,7 @@ export const TALK = {
   perrinOut: [perrin('I only stopped to fix a wheel! How long was I down here?'), colson('Long enough. Tam is waiting for you.')],
   tamThanks: [tam('Perrin is back! You had us both worried.'), tam('Thank you, Colson. Take this wickstone, we were saving it to sell.')],
   perrinAfter: [perrin('We used to cart wickstone to every town in the land. One day we will again.')],
-  farGate: [carved('An iron gate, locked from the other side. A sign says “CANDLEWOOD”, but the road beyond is all Dim.')],
-  // he won’t go on while somebody is still lost here
-  farWaitTam: [colson('I should talk to Tam at the mill before I go any further.')],
-  farWait: [colson('Perrin is still lost down in the cellar. I’m not going anywhere without him.')],
+  farGate: [carved('An iron gate, locked from the other side. The sign says “CANDLEWOOD”.'), colson('There’s a dark lamp behind the bars. My flare could reach it.')],
   // ---- the Cartway
   cartwayIn: [colson('So this is the road the wickstone carts used. It’s so quiet now.')],
   // The bridge is up and its lamp is dark
@@ -157,6 +156,103 @@ export const TALK = {
   sunFirst: [{ who: null, title: 'A Sunstone', t: 'A drop of light as warm as the day it was made. Even the Dim couldn’t put it out.' }, colson('Odo could make something amazing with this.')],
   sunAgain: [colson('Another sunstone! I should take it to Odo.')],
   odoFull: [odo('That’s the best I can make it. Go and show it to a Dimkeeper.')],
+  // ---- Candlewood
+  wrenAlone: [
+    colson('Wren, who looks after you?'),
+    wren('Nobody. I live here in the square, and Leona gives me soup.'),
+    colson('Don’t you have a mum or a dad?'),
+    wren('I don’t think so. Nobody ever asked me before.'),
+  ],
+  leonaWood: [
+    bett('Your next tower is in Candlewood, the forest past Mill Row.'),
+    bett('It used to be full of singing. Now there isn’t a sound.'),
+    colson('Another Dimkeeper?'),
+    bett('The Choirmaster. He taught every child in town to sing, and then he stole all the sound.'),
+    bett('Beat him and bring back his flame. There’s an iron gate at the end of Mill Row.'),
+  ],
+  leonaWren: [colson('Leona, does Wren have a family?'), bett('Of course she does! She has... oh, Colson, I can’t remember.')],
+  leonaWoodWait: [bett('Go through Mill Row to the iron gate. Candlewood is on the other side.')],
+  odoWood: [odo('It’s so quiet in that forest that you won’t hear anything coming. Keep your eyes open.')],
+  tamWood: [tam('I used to send flour to a baker. I still fill the sacks, but I can’t think who they’re for.')],
+  perrinWood: [perrin('I had the sweetest honey in Candlewood once. I wish I knew who sold it.')],
+  gateLit: [colson('Got it! No light, no entry, and now there’s light.')],
+  woodIn: [colson('I can’t hear the wind, or even my own boots. The Dim has taken every sound.'), colson('I’ll have to watch for trouble instead.')],
+  signWood: [carved('“CANDLEWOOD. Follow the lamps to the Singing Mine, and sing on the way!”')],
+  signStage: [carved('“THE LITTLE STAGE, this way. Concert tonight, and everyone gets a turn!”')],
+  signCampWood: [carved('“WOODCUTTERS’ CAMP, this way. Hang up your wet coat.”')],
+  signStream: [carved('“THE STREAM, this way. Honey stall on the other side.”')],
+  mineShut: [colson('Three lamps over the gate, all dark. There must be three more in the trees.')],
+  treeLamp1: [colson('Listen, that’s the wind! Lighting the lamps brings the sound back.')],
+  streamLamp: [colson('That lamp is across the water. A flare could reach it.')],
+  treeLamp2: [colson('Birds! I didn’t know I could miss birds.')],
+  stageLamp: [colson('There’s a lamp on the stage. That coat next to it just moved.')],
+  treeLamp3: [colson('Is that music? It’s coming from under the ground.'), colson('The mine should be open now.')],
+  smudge: [colson('Buttons, marbles and odd socks. So that’s where they all go.')],
+  hollow: [colson('There’s nobody inside that coat! A bash might open it up.')],
+  drum: [colson('That drum shakes the floor. I can roll through the ring.')],
+  coffer: [colson('Did that treasure chest just run away from me?')],
+  cofferGot: [colson('Got you! It was full of wickstone.')],
+  cofferLost: [colson('It dug itself into the ground. I’ll be quicker next time.')],
+  log: [colson('Wickstone, right where the fireflies were. Hattie was right.')],
+  isle: [colson('A drawbridge! It’s tied to that dark lamp on the island.'), colson('I can’t get to the lamp, but a flare could.')],
+  island: [colson('The rope burned through! I can get across now.')],
+  coats: [colson('Four coats on the line. I’m sure one of them is watching me.')],
+  shimmer: [colson('Something is shimmering here, but I can’t make it out. I’ll come back.')],
+  wrenWoodAsk: [wren('Will you look around Candlewood for me? I want to draw all of it.')],
+  wrenWoodSome: [wren('That’s going on the map! Did you see anything else?')],
+  wrenWoodFull: [wren('That’s all of Candlewood! My name is on that tree too, but I can’t remember who lifted me up.')],
+  wrenWoodAll: [wren('My name is on that tree too! Dad lifted me up to carve it.'), wren('This glowing stone was in my pencil box. It’s for you.')],
+  glass: [colson('Coloured glass! Odo could fit this to my lantern.')],
+  practice: [colson('A secret practice room. Someone wrote “POSY IS TOO LOUD” on the wall.')],
+  pipesRoom: [colson('Three stone pipes. If I’m quick, I can light them all at once.')],
+  pipesDone: [colson('That did it! Something opened.')],
+  hushIn: [carved('“THE SINGING MINE. Sing as you walk, so your friends can find you.”'), colson('Somebody has scratched it out and written “HUSH”.')],
+  pipe: [colson('Hitting that pipe made a ring of light. It could stun anything close to me.')],
+  basket: [
+    carved('A basket of bread rolls, with a note: “For the singers. Save one for Wren! Love, Dad.”'),
+    colson('Wren has a dad. She has a dad, and she doesn’t know it.'),
+    colson('I’m bringing him home.'),
+  ],
+  shushIn: [shush('Shhh. You can’t hear me, and you can’t see me either.'), colson('I think my lantern can.')],
+  shushOut: [shush('Please be quiet. Please be... Wait, I hate being quiet!'), posy('I’M POSY! Oh, it feels good to shout!'), colson('Go on home, Posy. Be as loud as you like.')],
+  copyIn: [copycat('Not this one.'), colson('Hey, that’s my line.'), copycat('Hey, that’s my line.')],
+  copyOut: [copycat('Which one is me? I’ve done so many voices.'), bram('I’m Bram! This is what I really sound like.'), colson('It’s a good voice. Take it home with you.')],
+  woodSpark1: [colson('One spark. The other apprentice has the second one.')],
+  woodSpark2: [colson('That’s both sparks. The big gate will open now.')],
+  hushGate: [colson('The gate is open. It’s even quieter in there.'), choir('Who is making that noise?')],
+  hushAll: [colson('Posy, Bram and Wren’s dad. They all belong in the same song.')],
+  choirIn: [choir('No talking in my hall.'), colson('You taught the whole town to sing. Why did you stop?'), choir('Songs end. Silence lasts, and it feeds me.'), colson('Then I’m going to be really loud.')],
+  choirOut: [choir('That tune. I taught it to them, and they still know it.'), colson('He’s gone. I can hear the whole forest singing.')],
+  trueGet: [colson('My lantern feels different. It’s showing me things that weren’t there before.'), { who: null, title: 'Truelight', t: 'Singers once used this light to find their places in the dark. Your lantern’s copy now shows hidden things.' }],
+  leonaFlame: [colson('I have his flame, Leona. Is Wren here?'), bett('She’s by the lantern with her map. Go on, light it.')],
+  leonaFlameAgain: [colson('I have his flame again, Leona.')],
+  woodBack: 'Candlewood is singing again.',
+  osricBack: [
+    osric('There you are, Wren! Your supper’s getting cold.'),
+    wren('Dad?'),
+    wren('I forgot you, Dad! I didn’t mean to!'),
+    osric('I know, little one. You’ve remembered me now.'),
+  ],
+  leonaAfter: [bett('She ate my soup all that time, and I never asked where her father was.'), colson('The Dim did that. It wasn’t you.'), bett('Three more towers, Colson. Let’s get everyone home.')],
+  wrenDad: [wren('My dad makes the best bread in the world. I’m putting the bakery in the middle of my map.')],
+  wrenDrawing: [wren('You found my drawing in the mine! I made it for Dad, when he took bread to the miners.')],
+  osricFirst: [osric('You brought me back to my girl. You’ll never pay for bread here.'), osric('Take a loaf. If you’re ever in trouble, it’ll get you back on your feet.')],
+  osricAfter: [osric('Fresh loaf for you, Colson. Mind, it’s hot.')],
+  loaf: [colson('Osric’s bread. I feel better already.')],
+  tamBaker: [tam('The flour was for Osric! I owe that man forty sacks.')],
+  odoWoodAfter: [odo('Singing at breakfast, singing at supper. I’ll never complain about it again.')],
+  posyAfter: [posy('DO YOU WANT TO HEAR A SONG? Sorry, I’ll say that again more quietly.')],
+  bramAfter: [bram('“Fresh loaf for you, Colson.” That’s my Osric voice.')],
+  hattieWood: [hattie('I can hear them from the bridge at night. It makes the crossing feel short.')],
+  posyAsk: [posy('Sorrel keeps the bees, but nobody has seen her. Her house is inside a big oak tree.'), colson('I’ve seen that oak. It didn’t have a door.'), posy('It always had a door!')],
+  posyWait: [posy('Look for the biggest oak in Candlewood. Sorrel’s door has to be there somewhere.')],
+  oakDoor: [colson('There it is! The Dim made the tree forget its own door.')],
+  sorrelFound: [sorrel('Quiet, please. You’ll wake the bees.'), colson('They’ve been asleep a long time, Sorrel. Everyone is looking for you.')],
+  sorrelOut: [sorrel('Everyone? But I left a sign saying I’d be back in a minute!')],
+  sorrelAfter: [sorrel('The bees are awake, and very cross about it. Here, have this wickstone from their hive.')],
+  hiddenFound: [colson('It was here the whole time. I walked right past it.')],
+  odoGlass: [odo('That’s proper lantern glass. Pick a colour, and I’ll fit it for you.')],
+  endWood: ['Candlewood is singing, and Wren has her dad back.', 'But three more tower lanterns are dark, and people are still lost.', 'To be continued.'],
   fall: 'Far away, Leona is calling your name. You wake up.',
   end: ['The mill is back, and Tam is home.', 'But four more tower lanterns are dark, and most of the township is still lost.', 'To be continued.'],
 };
@@ -165,6 +261,13 @@ export const EAST_COUNT = ['One.', 'Two.', 'Three.', 'Get out!'];
 export const WEST_CARD = { name: 'Nip', t: 'The Foreman’s apprentice. Puts out lanterns.' };
 export const EAST_CARD = { name: 'Tally', t: 'The Foreman’s apprentice. Counts in the creatures.' };
 export const BOSS_CARD = { name: 'The Foreman', t: 'Dimkeeper of the mine.' };
+// The Choirmaster and his two apprentices: their name cards, and what he shouts
+export const WOOD_CARDS = {
+  shush: { name: 'Shush', t: 'The Choirmaster’s apprentice. Hides in the dark.' },
+  copycat: { name: 'Copycat', t: 'The Choirmaster’s apprentice. Never alone.' },
+  choir: { name: 'The Choirmaster', t: 'Dimkeeper of the forest.' },
+};
+export const CHOIR_SAY = { ring: 'Hush!', split: 'Sing!', pipe: 'Too loud!' };
 export const MEMORIES = {
   tin: { name: 'A Lunch Tin', t: 'One lunch and two spoons. The lid says ADA AND JOSS.', say: 'Ada and Joss. I wonder if anyone in town remembers them.' },
   beam: { name: 'A Scratched Beam', t: '“MIND YOUR HEAD, JOSS.” Someone else has added: “TOO LATE.”', say: 'Ha! They were friends down here.' },
@@ -175,6 +278,18 @@ export const FINDS = {
   ledger: { name: 'A Trade Book', t: '“Forty carts of wickstone sent out this week. Every town wants more!”', say: 'Forty carts in a week. This place kept the whole land lit.' },
   camp: { name: 'A Wagon Camp', t: 'Three beds, three bowls and a pot of soup. The soup is still warm.', say: 'Still warm. The Dim took them in the middle of supper.' },
   banner: { name: 'A Party Banner', t: '“LANTERN NIGHT! EVERYONE WELCOME!” The paint is still bright.', say: 'They had a party for their lanterns. I hope they get to have another.' },
+};
+// and in Candlewood
+export const WOOD_FINDS = {
+  chairs: { name: 'Tiny Chairs', t: 'Two rows of little chairs face the stage. Each one has a name painted on it.', say: 'The front one says “WREN”.' },
+  tree: { name: 'The Name Tree', t: 'Every child in Duskwick carved a name here. Moss has grown over some of them.', say: 'So many names. I’ll find every one of them.' },
+  stall: { name: 'A Honey Stall', t: '“Honey, two pennies. Back in a minute, Sorrel.”', say: 'That was a very long minute.' },
+};
+// and in the Hush
+export const HUSH_MEMORIES = {
+  drops: { name: 'A Tin of Throat Sweets', t: '“For Posy, who sang so loudly that she cracked a window.”', say: 'I’d like to meet Posy.' },
+  score: { name: 'A Song Sheet', t: 'Someone has written “Bram, please use your OWN voice this time.”', say: 'I bet he didn’t.' },
+  apron: { name: 'A Baker’s Apron', t: 'There’s a drawing in the pocket. It shows a man, a girl and a very large loaf.', say: 'That looks like one of Wren’s drawings.' },
 };
 export const UPGRADES = {
   title: 'Odo’s Workshop', stone: 'Wickstone', sun: 'A Sunstone!', suns: 'Sunstones', cost: (n, sun) => `${n} wickstone${sun ? '\n+ 1 sunstone' : ''}`,
@@ -193,8 +308,21 @@ export const UPGRADES = {
   ],
 };
 export const GOALS = {
+  hushSparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Choirmaster’s apprentices have them. They open the big gate.' }),
+  shush: { name: 'Beat Shush', t: 'Plant your lantern. She can’t hide in its light.' },
+  copycat: { name: 'Beat Copycat', t: 'Only the real one has a shadow in your lantern light.' },
+  hushGate: { name: 'Open the big gate', t: 'Take both sparks to it. The Choirmaster is on the other side.' },
+  choir: { name: 'Beat the Choirmaster', t: 'Hit a stone pipe when he is near it, then fight him in your light.' },
+  woodFlame: { name: 'Take the flame to Leona', t: 'It will light his tower lantern and bring back Wren’s dad.' },
+  bakery: { name: 'Visit the bakery', t: 'Wren and her dad are there, in the town square.' },
+  sorrel: { name: 'Find Sorrel', t: 'She is in the biggest oak in Candlewood. Your lantern can show you the door.' },
+  leonaWood: { name: 'Talk to Leona', t: 'She knows where the next tower lantern is.' },
+  ironGate: { name: 'Open the iron gate', t: 'It is at the end of Mill Row. Send a flare through the bars to its lamp.' },
+  treeLamps: (n) => ({ name: `Light the tree lamps: ${n} of 3`, t: 'They open the mine, and bring back the sound of the forest.' }),
+  hush: { name: 'Go into the Hush', t: 'The mine is open. It is at the end of the lamp path.' },
   perrin: { name: 'Find Perrin', t: 'He is lost in the Flour Cellar, past the mill.' },
   perrinLight: { name: 'Light the far lamp', t: 'Send a flare across, so Perrin can see the way out.' },
+  tamAsk: { name: 'Talk to Tam', t: 'He is by the mill, and he needs your help.' },
   tam: { name: 'Talk to Tam', t: 'Tell him that Perrin is safe. He is by the mill.' },
   goOn: { name: 'Go to Penny Cut', t: 'The mine is at the end of the Cartway, past the bridge.' },
   bridge: (n) => ({ name: `Find wickstone: ${n} of 3`, t: 'Search the old carts. The bridge lamp needs it to burn.' }),
@@ -213,8 +341,20 @@ export const GOALS = {
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
 };
 // The pause menu keeps these: the first three from the start, the rest once they have come up
-export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone'];
+export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'loaf'];
 export const HINTS = {
+  pipeTip: 'Hit a stone pipe to stun creatures near it.',
+  shush: 'Shush can’t hide in lantern light. Plant a copy and wait.',
+  copycat: 'Look at the floor. Only the real Copycat has a shadow.',
+  choir: 'A stone pipe or a flare gets rid of the copies.',
+  truelight: 'Plant your lantern where you see a shimmer.',
+  loaf: 'Osric’s bread gets you back up once on each trip.',
+  hushStars: 'You found all three things in the Hush.',
+  smudgeTip: 'Smudges are weak. One swing can hit a whole group.',
+  ring: 'Roll through the ring as it reaches you.',
+  woodFinds: 'You found everything in Candlewood. Go and tell Wren.',
+  coatTip: 'Bash a Hollowcoat to knock it open. Then hit it as much as you can.',
+  isle: 'Face the lamp on the island and send a flare.',
   flare: 'Flare stuns creatures and lights lamps that are far away.',
   cart: 'Old carts may still have wickstone in them.', fireflies: 'Gold fireflies gather wherever something is hidden.', sign: 'Signs tell you what is down each path.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo, the blacksmith in town, trades wickstone for better gear.',
   roll: 'A red patch shows where a blow will land. Roll away before it fills up.',
@@ -226,8 +366,15 @@ export const HINTS = {
 };
 // when something hidden turns up
 export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all} sunstones` : `Found ${n} of ${all} in ${where === 'cartway' ? 'the Cartway' : PLACES[where]}`;
-export const SECRET = { name: 'A Secret Room!', t: 'Something is hidden inside.' };
-export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take' };
+export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
+export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass' };
+export const GLASS = {
+  title: 'Lantern Glass', plain: 'Clear Glass',
+  berry: { name: 'Berry Glass', t: 'Turns your lantern light pink.' },
+  fern: { name: 'Fern Glass', t: 'Turns your lantern light green.' },
+  honey: { name: 'Honey Glass', t: 'Turns your lantern light deep gold.' },
+};
 export const MENU = { done: 'Done', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sure: 'Erase and Start Over?' };
 // the menu for testing (dev.js)
-export const DEV = { button: 'Dev', title: 'Dev Mode', line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers' };
+export const DEV = { button: 'Dev', title: 'Dev Mode', line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers', truelight: 'Truelight', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
+  iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door' };

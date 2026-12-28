@@ -1,0 +1,114 @@
+// Four people and their portraits, drawn the same way as the people in folk.js: posy (singer), bram (joker), osric (baker), sorrel (beekeeper).
+import { Px, sheet } from './kit.js'; import { orb, part, cloth } from './warden.js';
+const INK = '#1a1426', EYE = '#fff4e4', BLACK = '#2a1420', MOUTH = '#6a2030', TONGUE = '#d8606a';
+const FAIR = ['#96504a', '#d08a6c', '#f2bb92', '#ffe0bc'], DEEP = ['#2c1826', '#4e2a2c', '#74412f', '#a0643e'], DARK = ['#3f2230', '#6b3a34', '#96583e', '#bd7c50'], OLIVE = ['#74443a', '#a66c4c', '#d09a6a', '#eec494'];
+const WINE = ['#3a1226', '#6a1c2e', '#9c3034', '#d25a44'], CURL = ['#24182a', '#3c2630', '#5a3a38', '#85583e'], COAL = ['#17121f', '#262030', '#3c3446', '#5e5468'], SILVER = ['#5e5a72', '#908ca0', '#c0bcc4', '#ece8e4'];
+const GREEN = ['#1c3a30', '#2c5e44', '#46895a', '#7cbc78'], CREAM = ['#8a6a5c', '#c4a07c', '#ead2a4', '#fff2cc'], RIBBON = ['#8a4a20', '#cc8428', '#f4bc48', '#ffe696'], WHITE = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'];
+const RED = ['#5c1c36', '#962c3c', '#cf4a3e', '#f0805a'], BLUE = ['#2a2c50', '#40507c', '#5f7ea0', '#92b4c0'], MUST = ['#5e3430', '#93582c', '#c98a30', '#f0bf52'], TEAL = ['#1c3440', '#28545c', '#3f8080', '#7cb8a4'], HONEY = ['#6e3a22', '#aa6426', '#e09c38', '#fcd478'], STRAW = ['#6a4a24', '#a87a34', '#d8ac54', '#f6dc92'], WOOD = ['#36232c', '#5a3a34', '#85583e', '#b07c4e'], NET = ['#4a5058', '#7a8484', '#a8b2a8', '#d4dcc8'];
+const G = 48;
+const feet = (p, x, gap = 3, R = WOOD) => part(p, INK, (q) => { for (const s of [-1, 1]) { q.rect(x + s * gap - 2, G - 3, 5, 3, R[1]); q.rect(x + s * gap - 2, G - 3, 2, 1, R[3]); q.rect(x + s * gap - 2, G - 1, 5, 1, R[0]); } });
+const eyes = (q, x, y, shut, wide = 4) => { if (shut) { q.rect(x - 1, y + 1, 2, 1, INK); q.rect(x + wide - 1, y + 1, 2, 1, INK); } else for (const k of [0, wide]) { q.rect(x + k, y, 1, 2, INK); q.set(x + k - 1, y, EYE); } }; // looking a little right
+// an open mouth, w wide and h tall, with teeth above and a tongue below
+const sing = (q, x, y, w, h) => { q.rect(x, y, w, h, MOUTH); q.rect(x, y, w, 1, EYE); if (h > 2) q.rect(x + 1, y + h - 1, w - 2, 1, TONGUE); };
+const sleeve = (p, x0, y0, x1, y1, R, S, w = 3, lit = 2) => part(p, INK, (q) => { q.line(x0, y0, x1, y1, R[lit], w); q.line(x0 - 1, y0, x1 - 1, y1, R[Math.min(3, lit + 1)]); orb(q, x1, y1 + 2, 1.9, 1.9, S, .25); });
+const tufts = (q, spots, R) => { for (const [x, y, r, lift] of spots) orb(q, x, y, r, r, R, lift); }; // curls
+
+function posyAt(p, i, talk) {
+  const x = 23, d = talk ? [0, -1, 0, -1][i] : [0, 0, 1, 1][i], hy = G - 24 + d, sw = talk ? [0, 1, 0, -1][i] : [0, 0, 1, 1][i], up = talk ? [0, -3, -1, -4][i] : 0;
+  feet(p, x, 3);
+  part(p, INK, (q) => tufts(q, [[x - 7, hy, 3.6, .1], [x - 8, hy + 5, 3.4, 0], [x + 7, hy + 1, 3, -.2], [x + 8, hy + 5, 2.8, -.3], [x - 7, hy + 9, 2.6, -.1]], WINE)); // the hair behind
+  part(p, INK, (q) => { cloth(q, [[G - 18 + d, x - 4, x + 5], [G - 11 + d, x - 4, x + 5], [G - 6, x - 7 - sw, x + 8 - sw], [G - 2, x - 9 - sw, x + 10 - sw]], GREEN, 2); q.rect(x - 9 - sw, G - 2, 20, 1, GREEN[3]); q.rect(x - 4, G - 11 + d, 10, 1, RIBBON[2]); });
+  if (talk) { sleeve(p, x + 5, G - 15 + d, x + 11, G - 17 + d + up, GREEN, FAIR, 3, 1); sleeve(p, x - 5, G - 15 + d, x - 10, G - 14 + d + up, GREEN, FAIR); } else { sleeve(p, x + 5, G - 14 + d, x + 5, G - 11 + d, GREEN, FAIR, 3, 1); sleeve(p, x - 5, G - 14 + d, x - 2, G - 11 + d, GREEN, FAIR); } // hands folded, or thrown wide to sing
+  part(p, INK, (q) => { cloth(q, [[G - 18 + d, x - 6, x + 7], [G - 15 + d, x - 7, x + 8], [G - 13 + d, x - 1, x + 4]], CREAM); q.set(x - 6, G - 14 + d, CREAM[1]); q.set(x + 7, G - 14 + d, CREAM[0]); q.rect(x + 1, G - 14 + d, 2, 3, CREAM[2]); });
+  part(p, INK, (q) => { orb(q, x, hy, 6.6, 6, WINE, 0); orb(q, x + 1.2, hy + 1.2, 5.2, 5, FAIR, .34); eyes(q, x, hy, (!talk && i === 2) || (talk && i === 3)); for (const k of [-2, 3, 5]) q.set(x + k, hy + 3, FAIR[1]); q.set(x - 3, hy + 2, '#f09a80'); q.set(x + 6, hy + 2, '#e08a70');
+    if (talk) sing(q, x, hy + 3, 4, [2, 3, 2, 3][i]); else { q.rect(x - 1, hy + 4, 5, 1, MOUTH); q.set(x - 2, hy + 3, MOUTH); q.set(x + 4, hy + 3, MOUTH); q.rect(x, hy + 4, 3, 1, EYE); } });
+  part(p, WINE[0], (q) => tufts(q, [[x + 5, hy - 5, 3, -.1], [x - 5, hy - 4, 3.4, .15], [x, hy - 6, 3.6, .15], [x + 7, hy - 2, 2.2, -.2], [x - 7, hy, 2.4, .1]], WINE));
+  part(p, INK, (q) => { q.poly([[x - 6, hy - 5], [x - 10, hy - 9], [x - 11, hy - 5]], RIBBON[2]); q.poly([[x - 6, hy - 6], [x - 5, hy - 10], [x - 2, hy - 8]], RIBBON[2]); q.line(x - 10, hy - 8, x - 7, hy - 6, RIBBON[3]); q.rect(x - 7, hy - 6, 2, 2, RIBBON[1]); q.line(x - 8, hy - 4, x - 9, hy - 2, RIBBON[1]); });
+}
+function bramAt(p, i, talk) {
+  const x = 23, d = [0, 0, 1, 1][i], hy = G - 32 + d, t = talk ? [0, -4, -2, -5][i] : 0, b = talk ? [0, -1, 0, -2][i] : i === 3 ? -1 : 0;
+  part(p, INK, (q) => { for (const s of [-1, 1]) { q.rect(x + s * 3 - 1, G - 14, 4, 12, s < 0 ? BLUE[2] : BLUE[1]); q.rect(x + s * 3 - 1, G - 14, 1, 11, s < 0 ? BLUE[3] : BLUE[2]); q.rect(x + s * 3 - 2, G - 3, 6, 3, WOOD[1]); q.rect(x + s * 3 - 2, G - 3, 3, 1, WOOD[3]); q.rect(x + s * 3 - 2, G - 1, 6, 1, WOOD[0]); } q.rect(x - 4, G - 8, 3, 2, MUST[2]); }); // long legs, one patched knee
+  sleeve(p, x + 6, G - 23 + d, x + 9, G - 14 + d, MUST, DEEP, 3, 1);
+  part(p, INK, (q) => { cloth(q, [[G - 25 + d, x - 5, x + 6], [G - 21 + d, x - 6, x + 7], [G - 12 + d, x - 5, x + 7]], TEAL); // a jacket of three cloths
+    for (let y = G - 25 + d; y < G - 11 + d; y++) for (let X = x + 1; X < x + 8; X++) if (q.has(X, y)) q.set(X, y, RED[X < x + 4 ? 2 : X < x + 6 ? 1 : 0]); q.rect(x - 4, G - 17 + d, 4, 4, MUST[2]); q.rect(x - 4, G - 17 + d, 4, 1, MUST[3]); q.set(x - 5, G - 15 + d, CREAM[3]); q.set(x, G - 16 + d, CREAM[2]); q.rect(x + 3, G - 22 + d, 3, 3, TEAL[2]); q.rect(x + 3, G - 22 + d, 3, 1, TEAL[3]); q.line(x + 1, G - 24 + d, x + 1, G - 12 + d, RED[0]); q.rect(x - 1, G - 25 + d, 4, 2, CREAM[2]); });
+  if (talk) { part(p, INK, (q) => { q.line(x - 6, G - 22 + d, x - 11, G - 19 + d, TEAL[2], 3); q.line(x - 11, G - 19 + d, x - 13, G - 23 + d + t, TEAL[2], 3); q.line(x - 12, G - 19 + d, x - 14, G - 23 + d + t, TEAL[3]); orb(q, x - 13, G - 26 + d + t, 2, 2, DEEP, .3); q.set(x - 15, G - 28 + d + t, DEEP[3]); }); } else sleeve(p, x - 6, G - 23 + d, x - 8, G - 14 + d, TEAL, DEEP);
+  part(p, INK, (q) => { q.rect(x, hy + 5, 3, 3, DEEP[1]); orb(q, x + 1, hy, 5.4, 6.4, DEEP, .5); q.rect(x - 5, hy, 1, 2, DEEP[2]); eyes(q, x + 1, hy - 1, !talk && i === 2); q.rect(x + 2, hy + 1, 2, 1, DEEP[3]); // a grin as flat as a plank
+    q.rect(x - 1, hy + 3, 6, 1, EYE); q.set(x - 2, hy + 2, DEEP[0]); q.set(x + 5, hy + 2, DEEP[0]); if (talk && i % 2) { q.rect(x, hy + 4, 4, 1, TONGUE); q.rect(x, hy + 5, 4, 1, MOUTH); } else q.rect(x, hy + 4, 4, 1, DEEP[1]); });
+  part(p, INK, (q) => { orb(q, x + .5, hy - 7, 5.6, 3, COAL, .1); q.rect(x - 5, hy - 6, 1, 5, COAL[1]); for (const [a, h] of [[-4, 10], [-1, 12], [2, 11], [5, 11]]) q.rect(x + a, hy - h, 2, 3, COAL[a < 1 ? 3 : 2]); });
+  p.rect(x - 1, hy - 2, 3, 1, BLACK); p.rect(x + 4, hy - 3 + Math.max(-1, b), 3, 1, BLACK); p.set(x + 6, hy - 2 + Math.max(-1, b), BLACK); // brows that go their own way
+}
+function osricAt(p, i, talk) {
+  const x = 23, d = [0, 0, 1, 1][i], hy = G - 25 + d, t = talk ? [0, -3, -1, -2][i] : 0;
+  feet(p, x, 4);
+  part(p, INK, (q) => { q.line(x + 11, G - 16 + d, x + 13, G - 12 + d, BLUE[1], 4); q.rect(x + 12, G - 11 + d, 5, 1, BLUE[2]); }); part(p, INK, (q) => { q.line(x + 14, G - 10 + d, x + 14, G - 8 + d, DARK[1], 4); orb(q, x + 13, G - 6 + d, 2, 2, DARK, .2); });
+  part(p, INK, (q) => cloth(q, [[G - 19 + d, x - 7, x + 8], [G - 14 + d, x - 11, x + 12], [G - 8, x - 11, x + 12], [G - 3, x - 8, x + 9]], BLUE)); // round as a loaf
+  part(p, INK, (q) => { cloth(q, [[G - 16 + d, x - 4, x + 5], [G - 12 + d, x - 5, x + 7], [G - 11 + d, x - 9, x + 10], [G - 6, x - 9, x + 10], [G - 2, x - 7, x + 8]], WHITE); q.line(x - 4, G - 16 + d, x - 6, G - 19 + d, WHITE[3]); q.line(x + 5, G - 16 + d, x + 7, G - 19 + d, WHITE[1]); q.rect(x - 9, G - 11 + d, 20, 1, WHITE[1]); q.rect(x - 1, G - 8, 6, 3, WHITE[2]); q.rect(x - 1, G - 8, 6, 1, WHITE[0]); q.set(x - 5, G - 5, CREAM[1]); q.set(x + 7, G - 9, CREAM[1]); });
+  part(p, INK, (q) => { q.line(x - 10, G - 16 + d, x - 13, G - 12 + d, BLUE[2], 4); q.line(x - 11, G - 17 + d, x - 14, G - 13 + d, BLUE[3]); q.rect(x - 15, G - 11 + d, 5, 1, BLUE[3]); if (talk) { q.line(x - 13, G - 10 + d, x - 14, G - 13 + d + t, DARK[2], 3); orb(q, x - 14, G - 15 + d + t, 2.2, 2.2, DARK, .3); } else { q.line(x - 13, G - 10 + d, x - 10, G - 8 + d, DARK[2], 3); orb(q, x - 8, G - 8 + d, 2.2, 2.2, DARK, .3); } });
+  part(p, INK, (q) => { tufts(q, [[x - 6, hy - 1, 2.8, .1], [x - 6, hy + 2, 2.4, 0], [x + 7, hy - 1, 2.4, -.2]], CURL); orb(q, x + 1, hy + .5, 6.4, 6, DARK, .4); eyes(q, x + 1, hy - 1, !talk && i === 2); q.rect(x, hy - 3, 2, 1, CURL[0]); q.rect(x + 4, hy - 3, 2, 1, CURL[0]); q.rect(x + 2, hy + 1, 3, 1, DARK[3]); q.rect(x + 2, hy + 2, 3, 1, DARK[1]);
+    q.rect(x - 3, hy + 1, 2, 2, WHITE[3]); q.set(x - 1, hy + 2, WHITE[2]); q.rect(x + 6, hy + 1, 1, 2, WHITE[2]); // flour
+    if (talk && i % 2 === 0) sing(q, x + 1, hy + 4, 4, 2); else { q.rect(x + 1, hy + 4, 4, 1, MOUTH); q.set(x, hy + 3, MOUTH); q.set(x + 5, hy + 3, MOUTH); } });
+  part(p, CURL[0], (q) => tufts(q, [[x - 4, hy - 4, 2.4, .2], [x - 1, hy - 5, 2.2, .2], [x + 5, hy - 4, 2.2, -.1]], CURL));
+  part(p, INK, (q) => { orb(q, x - 3, hy - 10, 4, 3.4, WHITE, .2); orb(q, x + 5, hy - 10, 4, 3.4, WHITE, -.05); orb(q, x + 1, hy - 11, 4.4, 4, WHITE, .2); q.rect(x - 5, hy - 8, 13, 3, WHITE[2]); q.rect(x - 5, hy - 8, 5, 3, WHITE[3]); q.rect(x + 5, hy - 8, 3, 3, WHITE[1]); q.rect(x - 5, hy - 5, 13, 1, WHITE[1]); }); // the baker's cap
+}
+function sorrelAt(p, i, talk) {
+  const x = 23, d = [0, 0, 1, 1][i], hy = G - 23 + d, t = talk ? [0, -2, -1, -2][i] : 0;
+  feet(p, x, 3);
+  sleeve(p, x + 7, G - 15 + d, x + 8, G - 10 + d, HONEY, OLIVE, 3, 1);
+  part(p, INK, (q) => { cloth(q, [[G - 18 + d, x - 5, x + 6], [G - 14 + d, x - 7, x + 8], [G - 8, x - 7, x + 8], [G - 2, x - 9, x + 10]], HONEY, 2); q.line(x + 2, G - 15 + d, x + 2, G - 3, HONEY[0]); for (const k of [-13, -10, -7]) q.set(x + 1, G + k, WHITE[3]); q.rect(x - 6, G - 7, 4, 3, HONEY[1]); q.rect(x - 6, G - 7, 4, 1, HONEY[3]); q.rect(x + 5, G - 7, 3, 1, HONEY[0]); q.rect(x - 9, G - 2, 20, 1, HONEY[1]); });
+  if (talk) part(p, INK, (q) => { q.line(x - 7, G - 15 + d, x - 11, G - 12 + d + t, HONEY[3], 3); orb(q, x - 12, G - 14 + d + t, 2, 2, OLIVE, .3); }); else sleeve(p, x - 7, G - 15 + d, x - 6, G - 10 + d, HONEY, OLIVE);
+  part(p, INK, (q) => { q.line(x - 6, hy + 1, x - 7, hy + 9, SILVER[2], 3); q.line(x - 7, hy + 1, x - 8, hy + 8, SILVER[3]); q.rect(x - 8, hy + 8, 3, 1, GREEN[2]); }); // a grey plait
+  part(p, INK, (q) => { cloth(q, [[G - 18 + d, x - 5, x + 6], [G - 16 + d, x - 4, x + 6]], GREEN); });
+  part(p, INK, (q) => { orb(q, x, hy, 6, 5.8, SILVER, .05); orb(q, x + 1.4, hy + 1, 5, 4.9, OLIVE, .34); q.rect(x - 4, hy - 2, 2, 4, SILVER[2]); eyes(q, x + 1, hy - 1, !talk && i === 2); q.set(x - 1, hy + 2, OLIVE[1]); q.set(x + 6, hy + 2, OLIVE[1]); q.rect(x + 2, hy + 2, 2, 1, OLIVE[3]);
+    if (talk && i % 2 === 0) sing(q, x + 1, hy + 4, 3, 2); else { q.rect(x + 1, hy + 4, 4, 1, '#8a3c44'); q.set(x, hy + 3, '#8a3c44'); } });
+  part(p, INK, (q) => { orb(q, x + .5, hy - 8, 5.6, 4.2, STRAW, .15); q.ellipse(x + .5, hy - 5, 13.4, 2.6, STRAW[2]); q.ellipse(x - 3, hy - 5.5, 9, 1.4, STRAW[3]); q.rect(x - 9, hy - 3, 20, 1, STRAW[0]); q.rect(x - 7, hy - 8, 16, 3, NET[1]); for (let k = 0; k < 16; k++) q.set(x - 7 + k, hy - 8 + (k % 3), NET[k < 9 ? 3 : 2]); }); // the net is rolled up over the brim
+  if (!talk) { const a = [[-13, -10], [12, -13], [16, -4], [-15, 1]][i]; bee(p, x + a[0], hy + a[1], i % 2); }
+}
+const bee = (p, x, y, up) => { part(p, INK, (q) => { q.rect(x, y, 3, 2, RIBBON[2]); q.rect(x + 1, y, 1, 2, INK); q.set(x, y, RIBBON[3]); }); p.rect(x + (up ? 0 : 1), y - 2 + up, 2, 1, '#e8f4ff'); };
+// walking: the body bobs, and one foot after the other lifts and swings forward
+const step = (p, i, at) => { const q = new Px(p.w, p.h), up = i % 2; at(q, 0, false); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const k = (y * p.w + x) * 4; if (!q.c[k + 3]) continue; const low = y >= G - 3, right = x >= 23, moves = low && up && right === (i === 1), Y = low ? y - (moves ? 1 : 0) : y - up, X = x + (moves ? 1 : 0), d = (Y * p.w + X) * 4; if (Y < 0 || X >= p.w) continue; for (let c = 0; c < 4; c++) { p.c[d + c] = q.c[k + c]; p.g[d + c] = q.g[k + c]; } if (up && y === G - 4) for (let c = 0; c < 4; c++) p.c[(y * p.w + x) * 4 + c] = q.c[k + c]; } };
+const pair = (at, idle, talk) => sheet({ w: 48, h: 56, foot: 8, dirs: ['f'], anims: { idle: { n: 4, fps: idle, draw(p, i) { at(p, i, false); } }, talk: { n: 4, fps: talk, draw(p, i) { at(p, i, true); } }, walk: { n: 4, fps: 8, draw(p, i) { step(p, i, at); } } } });
+export const posy = pair(posyAt, 4, 8), bram = pair(bramAt, 3, 7), osric = pair(osricAt, 3, 7), sorrel = pair(sorrelAt, 4, 5);
+
+// ---- portraits, 48 x 48, head and shoulders
+const pic = (draw) => { const p = new Px(48, 48); draw(p); return p; };
+function eye(q, x, y, iris, lid, w = 5) { q.rect(x, y, w, 4, EYE); q.rect(x, y - 1, w, 1, INK); q.set(x + w, y, INK); q.rect(x + 2, y, 3, 4, iris); q.rect(x + 3, y + 1, 1, 2, INK); q.set(x + 2, y, '#ffffff'); q.rect(x, y + 4, w, 1, lid); }
+const nose = (q, x, y, R, w = 4) => { q.line(x + 1, y, x + 1, y + 4, R[1]); q.rect(x - 1, y + 4, w, 2, R[2]); q.rect(x - 1, y + 4, 2, 1, R[3]); q.rect(x - 1, y + 6, w, 1, R[1]); };
+export const posyFace = pic((p) => {
+  part(p, INK, (q) => tufts(q, [[8, 20, 7, .1], [6, 28, 6, 0], [9, 35, 5.5, -.1], [40, 20, 6, -.2], [42, 28, 5.5, -.25], [39, 35, 5, -.35]], WINE));
+  part(p, INK, (q) => { q.rect(20, 34, 9, 6, FAIR[1]); cloth(q, [[37, 15, 34], [47, 11, 38]], GREEN, 3); }); part(p, INK, (q) => { q.poly([[13, 36], [18, 37], [25, 45], [21, 48], [3, 48], [6, 41]], CREAM[2]); q.poly([[36, 36], [31, 37], [25, 45], [28, 48], [45, 48], [42, 41]], CREAM[1]); q.line(13, 37, 23, 46, CREAM[3], 2); q.line(35, 37, 27, 46, CREAM[0]); q.line(8, 42, 14, 47, CREAM[1]); orb(q, 25, 45, 2.6, 2.6, RIBBON, .2); });
+  part(p, INK, (q) => orb(q, 24, 18, 15, 13, WINE, 0)); part(p, FAIR[0], (q) => orb(q, 25, 22.5, 12, 13, FAIR, .36));
+  part(p, WINE[0], (q) => tufts(q, [[37, 14, 4.5, -.25], [32, 9, 5, -.1], [12, 17, 4.5, .1], [13, 11, 5, .2], [25, 7, 5.5, .1], [18, 9, 5.5, .2]], WINE)); for (const [x, y] of [[11, 9], [17, 6], [24, 4], [31, 7], [11, 16], [6, 18], [5, 27]]) { p.rect(x, y, 3, 1, WINE[3]); p.set(x - 1, y + 1, WINE[3]); }
+  p.line(16, 17, 20, 16, WINE[1]); p.line(28, 16, 33, 17, WINE[1]); eye(p, 16, 20, '#4a8a5a', FAIR[1]); eye(p, 28, 20, '#4a8a5a', FAIR[1]); p.rect(24, 25, 3, 1, FAIR[1]); p.set(24, 24, FAIR[3]); p.rect(14, 26, 4, 2, '#f2967c'); p.rect(33, 26, 3, 2, '#e4846c');
+  for (const [x, y] of [[15, 25], [18, 26], [20, 25], [17, 28], [30, 25], [32, 26], [34, 25], [32, 28]]) p.set(x, y, '#c47a58');
+  part(p, MOUTH, (q) => { q.poly([[19, 28], [32, 28], [30, 33], [21, 33]], MOUTH); q.rect(20, 28, 12, 2, EYE); q.rect(23, 32, 6, 1, TONGUE); });
+  part(p, INK, (q) => { q.poly([[14, 6], [5, 1], [4, 11]], RIBBON[2]); q.poly([[14, 6], [23, 0], [22, 9]], RIBBON[1]); q.line(6, 3, 12, 6, RIBBON[3], 2); q.line(16, 6, 21, 2, RIBBON[3]); q.rect(12, 4, 4, 4, RIBBON[2]); q.rect(12, 4, 2, 2, RIBBON[3]); });
+});
+export const bramFace = pic((p) => {
+  part(p, INK, (q) => { q.rect(20, 32, 9, 8, DEEP[1]); q.rect(20, 32, 3, 8, DEEP[2]); });
+  part(p, INK, (q) => { cloth(q, [[37, 11, 37], [41, 4, 44], [47, 3, 45]], TEAL, 0); for (let y = 36; y < 48; y++) for (let x = 25; x < 48; x++) if (q.has(x, y)) q.set(x, y, RED[x < 32 ? 2 : x < 39 ? 1 : 0]); q.poly([[17, 36], [32, 36], [25, 45]], CREAM[2]); q.line(17, 36, 25, 45, INK); q.line(32, 36, 25, 45, INK); q.line(25, 45, 25, 47, INK);
+    q.rect(6, 42, 8, 6, MUST[2]); q.rect(6, 42, 8, 1, MUST[3]); for (const [x, y] of [[5, 43], [5, 46], [14, 44], [14, 47], [8, 41], [12, 41]]) q.set(x, y, CREAM[3]); q.rect(35, 40, 6, 5, TEAL[2]); q.rect(35, 40, 6, 1, TEAL[3]); for (const [x, y] of [[34, 41], [34, 44], [41, 42], [37, 45]]) q.set(x, y, CREAM[2]); });
+  part(p, INK, (q) => { orb(q, 13, 22, 3, 4, DEEP, .1); orb(q, 37, 22, 2.4, 4, DEEP, -.2); orb(q, 25, 20.5, 12, 15.5, DEEP, .45); });
+  part(p, INK, (q) => { orb(q, 25, 6, 11.4, 5, COAL, .1); for (const [x, y, k] of [[13, 3, 3], [17, 1, 3], [21, 0, 3], [25, 1, 2], [29, 0, 2], [33, 2, 1]]) { q.rect(x, y, 3, 5, COAL[k - 1]); q.rect(x, y, 2, 3, COAL[k]); } q.rect(13, 7, 2, 10, COAL[2]); q.rect(36, 7, 1, 9, COAL[1]); });
+  p.line(16, 17, 21, 17, BLACK, 2); p.line(28, 14, 31, 12, BLACK, 2); p.line(31, 12, 34, 15, BLACK, 2); eye(p, 17, 20, '#8a5a30', DEEP[1]); eye(p, 28, 20, '#8a5a30', DEEP[1]); nose(p, 24, 21, DEEP); p.rect(16, 26, 2, 1, DEEP[3]);
+  p.rect(19, 30, 13, 2, EYE); p.rect(19, 29, 13, 1, DEEP[0]); p.rect(20, 32, 11, 1, DEEP[0]); p.rect(18, 28, 1, 3, DEEP[0]); p.rect(32, 28, 1, 3, DEEP[0]); p.rect(16, 27, 1, 3, DEEP[3]); p.rect(33, 27, 2, 1, DEEP[1]); p.rect(23, 34, 5, 1, DEEP[1]);
+});
+export const osricFace = pic((p) => {
+  part(p, INK, (q) => { cloth(q, [[36, 7, 41], [41, 1, 46], [47, 0, 47]], BLUE, 0); }); part(p, INK, (q) => { cloth(q, [[41, 14, 35], [47, 12, 37]], WHITE); q.line(14, 41, 10, 37, WHITE[3], 2); q.line(35, 41, 39, 37, WHITE[1], 2); });
+  part(p, INK, (q) => tufts(q, [[9, 18, 5, .15], [8, 24, 4.5, .1], [10, 29, 3.6, 0], [40, 18, 4.6, -.1], [41, 24, 4, -.2], [39, 29, 3.4, -.2]], WOOD));
+  part(p, DARK[0], (q) => orb(q, 24.5, 24, 15, 15, DARK, .36)); part(p, CURL[0], (q) => tufts(q, [[12, 13, 3.4, .25], [18, 11, 3, .25], [37, 13, 3.2, -.05], [31, 11, 3, .1], [25, 11, 2.4, .1]], WOOD)); for (const [x, y] of [[11, 11], [18, 10], [6, 16], [5, 23]]) p.rect(x, y, 3, 1, WOOD[3]);
+  p.line(15, 18, 20, 17, WOOD[0]); p.line(28, 17, 33, 18, WOOD[0]); eye(p, 16, 21, '#7a4a28', DARK[1]); eye(p, 28, 21, '#7a4a28', DARK[1]); p.line(14, 24, 13, 26, DARK[1]); p.line(35, 24, 36, 26, DARK[1]);
+  orb(p, 25, 26.5, 3.4, 2.8, DARK, .55); p.rect(23, 29, 5, 1, DARK[1]); p.rect(12, 28, 3, 2, '#c2694c'); p.rect(35, 28, 2, 2, '#a8543f');
+  for (const [x, y, w] of [[14, 27, 5], [13, 28, 5], [15, 29, 3], [34, 26, 3], [33, 27, 4], [27, 25, 1]]) p.rect(x, y, w, 1, WHITE[3]); p.set(20, 26, WHITE[2]); p.set(12, 30, WHITE[2]); p.set(32, 29, WHITE[2]); p.set(18, 31, WHITE[2]); // flour
+  p.rect(20, 32, 11, 1, MOUTH); p.set(19, 31, MOUTH); p.set(31, 31, MOUTH); p.rect(21, 33, 9, 1, EYE); p.rect(22, 34, 7, 1, MOUTH); p.rect(23, 36, 5, 1, DARK[1]);
+  part(p, INK, (q) => { orb(q, 14, 5, 8, 6, WHITE, .2); orb(q, 35, 5, 8, 6, WHITE, -.1); orb(q, 24, 4, 9, 6.5, WHITE, .2); q.rect(10, 7, 29, 5, WHITE[2]); q.rect(10, 7, 11, 4, WHITE[3]); q.rect(32, 7, 7, 5, WHITE[1]); q.rect(10, 11, 29, 1, WHITE[1]); q.line(18, 2, 19, 6, WHITE[1]); q.line(29, 2, 28, 6, WHITE[1]); });
+});
+export const sorrelFace = pic((p) => {
+  part(p, INK, (q) => { cloth(q, [[36, 11, 37], [41, 5, 43], [47, 3, 45]], HONEY, 3); q.line(26, 41, 26, 47, HONEY[0]); q.rect(23, 44, 2, 2, WHITE[3]); }); part(p, INK, (q) => { cloth(q, [[33, 15, 34], [37, 12, 37], [40, 18, 31]], GREEN); q.line(13, 36, 23, 39, GREEN[3]); });
+  part(p, INK, (q) => { orb(q, 24, 20, 14, 13, SILVER, .1); for (let k = 0; k < 5; k++) orb(q, 9 - (k > 2 ? 1 : 0), 24 + k * 4.4, 3.2, 3, SILVER, k % 2 ? .15 : -.15); q.rect(6, 44, 5, 2, GREEN[2]); });
+  part(p, OLIVE[0], (q) => orb(q, 25, 23, 11.8, 12.8, OLIVE, .34)); p.poly([[13, 17], [20, 15], [15, 22], [13, 28]], SILVER[2]); p.line(14, 17, 13, 25, SILVER[3]); p.poly([[32, 15], [37, 18], [37, 26], [35, 20]], SILVER[1]);
+  p.line(17, 19, 21, 18, SILVER[1]); p.line(28, 18, 33, 19, SILVER[1]); eye(p, 17, 22, '#7a6428', OLIVE[1]); eye(p, 28, 22, '#7a6428', OLIVE[1]); p.rect(17, 21, 5, 1, OLIVE[1]); p.rect(17, 22, 5, 1, INK); p.rect(28, 21, 5, 1, OLIVE[1]); p.rect(28, 22, 5, 1, INK); nose(p, 24, 22, OLIVE);
+  p.line(14, 25, 15, 27, OLIVE[1]); p.line(35, 25, 34, 27, OLIVE[1]); p.line(18, 29, 18, 31, OLIVE[1]); p.line(32, 29, 32, 31, OLIVE[1]); p.rect(21, 32, 8, 1, '#8a3c44'); p.set(20, 31, '#8a3c44'); p.set(29, 31, '#8a3c44'); p.rect(23, 33, 4, 1, OLIVE[1]); p.rect(15, 28, 3, 1, '#d98a68'); p.rect(33, 28, 2, 1, '#c87a5a');
+  part(p, INK, (q) => { orb(q, 24, 8, 11, 7, STRAW, .15); q.poly([[0, 16], [8, 11], [40, 11], [47, 16], [40, 19], [8, 19]], STRAW[2]); q.line(2, 15, 20, 12, STRAW[3], 2); for (let x = 5; x < 44; x += 4) q.line(x, 16, x + 1, 18, STRAW[1]); q.line(8, 19, 40, 19, STRAW[0]); });
+  part(p, INK, (q) => { q.rect(10, 8, 29, 5, NET[1]); q.rect(10, 8, 29, 1, NET[2]); for (let x = 10; x < 39; x++) { q.set(x, 8 + (x % 5), NET[x < 26 ? 3 : 2]); q.set(x, 12 - (x % 5), NET[x < 26 ? 3 : 2]); } });
+  part(p, INK, (q) => { q.rect(41, 5, 4, 3, RIBBON[2]); q.rect(42, 5, 1, 3, INK); q.rect(44, 5, 1, 3, INK); q.set(41, 5, RIBBON[3]); }); p.rect(41, 2, 2, 2, '#e8f4ff'); p.rect(44, 3, 2, 1, '#e8f4ff');
+});

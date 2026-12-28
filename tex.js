@@ -30,6 +30,12 @@ const T = {
   pale: (g) => { speckle(g, '#c9a14e', ['#b98d42', '#d8b45e'], 300); for (let i = 0; i < 60; i++) { const x = g.r() * N, y = g.r() * N, c = g.pick(['#e6c872', '#a5783a', '#efd98c']); g.rect(x, y, 2, 1, c); g.set(x + 1, y + 1, c); } },
   bark: (g) => { g.rect(0, 0, N, N, '#5b4438'); for (let i = 0; i < 70; i++) g.rect(g.r() * N, g.r() * N, 1, 3 + g.r() * 4, g.pick(['#6d5345', '#47342d', '#7c6252'])); },
   brass: (g) => { speckle(g, '#a87c3a', ['#b48642', '#9c7034', '#c0924a'], 200); for (let y = 0; y < N; y += 10) { g.rect(0, y, N, 1, '#d8ac58'); g.rect(0, y + 1, N, 1, '#7a5630'); } for (let i = 0; i < 16; i++) g.set(g.r() * N, g.r() * N, '#5d7a62'); },
+  moss: (g) => { speckle(g, '#2f5f5c', ['#366a64', '#295551', '#3c756c'], 260); for (let i = 0; i < 30; i++) { const x = g.r() * N, y = g.r() * N; g.set(x, y, '#4f8f7e'); g.set(x, y + 1, '#4f8f7e'); g.set(x + 1, y, '#24494a'); } },
+  teal: (g) => { speckle(g, '#24565a', ['#1f4b52', '#2c6466'], 300); for (let i = 0; i < 60; i++) { const x = g.r() * N, y = g.r() * N, c = g.pick(['#3a7f7a', '#4c9a8c', '#1a3f49']); g.rect(x, y, 2, 1, c); g.set(x + 1, y + 1, c); } },
+  birch: (g) => { speckle(g, '#d6ccb8', ['#e2d9c6', '#c8bda9', '#cfc4b2'], 200); for (let i = 0; i < 26; i++) g.rect(g.r() * N, g.r() * N, 2 + g.r() * 4, 1, g.pick(['#8d8078', '#a4988c', '#75696a'])); },
+  chalk: (g) => { speckle(g, '#b3adb4', ['#bdb7bd', '#a8a2ab', '#c6c1c5'], 200); for (let y = 0; y < N; y += 8) g.rect(0, y, N, 1, '#928c98'); },
+  // worn pale rock, with no lines in it: large floors stay one surface
+  worn: (g) => { speckle(g, '#7d7888', ['#827d8d', '#787383', '#7f7a89'], 420); for (let i = 0; i < 14; i++) g.set(g.r() * N, g.r() * N, g.pick(['#948f9d', '#6a6576'])); },
   iron: (g) => speckle(g, '#3c4250', ['#454c5c', '#333947', '#525a6c'], 160),
   cloth: (g) => { speckle(g, '#d8d2c6', ['#e2dccf', '#cec8bc'], 200); for (let y = 0; y < N; y += 4) for (let x = (y % 8) / 2; x < N; x += 4) g.set(x, y, '#c4beb2'); },
 };
