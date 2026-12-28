@@ -25,6 +25,9 @@
 | `night.js`, `lane.js`, `folk5.js` | The town's side of the last zone, and who is in town. A new person in the town needs a line in `EVERYONE` (`folk5.js`) |
 | `street.js` | The street lamps that burn wickstone: Mill Row's (`COST`) and the harbor's (`QUAY`) |
 | `rockets.js` | Marlo's fireworks. `SHAPES` holds what they burst into |
+| `journal.js` | The journal behind the menu key: the map that clears as towers are lit, people, quests, gear, controls and tips. It only reads the game and changes nothing. The top of the file says how to add a place, a person or a quest |
+| `art/journal.js` | The small pictures of the journal: lantern powers, glass, what is in the bag |
+| `tools/map.mjs` | Draws the journal's map, its towers and the Dim over it: `node tools/map.mjs assets/map` |
 | `quests.js` | The townspeople's quests, two in each zone: who asks, what happens out there, the rewards. The top of the file says how to add one |
 | `stair.js` | Walls that move: the rules at the top of the file, the numbers in `MOVE`. The Echo Stair uses them, and so does a test room (`?dev=walls`) |
 | `moor.js`, `roads.js` | The Moor: its map, and what happens on it. `Roads` is the town's side of that zone, the way home, the ledges in older places and the jar of fireflies |
@@ -68,6 +71,7 @@ A new zone is its own files, plus one line in each of these places:
 5. `tools/smoke.cjs`: a part of its own in `PARTS`, and its places in the two checks of `mines`: nothing holds the hero for good, and nobody can walk past a doorway.
 6. `.github/workflows/check.yml`: the new part in one of the groups. The test fails if it is missing.
 7. `SUNS` in `sunstones.js`, if it hides sunstones.
+8. `SPOTS` and `ZONES` in `journal.js`, with its text in `JOURNAL.places`, and its ground on the map in `tools/map.mjs`. New people go in `LIVES` and `JOURNAL.people`.
 
 `G.shown` remembers tips, talks that happen once, and steps of the story, all under one set of names. **A tip in `HINTS` and a talk in `TALK` must never share a name**, or one hides the other.
 
@@ -81,6 +85,8 @@ A new zone is its own files, plus one line in each of these places:
 
 ## Menus
 Every menu opens through `open` in `ui.js`, and that gives it the arrow keys and the controller for free (`nav`). A menu ignores Enter, Space and A for its first half second, so a press meant for the speech before it can't buy or answer anything. A menu of the kind `ask` is a question: the menu key doesn't close it. A tip that names a move makes that button beat (`TELLS`).
+
+The journal (`journal.js`) is the menu key's menu, laid out as an open book. It sits side by side or one page above the other, whichever fits, and `RB` and `LB` turn its pages. **It never shows a place, a person or a quest that the player hasn't come across, and never says where something is that he has missed.** Text that isn't a button gets `data-nav`, so that keys and a controller can scroll to it.
 
 ## Placing things
 - The camera looks from the corner where `x` and `z` are largest. Whatever has larger `x` and `z` than a thing stands in front of it, so nothing worth finding goes right behind a tower, a house or a tall prop.
@@ -110,7 +116,7 @@ Merging to `main` publishes through GitHub Actions. This needs Settings > Pages 
 - `Game.aside(person)` moves the hero so he hides nobody. `Game.leave(person, to)` lets someone walk home and out of sight; their sprite needs a `walk` (see `walker` in `art/folk.js`). Everyone has one: `pair` and `strides` in `art/wood-folk.js` make the steps from the standing picture, and `rear` draws the person from behind.
 - `Game.say` waits its turn, so two talks can start at once.
 - `Area.rock({ smooth: true })` draws the steps of the grid as slopes, so rock never ends in even points. `Area.patches(texture, how)` lays earth over the floor with crumbling edges: `how(x, z)` says how much, best from `drift` in `tex.js`. Use these two for any cave floor instead of mixing textures in `floor`.
-- `ui.hint(text)` puts a tip in line: one at a time, each long enough to read. `ui.hint(text, seconds)` is a passing remark, dropped when a tip is up. Tips named in `TIPS` stay in the pause menu.
+- `ui.hint(text)` puts a tip in line: one at a time, each long enough to read. `ui.hint(text, seconds)` is a passing remark, dropped when a tip is up. Tips named in `TIPS` stay in the journal, under Controls and Tips.
 - `Game.save(true)` also tells the player. Continue starts beside the last lit lamp of the place he was in, if that place is in `RESTS` (`main.js`).
 
 ## Dev mode

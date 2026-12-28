@@ -5,7 +5,7 @@
 //   wheel    Perrin: catch the runaway wheel in the cart yard    -> his cart, to ride
 //   meadow   Hattie: nobody is asked for this one any more. Whoever has done it keeps the lit meadow, and after the story everyone has it
 // The two of Candlewood's people are in favours.js, and the six of the last three zones in errands.js. They use the same list, menu and saved numbers. Ten in all, two in each zone.
-// To add one: a key here and in NEW (save.js), its words in QUESTS (words.js), a giver in ASKS, and what happens out there in enter and step.
+// To add one: a key here and in NEW (save.js), its words in QUESTS (words.js), a giver in ASKS, a line in WHERE (journal.js), and what happens out there in enter and step.
 import * as THREE from 'three';
 import { Build, cyl, glow } from './geo.js';
 import { Mark } from './view.js';
@@ -105,7 +105,7 @@ export const Quests = {
   once(G, n) { if (G.shown.has(n) || !G.playing) return false; G.shown.add(n); G.say(TALK[n]); return true; },
   // ---- what the menu and the top of the screen say
   words(S, q) { const Q = QUESTS[q], n = S.quests[q]; return { name: Q.name, top: n === 2 ? Q.back : Q.name, t: n > 2 ? Q.done : n > 1 ? Q.tell : q === 'flour' ? Q.t[S.trail] : Q.t }; },
-  list(S) { return ORDER.filter(q => S.quests[q] > 0).sort((a, b) => (S.quests[a] > 2) - (S.quests[b] > 2)).map(q => ({ ...this.words(S, q), done: S.quests[q] > 2 })); },
+  list(S) { return ORDER.filter(q => S.quests[q] > 0).sort((a, b) => (S.quests[a] > 2) - (S.quests[b] > 2)).map(q => ({ id: q, n: S.quests[q], ...this.words(S, q), done: S.quests[q] > 2 })); },
   // the one he took on last, or any other that isn't finished
   now(S) { const on = (q) => S.quests[q] === 1 || S.quests[q] === 2, q = on(S.quests.last) ? S.quests.last : ORDER.find(on); return q && !carried(S) ? this.words(S, q) : null; },
   set: Favours.set,

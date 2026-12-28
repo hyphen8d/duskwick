@@ -14,7 +14,7 @@ import { aldousFace, eddaFace, kitFace, rafeFace } from './art/works-folk.js';
 import { bramFace, osricFace, posyFace, sorrelFace } from './art/wood-folk.js';
 import { deadend, waymaster, wrongway } from './art/moor.js';
 import { roadFaces, sheepFace } from './art/road-folk.js';
-import { DO, FINDS, HUSH_MEMORIES, MOOR_FINDS, STAIR_MEMORIES, MERE_FINDS, SUMPS_MEMORIES, UNDER_MEMORIES, WOOD_FINDS, WORKS_FINDS, MEMORIES, MENU, NAMES, PLACES, HINTS, TALK, TIPS, TITLE, UPGRADES, VERSION } from './words.js';
+import { DO, FINDS, HUSH_MEMORIES, MOOR_FINDS, STAIR_MEMORIES, MERE_FINDS, SUMPS_MEMORIES, UNDER_MEMORIES, WOOD_FINDS, WORKS_FINDS, MEMORIES, MENU, NAMES, PLACES, TALK, TITLE, UPGRADES, VERSION } from './words.js';
 import { next } from './save.js';
 import { Input } from './input.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -60,10 +60,9 @@ export class UI {
   }
   // the buttons show his gear as it is now
   geared(g) { for (const [n, k] of [['attack', 'sword'], ['bash', 'shield'], ['lantern', 'lantern']]) if (this.sk[n].gear !== g[k]) { this.sk[n].gear = g[k]; const c = canvas(g[k] ? gear(k, g[k]) : ICONS[n]); c.classList.toggle('made', g[k] > 0); this.sk[n].b.firstChild.replaceWith(c); } }
-  goal(g) { if (!g) { this.goalText = null; this.goalEl.replaceChildren(); return; } if (this.goalText === g.name) return; this.goalText = g.name; this.goalEl.replaceChildren(el('strong', '', g.name), el('span', '', g.t)); this.pop(); }
-  // a quest from the townspeople, in one line under the goal. The pause menu has the rest
+  goal(g) { this.aim = g; if (!g) { this.goalText = null; this.goalEl.replaceChildren(); return; } if (this.goalText === g.name) return; this.goalText = g.name; this.goalEl.replaceChildren(el('strong', '', g.name), el('span', '', g.t)); this.pop(); }
+  // a quest from the townspeople, in one line under the goal. The journal has the rest
   side(q) { this.sideEl.textContent = q ? `${MENU.also}: ${q.top}` : ''; }
-  quests(list) { const d = el('div', 'found errands'); if (!list.length) return d; const s = el('section'); s.append(el('h3', '', MENU.quests)); for (const q of list) { const r = el('div', q.done ? 'mem no' : 'mem'); r.append(el('strong', '', `${q.done ? '✓ ' : ''}${q.name}`), el('p', '', q.t)); s.append(r); } d.append(s); return d; }
   // a new goal shows large first. It waits while a place name or a name card is up, so the two never overlap
   pop() { this.goalEl.classList.remove('new'); if (this.goalLater = this.root.classList.contains('carding')) return; void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.goalT = 4.1; this.goalEl.onanimationend = () => this.goalEl.classList.remove('new'); }
   learned(flare) { this.root.classList.toggle('flares', flare); }
@@ -99,18 +98,17 @@ export class UI {
   film(skip) { this.root.classList.toggle('film', !!skip); this.show(!skip); this.skipBtn?.remove(); this.skipBtn = null; if (skip) { this.skipBtn = this.button(MENU.skip, skip, 'skip'); this.root.append(this.skipBtn); } }
   button(t, f, cls) { const b = el('button', cls, t); b.type = 'button'; b.onclick = () => { this.G.sound('ui'); f(); }; return b; }
   // A key that moved the speech along must not press a button of the menu that follows it: a menu is deaf to keys for a moment,
-  // a question starts with no button chosen, and a shop starts on its way out. Only the title, the pause menu and the end start on their first button
+  // a question starts with no button chosen, and a shop starts on its way out. Only the title, the journal and the end start on their first button
   open(cls, ...kids) { const kind = cls.split(' ')[0]; this.panel.className = 'panel on ' + cls; this.panel.replaceChildren(...kids); this.deaf = performance.now() + 500; document.activeElement?.blur?.(); const b = ['title', 'pause', 'end', 'dev'].includes(kind) ? this.panel.querySelector('button') : kind === 'ask' ? null : [...this.panel.children].filter(e => e.tagName === 'BUTTON').at(-1); b?.focus({ preventScroll: true }); }
   get menu() { return this.panel.classList.contains('on'); }
   // arrows, the stick or the d-pad go to the nearest button that way. press: the A button of a controller
-  nav(x, y, press) { if (!this.menu) return; const all = [...this.panel.querySelectorAll('button:not(:disabled)')].filter(b => b.offsetParent), at = document.activeElement, i = all.indexOf(at); if (!all.length) return;
+  nav(x, y, press) { if (!this.menu) return; const all = [...this.panel.querySelectorAll('button:not(:disabled), [data-nav]')].filter(b => b.offsetParent), at = document.activeElement, i = all.indexOf(at); if (!all.length) return;
     if (press) { if (i >= 0 && performance.now() > this.deaf) at.click(); else if (i < 0) all[0].focus(); return; } if (!x && !y) return; if (i < 0) { all[0].focus(); return; }
     const mid = (b) => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [ax, ay] = mid(at); let best = null, score = Infinity; for (const b of all) { if (b === at) continue; const [bx, by] = mid(b), u = (bx - ax) * x - (by - ay) * y, v = Math.abs((bx - ax) * y) + Math.abs((by - ay) * x); if (u < 4) continue; const s = u + v * 2.5; if (s < score) { score = s; best = b; } } if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); this.G.sound('ui', { vol: .5 }); } }
   close() { this.panel.className = 'panel'; this.panel.replaceChildren(); document.activeElement?.blur?.(); }
   title(opts) { const h = el('h1', '', TITLE), g = el('div', 'btns'); g.append(...opts.map(([t, f], i) => this.button(t, f, i ? 'quiet' : ''))); this.open('title', h, el('p', '', opts.line), g, this.help(), el('small', 'version', next ? `${VERSION}, ${MENU.next}` : VERSION)); }
   help() { const flare = this.G.state.flare, d = el('div', 'help'), M = { keys: [['W A S D', MENU.move], ['Click', MENU.attack], ['Space', MENU.roll], ['F', MENU.bash], ['Q', MENU.lantern], ...(flare ? [['R', MENU.flare]] : []), ['E', MENU.act]], pad: [['Stick', MENU.move], ['X', MENU.attack], ['B', MENU.roll], ['RB', MENU.bash], ['Y', MENU.lantern], ...(flare ? [['LB', MENU.flare]] : []), ['A', MENU.act]], touch: [[MENU.drag, MENU.move], ...['attack', 'roll', 'bash', 'lantern', ...(flare ? ['flare'] : [])].map(n => [ICONS[n], MENU[n]])] }; for (const m in M) { const r = el('div', m); for (const [k, t] of M[m]) { const s = el('span'); const c = typeof k === 'string' ? el('kbd', '', k) : canvas(k); s.append(c, ' ' + t); r.append(s); } d.append(r); } return d; }
-  // what the tips said, for later. shown: the ones that have come up
-  tipList(shown) { const d = el('div', 'tips'), l = el('ul'); for (const [i, n] of TIPS.entries()) if (i < 3 || shown.has(n)) l.append(el('li', '', HINTS[n])); d.append(el('h3', '', MENU.tips), l); return d; }
+  // everything found, for the last page of the story
   found(state) { const d = el('div', 'found'); for (const [name, all, has] of [[PLACES.cartway, FINDS, state.finds], [PLACES.cave, MEMORIES, state.memories], ...(state.wood.gate ? [[PLACES.wood, WOOD_FINDS, state.wood.finds]] : []), ...((state.wood.seed || state.wood.done) && state.wood.lamps.length > 2 ? [[PLACES.hush, HUSH_MEMORIES, state.wood.memories]] : []), ...(state.moor.found.includes('gate') ? [[PLACES.moor, MOOR_FINDS, state.moor.finds]] : []), ...(state.moor.seed && state.moor.tunnels.length || state.moor.done ? [[PLACES.stair, STAIR_MEMORIES, state.moor.memories]] : []), ...(state.mere.lamps.length ? [[PLACES.mere, MERE_FINDS, state.mere.finds]] : []), ...(state.mere.lamps.length > 2 ? [[PLACES.sumps, SUMPS_MEMORIES, state.mere.memories]] : []), ...(state.works.seed ? [[PLACES.works, WORKS_FINDS, state.works.finds]] : []), ...(state.works.doors.length > 3 ? [[PLACES.under, UNDER_MEMORIES, state.works.memories]] : [])]) { if (!has.length && !state.met) continue; const s = el('section'); s.append(el('h3', '', `${name}: ${has.length} / 3`)); for (const id in all) { const m = all[id], got = has.includes(id), r = el('div', got ? 'mem' : 'mem no'); r.append(el('strong', '', got ? m.name : MENU.unknown)); if (got) r.append(el('p', '', m.t), el('p', 'said', m.say)); s.append(r); } d.append(s); } return d; }
 }
 export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
