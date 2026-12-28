@@ -1,9 +1,10 @@
 // What every place has in common: a grid of solid cells to walk round, round obstacles, things to use, and rock walls grown from the grid.
 import * as THREE from 'three';
-import { hash } from './tex.js';
+import { drift, hash, tex } from './tex.js';
 import { Build, ball, cone, cyl, glow, mat } from './geo.js';
 import { PPU, COS, SIN, S, patch } from './view.js';
 import { Px } from './art/kit.js';
+const SOFT = {};
 export class Area {
   constructor(w, h, open = true) { this.w = w; this.h = h; this.grid = new Uint8Array(w * h).fill(open ? 0 : 1); this.group = new THREE.Group(); this.b = new Build(); this.round = []; this.things = []; this.lights = []; this.ticks = []; this.rooms = []; this.covers = []; this.ground = []; this.planks = []; }
   // things tall enough to hide the hero: { x0, x1, z0, z1, h, ridge } with ridge = how much higher the middle is. Is he behind one?
@@ -47,13 +48,15 @@ export class Area {
     for (let k = 0; k < 2; k++) for (let i = 1; i + 1 < out.length; i++) { const o = out[i], u = out[i - 1], v = out[i + 1]; o.x = (u.x + v.x + o.x * 2) / 4; o.z = (u.z + v.z + o.z * 2) / 4; } return out;
   }
   // rock: walls round every open cell, dark tops behind them. only(x, z) limits it to part of the map
-  rock({ tall = 1.9, wall = 'rock', only = () => true } = {}) {
-    const J = (x, z, k) => (hash(x, z, k) - .5), P = (x, z, y) => [x + J(x, z, 1) * .34, y, z + J(x, z, 2) * .34], M = (x, z) => [x + J(x, z, 3) * .5, tall * (.45 + J(x, z, 4) * .25), z + J(x, z, 6) * .5], H = (x, z) => tall + J(x, z, 7) * .7 + (hash(x >> 2, z >> 2, 8) - .3) * .5, T = (x, z) => P(x, z, H(x, z)), U = (p, x, z) => [(x + z) / 2 + (p[0] - x + p[2] - z) / 2, p[1] / 2], b = this.b;
+  // smooth: the steps of the grid are drawn as slopes, and the top runs on without points. The gap this leaves at its foot is filled with stone floor
+  rock({ tall = 1.9, wall = 'rock', only = () => true, smooth = false } = {}) {
+    const J = (x, z, k) => (hash(x, z, k) - .5), full = (x, z) => this.solid(x, z) ? 1 : 0, G = (x, z) => { if (!smooth) return [x, z]; const q = [[-1, -1], [0, -1], [-1, 0], [0, 0]], f = q.map(([i, j]) => full(x + i, z + j)), n = f[0] + f[1] + f[2] + f[3]; if (n !== 1 && n !== 3) return [x, z]; const [i, j] = q[f.indexOf(n === 1 ? 1 : 0)]; return [x + (i ? -.25 : .25), z + (j ? -.25 : .25)]; }, Q = smooth ? .2 : .34, P = (x, z, y) => { const [a, b] = G(x, z); return [a + J(x, z, 1) * Q, y, b + J(x, z, 2) * Q]; }, M = (x, z) => { const [a, b] = G(x, z); return [a + J(x, z, 3) * (smooth ? .3 : .5), tall * (.45 + J(x, z, 4) * .25), b + J(x, z, 6) * (smooth ? .3 : .5)]; }, H = (x, z) => smooth ? tall + (drift(x * .45, z * .45, 7) - .5) * .9 + J(x, z, 7) * .14 : tall + J(x, z, 7) * .7 + (hash(x >> 2, z >> 2, 8) - .3) * .5, T = (x, z) => P(x, z, H(x, z)), U = (p, x, z) => [(x + z) / 2 + (p[0] - x + p[2] - z) / 2, p[1] / 2], b = this.b;
     for (let z = 0; z < this.h; z++) for (let x = 0; x < this.w; x++) {
       if (!this.solid(x, z) || !only(x, z)) continue; let near = false; for (let j = -3; j <= 3 && !near; j++) for (let i = -3; i <= 3; i++) if (x + i >= 0 && z + j >= 0 && x + i < this.w && z + j < this.h && !this.solid(x + i, z + j)) { near = true; break; } if (!near) continue;
       b.quad('top', T(x, z + 1), T(x + 1, z + 1), T(x + 1, z), T(x, z), [[x / 2, z / 2 + .5], [x / 2 + .5, z / 2 + .5], [x / 2 + .5, z / 2], [x / 2, z / 2]]);
       for (const [i, j, a, c] of [[0, 1, [x, z + 1], [x + 1, z + 1]], [0, -1, [x + 1, z], [x, z]], [1, 0, [x + 1, z + 1], [x + 1, z]], [-1, 0, [x, z], [x, z + 1]]]) {
         if (this.solid(x + i, z + j)) continue; const A = P(...a, -.02), B = P(...c, -.02), Am = M(...a), Bm = M(...c), At = T(...a), Bt = T(...c), u = (p, q) => U(p, ...q), t = .92 + J(x, z, 9) * .2;
+        if (smooth) { const e = [[a[0], -.005, a[1]], [c[0], -.005, c[1]], [B[0], -.005, B[2]], [A[0], -.005, A[2]]]; b.quad('stone', ...e, e.map(o => [o[0] / 2, o[2] / 2]), [.58, .58, .55, .55]); }
         b.quad(wall, A, B, Bm, Am, [u(A, a), u(B, c), u(Bm, c), u(Am, a)], [.45 * t, .45 * t, t, t]); b.quad(wall, Am, Bm, Bt, At, [u(Am, a), u(Bm, c), u(Bt, c), u(At, a)], [t, t, .8 * t, .8 * t]);
       }
     }
@@ -64,6 +67,14 @@ export class Area {
     const step = .5;
     const near = (x, z) => { let n = 0; for (const [i, j] of [[-.1, -.1], [.1, -.1], [-.1, .1], [.1, .1]]) if (this.solid(x + i, z + j)) n++; return n ? .58 : 1; };
     for (let z = 0; z < this.h; z += step) for (let x = 0; x < this.w; x += step) { const k = kind(x + step / 2, z + step / 2); if (!k) continue; this.ground[Math.round(z / step) * this.w * 2 + Math.round(x / step)] = k; const c = [[x, z + step], [x + step, z + step], [x + step, z], [x, z]], v = c.map(([a, e]) => near(a, e) * (.9 + .2 * hash(Math.round(a / 2), Math.round(e / 2), 3))); this.b.quad(k, ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), v); }
+  }
+  // loose ground laid over the floor in patches with crumbling edges. how(x, z): how much of it lies there, 0 to 1. It shows from .5
+  patches(m, how, { tint = [1, 1, 1], y = .012, sound } = {}) {
+    const p = [], u = [], c = [], n = [], step = .5, old = this.ground; for (let j = 0; j < this.h * 2; j++) for (let i = 0; i < this.w * 2; i++) {
+      if (!old[j * this.w * 2 + i]) continue; const e = [[0, 1], [1, 1], [1, 0], [0, 0]].map(([a, b]) => { const x = (i + a) * step, z = (j + b) * step; return [x, z, Math.max(0, Math.min(1, how(x, z)))]; }); if (!e.some(o => o[2] > .12)) continue; if (sound && e.reduce((s, o) => s + o[2], 0) > 2) old[j * this.w * 2 + i] = sound;
+      for (const k of [0, 1, 2, 0, 2, 3]) { const [x, z, a] = e[k], s = .86 + drift(x * .6, z * .6, 4) * .28; p.push(x, y, z); n.push(0, 1, 0); u.push(x / 2, z / 2); c.push(tint[0] * s, tint[1] * s, tint[2] * s, a); }
+    }
+    const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', p, 3], ['normal', n, 3], ['uv', u, 2], ['color', c, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); const e = new THREE.Mesh(g, SOFT[m] ||= patch(new THREE.MeshLambertMaterial({ map: tex(m), vertexColors: true, alphaTest: .5 }), 'soft')); e.receiveShadow = true; this.group.add(e); return e;
   }
   light(o) { this.lights.push(o); return o; }
   // little plants: cards that face the camera. pics: a list of Px, all the same size
