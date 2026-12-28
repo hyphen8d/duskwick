@@ -5,7 +5,7 @@ import { Area } from './area.js';
 import { vein } from './cartway.js';
 import { ball, cyl, glow } from './geo.js';
 import { DEEP, frame, whole } from './stair.js';
-import { hash, rnd } from './tex.js';
+import { drift, hash, rnd } from './tex.js';
 const COLS = 4, ROWS = 3, X = (c) => 26 + c * 14, Z = (r) => 27 + Math.round(r * 12.5), SHUT = 5, WARM = [1.2, 1.12, 1], PALE = [1.35, 1.28, 1.2];
 
 export function echo(state) {
@@ -21,7 +21,7 @@ export function echo(state) {
   const gates = { hall: cut(at(cs, 2), first, false, first.x, 59), west: cut(W, at(0, west), true, 18, W.z), east: cut(at(3, east), E, true, 75, E.z), big: cut(B, at(top, 0), false, X(top), 20) };
   // the Wrongway's doorways: two in the back wall and two in front
   const niches = [[-4.2, -5.2], [3.2, -5.6], [-4.4, 5], [2.6, 5.6]].map(([u, v]) => { const o = { x: Math.floor(W.x + u) + .5, z: W.z + v }, zs = [o.z, W.z + v * .6].map(Math.round).sort((a, b) => a - b); A.fill(o.x - 1.5, zs[0] - (v < 0 ? 1 : 0), o.x + 1.5, zs[1] + (v > 0 ? 1 : 0), 0); return o; });
-  A.rock({ tall: 2.3, wall: 'cobble', flat: niches.map(o => [o.x - 1.5, o.z - 2, o.x + 1.5, o.z + 2]) }); const worn = (x, z) => .92 + .16 * hash(Math.floor(x / 2), Math.floor(z / 2), 5); A.floor((x, z) => (A.solid(x, z) ? null : 'stone'), (k, x, z) => { const t = worn(x, z); return [1.12 * t, 1.04 * t, .98 * t]; });
+  A.rock({ tall: 2.3, wall: 'cobble', flat: niches.map(o => [o.x - 1.5, o.z - 2, o.x + 1.5, o.z + 2]) }); const worn = (x, z) => .88 + .24 * drift(x * .3, z * .3, 5); A.floor((x, z) => (A.solid(x, z) ? null : 'worn'), (k, x, z) => { const t = worn(x, z); return [.84 * t, .78 * t, .76 * t]; }); A.patches('dirt', (x, z) => .5 + (drift(x * .42, z * .42, seed + 3) * .68 + drift(x * 1.3, z * 1.3, seed + 4) * .32 - .6) * 3.2, { tint: [.58, .58, .7], sound: 'dirt' });
   for (const d of doors) frame(A, d); A.doors = doors; A.vault = nook; A.chambers = rooms; A.wall = (o, shut) => { o.shut = shut; o.y = shut ? 0 : DEEP; for (const [x, z] of o.cells) A.set(x, z, shut ? 1 : 0); }; for (const d of doors) d.shut = false;
   // some are shut to begin with, first of all the straight ways to the lamps. Once the walls stand still, all are open
   if (!A.still) { const all = doors.filter(d => !d.vault).map(d => [d, R() + (d.a === at(0, west) || d.a === at(3, east) || d.b === at(3, east) || d.b === at(top, 0) ? -.5 : 0)]).sort((p, q) => p[1] - q[1]).map(p => p[0]), shut = []; for (const d of all) if (shut.length < SHUT && whole(A, doors.filter(o => !o.vault && o !== d && !shut.includes(o)))) { shut.push(d); A.wall(d, true); } }
