@@ -16,5 +16,7 @@ jobs:
     steps:
       - name: Deploy, if this is the branch being tested
         run: |
-          want=$(gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/.github/next-branch?ref=main")
+          if ! want=$(gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/.github/next-branch?ref=main" 2>/tmp/why); then
+            cat /tmp/why; grep -q 'HTTP 404' /tmp/why && { echo "main names no branch to test yet."; exit 0; }; exit 1
+          fi
           if [ "$want" = "$GITHUB_REF_NAME" ]; then gh workflow run deploy.yml --repo "$REPO" --ref main; else echo "The test address shows $want, not this branch."; fi
