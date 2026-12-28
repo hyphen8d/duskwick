@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.1';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.2';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road' };
 
@@ -61,6 +61,9 @@ export const TALK = {
   odo: [odo('Wren keeps talking about a mill. There’s never been a mill here.')],
   // he calls this after the hero, if they haven’t talked yet
   odoCall: [odo('Off already, Warden? I’m Odo, the blacksmith!'), odo('Bring me any wickstone you find. I can use it to make your gear stronger.')],
+  // Colson to himself, before the mine, when he can pay for an upgrade. The second is for when he hasn’t met Odo
+  odoAdvice: [colson('I’ve got enough wickstone for better gear. Maybe I should see Odo in town before I go in.')],
+  odoAdviceNew: [colson('That’s a lot of wickstone. There’s a blacksmith in town called Odo.'), colson('Maybe he could make my gear stronger before I go in.')],
   odoAfter: [odo('Tam owes me three sacks of flour. I’ve never been so happy to remember it.')],
   tamAfter: [tam('Why does everyone keep hugging me? I only went to work this morning.'), colson('It’s been a bit longer than that, Tam.'), tam('Well, Ada and Joss are back too. They’re inside, sharing a lunch.')],
   caveIn: [carved('A miners’ safety sign: “No light, no entry. Light the lamp to open its gate.”')],
