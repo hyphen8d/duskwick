@@ -4,7 +4,9 @@ const INK = '#1a1426';
 const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], OLD = ['#86504c', '#bd8068', '#e0ae8c', '#f6d3b0'], DARK = ['#3f2230', '#6b3a34', '#96583e', '#bd7c50'];
 const WHITE = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'], MUST = ['#5e3430', '#93582c', '#c98a30', '#f0bf52'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'], WOOD = ['#36232c', '#5a3a34', '#85583e', '#b07c4e'];
 const RED = ['#5c1c36', '#962c3c', '#cf4a3e', '#f0805a'], BLUE = ['#2a2c50', '#40507c', '#5f7ea0', '#92b4c0'], PAPER = ['#a07c5c', '#d0b084', '#eedcae', '#fff6d8'], LEATH = ['#38222a', '#62392e', '#8f5638', '#b97c4c'], BEARD = ['#4a2028', '#7c3428', '#b25630', '#e0884a'], LINEN = ['#5c5470', '#8d869a', '#bdb6b4', '#e8e0cc'], CURL = ['#24182a', '#3c2630', '#5a3a38', '#85583e'], GLASS = ['#3a4660', '#56708a', '#7c9caa', '#b8d4d0'];
-const feet = (p, x, G, gap = 3) => part(p, INK, (q) => { for (const s of [-1, 1]) { q.rect(x + s * gap - 2, G - 3, 5, 3, WOOD[1]); q.rect(x + s * gap - 2, G - 3, 2, 1, WOOD[3]); q.rect(x + s * gap - 2, G - 1, 5, 1, WOOD[0]); } });
+// step: where each foot is while walking: [left forward, left up, right forward, right up]
+export const STEPS = [[2, 0, -2, 1], [0, 0, 0, 2], [-2, 1, 2, 0], [0, 2, 0, 0]];
+const feet = (p, x, G, gap = 3, step = [0, 0, 0, 0]) => part(p, INK, (q) => { for (const s of [-1, 1]) { const a = x + s * gap - 2 + step[s < 0 ? 0 : 2], y = G - step[s < 0 ? 1 : 3]; q.rect(a, y - 3, 5, 3, WOOD[1]); q.rect(a, y - 3, 2, 1, WOOD[3]); q.rect(a, y - 1, 5, 1, WOOD[0]); } });
 const face = (q, x, y, blink, mouth, wide = 4) => { // eyes looking a little right
   if (blink) { q.rect(x - 1, y + 1, 2, 1, INK); q.rect(x + wide - 1, y + 1, 2, 1, INK); } else { q.rect(x, y, 1, 2, INK); q.rect(x + wide, y, 1, 2, INK); q.set(x - 1, y, '#fff4e4'); q.set(x + wide - 1, y, '#fff4e4'); }
   if (mouth === 1) q.rect(x + 1, y + 4, 2, 1, '#7a3038'); if (mouth === 2) { q.rect(x + 1, y + 3, 2, 2, '#5a2030'); q.set(x + 1, y + 4, '#c0545a'); }
@@ -63,26 +65,29 @@ function trainerAt(p, i, talk) {
 // two miners in helmets, one drawing: Ada, small with a long plait, and Joss, tall with a dent in his helmet
 const ADA = { tall: 21, wide: 6, HAIR: ['#5a2418', '#9a4424', '#d0703a', '#f2a864'], SHIRT: ['#1f4a4a', '#2f7068', '#4f9c86', '#96cfae'], SKIN, plait: true }, JOSS = { tall: 28, wide: 7, HAIR: ['#1e1626', '#33253a', '#4c3a4e', '#6e586a'], SHIRT: ['#5a2438', '#8c3c48', '#b8605a', '#e09a80'], SKIN: DARK, dent: true };
 const STRAW = ['#6a4a24', '#a87a34', '#d8ac54', '#f6dc92'], HATTIE = { tall: 21, wide: 7, HAIR: WHITE, SHIRT: ['#4a2a4e', '#74456e', '#a06a8e', '#d2a2b4'], SKIN: OLD, straw: true, shawl: MUST };
-function minerAt(p, i, talk, { tall, wide: w, HAIR, SHIRT, SKIN, plait, dent, straw, shawl }) {
-  const G = 48, x = 23, d = [0, 0, 1, 1][i], hy = G - tall + d, sy = hy + 6, t = talk ? [0, -2, 0, -1][i] : 0;
-  feet(p, x, G, 3);
+function minerAt(p, i, talk, { tall, wide: w, HAIR, SHIRT, SKIN, plait, dent, straw, shawl }, walk = false, back = false) {
+  const G = 48, x = 23, d = walk ? [1, 0, 1, 0][i] : [0, 0, 1, 1][i], hy = G - tall + d, sy = hy + 6, t = talk ? [0, -2, 0, -1][i] : 0, a = walk ? [2, 0, -2, 0][i] : 0;
+  feet(p, x, G, 3, walk ? STEPS[i] : undefined);
   part(p, INK, (q) => { q.rect(x - w + 1, G - 9, w * 2 - 1, 6, BLUE[1]); q.rect(x - w + 1, G - 9, w - 2, 6, BLUE[2]); q.line(x, G - 7, x, G - 3, BLUE[0]); });
-  if (plait) part(p, INK, (q) => { for (let k = 0; k < 4; k++) q.rect(x - 7 - (k > 2 ? 1 : 0), hy + 2 + k * 3, 3, 2, HAIR[k % 2 ? 2 : 1]); });
+  const braid = () => part(p, INK, (q) => { for (let k = 0; k < 4; k++) q.rect((back ? x - 1 : x - 7) - (k > 2 ? 1 : 0), hy + (back ? 4 : 2) + k * 3, 3, 2, HAIR[k % 2 ? 2 : 1]); }); if (plait && !back) braid();
   part(p, INK, (q) => { cloth(q, [[sy, x - w, x + w], [sy + 4, x - w - 1, x + w + 1], [G - 8, x - w, x + w]], SHIRT); for (const k of [-3, 4]) q.line(x + k, sy, x + k, G - 9, LEATH[k < 0 ? 3 : 1]); q.rect(x - w, G - 9, w * 2 + 1, 1, WOOD[0]); });
-  part(p, INK, (q) => { q.line(x + w, sy + 2, x + w + 3, sy + 7, SHIRT[1], 3); orb(q, x + w + 3, sy + 10, 1.8, 1.8, SKIN, .2); }); part(p, INK, (q) => { q.line(x - w, sy + 2, x - w - 3, sy + 6 + t, SHIRT[2], 3); orb(q, x - w - 2, sy + 9 + t * 2, 1.8, 1.8, SKIN, .2); });
-  part(p, INK, (q) => { orb(q, x, hy, 5.8, 5.6, HAIR, .05); orb(q, x + 1.3, hy + 1, 4.7, 4.5, SKIN, .32); q.rect(x - 4, hy - 1, 2, 4, HAIR[1]); face(q, x, hy, !talk && i === 2, talk ? MOUTH[i] : 1); });
+  part(p, INK, (q) => { q.line(x + w, sy + 2, x + w + 3 - a, sy + 7, SHIRT[1], 3); orb(q, x + w + 3 - a, sy + 10, 1.8, 1.8, SKIN, .2); }); part(p, INK, (q) => { q.line(x - w, sy + 2, x - w - 3 - a, sy + 6 + t, SHIRT[2], 3); orb(q, x - w - 2 - a, sy + 9 + t * 2, 1.8, 1.8, SKIN, .2); });
+  part(p, INK, (q) => { orb(q, x, hy, 5.8, 5.6, HAIR, .05); if (back) return; orb(q, x + 1.3, hy + 1, 4.7, 4.5, SKIN, .32); q.rect(x - 4, hy - 1, 2, 4, HAIR[1]); face(q, x, hy, !talk && i === 2, talk ? MOUTH[i] : 1); });
   if (shawl) part(p, INK, (q) => { cloth(q, [[sy, x - w, x + w], [sy + 3, x - w - 1, x + w + 1], [sy + 5, x - 3, x + 4]], shawl); });
-  if (straw) part(p, INK, (q) => { orb(q, x + .5, hy - 5, 5, 3.6, STRAW, .15); q.rect(x - 4, hy - 4, 10, 1, RED[1]); q.rect(x - 10, hy - 3, 22, 2, STRAW[2]); q.rect(x - 9, hy - 3, 10, 1, STRAW[3]); q.rect(x - 8, hy - 1, 18, 1, STRAW[0]); }); else part(p, INK, (q) => { orb(q, x + .5, hy - 5, 6.4, 3.4, BRASS, .1); q.rect(x - 7, hy - 4, 16, 1, BRASS[1]); q.rect(x - 6, hy - 4, 6, 1, BRASS[3]); q.rect(x + 3, hy - 7, 3, 3, '#ffe7a8', true); if (dent) q.line(x - 4, hy - 8, x - 2, hy - 7, BRASS[0]); });
+  if (straw) part(p, INK, (q) => { orb(q, x + .5, hy - 5, 5, 3.6, STRAW, .15); q.rect(x - 4, hy - 4, 10, 1, RED[1]); q.rect(x - 10, hy - 3, 22, 2, STRAW[2]); q.rect(x - 9, hy - 3, 10, 1, STRAW[3]); q.rect(x - 8, hy - 1, 18, 1, STRAW[0]); }); else part(p, INK, (q) => { orb(q, x + .5, hy - 5, 6.4, 3.4, BRASS, .1); q.rect(x - 7, hy - 4, 16, 1, BRASS[1]); q.rect(x - 6, hy - 4, 6, 1, BRASS[3]); if (!back) q.rect(x + 3, hy - 7, 3, 3, '#ffe7a8', true); if (dent) q.line(x - 4, hy - 8, x - 2, hy - 7, BRASS[0]); }); if (plait && back) braid();
 }
 const pair = (at, idle, talk) => ({ idle: { n: 4, fps: idle, draw(p, i) { at(p, i, false); } }, talk: { n: 4, fps: talk, draw(p, i) { at(p, i, true); } } });
+// those who find their own way home can also walk, towards the camera and away from it
+export const walker = (at, idle, talk) => ({ ...pair((p, i, t) => at(p, i, t), idle, talk), walk: { n: 4, fps: 7, draw(p, i, dir) { at(p, i, false, true, dir === 'b'); } } });
 const base = { w: 48, h: 56, foot: 8, dirs: ['f'] };
 export const keeper = sheet({ ...base, anims: pair(keeperAt, 4, 7) });
 export const child = sheet({ ...base, anims: pair(childAt, 5, 7) });
 export const smith = sheet({ ...base, anims: pair(smithAt, 4, 7) });
 export const trainer = sheet({ ...base, anims: pair(trainerAt, 3, 6) });
 export const brother = sheet({ ...base, anims: pair((p, i, t) => smithAt(p, i, t, MILLER), 3, 7) });
-export const hattie = sheet({ ...base, anims: pair((p, i, t) => minerAt(p, i, t, HATTIE), 3, 6) });
-export const ada = sheet({ ...base, anims: pair((p, i, t) => minerAt(p, i, t, ADA), 4, 7) }), joss = sheet({ ...base, anims: pair((p, i, t) => minerAt(p, i, t, JOSS), 4, 7) });
+const miner = (who) => (p, i, t, ...o) => minerAt(p, i, t, who, ...o), both = { ...base, dirs: ['f', 'b'] };
+export const hattie = sheet({ ...both, anims: walker(miner(HATTIE), 3, 6) });
+export const ada = sheet({ ...both, anims: walker(miner(ADA), 4, 7) }), joss = sheet({ ...both, anims: walker(miner(JOSS), 4, 7) });
 
 // ---- portraits, 48 x 48, head and shoulders
 const pic = (draw) => { const p = new Px(48, 48); draw(p); return p; };

@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.1';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road' };
 
@@ -25,6 +25,7 @@ export const TALK = {
     carved('“We are trapped in Duskwick, and our lanterns are going out. Please send a Warden. Leona.”'),
     colson('Why are you sending me?'),
     mathias('Finding lost people is a Warden’s duty. I trained you for this, and you’re ready.'),
+    mathias('Talk to everyone you meet. People remember more than they think.'),
   ],
   roadLantern: [mathias('Take my lantern. Its light will find the path, so follow where it shines.'), mathias('It’s enchanted, too. In a fight, it can make a copy of itself out of pure light.'), colson('I’ll find them, Mathias. I’ll bring them home.')],
   roadClosed: [colson('The road behind me is gone. The only way is forward.')],
@@ -39,6 +40,7 @@ export const TALK = {
     bett('Beat him and bring me his flame. We can light his tower lantern again.'),
     bett('His two apprentices are down there too. Each one has a spark you’ll need to reach him.'),
     bett('Go out through the gate and follow the Cartway, our old trade road. The mine is across the bridge.'),
+    bett('Talk to Odo and Wren before you go. They both know things that will help you.'),
     bett('Look around on the way. Creatures are weak in your light, and there may be people left to find.'),
   ],
   bettWhy: [colson('Why would lamplighters let the Dim in?'), bett('It feeds them. Everything we forget makes them stronger.')],
@@ -57,6 +59,8 @@ export const TALK = {
   wren: [wren('The mill is gone! Look, I drew it on my map yesterday.'), colson('Then I’ll find out where it went.')],
   wrenAfter: [wren('I told you there was a mill! I’m going to draw everything from now on.')],
   odo: [odo('Wren keeps talking about a mill. There’s never been a mill here.')],
+  // he calls this after the hero, if they haven’t talked yet
+  odoCall: [odo('Off already, Warden? I’m Odo, the blacksmith!'), odo('Bring me any wickstone you find. I can use it to make your gear stronger.')],
   odoAfter: [odo('Tam owes me three sacks of flour. I’ve never been so happy to remember it.')],
   tamAfter: [tam('Why does everyone keep hugging me? I only went to work this morning.'), colson('It’s been a bit longer than that, Tam.'), tam('Well, Ada and Joss are back too. They’re inside, sharing a lunch.')],
   caveIn: [carved('A miners’ safety sign: “No light, no entry. Light the lamp to open its gate.”')],
@@ -66,9 +70,15 @@ export const TALK = {
   moved: [colson('These tunnels were different last time. The Dimkeeper must be moving them.')],
   settled: [colson('The tunnels have stopped moving. The mine remembers its own shape.')],
   westIn: [nip('Ooh, a lantern! I love putting those out.'), colson('Not this one.')],
-  westOut: [nip('Wait. Nip isn’t my name.'), ada('I’m Ada! The Foreman made me forget.'), ada('Can I go home now?'), colson('You will. I’m lighting the way.')],
+  westOut: [nip('Wait. Nip isn’t my name.'), ada('I’m Ada! The Foreman made me forget.'), ada('Can I go home now?'), colson('Yes, Ada. Follow the light back to Duskwick.')],
   eastIn: [tally('You’re not on my list. I’ll call someone to throw you out.')],
-  eastOut: [tally('I’ve lost count. What was my name?'), joss('My name is Joss! Is Ada all right?'), colson('I’ll make sure you both get home.')],
+  eastOut: [tally('I’ve lost count. What was my name?'), joss('My name is Joss! Is Ada all right?'), colson('You’ll both be home soon. Follow the light back to Duskwick.')],
+  // the two of them, waiting in the square
+  adaHome: [ada('I’m staying by the lantern until Joss gets home. He was in the mine with me.')],
+  adaBoth: [ada('Joss is home, and already asking for lunch!'), ada('Fight the Foreman in your lantern light. He can’t stand it.')],
+  jossHome: [joss('Ada isn’t back yet. She must still be down there.'), colson('I’ll find her, Joss.')],
+  jossBoth: [joss('Ada saved me half her lunch. I couldn’t even remember I was hungry!')],
+  foremanGone: [ada('You beat the Foreman! Quick, take that flame to Leona.')],
   spark1: [colson('A stolen spark. The other apprentice must have the second one.')],
   spark2: [colson('That’s both sparks. Now I can open the big gate.')],
   allMemories: [colson('Real people worked here, and the whole town forgot them. I’m going to get them back.')],
@@ -88,6 +98,8 @@ export const TALK = {
   // ---- the Cartway
   cartwayIn: [colson('So this is the road the wickstone carts used. It’s so quiet now.')],
   // The bridge is up and its lamp is dark
+  veinFirst: [colson('Wickstone, growing right out of the ground!'), colson('One good hit with my sword should break it loose.')],
+  crackSeen: [colson('There’s light coming through this wall, and it’s full of cracks.'), colson('My shield might be strong enough to break it.')],
   bridgeUp: [colson('The bridge is up, and its lamp is out. It needs wickstone to burn.'), colson('Those old carts were full of it. I’ll see what’s left.')],
   bridgeMore: [colson('That’s not enough to light it yet. There must be more carts.')],
   stoneFirst: [colson('Wickstone! It still glows, even out here.')],
@@ -115,7 +127,7 @@ export const TALK = {
   hattieAfter: [hattie('Forty carts a week used to cross here. I knew every driver by name.')],
   hattieMill: [hattie('I can see the mill again! I’d forgotten how much I missed it.')],
   // Wren's blank map: a reason to look around
-  wrenAsk: [wren('My map is blank past the gate. If you find anything out there, will you tell me about it?'), colson('I’ll look for things you can draw.')],
+  wrenAsk: [wren('My map is blank past the gate. If you find anything out there, will you tell me about it?'), wren('Watch for gold fireflies. They always gather around lost things.'), colson('I’ll look for things you can draw.')],
   wrenSome: [wren('Ooh, I’ll draw that! Is there anything else out there?')],
   wrenAll: [wren('Forty carts, hot soup and a party! Our town was amazing.'), wren('Here, I found this wickstone. You can have it.')],
   // ---- Odo's workshop
@@ -170,13 +182,15 @@ export const GOALS = {
 };
 export const HINTS = {
   flare: 'Flare stuns creatures and lights lamps that are far away.',
-  cart: 'Old carts may still have wickstone in them.', vein: 'Wickstone grows here. Hit it to break some off.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo trades wickstone for better gear.',
+  cart: 'Old carts may still have wickstone in them.', fireflies: 'Gold fireflies gather wherever something is hidden.', sign: 'Signs tell you what is down each path.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo trades wickstone for better gear.',
   shroud: 'The dark protects them. Plant a copy of your lantern and fight in its light.',
   bash: 'Bash with your shield when one is about to strike.',
   west: 'If Nip puts out the copy, roll away and plant another.',
   east: 'Bash Tally with your shield before the count ends.',
-  crack: 'This wall is cracked. A shield might break it.',
   dim: 'Your light can’t find a path here. Turn back.', heart: 'You feel stronger.', memory: 'You found something the Dim made everyone forget.', stars: 'You found all three things in Penny Cut.',
 };
-export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search' };
+// when something hidden turns up
+export const FOUND = (n, all, where) => `Found ${n} of ${all} in ${where === 'cartway' ? 'the Cartway' : PLACES[where]}`;
+export const SECRET = { name: 'A Secret Room!', t: 'Something is hidden inside.' };
+export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search' };
 export const MENU = { done: 'Done', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', sure: 'Erase and Start Over?' };

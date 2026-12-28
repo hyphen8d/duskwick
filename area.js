@@ -39,6 +39,13 @@ export class Area {
     while (a < b) { const c = q[a++], d = f[c]; if (d > far) break; for (const o of [1, -1, w, -w]) { const n = c + o; if ((o === 1 && n % w === 0) || (o === -1 && c % w === 0)) continue; if (n >= 0 && n < f.length && f[n] < 0 && !grid[n]) { f[n] = d + 1; q[b++] = n; } } }
   }
   way(o) { const f = this.field, w = this.w, x = Math.floor(o.x), z = Math.floor(o.z); if (!f) return null; let best = f[z * w + x], to = null; if (best < 0) best = 1e4; const shut = (a, b) => this.solid(a, b) || f[b * w + a] < 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (i && j && (shut(x + i, z) || shut(x, z + j))) continue; const v = this.solid(x + i, z + j) ? -1 : f[(z + j) * w + x + i]; if (v >= 0 && v < best) { best = v; to = [x + i + .5 - o.x, z + j + .5 - o.z]; } } return to; }
+  // can the hero walk to this place in a few steps? The field of steps always leads to him
+  near(o, n) { const f = this.field; if (!f) return false; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const v = f[Math.floor(o.z + j) * this.w + Math.floor(o.x + i)]; if (v >= 0 && v < n) return true; } return false; }
+  // the way on foot from a to b, as a list of points with the corners rounded off
+  route(a, b) {
+    const f = this.field; this.field = null; this.flow(b.x, b.z, 9999); const p = { x: a.x, z: a.z }, out = []; for (let i = 0; i < 400; i++) { const w = this.way(p); if (!w) break; p.x += w[0]; p.z += w[1]; out.push({ ...p }); if (Math.hypot(p.x - b.x, p.z - b.z) < 1) break; } this.field = f;
+    for (let k = 0; k < 2; k++) for (let i = 1; i + 1 < out.length; i++) { const o = out[i], u = out[i - 1], v = out[i + 1]; o.x = (u.x + v.x + o.x * 2) / 4; o.z = (u.z + v.z + o.z * 2) / 4; } return out;
+  }
   // rock: walls round every open cell, dark tops behind them. only(x, z) limits it to part of the map
   rock({ tall = 1.9, wall = 'rock', only = () => true } = {}) {
     const J = (x, z, k) => (hash(x, z, k) - .5), P = (x, z, y) => [x + J(x, z, 1) * .34, y, z + J(x, z, 2) * .34], M = (x, z) => [x + J(x, z, 3) * .5, tall * (.45 + J(x, z, 4) * .25), z + J(x, z, 6) * .5], H = (x, z) => tall + J(x, z, 7) * .7 + (hash(x >> 2, z >> 2, 8) - .3) * .5, T = (x, z) => P(x, z, H(x, z)), U = (p, x, z) => [(x + z) / 2 + (p[0] - x + p[2] - z) / 2, p[1] / 2], b = this.b;
@@ -71,6 +78,28 @@ export class Area {
   tree(x, z, s = 1, kind = 'leaf') {
     const b = this.b, tint = [.85 + hash(x * 7, z * 7) * .35, .9 + hash(x * 7, z * 7, 1) * .2, .9]; b.shape('bark', cyl(.13 * s, .24 * s, 1.5 * s, 6), x, 0, z, { wob: .06, turn: x }); this.round.push({ x, z, r: .28 * s }); this.covers.push({ x0: x - .8 * s, x1: x + .8 * s, z0: z - .8 * s, z1: z + .8 * s, h: 3 * s });
     if (hash(x * 3, z * 3, 2) < .5) for (const [y, r, h] of [[.8, 1.05, 1.3], [1.6, .8, 1.2], [2.35, .52, 1.1]]) b.shape(kind, cone(r * s, h * s, 8), x, y * s, z, { wob: .2, turn: x + y, tint, low: .6 }); else for (const [i, y, k, r] of [[0, 1.9, 0, .95], [.55, 1.55, .3, .6], [-.5, 1.6, .35, .62], [.1, 2.5, -.25, .6]]) b.shape(kind, ball(r * s, 1), x + i * s, y * s, z + k * s, { wob: .28, tint, low: .55 });
+  }
+  // a signpost, turned to the camera so that it can be read. boards: [height, 1 points right or -1 left]. lamp: a little lantern still burns on it
+  signPost(x, z, boards = [[1.3, 1]], lamp = true) {
+    const b = this.b, T = Math.PI / 4, tall = Math.max(...boards.map(o => o[0])) + .75, at = (u, v = 0) => [x + (u + v) * S, z + (v - u) * S], put = (m, u, y, v, w, h, d, tint) => { const [a, c] = at(u, v); b.box(m, a, y, c, w, h, d, { turn: T, tint, low: .9 }); }, PAINT = [1.5, 1.42, 1.22];
+    b.whole(() => { b.shape('stone', cyl(.26, .36, .2, 6), x, 0, z); put('beam', 0, 0, 0, .2, tall, .2, [1.3, 1.2, 1.1]);
+      for (const [y, s] of boards) { put('beam', s * .12, y - .05, .13, 1.9, .6, .06); put('plaster', s * .12, y, .17, 1.8, .5, .06, PAINT); for (let i = 0; i < 4; i++) { const h = .5 - i * .12; put('plaster', s * (1.06 + i * .1), y + .25 - h / 2, .17, .11, h, .06, PAINT); } for (const [row, words] of [[.3, [.34, .2, .42, .16]], [.12, [.18, .44, .26]]]) { let u = -.62; for (const w of words) { put('top', s * .12 + u + w / 2, y + row, .21, w, .08, .02); u += w + .1; } } }
+      if (lamp) { put('iron', .28, tall - .1, 0, .6, .06, .06); put('brass', .5, tall - .22, 0, .2, .06, .2); put('brass', .5, tall - .52, 0, .2, .05, .2); } });
+    if (lamp) { const [a, c] = at(.5), g = new THREE.Mesh(new THREE.BoxGeometry(.15, .24, .15), glow('#ffd890', 2)); g.position.set(a, tall - .35, c); this.group.add(g); const [i, j] = at(.35, .7); this.light({ x: i, y: tall - .4, z: j, color: '#ffe2b0', power: 4, range: 4.5 }); }
+    this.round.push({ x, z, r: .3 });
+  }
+  // a tent of striped canvas on two crossed poles. Its open end looks to +z, towards the camera
+  tent(x, z, w = 2.6, h = 2, d = 2.6) {
+    const b = this.b, X = w / 2, Z = d / 2, N = 5, C = [[1.45, 1.3, 1.05], [1.15, .6, .45]], dark = [.35, .28, .3], sag = (t) => Math.sin(t * Math.PI) * .13;
+    b.whole(() => {
+      for (const s of [1, -1]) for (let i = 0; i < N; i++) { const z0 = z - Z + d * i / N, z1 = z - Z + d * (i + 1) / N; for (let k = 0; k < 4; k++) { const a = k / 4, c = (k + 1) / 4, P = (t, q) => [x + s * (X * (1 - t) - sag(t)), h * t, q], v = [P(a, z0), P(a, z1), P(c, z1), P(c, z0)], l = [.7 + a * .4, .7 + a * .4, .7 + c * .4, .7 + c * .4]; if (s > 0) v.reverse(), l.reverse(); b.quad('plaster', ...v, [[0, a], [.3, a], [.3, c], [0, c]], l, C[i % 2]); b.quad('plaster', v[3], v[2], v[1], v[0], [[0, a], [.3, a], [.3, c], [0, c]], [.4, .4, .4, .4], C[i % 2]); } }
+      b.tri('plaster', [x - X, 0, z - Z], [x + X, 0, z - Z], [x, h, z - Z], [0, 0], [1.2, 0], [.6, 1], .45, .45, .3, [1.1, .9, .8]); // the far end, seen from inside
+      b.quad('top', [x - X, .02, z + Z], [x + X, .02, z + Z], [x + X, .02, z - Z], [x - X, .02, z - Z], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, .6, .6], [1.4, 1, .9]);
+      for (const s of [1, -1]) { b.tri('plaster', [x + s * X, 0, z + Z], [x + s * X * .52, 0, z + Z + .42], [x, h, z + Z], [0, 0], [.5, 0], [.2, 1], .85, .75, 1.05, C[0]); b.tri('plaster', [x, h, z + Z], [x + s * X * .52, 0, z + Z + .42], [x + s * X, 0, z + Z], [.2, 1], [.5, 0], [0, 0], 1.05, .75, .85, C[0]); } // the flaps, folded back
+      for (const q of [z + Z + .05, z - Z]) for (const s of [1, -1]) for (let i = 0; i < 12; i++) { const t = i / 11 * 1.16; b.box('beam', x + s * (X * (1 - t)), h * t - .06, q, .11, .24, .11, { tint: [1.3, 1.2, 1.1] }); } b.box('beam', x, h - .02, z, .12, .12, d + .3, { tint: [1.3, 1.2, 1.1] });
+      for (const s of [1, -1]) for (const q of [-.6, .6]) { for (let i = 0; i < 9; i++) { const t = i / 8; b.box('pale', x + s * (X * .62 + (X * .38 + .75) * t), h * .36 * (1 - t), z + q * d * .6, .13, .04, .04); } b.box('beam', x + s * (X + .78), 0, z + q * d * .6, .1, .24, .1); } // ropes and pegs
+      b.box('tile', x - .5, .04, z - .1, .7, .14, 1.8, { tint: [1.2, 1, .9] }); b.box('pale', x - .5, .16, z - .75, .56, .14, .4);
+    }); for (const q of [-.7, .1, .8]) this.round.push({ x: x - .6, z: z + q, r: .75 }, { x: x + .6, z: z + q, r: .75 });
   }
   // a lantern on a post. on: burning now. far: its light is seen even through the Dim. Returns { x, z, on, set(on) }
   lampPost(x, z, { on = false, tall = 1.5, power = 5, range = 7, far = false } = {}) {

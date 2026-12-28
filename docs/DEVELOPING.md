@@ -5,6 +5,7 @@
 | `main.js` | The game loop, moving between places, things to use, story scenes, saving |
 | `actors.js` | The Warden, the creatures, the Foreman and his two apprentices. `TUNE` at the top holds every fight number |
 | `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
+| `buildings.js` | Houses with their own shape, windows, doors, signs and colours, chimney smoke, cloth in the wind, benches and flowers. `Village` holds the parts |
 | `cartway.js` | The Cartway, the wild road between the town and the mine: bridge, carts, camp, things to find |
 | `cellar.js` | The Flour Cellar under the mill |
 | `mine.js` | Penny Cut: `plan(seed)` draws up the tunnels, `cave(state)` builds them |
@@ -23,3 +24,9 @@
 
 ## Publishing
 Merging to `main` publishes through GitHub Actions. This needs Settings > Pages > Source: "GitHub Actions".
+
+## Shared helpers for every place
+- `Area.signPost`, `Area.tent`, `Area.lampPost`: scenery that faces the camera and lights itself.
+- `Game.secret(o)` puts down something to find. `Game.fireflies(x, z)` draws the gold fireflies that mark anything hidden: call it every step. `Game.reveal(at, name, text)` is the moment it turns up.
+- `Game.aside(person)` moves the hero so he hides nobody. `Game.leave(person, to)` lets someone walk home and out of sight; their sprite needs a `walk` (see `walker` in `art/folk.js`).
+- `Game.say` waits its turn, so two talks can start at once.
