@@ -19,13 +19,14 @@
 | `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |
 | `audio.js` | All sounds and music, made by code |
 | `input.js`, `ui.js`, `style.css` | Controls, hearts, speech, menus |
+| `dev.js` | Dev mode, the menu for testing. Loaded only with `?dev` in the address |
 | `words.js`, `save.js` | All text, and saved progress |
 
 - The mine gets a new `seed`, so new tunnels and creatures, on every trip from the town. It keeps its last shape once the tower lantern is lit. Falling keeps the shape too, and rooms that were cleared stay empty until the next trip.
 - Each lit lamp opens its own gate. The two apprentices behind the wing lamps each hold a spark, and both sparks open the big gate.
 - `U.uSafe` and `U.uPools` are the circles that the Dim stays out of: the square or the hero's own lantern, then the mill's quarter or lit lamps.
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
-- The pull request check draws up 80 mines and plays the story, the boss and the touch screen, on ten machines.
+- The pull request check draws up 80 mines and plays the story, the boss and the touch screen, on eleven machines.
 
 - `ZONES` in `candle.js` lists the places that plug into `main.js`. Each has `build` (the map), `mood` (its light), `enter`, `arrive`, `step`, `goal` and `rest` (where to wake after a fall), and may have `strike`, `won` and `died`.
 - Progress in Candlewood lives in `state.wood` (see `save.js`). `wood.done` counts how often the flame was brought home.
@@ -39,3 +40,15 @@ Merging to `main` publishes through GitHub Actions. This needs Settings > Pages 
 - `Game.aside(person)` moves the hero so he hides nobody. `Game.leave(person, to)` lets someone walk home and out of sight; their sprite needs a `walk` (see `walker` in `art/folk.js`).
 - `Game.say` waits its turn, so two talks can start at once.
 - `Area.rock({ smooth: true })` draws the steps of the grid as slopes, so rock never ends in even points. `Area.patches(texture, how)` lays earth over the floor with crumbling edges: `how(x, z)` says how much, best from `drift` in `tex.js`. Use these two for any cave floor instead of mixing textures in `floor`.
+
+## Dev mode
+Add `?dev` to the address, live or on your own computer. The Dev button, or the ` key, opens a menu that goes to any place, fight or story moment and sets hearts, gear, wickstone and powers. `?dev=foreman` goes straight there. The ids are in `JUMPS` in `dev.js`.
+- **To add a place, add a line to `JUMPS`.** The comment above it says what each part means. `state` is what differs from a new game, and may name parts of nested progress, such as `wood: { gate: true }`. The smoke test visits every jump by itself (`node tools/smoke.cjs --part=dev`).
+- It has its own save, `duskwick-dev`, so the real one is never read or written.
+
+## The test address
+https://hyphen8d.github.io/duskwick/next/ shows work that isn't released. `?dev` works there too. Its saves are its own (`duskwick-next`).
+- **It follows one branch, named in `.github/next-branch` on `main`.** Push to that branch and the address is up to date about two minutes later. To show another branch, change that file with a pull request. `main` there means the released game.
+- To show work from several branches at once, merge them into the branch it follows.
+- That branch must have `main` merged in, so that it has dev mode and separate saves. `tools/savecheck.mjs` checks this, and a branch that fails is left out: the address is then empty, and the deploy shows a warning. The real game goes live either way.
+- Anyone can open it. Run the smoke test before you push, and keep notes about later parts of the story out of the branch.

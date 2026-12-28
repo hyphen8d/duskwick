@@ -19,7 +19,7 @@ import { Sound } from './audio.js';
 import { keeper, child, brother, smith, trainer, ada, joss, hattie } from './art/folk.js';
 import { perrin } from './art/carter.js';
 import { heart, bigHeart, stone } from './art/things.js';
-import { hasGame, loadGame, NEW, saveGame, saveSettings, settings, testing } from './save.js';
+import { dev, hasGame, loadGame, NEW, saveGame, saveSettings, settings, testing } from './save.js';
 import { BOSS_CARD, EAST_CARD, WEST_CARD, FINDS, FOUND, GOALS, HINTS, INTRO, MEMORIES, MENU, PLACES, SECRET, TAGLINE, TALK, TITLE, UPGRADES } from './words.js';
 document.title = TITLE; const len = Math.hypot, Q = new URLSearchParams(location.search);
 const MOOD = { cellar: { sky: '#7a78a8', ground: '#3c2c34', hemi: 1.9, moon: '#8090ff', moonI: 0, lantern: 9, lanternR: 10, back: [.0035, .002, .008] }, cartway: { sky: '#7484c8', ground: '#40344c', hemi: .85, moon: '#a9b8ff', moonI: 1.1, lantern: 8, lanternR: 9.5 }, road: { sky: '#7484c8', ground: '#40344c', hemi: .75, moon: '#a9b8ff', moonI: 1, lantern: 8, lanternR: 9 }, town: { sky: '#7f8fd0', ground: '#4a3a50', hemi: .9, moon: '#a9b8ff', moonI: 1.5, lantern: 2, lanternR: 6 }, cave: { sky: '#6470b0', ground: '#32283c', hemi: 1.9, moon: '#8090ff', moonI: 0, lantern: 9, lanternR: 10, back: [.0035, .002, .008] } };
@@ -300,3 +300,4 @@ const S = this.state; this.things.push({ ...A.out, r: 1.7, do: 'leave', tall: 1.
 const G = new Game(); let last = 0, slow = 0;
 const loop = (now) => { if (!G.manual) { requestAnimationFrame(loop); const raw = (now - last) / 1000 || .016; last = now; const dt = Math.min(.05, raw); G.step(dt); G.draw(dt); slow += ((raw > .024 ? 1 : 0) - slow) * .02; if (slow > .7 && (G.view.every || 1) < 4) { G.view.every = (G.view.every || 1) + 1; slow = 0; } } };
 requestAnimationFrame(loop); window.__dusk = { G, Sound, Input, TUNE, testing, NEW, UP, RIGHT, resume: () => { G.manual = false; requestAnimationFrame(loop); } };
+if (dev) import('./dev.js').then(({ Dev }) => { window.__dusk.dev = new Dev(G); });

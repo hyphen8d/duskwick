@@ -1,4 +1,4 @@
-# Plays the game headless on every pull request (tools/smoke.cjs), its ten parts side by side.
+# Plays the game headless on every pull request (tools/smoke.cjs), its eleven parts side by side.
 name: Check
 on:
   pull_request:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [mines, wild, mill, wood, hush, gear, story, boss, screens, touch]
+        part: [mines, wild, mill, wood, hush, gear, story, boss, screens, touch, dev]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,5 +39,5 @@ jobs:
           name: touch-pictures
           path: /tmp/touch
           if-no-files-found: ignore
-      - name: Deploy build works
-        run: node tools/stamp.cjs /tmp/site test && test -f /tmp/site/index.html
+      - name: Deploy build works, and saves are kept apart
+        run: node tools/stamp.cjs /tmp/site test && test -f /tmp/site/index.html && node tools/savecheck.mjs
