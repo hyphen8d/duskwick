@@ -1,9 +1,13 @@
 // What happens in Candlewood: its lamps, secrets and gate, and what the townspeople say about it. main.js asks here first (see ZONES),
 // so the forest needs only a line or two over there. G is the game, A the area, W the forest's part of the saved game.
 import { FIRST } from './first.js';
+import { stalls } from './market.js';
+import { holed } from './fold.js';
 import { wood } from './wood.js';
 import { singing } from './singing.js';
 import { moving } from './stair.js';
+import { hills, Roads } from './roads.js';
+import { echoing } from './echoing.js';
 import { MERE, Shore } from './shore.js';
 import { Last, lanternNight } from './night.js';
 import { cellars, tunnels, workshops } from './wright.js';
@@ -51,7 +55,7 @@ const forest = {
   rest(G, A, who) { const h = G.hero, on = A.lamps.filter(l => l.on && l.id !== 'island' && l.id !== 'stream'), l = on.find(l => l.id === who) || on.sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; return l ? { x: l.x + (l.id === 'stage' ? .2 : -1.5), z: l.z + 1.8, room: l.id === 'stage' ? 'stage' : 'first' } : { ...A.start, room: 'first' }; },
   goal: (S) => (S.wood.done ? Shore.goal(S) || (S.wood.sorrel ? null : GOALS.sorrel) : lit(S.wood) > 2 ? GOALS.hush : GOALS.treeLamps(lit(S.wood))),
 };
-export const ZONES = { ...FIRST, wood: forest, hush: singing, oak: hollow, stair: moving, works: workshops, cooling: tunnels, under: cellars, night: lanternNight, ...MERE };
+export const ZONES = { ...FIRST, wood: forest, hush: singing, oak: hollow, moor: hills, stair: echoing, market: stalls, fold: holed, walls: moving, works: workshops, cooling: tunnels, under: cellars, night: lanternNight, ...MERE };
 
 // ---- the town's side of it: the iron gate past the mill, and what people know
 export const TOWN = {
@@ -62,7 +66,8 @@ export const TOWN = {
   goal(S, shown) { const W = S.wood; const on = Shore.goal(S); return on ? on : !S.done || !shown.has('tam') && !shown.has('far') ? null : W.done ? (!shown.has('osricFirst') ? GOALS.bakery : W.sorrel ? GOALS.tamAsk : GOALS.sorrel) : W.gate ? forest.goal(S) : W.met ? GOALS.ironGate : GOALS.leonaWood; },
   // lines for whoever is asked, or null to let main.js go on. Each new thing is told once, before the usual talk
   talk(G, who, once) {
-    const S = G.state, W = S.wood, last = Last.talk(G, who, once); if (last) return last; const home = Shore.talk(G, who, once) || Home.talk(G, who, once); if (home) return home; if (!S.done || S.bell || W.done) return null; const has = W.lamps.length || W.finds.length;
+    const here = G.zone?.chat?.(G, who, once); if (here) return here;
+    const S = G.state, W = S.wood, last = Last.talk(G, who, once); if (last) return last; const home = Roads.talk(G, who, once) || Shore.talk(G, who, once) || Home.talk(G, who, once); if (home) return home; if (!S.done || S.bell || W.done) return null; const has = W.lamps.length || W.finds.length;
     if (who === 'keeper') { if (!W.met) { W.met = true; G.save(); return [TALK.leonaWood, () => G.aims()]; } if (G.shown.has('wrenAlone') && once('leonaWren')) return [TALK.leonaWren]; if (!W.gate) return [TALK.leonaWoodWait]; if (!S.bridge || G.shown.has('leonaHattie')) return [lit(W) > 2 ? TALK.leonaHushOn : TALK.leonaWoodOn]; }
     if (!W.met) return null; if (who === 'child') { if (once('wrenAlone')) return [TALK.wrenAlone]; if (W.gate && !W.finds.length && once('wrenWoodAsk')) return [TALK.wrenWoodAsk]; if (has && W.finds.length && once('wrenWood' + W.finds.length)) return [W.finds.length > 2 ? TALK.wrenWoodFull : TALK.wrenWoodSome]; }
     if (who === 'smith' && once('odoWood')) return [TALK.odoWood]; if (who === 'brother' && S.perrin === 3 && once('tamWood')) return [TALK.tamWood]; if (who === 'perrin' && once('perrinWood')) return [TALK.perrinWood]; return null;

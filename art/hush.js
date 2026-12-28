@@ -211,4 +211,4 @@ export const coffer = sheet({ w: 48, h: 44, foot: 8, anims: {
 } });
 
 // for other pictures drawn the same way (art/quests.js)
-export { ball, dissolve, flash, limb, part, INK, BRASS, CLOTH, CREAM, RED, STEEL, FADE };
+export { ball, dissolve, eye, flash, limb, part, tone, wisp, INK, BRASS, CLOTH, CREAM, RED, STEEL, FADE };

@@ -1,6 +1,7 @@
-// The town's side of the last zone, as far as the map goes: the lane that leads south out of the square, and where people stand while Leona's lantern is failing.
+// The town's side of the last zone, as far as the map goes: the lane that leaves the road south of the square, and where people stand while Leona's lantern is failing.
 export const ready = (S) => S.mere?.done > 0 || S.works.met;
-export const LANE = { x: 22.6, z: 35, out: 39.8 };
+// the lane turns west behind the bakery. fork: whether a point is on it, or within r of it
+export const LANE = { x: 11.4, z: 37.9, out: 12 }, fork = (x, z, r = 0) => x < 23 && x > 4 && Math.abs(z - 37.9 - Math.sin(x * .5) * .35) < 1.15 + r;
 // everybody close to the tower, in a ring with a gap on the camera's side
 export function gather(S, A) {
   if (!ready(S) || S.works.met) return; const T = { x: 25.5, z: 26.5 }, all = A.people.filter(p => p.who !== 'keeper' && p.who !== 'goat'), n = all.length;

@@ -25,7 +25,7 @@ export const Home = {
   // a shimmer that only the planted lantern can turn into something
   step(G, A, dt) {
     const C = G.lantern; U.uStainAt.value.set(C?.x || 0, C?.z || 0, C ? C.r * Math.min(1, C.t) : 0);
-    const P = this.spot, h = G.hero, W = G.state.wood; if (A.name === 'town' && G.playing && !G.busy && this.ending(G) || !P) return; const d = len(P.x - h.x, P.z - h.z); if (d > 17) return;
+    const P = this.spot, h = G.hero, W = G.state.wood; if (!P) return; const d = len(P.x - h.x, P.z - h.z); if (d > 17) return;
     G.fireflies(P.x, P.z, 4, 1.1); if (Math.random() < dt * 16) { const a = Math.random() * 6.283; G.sparks.add({ x: P.x + Math.cos(a) * .7, y: .1 + Math.random() * .4, z: P.z + Math.sin(a) * .4, vy: 1.3 + Math.random(), life: 1.1, color: ['#fff6dc', '#ffe08a', '#c9f0e8'][Math.floor(Math.random() * 3)], size: 2, bright: 2 }); }
     if (!G.playing || G.busy) return; const L = G.lantern; if (W.truelight && L && len(L.x - P.x, L.z - P.z) < L.r + .4) { this.show(G, A, P); return; } if (d < 3.6 && !G.fighting) { if (W.truelight) G.hint('truelight'); else if (!G.shown.has('shimmer')) { G.shown.add('shimmer'); G.say(TALK.shimmer); } }
   },
@@ -70,8 +70,6 @@ export const Home = {
     const way = A.route(w, K); way.push(K); for (const p of way) while (len(p.x - w.x, p.z - w.z) > .06) { const x = p.x - w.x, z = p.z - w.z, d = len(x, z), s = Math.min(d, .125); w.x += x / d * s; w.z += z / d * s; w.s.face(x, z); w.s.at(w.x, w.z, Math.abs(Math.sin(G.t * 11)) * .16); await G.wait(.02); } w.s.at(w.x, w.z, 0); w.s.face(O.x - w.x, O.z - w.z); G.sound('heart'); G.sparks.burst((w.x + O.x) / 2, 1.5, (w.z + O.z) / 2, 24, ['#ffb0b8', '#ffe7a8', '#ff8a96'], { speed: 1.4, up: 2, g: .3, life: 1.4 }); await G.say(TALK.osricBack.slice(2));
     G.things.push({ x: w.x, z: w.z, r: 1.3, do: 'talk', tall: 2, use: () => G.talk('child') }); A.round.push({ x: w.x, z: w.z, r: .4 }, { x: O.x, z: O.z, r: .4 }); for (const p of A.singers) if (!G.folk.some(f => f.who === p.who)) { G.person(p); A.round.push({ x: p.x, z: p.z, r: .4 }); } await G.wait(.8); const L = G.folk.find(p => p.who === 'keeper'); G.pan = { x: L.x - .6, z: L.z + .6 }; await G.wait(1); await G.say(TALK.leonaAfter); G.pan = null; Sound.music('town'); G.aims(); G.save(); G.busy--;
   },
-  // Sorrel is out and everybody is home, Perrin too: the closing words, once
-  ending(G) { if (!G.state.wood.sorrel || G.state.perrin < 3 || G.shown.has('endWood')) return false; G.shown.add('endWood'); G.credits(true, TALK.endWood); return true; },
 };
 // ---- the Hollow Oak plugs into main.js like the other wild places
 export const hollow = {

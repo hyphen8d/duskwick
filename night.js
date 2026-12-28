@@ -4,7 +4,7 @@ import { Sound } from './audio.js';
 import { wrenMap } from './art/map.js';
 import { Build, cyl, glow } from './geo.js';
 import { Input } from './input.js';
-import { ready } from './lane.js';
+import { LANE, ready } from './lane.js';
 import { town, SQUARE_LIGHT } from './places.js';
 import { GOALS, MENU, TALK } from './words.js';
 import { patch } from './view.js';
@@ -14,7 +14,7 @@ export const Last = {
   // ---- the square, while its lantern is failing
   enter(G, A) {
     const S = G.state, W = S.works; if (A.name !== 'town' || !ready(S)) return; A.great.power = W.done ? 1 : .8; if (!W.met) { A.great.power = .3; A.safe.r = 10.5; } if (W.done) G.things.push({ x: A.great.x - 1.4, z: A.great.z + 1.9, r: 1.5, do: 'night', tall: 2.4, use: () => this.revisit(G) });
-    A.lane = true; A.exits.push({ test: (h) => h.z > 39.8 && Math.abs(h.x - 22.6) < 3.4, to: 'works' });
+    A.exits.push({ test: (h) => h.x < LANE.out && Math.abs(h.z - LANE.z) < 3.4, to: 'works' });
   },
   step(G, A, dt) {
     const S = G.state, W = S.works; if (A.name !== 'town' || !ready(S) || W.done) return; const T = A.great; this.t = (this.t || 0) - dt; if (this.t < 0) { this.t = W.met ? 7 + Math.random() * 6 : 2.5 + Math.random() * 2.5; this.low = .5 + Math.random() * .5; if (G.playing && !G.busy) G.sound('flicker', { vol: W.met ? .5 : 1 }); } if (this.low > 0) { this.low -= dt; T.power = (W.met ? .35 : .05) + Math.random() * .3; if (!W.met) A.safe.r = 9.8 + Math.random() * .4; } else { T.power = W.met ? .8 : .4; if (!W.met) A.safe.r = 10.5; }

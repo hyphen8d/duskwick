@@ -15,6 +15,7 @@
 | `candle.js`, `wood.js`, `foes2.js` | Candlewood: what happens there and the town's side of it, its map, its creatures |
 | `singing.js`, `hush.js`, `rivals2.js` | The Hush, the mine under Candlewood: what happens there, its map, its two apprentices and its Dimkeeper |
 | `home.js`, `oak.js` | The way home from the Hush, hidden spots that the planted lantern shows, lantern glass, bread, and the Hollow Oak |
+| `lightstep.js` | The jump to the planted lantern, and the gaps its copy floats across. `gap(A, a, b)` puts a pair of landing stones into any place |
 | `shore.js`, `mere.js`, `boathouse.js` | The Mere: what happens there, the town's side of it, the ferry, the lake that sinks lamp by lamp, and the cave under the boathouse |
 | `deep.js`, `sumps.js`, `foes4.js`, `rivals4.js` | The Sumps, the mine under the lake: what happens there, its map, its creatures, its two apprentices and its Dimkeeper |
 | `tide.js` | Water that rises and falls, for any place: `new Pool(A, {...})`, `wheel(A, pool, x, z)` and `Tide.step` in the zone's `step` |
@@ -22,11 +23,16 @@
 | `works.js`, `wright.js`, `foes5.js` | The Old Works and the Cooling Tunnels: their maps, what happens there, their creatures. `A.doors` holds the four doors |
 | `under.js`, `rivals5.js`, `together.js` | The Underwick: its map (`A.lamps` burn out), its three fights, and a scene in the last one |
 | `night.js`, `lane.js`, `folk5.js` | The town's side of the last zone, and who is in town. A new person in the town needs a line in `EVERYONE` (`folk5.js`) |
-| `lightstep.js` | The jump to the planted lantern, and the gaps its copy floats across. `gap(A, a, b)` puts a pair of landing stones into any place |
 | `street.js` | Mill Row's street lamps, which burn wickstone. `COST` holds the prices |
 | `quests.js` | The townspeople's quests: who asks, what happens out there, the rewards. The top of the file says how to add one |
+| `stair.js` | Walls that move: the rules at the top of the file, the numbers in `MOVE`. The Echo Stair uses them, and so does a test room (`?dev=walls`) |
+| `moor.js`, `roads.js` | The Moor: its map, and what happens on it. `Roads` is the town's side of that zone, the way home, the ledges in older places and the jar of fireflies |
+| `echo.js`, `echoing.js` | The Echo Stair: its map from a seed, and what happens in it |
+| `foes3.js`, `rivals3.js` | The Moor's creatures and its three fights, each with its numbers |
+| `market.js` | The Market Road, Marlo's stall (prices in `GOODS`) and what he can give hints about (`rumours`) |
+| `fold.js` | The Shepherd's Hole |
+| `art/moor.js`, `art/road-folk.js` | Pictures of the Moor's creatures and people |
 | `favours.js` | The quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
-| `stair.js` | A test room with walls that move, reached only from dev mode (`?dev=stair`). Its rules are at the top of the file, its numbers in `MOVE` |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
 | `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |

@@ -55,8 +55,8 @@ export function under(state) {
   const points = [], P0 = new THREE.Object3D(), bottles = ({ x, z }) => { for (let i = 0; i < 4; i++) { P0.position.set(x + Math.cos(i * 1.7) * .24, .16 + (i === 3 ? .3 : 0), z + Math.sin(i * 1.7) * .24); P0.scale.setScalar(.13 + .04 * (i % 2)); P0.updateMatrix(); points.push(P0.matrix.clone()); } A.light({ x, y: .9, z, color: '#7fa4e0', power: 3, range: 6, flicker: .03 }); A.round.push({ x, z, r: .3 }); };
   for (const r of P.rooms) for (let i = r.id === 'boss' ? 4 : r.kind === 'arena' ? 3 : r.kind === 'nook' ? 1 : 2; i > 0; i--) bottles(spot(r, .88, r.kind === 'arena' ? .1 : 1.6)); const all = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), glow('#a4c4f4', .85), points.length); points.forEach((m, i) => all.setMatrixAt(i, m)); A.group.add(all);
   for (let i = 0; i < 420; i++) { const x = 2 + R() * (A.w - 4), z = 2 + R() * (A.h - 4), s = R(); if (!free(x, z, .3)) continue; let wall = false; for (let a = 0; a < 8; a++) if (A.solid(x + Math.cos(a * .785) * .8, z + Math.sin(a * .785) * .8)) wall = true; if (!wall) continue; b.whole(() => { for (let k = 0; k < 3; k++) b.box('brick', x + (hash(i, k) - .5) * .7, k === 2 ? .2 : 0, z + (hash(i, k, 1) - .5) * .7, .36, .2, .2, { turn: hash(i, k, 2) * 3, tint: WARM }); }); A.round.push({ x, z, r: .36 }); }
-  // who waits where. n Snuffling, g k j Shardlings from large to small, h Hollowcoat, d Humdrum, s Stray, m Gutterwing
-  const MIX = { hall: ['jjjj', 'kk'], cross: ['gn', 'kkn', 'sskn'], 0: ['kkj', 'nng', 'ssj'], 1: ['gk', 'hkj', 'ssm', 'dkk'], 2: ['gg', 'hgn', 'ddj', 'kkkn'] };
+  // who waits where. n Snuffling, g y j Shardlings from large to small, h Hollowcoat, d Humdrum, s Stray, m Gutterwing
+  const MIX = { hall: ['jjjj', 'yy'], cross: ['gn', 'yyn', 'ssyn'], 0: ['yyj', 'nng', 'ssj'], 1: ['gy', 'hyj', 'ssm', 'dyy'], 2: ['gg', 'hgn', 'ddj', 'yyyn'] };
   A.rooms = P.rooms.filter(r => ['room', 'hall', 'cross'].includes(r.kind)).map(r => ({ id: r.id, x: r.x, z: r.z, r: Math.min(r.rx, r.rz), mix: MIX[r.id] || MIX[r.id.slice(-1)] })); A.cofferAt = by[R() < .5 ? 'west0' : 'east0'];
   return A.finish();
 }
