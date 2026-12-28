@@ -6,12 +6,26 @@ import { PPU, COS, SIN, S, EDGE, patch } from './view.js';
 import { Px } from './art/kit.js';
 const SOFT = {};
 export class Area {
-  constructor(w, h, open = true) { this.w = w; this.h = h; this.grid = new Uint8Array(w * h).fill(open ? 0 : 1); this.group = new THREE.Group(); this.b = new Build(); this.round = []; this.things = []; this.lights = []; this.ticks = []; this.rooms = []; this.covers = []; this.ground = []; this.planks = []; }
+  constructor(w, h, open = true) { this.w = w; this.h = h; this.grid = new Uint8Array(w * h).fill(open ? 0 : 1); this.group = new THREE.Group(); this.b = new Build(); this.round = []; this.things = []; this.lights = []; this.ticks = []; this.rooms = []; this.covers = []; this.ground = []; this.planks = []; this.laid = []; }
   // things tall enough to hide the hero: { x0, x1, z0, z1, h, ridge } with ridge = how much higher the middle is. Is he behind one?
-  hides(o) {
-    let n = 0; for (const y of [.35, .9, 1.4]) for (let t = .2; t < 6; t += .2) { const x = o.x + t * .743, z = o.z + t * .743, up = y + t * .946; if (this.covers.some(c => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && up < c.h + (c.ridge || 0) * (1 - Math.abs(z - (c.z0 + c.z1) / 2) / ((c.z1 - c.z0) / 2)))) { n++; break; } }
+  hides(o, far = 6) {
+    let n = 0; for (const y of [.35, .9, 1.4]) for (let t = .2; t < far; t += .2) { const x = o.x + t * .743, z = o.z + t * .743, up = y + t * .946; if (this.covers.some(c => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && up < c.h + (c.ridge || 0) * (1 - Math.abs(z - (c.z0 + c.z1) / 2) / ((c.z1 - c.z0) / 2)))) { n++; break; } }
     return n > 0;
   }
+  // a free spot in a room of a mine: near its wall (edge 1) or further in, off the paths, in view of the camera, and clear of everything that stands (round) or lies (laid) there
+  // R: the mine's own chance. off(x, z): how far that is from the paths. room: how much is left free beside it. skip(x, z): not here
+  // Where there is no room for that, it settles for less, but never for a spot inside something else, unless the room is full (then the answer says full)
+  spot(R, r, { edge = .72, gap = 1.7, room = 1.35, off, skip }) {
+    for (const more of [room, Math.max(.75, room * .6), .75]) { let best = null, score = -1e9; for (let i = 0; i < 40; i++) {
+      const a = R() * 6.283, e = more === room ? edge : .2 + R() * .7, x = r.x + Math.cos(a) * r.rx * e, z = r.z + Math.sin(a) * r.rz * e; if (skip?.(x, z) || [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].some(([i, j]) => this.solid(x + i, z + j)) || [...this.round, ...this.laid].some(c => Math.hypot(c.x - x, c.z - z) < c.r + more)) continue;
+      const d = Math.min(gap, off(x, z)) - (r.kind === 'arena' ? 0 : (x - r.x + z - r.z) * .06) - (this.shows(x, z) ? 0 : 3); if (d > score) { score = d; best = { x, z }; } } if (best) return best; }
+    return { x: r.x - 1, z: r.z - 1, full: true };
+  }
+  // the posts of a gate, so that nothing is put into them. side: it stands across a passage from left to right
+  posts(x, z, side) { for (const u of [-2.6, -2.1, -1, 0, 1, 2.1, 2.6]) this.laid.push(side ? { x, z: z + u, r: .5 } : { x: x + u, z, r: .5 }); }
+  bare(x, z, r) { return !this.laid.some(c => Math.hypot(c.x - x, c.z - z) < c.r + r); }
+  // can the camera see the ground there, over the rock in front of it? Ask this before you put down something to find in a mine
+  shows(x, z, tall = 2.2) { for (let t = .3; t * .946 < tall; t += .2) if (this.solid(x + t * .743, z + t * .743)) return false; return true; }
   solid(x, z) { x = Math.floor(x); z = Math.floor(z); return x < 0 || z < 0 || x >= this.w || z >= this.h || this.grid[z * this.w + x] > 0; }
   set(x, z, v) { x = Math.floor(x); z = Math.floor(z); if (x >= 0 && z >= 0 && x < this.w && z < this.h) { this.grid[z * this.w + x] = v; this.nav = null; } }
   fill(x0, z0, x1, z1, v = 1) { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) this.set(x, z, v); }
@@ -149,7 +163,7 @@ export class Area {
   }
   crate(x, z, s = .7, turn = .3) { this.b.whole(() => { this.b.box('plank', x, 0, z, s, s, s, { turn }); for (const y of [0, s - .12]) this.b.box('beam', x, y, z, s + .06, .1, s + .06, { turn }); }); this.round.push({ x, z, r: s * .6 }); }
   barrel(x, z) { this.b.whole(() => { this.b.shape('plank', cyl(.3, .26, .7, 9), x, 0, z); this.b.shape('iron', cyl(.32, .31, .07, 9), x, .16, z); this.b.shape('iron', cyl(.32, .32, .07, 9), x, .5, z); }); this.round.push({ x, z, r: .32 }); }
-  boulder(x, z, r = .5, tint) { this.b.whole(() => this.b.shape('rock', ball(r, 1), x, r * .45, z, { wob: r * .5, turn: x, scale: [1, .8, 1], low: .5, tint })); if (r > .3) this.round.push({ x, z, r: r * .85 }); }
+  boulder(x, z, r = .5, tint) { this.b.whole(() => this.b.shape('rock', ball(r, 1), x, r * .45, z, { wob: r * .5, turn: x, scale: [1, .8, 1], low: .5, tint })); (r > .3 ? this.round : this.laid).push({ x, z, r: r * .85 }); }
   tree(x, z, s = 1, kind = 'leaf') {
     const b = this.b, tint = [.85 + hash(x * 7, z * 7) * .35, .9 + hash(x * 7, z * 7, 1) * .2, .9]; b.shape('bark', cyl(.13 * s, .24 * s, 1.5 * s, 6), x, 0, z, { wob: .06, turn: x }); this.round.push({ x, z, r: .28 * s }); this.covers.push({ x0: x - .8 * s, x1: x + .8 * s, z0: z - .8 * s, z1: z + .8 * s, h: 3 * s });
     if (hash(x * 3, z * 3, 2) < .5) for (const [y, r, h] of [[.8, 1.05, 1.3], [1.6, .8, 1.2], [2.35, .52, 1.1]]) b.shape(kind, cone(r * s, h * s, 8), x, y * s, z, { wob: .2, turn: x + y, tint, low: .6 }); else for (const [i, y, k, r] of [[0, 1.9, 0, .95], [.55, 1.55, .3, .6], [-.5, 1.6, .35, .62], [.1, 2.5, -.25, .6]]) b.shape(kind, ball(r * s, 1), x + i * s, y * s, z + k * s, { wob: .28, tint, low: .55 });
@@ -157,7 +171,7 @@ export class Area {
   // a signpost, turned to the camera so that it can be read. boards: [height, 1 points right or -1 left]. lamp: a little lantern still burns on it. K: its size. It is painted wood and must never look lit itself: keep PAINT low enough not to bloom
   // the way out of a mine, at A.out: timbers round it, and the night sky's own light on the floor
   wayOut(color, wood) {
-    const { x, z } = this.out, b = this.b; b.quad('top', [x - 1.6, 0, z + 1.3], [x + 1.6, 0, z + 1.3], [x + 1.6, 1.9, z + 1.3], [x - 1.6, 1.9, z + 1.3], [[0, 0], [1, 0], [1, 1], [0, 1]], [.25, .25, .2, .2]);
+    const { x, z } = this.out, b = this.b; for (const s of [-1, 1]) this.laid.push({ x: x + s * 1.12, z: z - 1.6, r: .35 }); b.quad('top', [x - 1.6, 0, z + 1.3], [x + 1.6, 0, z + 1.3], [x + 1.6, 1.9, z + 1.3], [x - 1.6, 1.9, z + 1.3], [[0, 0], [1, 0], [1, 1], [0, 1]], [.25, .25, .2, .2]);
     b.whole(() => { for (const s of [-1, 1]) b.box('beam', x + s * 1.12, 0, z - 1.6, .3, 2.5, .3, { tint: wood }); b.box('beam', x, 2.45, z - 1.6, 3, .3, .36, { tint: wood }); });
     this.light({ x, y: 1.5, z: z + .2, color, power: 13, range: 6.5 });
   }
