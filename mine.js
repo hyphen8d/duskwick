@@ -2,6 +2,7 @@
 // The bones never change: entrance, hall, crossroads, a west and an east wing, and the big gate with the arena behind it.
 import * as THREE from 'three';
 import { Area } from './area.js';
+import { vein } from './cartway.js';
 import { ball, cone, cyl, glow } from './geo.js';
 import { hash, rnd } from './tex.js';
 const W = 13, D = 12.5, COLS = 7, ROWS = 4, MID = 3; // the map is a board of 7 x 4 squares with at most one room in each
@@ -59,6 +60,7 @@ export function cave(state) {
   // ---- what is hidden: found things, and the big heart
   const at = (id) => ({ x: by[id].x, z: by[id].z }); A.memories = ['tin', 'beam', 'drawing'].map(id => ({ id, ...at(id) })); A.memories[2].x -= .9; A.memories[2].z += .5; A.heartAt = { x: by.drawing.x + .5, z: by.drawing.z + .1 }; // away from the walls, which would cut it off
   b.whole(() => { const t = at('tin'), m = at('beam'), d = A.memories[2]; b.box('iron', t.x, 0, t.z - .2, .4, .24, .26, { turn: .5, tint: [1.4, 1.4, 1.5] }); b.box('beam', m.x, 0, m.z - .6, 2.2, .3, .4, { turn: .25 }); b.box('beam', m.x + .8, 0, m.z - .5, .3, 1.4, .3, { turn: .25 }); b.box('plaster', d.x, .02, d.z - .2, .5, .04, .4, { turn: .3 }); });
+  A.nodes = ['tin', 'beam', 'west1', 'east1', 'cross'].map((id, i) => { const p = spot(by[id], .72); A.round.push({ ...p, r: .45 }); return { id: 'm' + i, ...p, n: 2, g: vein(A.group, p), l: A.light({ x: p.x + .3, y: 1, z: p.z + .4, color: '#ffb04a', power: 2.4, range: 3.6 }) }; });
   // pale crystals: a little cold light, so the way can be seen. They don't count as lantern light
   const points = [], P0 = new THREE.Object3D(), crystals = ({ x, z }) => { for (let i = 0; i < 4; i++) { P0.position.set(x + Math.cos(i * 2) * .22, .2, z + Math.sin(i * 2) * .22); P0.rotation.set(Math.sin(i * 2) * .5, i, -Math.cos(i * 2) * .5); P0.scale.set(.09 + .05 * (i % 2), .4 + .22 * ((i * 7) % 3), .09 + .05 * (i % 2)); P0.updateMatrix(); points.push(P0.matrix.clone()); } A.light({ x, y: .9, z, color: '#7f9dff', power: 3, range: 6, flicker: .03 }); A.round.push({ x, z, r: .25 }); };
   for (const r of P.rooms) { const arena = r.kind === 'arena', n = arena ? (r.id === 'boss' ? 5 : 3) : r.kind === 'nook' ? 1 : 2; for (let i = 0; i < n; i++) crystals(spot(r, .88, arena ? .1 : 1.6)); if (arena || r.kind === 'nook') continue; if (R() < .35 && r.kind === 'room') { const p = spot(r, .55); if (off(p.x, p.z) > 1.8) cart(p.x, p.z, R() * 1.5); } for (let i = Math.floor(R() * 3); i >= 0; i--) { const p = spot(r, .82); const box = R() < .5; if (off(p.x, p.z) < 1.5 || (r.id === 'cross' && p.z < r.z)) continue; box ? A.crate(p.x, p.z, .55 + R() * .2, R()) : A.barrel(p.x, p.z); } }

@@ -76,7 +76,7 @@ export class Area {
   lampPost(x, z, { on = false, tall = 1.5, power = 5, range = 7, far = false } = {}) {
     const b = this.b; b.whole(() => { b.shape('stone', cyl(.24, .32, .22, 6), x, 0, z); b.shape('iron', cyl(.05, .07, tall, 5), x, .2, z); b.box('brass', x, tall + .12, z, .34, .07, .34); b.shape('brass', cone(.3, .24, 4), x, tall + .52, z, { turn: Math.PI / 4 }); for (const [i, k] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) b.box('brass', x + i * .14, tall + .18, z + k * .14, .05, .36, .05); });
     const kind = (m) => far ? m : patch(m, 'flat'), lit = kind(glow('#ffc25e', 2.4)), dead = kind(glow('#2c3040', .7)), g = new THREE.Mesh(new THREE.BoxGeometry(.2, .3, .2), dead); g.position.set(x, tall + .35, z); this.group.add(g); this.round.push({ x, z, r: .3 }); let l = null; const area = this;
-    const o = { x, z, on: false, set(v) { o.on = v; g.material = v ? lit : dead; if (v && !l) { l = area.light({ x: x + .3, y: tall + .35, z: z + .3, color: '#ffb45e', power, range, flicker: .1 }); area.lit?.(l); } } }; if (on) o.set(true); return o;
+    const o = { x, z, on: false, set(v) { o.on = v; g.material = v ? lit : dead; if (v && !l) { l = area.light({ x: x + .3, y: tall + .35, z: z + .3, color: '#ffb45e', power, range, flicker: .1 }); area.lit?.(l); } if (l) l.power = v ? power : 0; } }; if (on) o.set(true); return o;
   }
   finish() { this.b.mesh(this.group); return this; }
 }

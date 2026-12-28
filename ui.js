@@ -1,9 +1,9 @@
 // Everything flat on top of the world: hearts, buttons, speech, menus. The words come from words.js.
 import { Px } from './art/kit.js';
 import { portraits } from './art/folk.js';
-import { HEART, RED } from './art/things.js';
+import { AMBER, HEART, RED, STONE } from './art/things.js';
 import { nip, snuffer, tally } from './art/creatures.js';
-import { DO, MEMORIES, MENU, NAMES, TITLE } from './words.js';
+import { DO, FINDS, MEMORIES, MENU, NAMES, PLACES, TITLE, UPGRADES } from './words.js';
 import { Input } from './input.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const canvas = (p) => { const c = el('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.c), p.w, p.h), 0, 0); return c; };
@@ -21,7 +21,7 @@ const cutOut = (sh, x0, y0) => { const p = new Px(48, 48), r = sh.anims.idle.row
 
 export class UI {
   constructor(root, G) {
-    this.root = root; this.G = G; const mk = (cls, parent = root) => parent.appendChild(el('div', cls)); this.hud = mk('hud'); this.heartsEl = mk('hearts', this.hud); this.goalEl = mk('goal', this.hud); this.bossEl = mk('bossbar', this.hud); this.bossEl.append(el('span'), el('i')); this.bossFill = this.bossEl.lastChild.appendChild(el('b'));
+    this.root = root; this.G = G; const mk = (cls, parent = root) => parent.appendChild(el('div', cls)); this.hud = mk('hud'); this.heartsEl = mk('hearts', this.hud); this.stoneEl = mk('stone', this.hud); this.stoneEl.append(canvas(art(STONE, AMBER)), el('b')); this.goalEl = mk('goal', this.hud); this.bossEl = mk('bossbar', this.hud); this.bossEl.append(el('span'), el('i')); this.bossFill = this.bossEl.lastChild.appendChild(el('b'));
     this.skills = mk('skills', this.hud); this.sk = {}; for (const n of ['attack', 'roll', 'bash', 'lantern']) { const b = el('button', 'skill ' + n); b.type = 'button'; b.setAttribute('aria-label', MENU[n]); b.tabIndex = -1; const k = el('kbd'), cd = el('i'); b.append(canvas(ICONS[n]), cd, k, el('em', '', MENU[n])); b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (e.pointerType === 'touch') Input.setMode('touch'); Input.onGesture?.(); if (n === 'attack' && G.near && !G.fighting) Input.press('use'); else { Input.press(n); if (n === 'attack') Input.hold('attack', true); } }); for (const u of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(u, () => { if (n === 'attack') Input.hold('attack', false); }); this.skills.append(b); this.sk[n] = { b, k, cd }; }
     this.menuBtn = el('button', 'menubtn', '❚❚'); this.menuBtn.type = 'button'; this.menuBtn.setAttribute('aria-label', MENU.paused); this.menuBtn.onclick = () => G.pause(); this.hud.append(this.menuBtn);
     this.prompt = mk('prompt'); this.hintEl = mk('hint'); this.countEl = mk('count'); this.stickEl = mk('stick'); this.stickEl.append(el('b')); this.box = mk('talk'); this.face = mk('face', this.box); const bd = mk('body', this.box); this.whoEl = bd.appendChild(el('strong')); this.textEl = bd.appendChild(el('p')); this.nextEl = mk('next', this.box); this.box.addEventListener('pointerdown', (e) => { e.stopPropagation(); Input.onGesture?.(); Input.press('use'); });
@@ -30,6 +30,13 @@ export class UI {
   mode(m) { this.root.dataset.mode = m; for (const n in this.sk) this.sk[n].k.textContent = KEYNAME[m][n]; this.key = KEYNAME[m].use; if (this.near) this.near = undefined; }
   show(on) { this.hud.classList.toggle('on', on); }
   hearts(hp, max) { this.heartsEl.replaceChildren(...Array.from({ length: max / 2 }, (_, i) => canvas(hp >= i * 2 + 2 ? art(HEART, H) : hp > i * 2 ? art(half(HEART), H) : art(HEART, E)))); this.heartsEl.classList.toggle('low', hp <= 2); this.heartsEl.setAttribute('aria-label', `${hp / 2} / ${max / 2}`); }
+  // the purse. It shows once there has been something in it
+  stones(n, seen, bump) { this.stoneEl.classList.toggle('on', seen); this.stoneEl.lastChild.textContent = n; this.stoneEl.setAttribute('aria-label', `${UPGRADES.stone}: ${n}`); if (bump) { this.stoneEl.classList.remove('gain'); void this.stoneEl.offsetWidth; this.stoneEl.classList.add('gain'); } }
+  // Odo's workshop: three things to improve, each in a few steps
+  shop(state, costs, buy, close) {
+    const list = el('div', 'shop'); for (const k of ['sword', 'shield', 'lantern']) { const u = UPGRADES[k], n = state.gear[k], cost = costs[n], c = el('div', 'ware'), b = this.button(cost ? UPGRADES.cost(cost) : MENU.full, () => buy(k, cost)); b.disabled = !cost || state.stone < cost; b.dataset.of = k; c.append(canvas(ICONS[{ sword: 'attack', shield: 'bash', lantern: 'lantern' }[k]]), el('strong', '', u.name), el('p', '', u.t), el('div', 'steps', costs.map((_, i) => (i < n ? '◆' : '◇')).join(' ')), b); list.append(c); }
+    const purse = el('div', 'purse'); purse.append(canvas(art(STONE, AMBER)), `${UPGRADES.stone}: ${state.stone}`); this.open('store', el('h2', '', UPGRADES.title), purse, list, this.button(MENU.done, close, 'quiet'));
+  }
   goal(g) { if (!g) { this.goalText = null; this.goalEl.replaceChildren(); return; } if (this.goalText === g.name) return; this.goalText = g.name; this.goalEl.replaceChildren(el('strong', '', g.name), el('span', '', g.t)); this.pop(); }
   // a new goal shows large first. It waits while a place name or a name card is up, so the two never overlap
   pop() { this.goalEl.classList.remove('new'); if (this.goalLater = this.root.classList.contains('carding')) return; void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.goalEl.onanimationend = () => this.goalEl.classList.remove('new'); }
@@ -43,14 +50,14 @@ export class UI {
   count(t, at) { this.countEl.classList.toggle('on', !!t); if (t) { this.countEl.textContent = t; this.countAt = at; this.countEl.classList.remove('pop'); void this.countEl.offsetWidth; this.countEl.classList.add('pop'); } }
   boss(v, who) { if (who) this.bossEl.firstChild.textContent = NAMES[who]; this.bossEl.classList.toggle('on', v !== null); this.root.classList.toggle('duel', v !== null); if (v !== null) this.bossFill.style.width = v * 100 + '%'; }
   stick() { const s = Input.stick; this.stickEl.classList.toggle('on', !!s); if (s) { this.stickEl.style.transform = `translate(${s.ox}px, ${s.oy}px)`; this.stickEl.firstChild.style.transform = `translate(${s.x * 34}px, ${-s.y * 34}px)`; } }
-  // speech: say() opens a box and types it out, step() runs with the game
-  say(line) { this.hintEl.classList.remove('on'); this.hud.classList.add('talking'); this.box.classList.add('on'); this.box.classList.toggle('plain', !line.who); this.face.replaceChildren(...(line.who ? [this.faces[line.who]] : [])); this.whoEl.textContent = line.who ? NAMES[line.who] : line.title || ''; this.line = line; this.shown = 0; this.full = line.t; this.type(0); this.nextEl.textContent = ''; }
+  // speech: say() opens a box and types it out, step() runs with the game. Quick clicks can't rush a box past before it has been seen: age, and held after the last word
+  say(line) { this.hintEl.classList.remove('on'); this.hud.classList.add('talking'); this.box.classList.add('on'); this.box.classList.toggle('plain', !line.who); this.face.replaceChildren(...(line.who ? [this.faces[line.who]] : [])); this.whoEl.textContent = line.who ? NAMES[line.who] : line.title || ''; this.line = line; this.shown = 0; this.age = this.held = 0; this.full = line.t; this.type(0); this.nextEl.textContent = ''; }
   // the unwritten rest is there but unseen, so the box has its final size from the start
   type(n) { this.textEl.replaceChildren(this.full.slice(0, n), el('i', '', this.full.slice(n))); }
   hush() { this.hud.classList.remove('talking'); this.box.classList.remove('on'); this.line = null; }
   step(dt) {
-    if (!this.line) return false; const n = this.full.length; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = Input.take('use') || Input.take('attack') || Input.take('roll') ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.type(now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5, west: 1.7, ada: 1.25, east: .6, joss: .8 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
-    return Input.take('use') || Input.take('attack') || Input.take('roll');
+    if (!this.line) return false; const n = this.full.length, tap = ['use', 'attack', 'roll'].filter(k => Input.take(k)).length > 0; this.age += dt; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = tap && this.age > .35 ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.type(now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5, west: 1.7, ada: 1.25, east: .6, joss: .8, hattie: 1, trainer: .7 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
+    this.held += dt; return tap && this.held > .45;
   }
   text(t, sub) { const again = this.goalLater || this.goalEl.classList.contains('new'); this.card.classList.toggle('on', !!t); this.root.classList.toggle('carding', !!t); if (again) this.pop(); if (t) this.card.replaceChildren(el('p', '', t), ...(sub ? [el('small', '', sub)] : [])); }
   // a scene: black bars, no hearts or buttons, and a way to skip it
@@ -60,6 +67,6 @@ export class UI {
   close() { this.panel.className = 'panel'; this.panel.replaceChildren(); document.activeElement?.blur?.(); }
   title(opts) { const h = el('h1', '', TITLE), g = el('div', 'btns'); g.append(...opts.map(([t, f], i) => this.button(t, f, i ? 'quiet' : ''))); this.open('title', h, el('p', '', opts.line), g, this.help()); }
   help() { const d = el('div', 'help'), M = { keys: [['W A S D', MENU.move], ['Click', MENU.attack], ['Space', MENU.roll], ['F', MENU.bash], ['Q', MENU.lantern], ['E', MENU.act]], pad: [['Stick', MENU.move], ['X', MENU.attack], ['B', MENU.roll], ['RB', MENU.bash], ['Y', MENU.lantern], ['A', MENU.act]] }; for (const m in M) { const r = el('div', m); for (const [k, t] of M[m]) { const s = el('span'); s.append(el('kbd', '', k), ' ' + t); r.append(s); } d.append(r); } return d; }
-  found(state) { const d = el('div', 'found'); d.append(el('h3', '', `${MENU.found}: ${state.memories.length} / 3`)); for (const id in MEMORIES) { const m = MEMORIES[id], has = state.memories.includes(id), r = el('div', has ? 'mem' : 'mem no'); r.append(el('strong', '', has ? m.name : MENU.unknown)); if (has) r.append(el('p', '', m.t), el('p', 'said', m.say)); d.append(r); } return d; }
+  found(state) { const d = el('div', 'found'); for (const [name, all, has] of [[PLACES.cartway, FINDS, state.finds], [PLACES.cave, MEMORIES, state.memories]]) { if (!has.length && !state.met) continue; d.append(el('h3', '', `${name}: ${has.length} / 3`)); for (const id in all) { const m = all[id], got = has.includes(id), r = el('div', got ? 'mem' : 'mem no'); r.append(el('strong', '', got ? m.name : MENU.unknown)); if (got) r.append(el('p', '', m.t), el('p', 'said', m.say)); d.append(r); } } return d; }
 }
 export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

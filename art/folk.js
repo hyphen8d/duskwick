@@ -62,7 +62,8 @@ function trainerAt(p, i, talk) {
 }
 // two miners in helmets, one drawing: Ada, small with a long plait, and Joss, tall with a dent in his helmet
 const ADA = { tall: 21, wide: 6, HAIR: ['#5a2418', '#9a4424', '#d0703a', '#f2a864'], SHIRT: ['#1f4a4a', '#2f7068', '#4f9c86', '#96cfae'], SKIN, plait: true }, JOSS = { tall: 28, wide: 7, HAIR: ['#1e1626', '#33253a', '#4c3a4e', '#6e586a'], SHIRT: ['#5a2438', '#8c3c48', '#b8605a', '#e09a80'], SKIN: DARK, dent: true };
-function minerAt(p, i, talk, { tall, wide: w, HAIR, SHIRT, SKIN, plait, dent }) {
+const STRAW = ['#6a4a24', '#a87a34', '#d8ac54', '#f6dc92'], HATTIE = { tall: 21, wide: 7, HAIR: WHITE, SHIRT: ['#4a2a4e', '#74456e', '#a06a8e', '#d2a2b4'], SKIN: OLD, straw: true, shawl: MUST };
+function minerAt(p, i, talk, { tall, wide: w, HAIR, SHIRT, SKIN, plait, dent, straw, shawl }) {
   const G = 48, x = 23, d = [0, 0, 1, 1][i], hy = G - tall + d, sy = hy + 6, t = talk ? [0, -2, 0, -1][i] : 0;
   feet(p, x, G, 3);
   part(p, INK, (q) => { q.rect(x - w + 1, G - 9, w * 2 - 1, 6, BLUE[1]); q.rect(x - w + 1, G - 9, w - 2, 6, BLUE[2]); q.line(x, G - 7, x, G - 3, BLUE[0]); });
@@ -70,7 +71,8 @@ function minerAt(p, i, talk, { tall, wide: w, HAIR, SHIRT, SKIN, plait, dent }) 
   part(p, INK, (q) => { cloth(q, [[sy, x - w, x + w], [sy + 4, x - w - 1, x + w + 1], [G - 8, x - w, x + w]], SHIRT); for (const k of [-3, 4]) q.line(x + k, sy, x + k, G - 9, LEATH[k < 0 ? 3 : 1]); q.rect(x - w, G - 9, w * 2 + 1, 1, WOOD[0]); });
   part(p, INK, (q) => { q.line(x + w, sy + 2, x + w + 3, sy + 7, SHIRT[1], 3); orb(q, x + w + 3, sy + 10, 1.8, 1.8, SKIN, .2); }); part(p, INK, (q) => { q.line(x - w, sy + 2, x - w - 3, sy + 6 + t, SHIRT[2], 3); orb(q, x - w - 2, sy + 9 + t * 2, 1.8, 1.8, SKIN, .2); });
   part(p, INK, (q) => { orb(q, x, hy, 5.8, 5.6, HAIR, .05); orb(q, x + 1.3, hy + 1, 4.7, 4.5, SKIN, .32); q.rect(x - 4, hy - 1, 2, 4, HAIR[1]); face(q, x, hy, !talk && i === 2, talk ? MOUTH[i] : 1); });
-  part(p, INK, (q) => { orb(q, x + .5, hy - 5, 6.4, 3.4, BRASS, .1); q.rect(x - 7, hy - 4, 16, 1, BRASS[1]); q.rect(x - 6, hy - 4, 6, 1, BRASS[3]); q.rect(x + 3, hy - 7, 3, 3, '#ffe7a8', true); if (dent) q.line(x - 4, hy - 8, x - 2, hy - 7, BRASS[0]); });
+  if (shawl) part(p, INK, (q) => { cloth(q, [[sy, x - w, x + w], [sy + 3, x - w - 1, x + w + 1], [sy + 5, x - 3, x + 4]], shawl); });
+  if (straw) part(p, INK, (q) => { orb(q, x + .5, hy - 5, 5, 3.6, STRAW, .15); q.rect(x - 4, hy - 4, 10, 1, RED[1]); q.rect(x - 10, hy - 3, 22, 2, STRAW[2]); q.rect(x - 9, hy - 3, 10, 1, STRAW[3]); q.rect(x - 8, hy - 1, 18, 1, STRAW[0]); }); else part(p, INK, (q) => { orb(q, x + .5, hy - 5, 6.4, 3.4, BRASS, .1); q.rect(x - 7, hy - 4, 16, 1, BRASS[1]); q.rect(x - 6, hy - 4, 6, 1, BRASS[3]); q.rect(x + 3, hy - 7, 3, 3, '#ffe7a8', true); if (dent) q.line(x - 4, hy - 8, x - 2, hy - 7, BRASS[0]); });
 }
 const pair = (at, idle, talk) => ({ idle: { n: 4, fps: idle, draw(p, i) { at(p, i, false); } }, talk: { n: 4, fps: talk, draw(p, i) { at(p, i, true); } } });
 const base = { w: 48, h: 56, foot: 8, dirs: ['f'] };
@@ -79,6 +81,7 @@ export const child = sheet({ ...base, anims: pair(childAt, 5, 7) });
 export const smith = sheet({ ...base, anims: pair(smithAt, 4, 7) });
 export const trainer = sheet({ ...base, anims: pair(trainerAt, 3, 6) });
 export const brother = sheet({ ...base, anims: pair((p, i, t) => smithAt(p, i, t, MILLER), 3, 7) });
+export const hattie = sheet({ ...base, anims: pair((p, i, t) => minerAt(p, i, t, HATTIE), 3, 6) });
 export const ada = sheet({ ...base, anims: pair((p, i, t) => minerAt(p, i, t, ADA), 4, 7) }), joss = sheet({ ...base, anims: pair((p, i, t) => minerAt(p, i, t, JOSS), 4, 7) });
 
 // ---- portraits, 48 x 48, head and shoulders
@@ -96,15 +99,17 @@ const smithFace = ({ LINEN, LEATH, BEARD } = SMITH) => pic((p) => {
     nose(p, 24, 19, SKIN); p.rect(22, 23, 6, 2, SKIN[2]); p.rect(22, 23, 2, 1, SKIN[3]); p.rect(23, 25, 5, 1, SKIN[1]);
     p.line(24, 27, 15, 30, BEARD[3], 2); p.line(26, 27, 34, 30, BEARD[2], 2); p.line(22, 31, 28, 31, '#4a1a2a'); p.line(29, 10, 32, 13, SKIN[1]); p.rect(15, 24, 2, 1, '#e8906e');
   });
-const minerFace = ({ HAIR, SHIRT, SKIN, plait, dent }) => pic((p) => {
+const minerFace = ({ HAIR, SHIRT, SKIN, plait, dent, straw, shawl }) => pic((p) => {
   part(p, INK, (q) => { cloth(q, [[35, 11, 36], [40, 5, 42], [47, 3, 44]], SHIRT, 2); q.line(14, 37, 15, 47, LEATH[3], 3); q.line(33, 37, 32, 47, LEATH[1], 3); }); if (plait) part(p, INK, (q) => { for (let k = 0; k < 6; k++) orb(q, 9 - (k > 3 ? 1 : 0), 22 + k * 4.4, 3.4, 3, HAIR, k % 2 ? .1 : -.15); });
   part(p, INK, (q) => orb(q, 23, 20, 14.5, 14, HAIR, .05)); part(p, SKIN[0], (q) => orb(q, 25, 22, 11.5, dent ? 14 : 12.5, SKIN, .35)); lock(p, [[11, 16], [22, 13], [17, 18], [14, 27], [11, 26]], HAIR, 2); lock(p, [[32, 13], [38, 17], [38, 26], [35, 19]], HAIR, 1);
   p.line(16, 19, 21, 18, HAIR[1]); p.line(28, 18, 33, 19, HAIR[1]); eye(p, 17, 21, plait ? '#4e7a48' : '#5a3a28', SKIN[1]); eye(p, 28, 21, plait ? '#4e7a48' : '#5a3a28', SKIN[1]); if (dent) nose(p, 24, 22, SKIN); else { p.rect(24, 27, 3, 1, SKIN[1]); p.set(24, 26, SKIN[3]); for (const [x, y] of [[17, 27], [19, 28], [31, 27], [33, 28]]) p.set(x, y, SKIN[1]); }
   p.line(21, 31, 29, 31, '#6a2834'); p.set(20, 30, '#6a2834'); p.set(30, 30, '#6a2834'); p.rect(22, 32, 6, 1, '#fff4e4'); p.line(23, 33, 27, 33, SKIN[1]);
+  if (shawl) { for (const [a, b, c, d] of [[15, 27, 19, 28], [31, 28, 34, 27], [18, 29, 18, 32]]) p.line(a, b, c, d, SKIN[1]); part(p, INK, (q) => { cloth(q, [[36, 8, 39], [42, 4, 43], [46, 12, 34]], shawl, 2); q.line(9, 38, 23, 44, shawl[3]); }); }
+  if (straw) { part(p, INK, (q) => { orb(q, 24, 9, 12, 8, STRAW, .15); q.rect(12, 11, 25, 3, RED[1]); q.rect(12, 11, 12, 1, RED[2]); q.poly([[1, 16], [10, 12], [38, 12], [47, 16], [38, 18], [10, 18]], STRAW[2]); q.line(3, 15, 22, 13, STRAW[3], 2); q.line(10, 18, 38, 18, STRAW[0]); }); return; }
   part(p, INK, (q) => { orb(q, 24, 10, 16, 8, BRASS, .1); q.rect(6, 13, 37, 3, BRASS[2]); q.rect(6, 13, 18, 1, BRASS[3]); q.rect(6, 15, 37, 1, BRASS[1]); q.rect(23, 2, 2, 10, BRASS[1]); }); part(p, INK, (q) => { orb(q, 27, 9, 4.4, 4.4, BRASS, .1); q.ellipse(27.5, 9, 2.8, 2.8, '#ffe7a8', true); q.rect(26, 7, 2, 2, '#fff6dc', true); }); if (dent) { p.line(12, 6, 16, 9, BRASS[0], 2); p.line(12, 8, 15, 10, BRASS[3]); }
 });
 export const portraits = {
-  ada: minerFace(ADA), joss: minerFace(JOSS),
+  hattie: minerFace(HATTIE), ada: minerFace(ADA), joss: minerFace(JOSS),
   keeper: pic((p) => {
     part(p, INK, (q) => { cloth(q, [[34, 9, 38], [40, 4, 43], [47, 2, 45]], MUST, 3); q.line(27, 40, 28, 47, MUST[0]); q.rect(25, 43, 2, 2, BRASS[3]); });
     part(p, INK, (q) => { cloth(q, [[33, 12, 36], [38, 8, 40], [41, 14, 35]], BLUE, 2); q.line(12, 37, 24, 41, BLUE[3]); q.line(36, 37, 26, 41, BLUE[0]); });

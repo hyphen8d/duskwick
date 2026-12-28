@@ -2,23 +2,25 @@
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
 export const TITLE = 'Duskwick';
-export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman' };
-export const PLACES = { town: 'Duskwick', verge: 'The Verge', cave: 'Penny Cut', road: 'The Old Road' };
+export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman' };
+export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cave: 'Penny Cut', road: 'The Old Road' };
 
 const bett = (t) => ({ who: 'keeper', t }), colson = (t) => ({ who: 'warden', t }), wren = (t) => ({ who: 'child', t }), odo = (t) => ({ who: 'smith', t }), tam = (t) => ({ who: 'brother', t }), mathias = (t) => ({ who: 'trainer', t }), carved = (t) => ({ who: null, t }), boss = (t) => ({ who: 'boss', t });
+const hattie = (t) => ({ who: 'hattie', t });
 // The Foreman's two apprentices, and the people they turn back into.
 const nip = (t) => ({ who: 'west', t }), ada = (t) => ({ who: 'ada', t }), tally = (t) => ({ who: 'east', t }), joss = (t) => ({ who: 'joss', t });
 export const TAGLINE = 'Light the lanterns. Bring everyone home.';
 // Two captions, then the road scene (TALK.road) plays.
 export const INTRO = [
-  'Duskwick was a township built on top of its mines. Everyone there lived off the glowing stone below.',
+  'Duskwick was a township built on top of its mines. It sold glowing wickstone to every town in the land.',
   'Then the Dim swallowed it, and the rest of the world forgot it was ever there.',
 ];
 export const TALK = {
   road: [
     mathias('This is as far as I can take you, Colson. From here on, it’s all Dim.'),
     colson('And there’s a town in there?'),
-    mathias('I didn’t remember one either. Then this letter came.'),
+    mathias('Lamps are going out everywhere, and nobody remembers where our wickstone came from.'),
+    mathias('Then this letter came.'),
     carved('“We are trapped in Duskwick, and our lanterns are going out. Please send a Warden. Leona.”'),
     colson('Why are you sending me?'),
     mathias('Finding lost people is a Warden’s duty. I trained you for this, and you’re ready.'),
@@ -35,11 +37,12 @@ export const TALK = {
     bett('A lamplighter, like me. But he put out his own lantern and let the Dim in.'),
     bett('Beat him and bring me his flame. We can light his tower lantern again.'),
     bett('His two apprentices are down there too. Each one has a spark you’ll need to reach him.'),
-    bett('Go out through the gate and follow the path. The creatures down there are weak in your light.'),
+    bett('Go out through the gate and follow the Cartway, our old trade road. The mine is across the bridge.'),
+    bett('Look around on the way. Creatures are weak in your light, and there may be people left to find.'),
   ],
   bettWhy: [colson('Why would lamplighters let the Dim in?'), bett('It feeds them. Everything we forget makes them stronger.')],
   bettCord: [colson('What are the knots on your cord for?'), bett('One for every place I think we’ve lost. I can’t remember their names, but I can count them.')],
-  bettWait: [bett('The mine is out through the gate, at the end of the path. Beat the Dimkeeper and bring back his flame.')],
+  bettWait: [bett('Follow the Cartway and cross the bridge to Penny Cut. Beat the Dimkeeper and bring back his flame.')],
   bettBell: [colson('I beat him, Leona. I have the flame.'), bett('Well done, Colson! Now watch the lantern.')],
   millBack: 'The mill has come back.',
   bettAfter: [odo('The mill! My brother Tam works there.'), odo('How could I forget my own brother?')],
@@ -70,7 +73,46 @@ export const TALK = {
   allMemories: [colson('Real people worked here, and the whole town forgot them. I’m going to get them back.')],
   bossIn: [colson('You’re the Dimkeeper. Give back the flame you stole.'), boss('You took my apprentices. You won’t take my flame.'), boss('I put out my own lamps. Yours is next.')],
   bossOut: [boss('So bright. I had forgotten how warm it was.'), colson('He’s gone, but his flame is still burning. I need to get it to Leona.')],
-  farGate: [carved('An iron gate, locked from the other side. The road behind it goes on into the Dim.')],
+  farGate: [carved('An iron gate, locked from the other side. A sign says “CANDLEWOOD”, but the road beyond is all Dim.')],
+  // ---- the Cartway
+  cartwayIn: [colson('So this is the road the wickstone carts used. It’s so quiet now.')],
+  // The bridge is up and its lamp is dark
+  bridgeUp: [colson('The bridge is up, and its lamp is out. It needs wickstone to burn.'), colson('Those old carts were full of it. I’ll see what’s left.')],
+  bridgeMore: [colson('That’s not enough to light it yet. There must be more carts.')],
+  stoneFirst: [colson('Wickstone! It still glows, even out here.')],
+  stoneAll: [colson('That should be enough. Back to the bridge lamp.')],
+  // The lamp is lit, the Dim pulls back, and Hattie is sitting there
+  hattieBack: [
+    hattie('Hello, dear! Are you here to cross?'),
+    colson('You were lost in the Dim. Are you all right?'),
+    hattie('Lost? I only sat down for a minute!'),
+    hattie('Let me get that bridge down for you.'),
+  ],
+  bridgeDown: [colson('So that’s what a lamp can do. It brought her back.')],
+  hattieHome: [
+    colson('It isn’t safe out here. Can you get back to Duskwick?'),
+    hattie('Now the lamp is lit, I can. I’ll put the kettle on!'),
+  ],
+  // Leona, before the bridge is down. She remembers the job but not the person.
+  bettBridge: [bett('Someone used to work the bridge for us. I can’t remember who it was.')],
+  bettHattie: [bett('Hattie! Forty years she’s been my friend, and I forgot her face.'), bett('If you can bring back one, you can bring back everyone.')],
+  // Signs, which give directions in words
+  signMain: [carved('“THE CARTWAY. Straight on for the bridge and Penny Cut. Turn back for Duskwick.”')],
+  signCamp: [carved('“WAGON CAMP, this way. Rest, water and hot soup.”')],
+  signCarts: [carved('“CART YARD, this way. Drivers, check your load before you cross.”')],
+  // In town, once she is home
+  hattieAfter: [hattie('Forty carts a week used to cross here. I knew every driver by name.')],
+  hattieMill: [hattie('I can see the mill again! I’d forgotten how much I missed it.')],
+  // Wren's blank map: a reason to look around
+  wrenAsk: [wren('My map is blank past the gate. If you find anything out there, will you tell me about it?'), colson('I’ll look for things you can draw.')],
+  wrenSome: [wren('Ooh, I’ll draw that! Is there anything else out there?')],
+  wrenAll: [wren('Forty carts, hot soup and a party! Our town was amazing.'), wren('Here, I found this wickstone. You can have it.')],
+  // ---- Odo's workshop
+  odoShop: [odo('Is that wickstone? Bring me enough, and I’ll make your gear stronger.')],
+  odoPick: [odo('What are we fixing up today?')],
+  odoShort: [odo('You need a bit more wickstone for that. Try the mine, or have a look around Mill Row.')],
+  odoMade: [odo('There you go. Try not to dent it.')],
+  odoFull: [odo('That’s the best I can make it. Go and show it to a Dimkeeper.')],
   fall: 'Far away, Leona is calling your name. You wake up.',
   end: ['The mill is back, and Tam is home.', 'But four more tower lanterns are dark, and most of the township is still lost.', 'To be continued.'],
 };
@@ -84,10 +126,25 @@ export const MEMORIES = {
   beam: { name: 'A Scratched Beam', t: '“MIND YOUR HEAD, JOSS.” Someone else has added: “TOO LATE.”', say: 'Ha! They were friends down here.' },
   drawing: { name: 'A Child’s Drawing', t: 'A family holding one lantern. Under it are the words “COME HOME SOON, DAD.”', say: 'Someone should be waiting for him. The Dim made them forget.' },
 };
+// What there is to find on the Cartway, for Wren's map
+export const FINDS = {
+  ledger: { name: 'A Trade Book', t: '“Forty carts of wickstone sent out this week. Every town wants more!”', say: 'Forty carts in a week. This place kept the whole land lit.' },
+  camp: { name: 'A Wagon Camp', t: 'Three beds, three bowls and a pot of soup. The soup is still warm.', say: 'Still warm. The Dim took them in the middle of supper.' },
+  banner: { name: 'A Party Banner', t: '“LANTERN NIGHT! EVERYONE WELCOME!” The paint is still bright.', say: 'They had a party for their lanterns. I hope they get to have another.' },
+};
+export const UPGRADES = {
+  title: 'Odo’s Workshop', stone: 'Wickstone', cost: (n) => `${n} wickstone`,
+  sword: { name: 'Sharper Sword', t: 'Your sword hits harder.' },
+  shield: { name: 'Stronger Shield', t: 'Your bash stuns for longer.' },
+  lantern: { name: 'Brighter Lantern', t: 'The copy of your lantern lights a wider circle.' },
+};
 export const GOALS = {
+  goOn: { name: 'Go to Penny Cut', t: 'The mine is at the end of the Cartway, past the bridge.' },
+  bridge: (n) => ({ name: `Find wickstone: ${n} of 3`, t: 'Search the old carts. The bridge lamp needs it to burn.' }),
+  bridgeLamp: { name: 'Light the bridge lamp', t: 'You have enough wickstone to make it burn.' },
   road: { name: 'Find Duskwick', t: 'Follow the path your lantern shows through the Dim.' },
   talk: { name: 'Talk to Leona', t: 'She is waiting beside the tower lantern in the square.' },
-  go: { name: 'Go to Penny Cut', t: 'Go out through the town gate and follow the path to the old mine.' },
+  go: { name: 'Go to Penny Cut', t: 'Go out through the gate and follow the Cartway to the bridge.' },
   lamp: { name: 'Light the lamp', t: 'It opens the gate into the mine.' },
   sparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Foreman’s apprentices have them. They open the big gate.' }),
   west: { name: 'Beat Nip', t: 'Nip has a spark, and wants to put out your light.' },
@@ -98,6 +155,7 @@ export const GOALS = {
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
 };
 export const HINTS = {
+  cart: 'Old carts may still have wickstone in them.', vein: 'Wickstone grows here. Hit it to break some off.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo trades wickstone for better gear.',
   shroud: 'The dark protects them. Plant a copy of your lantern and fight in its light.',
   bash: 'Bash with your shield when one is about to strike.',
   west: 'If Nip puts out the copy, roll away and plant another.',
@@ -105,5 +163,5 @@ export const HINTS = {
   crack: 'This wall is cracked. A shield might break it.',
   dim: 'Your light can’t find a path here. Turn back.', heart: 'You feel stronger.', memory: 'You found something the Dim made everyone forget.', stars: 'You found all three things in Penny Cut.',
 };
-export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', enter: 'Enter', leave: 'Leave', next: 'Next' };
-export const MENU = { play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', move: 'Move', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', sure: 'Erase and Start Over?' };
+export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search' };
+export const MENU = { done: 'Done', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', move: 'Move', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', sure: 'Erase and Start Over?' };
