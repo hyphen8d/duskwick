@@ -14,6 +14,8 @@ const BOSS = { ...LAMPS, sparks: ['west', 'east'], gate: true }, FLAME = { ...BO
 // the same for Candlewood: what is new in wood, hints on top of the ones above
 const trees = ['path', 'stream', 'stage'], wood = (o, ...hints) => ({ ...PERRIN, hints: [...PERRIN.hints, 'far', ...hints], wood: { met: true, gate: true, ...o } }), HUSH = { lamps: trees, tunnels: ['hall', 'west', 'east'] };
 const SPARKS = { ...HUSH, sparks: ['shush', 'copycat'], big: true }, SUNG = { lamps: trees, done: 1, truelight: true }, by = (id, x, z) => (G, A) => { const l = A.lamps.find(l => l.id === id); return { x: l.x + x, z: l.z + z }; };
+// and for the Moor. Everybody from Candlewood is home
+const hillLamps = ['near', 'far', 'stones'], moor = (o, ...hints) => ({ ...wood({ ...SUNG, found: ['oak'], sorrel: true, heart: true }, 'osricFirst', 'wrenDad', 'posyAsk', 'odoWoodAfter', 'tamBaker', 'hattieWood', 'truelight', ...hints), heart: true, stone: 20, moor: { met: true, found: ['gate'], ...o } }), STAIR = { lamps: hillLamps, tunnels: ['hall', 'west', 'east'] }, WAY = { ...STAIR, sparks: ['wrong', 'dead'], big: true }, OPEN = { lamps: hillLamps, done: 1, lightstep: true, dyer: true }, home = ['mathiasTells', 'marketTalk1', 'endMoor'];
 // what a player has made by the time he gets to Candlewood
 const ready = { sword: 1, shield: 1, lantern: 1 };
 // one of the townspeople's quests under way
@@ -56,6 +58,14 @@ export const JUMPS = [
   { id: 'oakdoor', group: PLACES.wood, name: DEV.oakDoor, area: 'wood', state: wood(SUNG, 'osricFirst'), at: (G, A) => ({ x: A.oakDoor.x - 2, z: A.oakDoor.z + 3 }) },
   { id: 'oak', group: PLACES.wood, name: PLACES.oak, area: 'oak', state: wood({ ...SUNG, found: ['oak'] }, 'osricFirst') },
   { id: 'woodend', group: PLACES.wood, name: DEV.end, area: 'town', state: wood({ ...SUNG, found: ['oak'], sorrel: true }, 'osricFirst') },
+  { id: 'roads', group: PLACES.moor, name: DEV.moorQuest, area: 'town', state: moor({ met: false, found: [] }), gear: ready },
+  { id: 'southgate', group: PLACES.moor, name: DEV.southGate, area: 'town', state: moor({ found: [] }), gear: ready, at: () => ({ x: 22.4, z: 31.4 }) },
+  { id: 'moor', group: PLACES.moor, name: DEV.moorIn, area: 'moor', state: moor({}), gear: ready, then: (G) => G.zone.arrive() },
+  { id: 'hill1', group: PLACES.moor, name: DEV.hill1, area: 'moor', state: moor({}, 'moorIn'), gear: ready, at: () => ({ x: 25, z: 40.6 }) },
+  { id: 'hill2', group: PLACES.moor, name: DEV.hill2, area: 'moor', state: moor({ lamps: ['near'] }, 'moorIn'), gear: ready, at: (G, A) => A.bank },
+  { id: 'hill3', group: PLACES.moor, name: DEV.hill3, area: 'moor', state: moor({ lamps: ['near', 'far'] }, 'moorIn'), gear: ready, at: () => ({ x: 49, z: 42.6 }) },
+  { id: 'dyer', group: PLACES.moor, name: DEV.dyer, area: 'moor', state: moor({ lamps: ['near'] }, 'moorIn'), gear: ready, at: by('dyer', 2, 1) },
+  { id: 'road2', group: PLACES.moor, name: DEV.road, area: 'moor', state: moor(OPEN, 'moorIn', ...home), gear: ready, at: () => ({ x: 34, z: 30 }) },
   { id: 'asks', group: DEV.quests, name: DEV.asks, area: 'town', state: PERRIN },
   { id: 'grumble', group: DEV.quests, name: DEV.grumble, area: 'cave', state: helping({ lunch: 1 }, { lamps: ['hall'] }), at: (G) => G.wake('hall') },
   { id: 'wheel', group: DEV.quests, name: DEV.wheel, area: 'cartway', state: helping({ wheel: 1 }), at: () => ({ x: 38, z: 53.6 }) },
@@ -64,7 +74,7 @@ export const JUMPS = [
   { id: 'goat', group: DEV.quests, name: DEV.goat, area: 'cartway', state: helping({ flour: 1 }, { trail: 2 }) },
   { id: 'meadow', group: DEV.quests, name: DEV.meadow, area: 'cartway', state: helping({ meadow: 1 }), at: () => ({ x: 23, z: 21.2 }) },
   { id: 'helped', group: DEV.quests, name: DEV.helped, area: 'town', state: helping({ lunch: 3, wheel: 3, flour: 3, meadow: 3 }, { trail: 3 }), at: () => ({ x: 50.5, z: 27.2 }) },
-  { id: 'stair', group: DEV.tests, name: PLACES.stair, area: 'stair', state: PERRIN },
+  { id: 'walls', group: DEV.tests, name: PLACES.walls, area: 'walls', state: PERRIN },
 ];
 
 // ---- what stays switched on from one jump to the next

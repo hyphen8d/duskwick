@@ -106,10 +106,11 @@ export class Area {
   }
   // floor(x, z) names the texture of each half cell, or null. under(x, z) tells what is there: 'grass', 'dirt', 'cobble', 'stone' or 'plank'
   under(x, z) { return this.planks.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3]) ? 'plank' : this.ground[Math.floor(z * 2) * this.w * 2 + Math.floor(x * 2)]; }
-  floor(kind) {
+  // tint(kind, x, z): a colour to lay over it, if any
+  floor(kind, tint) {
     const step = .5;
     const near = (x, z) => { let n = 0; for (const [i, j] of [[-.1, -.1], [.1, -.1], [-.1, .1], [.1, .1]]) if (this.solid(x + i, z + j)) n++; return n ? .58 : 1; };
-    for (let z = 0; z < this.h; z += step) for (let x = 0; x < this.w; x += step) { const k = kind(x + step / 2, z + step / 2); if (!k) continue; this.ground[Math.round(z / step) * this.w * 2 + Math.round(x / step)] = k; const c = [[x, z + step], [x + step, z + step], [x + step, z], [x, z]], v = c.map(([a, e]) => near(a, e) * (.9 + .2 * hash(Math.round(a / 2), Math.round(e / 2), 3))); this.b.quad(k, ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), v); }
+    for (let z = 0; z < this.h; z += step) for (let x = 0; x < this.w; x += step) { const k = kind(x + step / 2, z + step / 2); if (!k) continue; this.ground[Math.round(z / step) * this.w * 2 + Math.round(x / step)] = k; const c = [[x, z + step], [x + step, z + step], [x + step, z], [x, z]], v = c.map(([a, e]) => near(a, e) * (.9 + .2 * hash(Math.round(a / 2), Math.round(e / 2), 3))); this.b.quad(k, ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), v, tint?.(k, x, z)); }
   }
   // loose ground laid over the floor in patches with crumbling edges. how(x, z): how much of it lies there, 0 to 1. It shows from .5
   patches(m, how, { tint = [1, 1, 1], y = .012, sound } = {}) {

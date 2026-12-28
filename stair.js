@@ -1,4 +1,4 @@
-// A test room for walls that move while the hero is inside. Dev mode only (?dev=stair): nothing in the game leads here yet.
+// A test room for walls that move while the hero is inside. Dev mode only (?dev=walls): nothing in the game leads here yet.
 // Six chambers and the doorways between them. Two doorways are always shut, and every few seconds one closes and another opens.
 //   - Every chamber can be reached at every moment: the new way opens before the old one shuts, and only if both together leave no chamber cut off.
 //   - A wall never closes on anybody. It waits, and gives up if they stay.
@@ -15,7 +15,7 @@ export const MOVE = { every: 6, warn: 3, speed: 5, patience: 2, reach: .3, vault
 const COLS = 3, ROWS = 2, X = (c) => 10 + c * 14, Z = (r) => 8 + r * 12.5, DEEP = -2.5;
 
 export function stair() {
-  const A = new Area(50, 34, false), b = A.b, rooms = []; A.name = 'stair'; A.wild = true;
+  const A = new Area(50, 34, false), b = A.b, rooms = []; A.name = 'walls'; A.wild = true;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const o = { id: `${c}${r}`, x: X(c), z: Z(r), rx: 5.2, rz: 4.5 }; rooms.push(o); A.hollow(o.x, o.z, o.rx, o.rz); }
   const at = (c, r) => rooms[r * COLS + c], links = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { if (c + 1 < COLS) links.push([at(c, r), at(c + 1, r)]); if (r + 1 < ROWS) links.push([at(c, r), at(c, r + 1)]); }
   const S = at(1, 1), E = at(2, 1), nook = { id: 'vault', x: E.x + 8.7, z: E.z }; A.hollow(nook.x, nook.z, 2.6, 2.6); links.push([E, nook]);

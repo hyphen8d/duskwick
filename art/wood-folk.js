@@ -68,7 +68,7 @@ function sorrelAt(p, i, talk) {
 const bee = (p, x, y, up) => { part(p, INK, (q) => { q.rect(x, y, 3, 2, RIBBON[2]); q.rect(x + 1, y, 1, 2, INK); q.set(x, y, RIBBON[3]); }); p.rect(x + (up ? 0 : 1), y - 2 + up, 2, 1, '#e8f4ff'); };
 // walking: the body bobs, and one foot after the other lifts and swings forward
 const step = (p, i, at) => { const q = new Px(p.w, p.h), up = i % 2; at(q, 0, false); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const k = (y * p.w + x) * 4; if (!q.c[k + 3]) continue; const low = y >= G - 3, right = x >= 23, moves = low && up && right === (i === 1), Y = low ? y - (moves ? 1 : 0) : y - up, X = x + (moves ? 1 : 0), d = (Y * p.w + X) * 4; if (Y < 0 || X >= p.w) continue; for (let c = 0; c < 4; c++) { p.c[d + c] = q.c[k + c]; p.g[d + c] = q.g[k + c]; } if (up && y === G - 4) for (let c = 0; c < 4; c++) p.c[(y * p.w + x) * 4 + c] = q.c[k + c]; } };
-const pair = (at, idle, talk) => sheet({ w: 48, h: 56, foot: 8, dirs: ['f'], anims: { idle: { n: 4, fps: idle, draw(p, i) { at(p, i, false); } }, talk: { n: 4, fps: talk, draw(p, i) { at(p, i, true); } }, walk: { n: 4, fps: 8, draw(p, i) { step(p, i, at); } } } });
+export const pair = (at, idle, talk) => sheet({ w: 48, h: 56, foot: 8, dirs: ['f'], anims: { idle: { n: 4, fps: idle, draw(p, i) { at(p, i, false); } }, talk: { n: 4, fps: talk, draw(p, i) { at(p, i, true); } }, walk: { n: 4, fps: 8, draw(p, i) { step(p, i, at); } } } });
 export const posy = pair(posyAt, 4, 8), bram = pair(bramAt, 3, 7), osric = pair(osricAt, 3, 7), sorrel = pair(sorrelAt, 4, 5);
 
 // ---- portraits, 48 x 48, head and shoulders
