@@ -1,0 +1,20 @@
+// Finds props that stand in each other. Runs inside the page: the smoke test (part mines) and tools/hidden.cjs use it.
+//   overlaps(make): builds a place with make(), and lists every pair of props that cut into each other
+// A prop is what one call of Build.whole draws, or what one line of code draws. Things that lie flat on the ground don't count.
+import { Build } from '../geo.js';
+let list = null, now = null; const P = Build.prototype, whole = P.whole, box = P.box, shape = P.shape, tri = P.tri;
+const where = () => (new Error().stack.split('\n').filter(l => /\.js/.test(l) && !/overlap|geo\.js/.test(l))[0] || '').replace(/^.*\/([a-z0-9]+\.js)[^:]*:(\d+):(\d+).*$/, '$1:$2:$3');
+let part = null; P.tri = function (m, a, b, c, ...r) { if (part) for (const p of [a, b, c]) { part.pts.push([p[0], p[2]]); for (let i = 0; i < 3; i++) { part.lo[i] = Math.min(part.lo[i], p[i]); part.hi[i] = Math.max(part.hi[i], p[i]); } } return tri.call(this, m, a, b, c, ...r); };
+P.whole = function (f) { const was = now; if (list && !now) now = { id: list.length, at: where() }; try { whole.call(this, f); } finally { now = was; } };
+for (const [k, f] of [['box', box], ['shape', shape]]) P[k] = function (m, ...a) { if (!list || !now || part) return f.call(this, m, ...a); part = { own: now, m, pts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }; try { f.call(this, m, ...a); } finally { list.push(part); part = null; } };
+// the outline of a part as seen from above, and whether two of them cut into each other by more than three pixels (a gate slides a little into its frame), or half of a thin one
+const hull = (o) => o.hull ||= (() => { const s = o.pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = (l) => { const h = []; for (const p of l) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (p[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (p[0] - h.at(-2)[0]) <= 1e-6) h.pop(); h.push(p); } h.pop(); return h; }; return [...half(s), ...half([...s].reverse())]; })();
+const cut = (a, b) => { for (const h of [a, b]) for (let i = 0; i < h.length; i++) { const p = h[i], q = h[(i + 1) % h.length], x = q[1] - p[1], z = p[0] - q[0], l = Math.hypot(x, z) || 1, on = (o) => o.map(v => (v[0] * x + v[1] * z) / l), u = on(a), v = on(b), [u0, u1, v0, v1] = [Math.min(...u), Math.max(...u), Math.min(...v), Math.max(...v)]; if (Math.min(u1, v1) - Math.max(u0, v0) < Math.min(.16, (u1 - u0) * .6, (v1 - v0) * .6)) return false; } return true; };
+export function overlaps(make) {
+  list = []; now = null; let A; try { A = make(); } finally { var all = list; list = null; }
+  for (const n of A.nodes || []) all.push({ own: { id: 'vein' + n.id, at: 'vein' }, pts: [[-.3, -.3], [.3, -.3], [.3, .3], [-.3, .3]].map(([i, j]) => [n.x + i, n.z + j]), lo: [n.x - .3, 0, n.z - .3], hi: [n.x + .3, .6, n.z + .3] });
+  A.group.traverse(o => { if (!o.isInstancedMesh || !/Cone|Icosa/.test(o.geometry.type)) return; const e = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) { const [x, y, z] = [e[i * 16 + 12], e[i * 16 + 13], e[i * 16 + 14]]; all.push({ own: { id: 'crystal' + (i >> 2), at: 'crystals' }, pts: [[-.1, -.1], [.1, -.1], [.1, .1], [-.1, .1]].map(([i, j]) => [x + i, z + j]), lo: [x - .1, 0, z - .1], hi: [x + .1, y + .3, z + .1] }); } });
+  const solid = all.filter(p => Math.max(...p.hi.map(Math.abs)) > 4 /* drawn round its own middle and put in place later */ && p.hi[1] - p.lo[1] > .1 && p.hi[1] > .15).sort((a, b) => a.lo[0] - b.lo[0]), pairs = new Map();
+  for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length && solid[j].lo[0] < solid[i].hi[0]; j++) { const a = solid[i], b = solid[j]; if (a.own.id === b.own.id || a.hi[2] < b.lo[2] || b.hi[2] < a.lo[2] || a.hi[1] < b.lo[1] + .05 || b.hi[1] < a.lo[1] + .05 || !cut(hull(a), hull(b))) continue; const k = [a.own, b.own].sort((p, q) => String(p.id).localeCompare(String(q.id))).map(o => o.id).join(); if (!pairs.has(k)) pairs.set(k, { a: a.own.at, b: b.own.at, x: +((a.lo[0] + a.hi[0]) / 2).toFixed(1), z: +((a.lo[2] + a.hi[2]) / 2).toFixed(1) }); }
+  A.group.traverse(o => o.geometry?.dispose()); return [...pairs.values()];
+}

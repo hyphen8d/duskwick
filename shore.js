@@ -18,7 +18,7 @@ const lake = {
     const M = G.state.mere; this.G = G; this.later = []; this.stood = 0; Sound.layers?.(lit(M)); for (const l of A.lights) l.was = l.power; this.nodes = A.nodes; A.nodes = []; for (const s of A.stages) if (s.up) this.stock(s.n);
     for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.4, do: 'read', tall: 2.1, use: () => G.say(TALK[s.say]) }); if (M.done) { for (const p of this.people(M)) { G.person(p); A.round.push({ x: p.x, z: p.z, r: .4 }); } G.things.push({ ...A.ferryAt, z: A.ferryAt.z - .6, r: 1.9, do: 'ride', tall: 2.2, use: () => this.ride(G) }); } else if (M.nell) { const p = { who: 'nell', x: 21.4, z: 27.2 }; G.person(p); A.round.push({ x: p.x, z: p.z, r: .4 }); }
   },
-  people: (M) => [{ who: 'ilse', x: 64.8, z: 28 }, { who: 'dov', x: 54.2, z: 11.4 }, { who: 'bea', x: 70.8, z: 27 }, ...(M.nell ? [{ who: 'nell', x: 21.4, z: 27.2 }] : [])],
+  people: (M) => [{ who: 'ilse', x: 64.8, z: 28 }, { who: 'dov', x: 52.6, z: 11.4 }, { who: 'bea', x: 70.8, z: 27 }, ...(M.nell ? [{ who: 'nell', x: 21.4, z: 27.2 }] : [])],
   // what can be used, found and fought on a stage, once it is out of the water
   stock(n) {
     const G = this.G, A = G.area, M = G.state.mere, on = (o) => (o.stage || 0) === n; for (const l of A.lamps) if (on(l) && !l.on) G.things.push({ x: l.x, z: l.z, r: 1.9, do: 'lamp', tall: 2.9, use: (o) => this.wake(l, o) });
