@@ -158,7 +158,7 @@ export function shutShop(V, x, z) {
 }
 // A plain house, for the rows further out
 export function plainHouse(V, x, z, w, d, h, roof, door = 0) {
-  const H = V.house({ x, z, w, d, h, roof }), F = H.front(), S = H.side(), u = -door * .8 - (door ? 0 : w * .3); for (const [W, l] of [[F, w], [S, d]]) W.box('beam', 0, h * .62, 0, l, .13, .06); V.door(F, door, .74, 1.38); V.window(F, u, .85, .55, .52, { sill: 'beam' }); V.window(S, 0, .85, .6, .52); V.chimney(H.cx + w * .28, h + .4, H.cz - d * .18, { smoke: 0 });
+  const H = V.house({ x, z, w, d, h, roof }), F = H.front(), S = H.side(), u = -door * .8 - (door ? 0 : w * .3); for (const [W, l] of [[F, w], [S, d]]) W.box('beam', 0, h * .62, 0, l, .13, .06); V.door(F, door, .74, 1.38); V.window(F, u, .85, .55, .52, { sill: 'beam' }); V.window(S, 0, .85, .6, .52); V.chimney(H.cx + w * .28, h + .4, H.cz - d * .18);
   V.A.light({ x: H.cx - (door || w * .3), y: 1, z: z + d + 1, color: '#ffa94e', power: 2.2, range: 4, flicker: .06 });
 }
 // ---- things for the square
