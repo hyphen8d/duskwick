@@ -2,7 +2,7 @@
 // One small rig draws every frame from a pose (see stand). Faces the camera and a little right ('f') or away and a little right ('b').
 import { Px, sheet } from './kit.js';
 const INK = '#1a1426';
-// what Odo has made of his gear so far, 0 to 2 each. Only wardenOf() at the end changes it
+// what Odo has made of his gear so far, 0 to 3 each. Only wardenOf() at the end changes it
 let LOOK = { sword: 0, shield: 0, lantern: 0 };
 const CLOAKS = { '': ['#123040', '#1a4a56', '#257070', '#3d9688'], red: ['#3c1420', '#6e2230', '#a8383a', '#d8694e'], green: ['#14301f', '#24522c', '#3f7d3a', '#74ac55'], gold: ['#4a2c1c', '#85521f', '#c08a2c', '#ecc257'], plum: ['#2c1a3c', '#4e2e62', '#7a4a90', '#ac7cbc'], blue: ['#1a2a4a', '#2c4a78', '#4a76a8', '#84aed0'], gorse: ['#5a4410', '#9a7a14', '#dcb820', '#fae870'], patch: ['#2c1a3c', '#4e2e62', '#7a4a90', '#ac7cbc'] }; CLOAKS.patch.mix = ['red', 'gorse', 'blue', 'plum', 'green'].map(k => CLOAKS[k]); let CLOAK = CLOAKS[''], HAT = ''; // dyed at Mill Row (quests.js), and a hat from Bram's trunk (favours.js)
 const PLATE = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'];
@@ -25,10 +25,10 @@ export function cloth(p, rows, ramp, fold = 0) {
 }
 function sword(p, hx, hy, ang, len = 15) { // ang: 0 points right, 90 points down
   const a = ang * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c, up = nx * -0.5 + ny * -0.8 > 0 ? 1 : -1;
-  const L = LOOK.sword, edge = L > 1 ? '#fff6cf' : L ? '#ffe08a' : STEEL[3], mid = L > 1 ? '#ffc85a' : STEEL[2], back = L > 1 ? '#e8963a' : STEEL[1]; len += L;
+  const L = LOOK.sword, edge = L > 2 ? '#ffffff' : L > 1 ? '#fff6cf' : L ? '#ffe08a' : STEEL[3], mid = L > 2 ? '#ffeeb0' : L > 1 ? '#ffc85a' : STEEL[2], back = L > 2 ? '#ff9a6a' : L > 1 ? '#e8963a' : STEEL[1]; len += L;
   part(p, INK, (q) => {
     for (let i = 3; i <= len; i += 0.5) { const w = Math.min(L > 1 ? 2 : 1.5, Math.max(0, (len - i) * 0.6)); for (let j = -w; j <= w; j += 0.5) { const k = j * up > 0.6 ? 2 : j * up > -0.6 ? 1 : 0; q.set(hx + c * i + nx * j, hy + s * i + ny * j, [back, mid, edge][k], L > 1 || (L && k > 1)); } }
-    q.line(hx + c * 2.6 - nx * 3, hy + s * 2.6 - ny * 3, hx + c * 2.6 + nx * 3, hy + s * 2.6 + ny * 3, BRASS[2], 2); q.set(hx + c * 2.6 + nx * 3 * up, hy + s * 2.6 + ny * 3 * up, BRASS[3]);
+    q.line(hx + c * 2.6 - nx * 3, hy + s * 2.6 - ny * 3, hx + c * 2.6 + nx * 3, hy + s * 2.6 + ny * 3, BRASS[2], 2); q.set(hx + c * 2.6 + nx * 3 * up, hy + s * 2.6 + ny * 3 * up, BRASS[3]); if (L > 2) for (const j of [-3, 3]) q.line(hx + c * 3 + nx * j, hy + s * 3 + ny * j, hx + c * 6 + nx * j * 1.5, hy + s * 6 + ny * j * 1.5, '#ffd27a', 1, true); /* two rays beside the blade */
     q.line(hx - c * 2, hy - s * 2, hx + c * 2, hy + s * 2, BOOT[2], 1); q.set(hx - c * 3, hy - s * 3, BRASS[2]);
   });
 }
@@ -39,6 +39,7 @@ function shield(p, x, y, sx = 1, back = false) { // sx squeezes it when it is se
   const L = LOOK.shield; part(p, INK, (q) => {
     if (L) for (const [a, b] of [[0, -8.6], [0, 8.6], [-7.8, 0], [7.8, 0], [-5.6, -6], [5.6, -6], [-5.6, 6], [5.6, 6]]) q.rect(x + a * sx - 1, y + b - 1, 2, 2, BRASS[a + b < 0 ? 3 : 2]); // studs round the rim
     orb(q, x, y, 6.6 * sx + 0.3, 7.2, BRASS, L ? 0.3 : 0.05); if (back) { orb(q, x, y, 5 * sx + 0.3, 5.6, BOOT); q.line(x - 1, y - 3, x - 1, y + 3, BRASS[1]); return; }
+    if (L > 2) { orb(q, x, y, 5.4 * sx + 0.3, 6, MIRROR, 0.15); for (let i = 0; i < 8; i++) q.line(x + Math.cos(i * 0.785) * 2.6 * sx, y + Math.sin(i * 0.785) * 2.8, x + Math.cos(i * 0.785) * 4.8 * sx, y + Math.sin(i * 0.785) * 5.2, i % 2 ? '#e8963a' : '#ffc85a', 1, true); q.ellipse(x, y, 2.6 * sx + 0.3, 2.8, '#ffe08a', true); q.set(x, y, '#ffffff', true); q.set(x - 1, y - 1, '#ffffff', true); return; } // a rising sun on the mirror
     if (L > 1) { orb(q, x, y, 5.4 * sx + 0.3, 6, MIRROR, 0.15); for (const o of [0, 1, 4]) q.line(x - 3 * sx + o, y + 3 - o * 0.4, x + 1 * sx + o * 0.6, y - 4 + o * 0.5, '#ffffff'); return; }
     orb(q, x, y, 5 * sx + 0.3, 5.6, L ? RUST : CLOAK, 0.1); if (L) { for (let i = 0; i < 8; i++) q.line(x + Math.cos(i * 0.785) * 2 * sx, y + Math.sin(i * 0.785) * 2, x + Math.cos(i * 0.785) * 4.4 * sx, y + Math.sin(i * 0.785) * 4.6, BRASS[2]); q.ellipse(x, y, 2 * sx + 0.3, 2.2, '#ffe08a', true); q.set(x, y, '#fff6cf', true); return; }
     q.rect(x - 1, y - 3, 3, 1, BRASS[2]); q.set(x, y - 4, BRASS[2]); q.rect(x - 1, y - 2, 3, 4, BRASS[3]); q.rect(x, y - 1, 1, 2, '#fff6cf', true); q.rect(x - 2, y + 2, 5, 1, BRASS[2]); if (sx > 0.8) { q.set(x - 3, y, BRASS[2]); q.set(x + 3, y, BRASS[1]); }
@@ -46,7 +47,7 @@ function shield(p, x, y, sx = 1, back = false) { // sx squeezes it when it is se
 }
 export function lantern(p, x, y, on = 1) { // 5 wide, 7 tall, hangs from (x, y). on: below 1 it burns low, 0 is out
   if (on && on < 1) { const L = LOOK.lantern; part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 2, y + 1, 5, 1, BRASS[2]); if (L) q.rect(x - 3, y + 2, 7, 5, BRASS[1]); else q.rect(x - 2, y + 2, 5, 3, BRASS[1]); q.rect(x - 1, y + 3, 2, 2, '#e8963a', true); q.rect(x - (L ? 3 : 2), y + (L ? 7 : 5), L ? 7 : 5, 1, BRASS[1]); if (L > 1) for (const s of [-1, 1]) q.line(x + s * 4, y + 4, x + s * 5, y + 6, BRASS[2]); }); return; }
-  if (LOOK.lantern && on) { const G = LOOK.lantern > 1; part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 2, y + 1, 5, 1, BRASS[3]); q.rect(x - 3, y + 2, 7, 5, G ? '#ffe08a' : '#ff9a3c', true); q.rect(x - 2, y + 3, 4, 3, '#fff3c4', true); q.set(x - 1, y + 2, '#fff3c4', true); q.rect(x - 3, y + 7, 7, 1, BRASS[2]); if (G) for (const s of [-1, 1]) { q.line(x + s * 4, y + 4, x + s * 6, y + 1, '#fff3c4', 1, true); q.set(x + s * 5, y + 4, '#ffd27a', true); q.set(x + s * 6, y + 2, '#ffd27a', true); } }); return; }
+  if (LOOK.lantern && on) { const G = LOOK.lantern > 1; part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 2, y + 1, 5, 1, BRASS[3]); q.rect(x - 3, y + 2, 7, 5, G ? '#ffe08a' : '#ff9a3c', true); q.rect(x - 2, y + 3, 4, 3, '#fff3c4', true); q.set(x - 1, y + 2, '#fff3c4', true); q.rect(x - 3, y + 7, 7, 1, BRASS[2]); if (G) for (const s of [-1, 1]) { q.line(x + s * 4, y + 4, x + s * 6, y + 1, '#fff3c4', 1, true); q.set(x + s * 5, y + 4, '#ffd27a', true); q.set(x + s * 6, y + 2, '#ffd27a', true); } if (LOOK.lantern > 2) { for (const [a, b] of [[0, -3], [-4, -1], [4, -1]]) { q.set(x + a, y + b, '#ffffff', true); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) q.set(x + a + i, y + b + j, '#ffc85a', true); } } }); return; } // and a crown of three stars
   part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 1, y + 1, 3, 1, BRASS[2]); q.rect(x - 2, y + 2, 5, 3, on ? '#ffd27a' : '#6d7f8a', !!on); if (on) q.rect(x - 1, y + 2, 2, 2, '#fff3c4', true); q.set(x + 2, y + 3, on ? '#f09a3e' : '#4a5270', !!on); q.rect(x - 2, y + 5, 5, 1, BRASS[1]); });
 }
 function boot(p, x, y, lift = 0, dir = 'f') { // x = middle of the foot, y = ground row
@@ -54,7 +55,7 @@ function boot(p, x, y, lift = 0, dir = 'f') { // x = middle of the foot, y = gro
   if (dir === 'f') { p.rect(x - 2, y - 1, 6, 1, BOOT[0]); p.rect(x, y - 2, 4, 1, BOOT[2]); } else p.rect(x - 2, y - 1, 5, 1, BOOT[0]);
 }
 // a hat, on top of the hair. (x, y) is the middle of the head
-const FELT = ['#3a2028', '#5e3530', '#8a5038', '#b8784c'], TIN = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], REED = ['#5a4a2c', '#8e7a48', '#c8b478', '#ece0b0'], GILT = ['#8a4a20', '#cc8428', '#f4bc48', '#fff0a8'], PLUME = ['#6e2230', '#a8383a', '#d8694e', '#f4a07a'];
+const FELT = ['#3a2028', '#5e3530', '#8a5038', '#b8784c'], TIN = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], REED = ['#5a4a2c', '#8e7a48', '#c8b478', '#ece0b0'], NAVY = ['#141c34', '#22345c', '#345488', '#6488b8'], GILT = ['#8a4a20', '#cc8428', '#f4bc48', '#fff0a8'], PLUME = ['#6e2230', '#a8383a', '#d8694e', '#f4a07a'];
 function hat(p, x, y, dir) {
   const b = dir === 'b', w = b ? -1 : 1; if (HAT === 'brim') { // a traveller's hat with a feather
     part(p, INK, (q) => { q.line(x - 4 * w, y - 6, x - 9 * w, y - 13, PLUME[1], 2); q.line(x - 5 * w, y - 8, x - 10 * w, y - 13, PLUME[2], 2); q.line(x - 7 * w, y - 11, x - 11 * w, y - 14, PLUME[3]); });
@@ -64,6 +65,9 @@ function hat(p, x, y, dir) {
     if (!b) part(p, INK, (q) => { q.rect(x + 1, y - 6, 4, 4, GILT[1]); q.rect(x + 2, y - 5, 2, 2, '#fff6cf', true); });
   } else if (HAT === 'fisher') { // soft straw-coloured felt, with a fly hooked into the band
     part(p, INK, (q) => { cloth(q, [[y - 9, x - 4, x + 4], [y - 7, x - 5, x + 6], [y - 4, x - 6, x + 6], [y - 1, x - 10, x + 10]], REED); q.rect(x - 6, y - 5, 12, 1, REED[0]); if (!b) { q.rect(x + 2, y - 7, 2, 2, PLUME[2]); q.set(x + 4, y - 8, PLUME[3]); } });
+  } else if (HAT === 'captain') { // the harbormaster's old one: dark blue, a white band, a brass anchor and a peak
+    part(p, INK, (q) => { cloth(q, [[y - 10, x - 7, x + 7], [y - 8, x - 8, x + 8], [y - 6, x - 6, x + 7]], NAVY); q.rect(x - 6, y - 6, 13, 3, '#f2ece0'); q.rect(x + 3, y - 6, 4, 3, '#c9c0b4'); });
+    if (!b) part(p, INK, (q) => { q.rect(x - 2, y - 3, 10, 2, NAVY[0]); q.line(x - 1, y - 3, x + 6, y - 3, NAVY[2]); }); if (!b) { p.rect(x + 1, y - 8, 1, 4, GILT[2]); p.rect(x, y - 5, 3, 1, GILT[2]); p.set(x + 1, y - 9, GILT[3]); }
   } else if (HAT === 'crown') part(p, INK, (q) => { q.rect(x - 6, y - 6, 13, 4, GILT[2]); q.rect(x - 6, y - 6, 5, 4, GILT[3]); q.rect(x - 6, y - 3, 13, 1, GILT[1]); for (const k of [-6, 0, 5]) { q.poly([[x + k - 1, y - 6], [x + k + 2, y - 6], [x + k + 0.5, y - 11]], GILT[k < 0 ? 3 : 2]); } q.rect(x, y - 5, 2, 2, PLUME[2]); }); // the king's, from an old play
 }
 function head(p, x, y, dir, mood = 'open') { // x, y = middle of the head
@@ -122,7 +126,7 @@ function tumble(p, i, dir) { // a dive, over one shoulder, up again, to the righ
   part(p, INK, (q) => { for (let k = 0; k <= 12; k++) { const t = k / 12, m = (a) => (1 - t) ** 2 * T.top[a] + 2 * t * (1 - t) * T.mid[a] + t * t * T.hip[a]; orb(q, m(0), m(1), 5.6, 5.4, CLOAK, 0.02); } });
   leg(T.near); limb([T.top, T.hand], PLATE, 3); sword(p, ...T.hand, T.ang, 13); orb(p, ...T.hand, 2, 2, BOOT, 0.2); if (!back) shield(p, ...T.sh, 0.7); p.rect(T.hip[0] - 1, T.hip[1] - 1, 3, 3, '#ffd27a', true);
   part(p, INK, (q) => { const [x, y] = T.head, c = Math.cos(T.look), n = Math.sin(T.look); orb(q, x, y, 5.6, 5.4, HAIR, 0.1); if (!back) { orb(q, x + c * 2, y + n * 2, 3.7, 3.6, SKIN, 0.3); q.rect(x + c * 3 - n * 1.6, y + n * 3 + c * 1.6 - 1, 2, 1, INK); } for (const k of [2.4, 3.1, 3.8]) q.line(x + Math.cos(T.look + k) * 4, y + Math.sin(T.look + k) * 4, x + Math.cos(T.look + k) * 7, y + Math.sin(T.look + k) * 7, HAIR[2]); });
-  if (HAT) part(p, INK, (q) => { const [x, y] = T.head, a = T.look - 1.6, R = { brim: FELT, miner: TIN, crown: GILT, fisher: REED }[HAT]; orb(q, x + Math.cos(a) * 4, y + Math.sin(a) * 4, 4.6, 4.2, R, 0.1); }); // he holds on to it
+  if (HAT) part(p, INK, (q) => { const [x, y] = T.head, a = T.look - 1.6, R = { brim: FELT, miner: TIN, crown: GILT, fisher: REED, captain: NAVY }[HAT]; orb(q, x + Math.cos(a) * 4, y + Math.sin(a) * 4, 4.6, 4.2, R, 0.1); }); // he holds on to it
   for (let k = 0; k < 3; k++) p.set(16 - k * 3 - i, 50 - (k + i) % 3, '#8d8a96');
 }
 const TUMBLE = [

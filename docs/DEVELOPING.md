@@ -7,8 +7,8 @@
 | `actors.js` | The Warden, the creatures, the Foreman and his two apprentices. `TUNE` at the top holds every fight number |
 | `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
 | `buildings.js` | Houses with their own shape, windows, doors, signs and colours, cloth in the wind, benches and flowers. `Village` holds the parts |
-| `gear.js` | What Odo's work on the sword, the shield and the lantern does in play, and the scene at his forge. Numbers are in `TUNE.gear` (`actors.js`), pictures in `art/gear.js`, the hero's look in `art/warden.js` |
-| `sunstones.js` | The stones the best upgrades need, one call to place each. When a zone adds some, give them new ids and raise `SUNS` |
+| `gear.js` | What Odo's work on the sword, the shield and the lantern does in play, and the scene at his forge. The third steps add no strength, only something new to do (`steps`). Numbers are in `TUNE.gear` (`actors.js`), pictures in `art/gear.js`, the hero's look in `art/warden.js` |
+| `sunstones.js` | The stones the best upgrades need, one call to place each. When a zone adds some, give them new ids and raise `SUNS`, and say in `near` from when on they can be reached |
 | `cartway.js` | The Cartway, the wild road between the town and the mine: bridge, carts, camp, things to find |
 | `cellar.js` | The Flour Cellar under the mill |
 | `mine.js` | Penny Cut: `plan(seed)` draws up the tunnels, `cave(state)` builds them |
@@ -23,7 +23,8 @@
 | `works.js`, `wright.js`, `foes5.js` | The Old Works and the Cooling Tunnels: their maps, what happens there, their creatures. `A.doors` holds the four doors |
 | `under.js`, `rivals5.js`, `together.js` | The Underwick: its map (`A.lamps` burn out), its three fights, and a scene in the last one |
 | `night.js`, `lane.js`, `folk5.js` | The town's side of the last zone, and who is in town. A new person in the town needs a line in `EVERYONE` (`folk5.js`) |
-| `street.js` | Mill Row's street lamps, which burn wickstone. `COST` holds the prices |
+| `street.js` | The street lamps that burn wickstone: Mill Row's (`COST`) and the harbor's (`QUAY`) |
+| `rockets.js` | Marlo's fireworks. `SHAPES` holds what they burst into |
 | `quests.js` | The townspeople's quests, two in each zone: who asks, what happens out there, the rewards. The top of the file says how to add one |
 | `stair.js` | Walls that move: the rules at the top of the file, the numbers in `MOVE`. The Echo Stair uses them, and so does a test room (`?dev=walls`) |
 | `moor.js`, `roads.js` | The Moor: its map, and what happens on it. `Roads` is the town's side of that zone, the way home, the ledges in older places and the jar of fireflies |

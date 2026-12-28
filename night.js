@@ -4,6 +4,8 @@ import { Sound } from './audio.js';
 import { wrenMap } from './art/map.js';
 import { Build, cyl, glow } from './geo.js';
 import { Input } from './input.js';
+import { Home } from './home.js';
+import { KILN } from './wright.js';
 import { LANE, ready } from './lane.js';
 import { town, SQUARE_LIGHT } from './places.js';
 import { GOALS, MENU, TALK } from './words.js';
@@ -24,6 +26,7 @@ export const Last = {
     const S = G.state, W = S.works; if (G.area.name === 'night') return this.party(G, who); if (who === 'rafe' && !W.rafe) return once('rafeFound') ? [TALK.rafeFound, () => { G.asked5 = 1; G.aims(); }] : [TALK.rafeWait, () => G.ui.hint(TALK.rafeTip)]; if (!ready(S)) return null; if (W.flame && who === 'keeper') return [TALK.leonaLast, () => this.home(G)];
     if (!W.met) { if (who === 'keeper') { W.met = true; G.save(); return [TALK.leonaWorks, () => this.calm(G)]; } return { child: [TALK.closeWren], smith: [TALK.closeOdo], brother: [TALK.closeTam] }[who] || (TALK.closeAll[who] ? [TALK.closeAll[who]] : null); }
     if (who === 'child') { if (W.finds.length > 2 && once('wrenWorksFull')) return [TALK.wrenWorksFull, () => { const f = G.folk.find(p => p.who === 'child'); G.shards(f.x, f.z, 10); }]; if (!W.finds.length && !W.done && once('wrenWorksAsk')) return [TALK.wrenWorksAsk]; if (W.finds.length && W.finds.length < 3 && once('wrenWorks' + W.finds.length)) return [TALK.wrenWorksSome]; }
+    if (who === 'edda' && W.done && !W.kiln && once('eddaKiln')) return [TALK.eddaKiln(KILN)]; if (who === 'edda' && W.kiln && !S.wood.glass.includes('star')) return [TALK.eddaStar, () => Home.glass(G, 'star')];
     const won = W.done || W.flame, now = { kit: won ? 'kitAfter' : 'kitHome', edda: won ? 'eddaAfter' : 'eddaHome', rafe: won ? 'rafeAfter' : 'rafeHome', aldous: W.kept && once('aldousMap') ? (W.kept === 'yes' ? 'aldousYes' : 'aldousNo') : 'aldousAfter' }[who]; if (now) return [TALK[now]];
     if (who !== 'keeper') return null; if (!W.done) return [once('leonaWorksWait') ? TALK.leonaWorksWait : once('leonaWorksWhy') ? TALK.leonaWorksWhy : TALK.leonaWorksOn]; if (!W.night) return [TALK.leonaNight, () => G.travel('night')]; return once('nightBack') ? [TALK.nightBack] : null;
   },

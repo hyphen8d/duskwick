@@ -101,6 +101,7 @@ export const JUMPS = [
   { id: 'innkeeper', group: PLACES.mere, name: NAMES.innkeeper, area: 'sumps', state: mere(INN, ['mereIn', 'sumpsIn']), gear: ready, at: (G) => G.wake('innkeeper') },
   { id: 'mereflame', group: PLACES.mere, name: DEV.mereFlame, area: 'town', state: mere({ ...INN, boss: true, flame: true, beam: true, book: true }, ['mereIn', 'sumpsIn']), gear: ready },
   { id: 'harbour', group: PLACES.mere, name: DEV.harbour, area: 'mere', state: mere({ lamps: LAKE, done: 1, beam: true, book: true, nell: true, seed: 7 }, ['mereIn', 'sumpsIn']), gear: ready, at: () => ({ x: 62, z: 29 }) },
+  { id: 'quay', group: PLACES.mere, name: DEV.quay, area: 'mere', state: { ...mere({ lamps: LAKE, done: 1, beam: true, book: true, nell: true, seed: 7 }, ['mereIn', 'sumpsIn']), stone: 120 }, gear: ready, at: () => ({ x: 55, z: 27.4 }) },
   { id: 'lasthook', group: DEV.last, name: DEV.worksHook, area: 'town', state: last({}), gear: best, at: () => ({ x: 22.4, z: 31.6 }) },
   { id: 'works', group: DEV.last, name: DEV.worksIn, area: 'works', state: last({ met: true }), gear: best, then: (G) => G.zone.arrive() },
   { id: 'works2', group: DEV.last, name: DEV.works2, area: 'works', state: last({ met: true, doors: ['flare'], lamps: ['gate'] }), gear: best, at: () => ({ x: 56.6, z: 26 }) },
@@ -115,6 +116,8 @@ export const JUMPS = [
   { id: 'lastflame', group: DEV.last, name: DEV.lastFlame, area: 'town', state: last({ ...BOTH, boss: true, flame: true }), gear: best, at: () => ({ x: 22.6, z: 32 }) },
   { id: 'night', group: DEV.last, name: DEV.night, area: 'night', state: last({ ...BOTH, boss: true, done: 1 }), gear: best },
   { id: 'after', group: DEV.last, name: DEV.after, area: 'town', state: last({ ...BOTH, boss: true, done: 1, kept: 'yes', night: true }), gear: best },
+  { id: 'kiln', group: DEV.last, name: DEV.kiln, area: 'works', state: { ...last({ ...BOTH, found: ['furnace'], done: 1, kept: 'yes', night: true }), stone: 60 }, gear: best, at: () => ({ x: 57, z: 15 }) },
+  { id: 'shop3', group: DEV.last, name: DEV.shop3, area: 'town', state: { ...last({ ...BOTH, done: 1, kept: 'yes', night: true }), stone: 130, sun: 3, suns: ['woods', 'mill', 'cellar', 'moor', 'mere', 'works'] }, gear: best, at: (G) => { const f = G.folk.find(p => p.who === 'smith'); return { x: f.x + 1, z: f.z + 1.4 }; } },
   { id: 'asks', group: DEV.quests, name: DEV.asks, area: 'town', state: PERRIN },
   { id: 'grumble', group: DEV.quests, name: DEV.grumble, area: 'cave', state: helping({ lunch: 1 }, { lamps: ['hall'] }), at: (G) => G.wake('hall') },
   { id: 'wheel', group: DEV.quests, name: DEV.wheel, area: 'cartway', state: helping({ wheel: 1 }), at: () => ({ x: 38, z: 53.6 }) },
@@ -143,7 +146,7 @@ const POWERS = [
   { name: DEV.truelight, get: (S) => S.wood.truelight, set: (S, v) => { S.wood.truelight = v; } },
   { name: DEV.lightstep, get: (S) => S.moor.lightstep, set: (S, v) => { S.moor.lightstep = v; } },
   { name: DEV.beam, get: (S) => S.mere.beam, set: (S, v) => { S.mere.beam = v; } },
-  { name: DEV.glass, get: (S) => S.wood.glass.length > 3, set: (S, v) => { S.wood.glass = v ? ['berry', 'fern', 'honey', 'five'] : []; if (!v) S.wood.tint = ''; } },
+  { name: DEV.glass, get: (S) => S.wood.glass.length > 4, set: (S, v) => { S.wood.glass = v ? ['berry', 'fern', 'honey', 'five', 'star'] : []; if (!v) S.wood.tint = ''; } },
   { name: DEV.loaf, get: (S) => S.wood.loaf, set: (S, v) => { S.wood.loaf = v; } },
 ];
 

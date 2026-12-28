@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 2.4.2';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 2.5';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
@@ -129,6 +129,8 @@ export const TALK = {
   streetSeen: (n) => [colson('The street lamps here are dark. They burn wickstone, like the bridge lamp did.'), colson(`This one needs ${n} pieces.`)],
   streetDry: (n) => [colson(`I don’t have enough yet. This lamp needs ${n} wickstone.`)],
   streetFirst: (n) => [colson(`That’s one lit! The next lamp needs ${n} wickstone.`)],
+  quaySeen: (n) => [colson('Nobody lit the harbor lamps. They must have run dry down there.'), colson(`This one needs ${n} pieces of wickstone.`)],
+  quayAll: [colson('Every lamp in the harbor is lit! Ilse has to see this.')],
   streetAll: [colson('That’s every lamp in Mill Row! It looks like a real street again.'), colson('I feel stronger, too.')],
   stoneFirst: [colson('Wickstone! It still glows, even out here.')],
   stoneAll: [colson('That should be enough. Back to the bridge lamp.')],
@@ -166,6 +168,9 @@ export const TALK = {
   odoSun: [odo('I can make it even better, but I’ll need a sunstone. They’re very rare.'), odo('Someone hid a few of them long ago. Look where the gold fireflies gather.')],
   // for those who paid for an upgrade before he learned new tricks
   odoRegear: [odo('I had another look at the gear I made you. It can do something new now, so try it out!')],
+  // once a piece has had its second step, there is a third. Later: while he has no sunstone for it
+  odoMore: [odo('I’ve had an idea for one last step. It takes a big pile of wickstone, and another sunstone.'), odo('I doubt there are many left around town. Keep your eyes open on the roads further out.')],
+  odoMoreWait: [odo('Bring me another sunstone, and I’ll fire up the forge. There are more on the far roads.')],
   sunFirst: [{ who: null, title: 'A Sunstone', t: 'A drop of light as warm as the day it was made. Even the Dim couldn’t put it out.' }, colson('Odo could make something amazing with this.')],
   sunAgain: [colson('Another sunstone! I should take it to Odo.')],
   odoFull: [odo('That’s the best I can make it. Go and show it to a Dimkeeper.')],
@@ -531,6 +536,7 @@ export const STAIR_MEMORIES = {
 export const STALL = { title: 'Marlo’s Stall', hint: 'A Hint', hintFor: 'Marlo tells you about something you’ve missed.', own: 'Yours Already', pick: 'What will it be, my friend?', cost: (n) => `${n} Wickstone`,
   boots: { name: 'Traveler’s Boots', t: 'You run a little faster.' },
   jar: { name: 'Jar of Fireflies', t: 'The fireflies glow when something hidden is close.' },
+  rockets: 'Fireworks', rocketsFor: 'Three rockets, and Marlo lights them right away.',
 };
 // what he can tell: where a missed secret is. The names are used in roads.js
 export const RUMOURS = {
@@ -551,18 +557,21 @@ export const RUMOURS = {
 };
 export const UPGRADES = {
   title: 'Odo’s Workshop', stone: 'Wickstone', sun: 'A Sunstone!', suns: 'Sunstones', cost: (n, sun) => `${n} Wickstone${sun ? '\n+ 1 Sunstone' : ''}`,
-  // the two steps of each piece. odo: what he says as he starts to work on it
+  // the three steps of each piece. odo: what he says as he starts to work on it
   sword: [
     { name: 'Sunray Sword', t: 'Your third swing sends out a wave of light.', odo: 'Swing it three times in a row, and watch what the last one does.' },
     { name: 'Firefly Sword', t: 'Creatures you hit light up, so the dark can’t protect them.', odo: 'This blade leaves a bit of light on everything it touches.' },
+    { name: 'Sunrise Sword', t: 'Your wave of light splits into three.', odo: 'One wave is good. Three waves are better, and I’ve checked that twice.' },
   ],
   shield: [
     { name: 'Thunder Shield', t: 'Your bash knocks back every creature close to you.', odo: 'If they ever surround you, one good bash will give you some room.' },
     { name: 'Mirror Shield', t: 'Shots from the front bounce off, even without a bash.', odo: 'I’ll polish this one until I can see my beard in it.' },
+    { name: 'Daybreak Shield', t: 'Creatures that your bash knocks back are dazed.', odo: 'It rings like a bell when you hit something. Their ears won’t like it.' },
   ],
   lantern: [
     { name: 'Ember Lantern', t: 'The copy of your lantern burns creatures in its light.', odo: 'This one runs hot. Plant the copy, and let the creatures come to you.' },
     { name: 'Homing Lantern', t: 'Hold the lantern button, and the copy flies to you.', odo: 'A good lantern should always know its way home.' },
+    { name: 'Starburst Lantern', t: 'When the copy goes out, it bursts and dazes creatures close to it.', odo: 'Even when they put this one out, they’ll be sorry.' },
   ],
 };
 // The townspeople's quests, for the pause menu. back: the line at the top of the screen once it is done out there. call: what they call after him in town. t: what to do and where. tell: who to tell. done: how it ended
@@ -580,7 +589,7 @@ export const QUESTS = {
   plates: { name: 'Put up the brass plates', back: 'Tell Aldous about the plates', call: 'Colson? Do you have a moment?', t: 'They go on the great lanterns: in the square, at the crossroads on the Moor and at the harbor.', tell: 'All three plates are up. Tell Aldous, in the square.', done: 'Odo can fit Aldous’s glass in your lantern.' },
 };
 export const DOUGH_CARD = { name: 'The Dough', t: 'It has been rising for a very long time.' };
-export const HATS = { title: 'Bram’s Costume Trunk', own: 'No Hat', brim: 'Traveler’s Hat', miner: 'Miner’s Helmet', crown: 'Paper Crown', fisher: 'Fisher Hat', hook: 'Hats' };
+export const HATS = { title: 'Bram’s Costume Trunk', own: 'No Hat', brim: 'Traveler’s Hat', miner: 'Miner’s Helmet', crown: 'Paper Crown', fisher: 'Fisher Hat', captain: 'Captain’s Hat', where: 'It has a place on the hat hook by the jetty.', hook: 'Hats' };
 // what Bram calls out, and what he says when a move came too late
 export const CALLS = { attack: 'Swing your sword!', roll: 'Roll!', bash: 'Bash!', lantern: 'Plant your lantern!', flare: 'Send a flare!', late: 'Once more!', good: ['Yes!', 'Lovely!', 'Perfect!', 'Bravo!'] };
 export const ECHO = { some: 'The echo: Hidden... hidden... Something is still hidden here.', none: 'The echo is quiet. You found everything that was hidden here.' };
@@ -691,7 +700,7 @@ export const HINTS = {
 // when something hidden turns up. Whatever it is, it counts as a clue, so a banner never reads as one of three banners
 export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all} sunstones` : `Found ${n} of ${all} clues ${['cartway', 'moor'].includes(where) ? 'on' : 'in'} ${PLACES[where].replace(/^The /, 'the ')}`;
 // Mill Row's street lamps (street.js)
-export const STREET = { name: 'A Street Lamp Burns Again', count: (n, all) => (n < all ? `Lit ${n} of ${all} in Mill Row` : 'Every lamp in Mill Row is lit!'), heart: 'You feel stronger.' };
+export const STREET = { name: 'A Street Lamp Burns Again', mill: 'Mill Row', quay: 'the harbor', count: (n, all, where) => (n < all ? `Lit ${n} of ${all} in ${where}` : `Every lamp in ${where} is lit!`), heart: 'You feel stronger.' };
 export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
 export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', search: 'Search', take: 'Take', glass: 'Change Glass', ride: 'Ride', drink: 'Drink Tea', dye: 'Change Cloak', buy: 'Buy', wake: 'Wake', hat: 'Change Hat', honey: 'Eat Honey', plate: 'Put Up Plate' };
 export const GLASS = {
@@ -700,14 +709,16 @@ export const GLASS = {
   fern: { name: 'Fern Glass', t: 'Turns your lantern light green.' },
   honey: { name: 'Plum Glass', t: 'Turns your lantern light purple.' },
   five: { name: 'Lampwright’s Glass', t: 'Your lantern light goes through five colors.' },
+  star: { name: 'Starlight Glass', t: 'Little stars follow you wherever you go.' },
 };
 export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Helping Out', full: 'Fully Upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sureQ: 'Start the whole story over? Everything you found will be gone.', keep: 'Keep My Game', erase: 'Erase Everything', game: 'Game' };
+export const KILN_CARD = 'The Furnace Burns Again';
 // how to walk, said once at the very start, for what he plays on
 export const HOW = { touch: 'Drag on the left side of the screen to walk.', keys: 'Walk with W, A, S and D.', pad: 'Walk with the left stick.' };
 // the menu for testing (dev.js)
 export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 'Dev', title: 'Dev Mode', speed: (fps, worst, every) => `${fps} fps, slowest ${worst} ms${every > 1 ? `, shadows 1 in ${every}` : ''}`, line: 'This plays on its own save. The real one is never touched.', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', powers: 'Powers', truelight: 'Truelight', lightstep: 'Lightstep', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
   iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door',
-  quests: 'Quests', asks: 'Ada, Joss and Perrin Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Town', prints2: 'Hoofprints on the Moor', moorQuest: 'Leona and the Lost Road', southGate: 'By the Hidden Road', moorIn: 'Onto the Moor', hill1: 'Near Hill', hill2: 'Far Hill', hill3: 'The Standing Stones', dyer: 'The Sleeping Dyer', ledges: 'A Ledge by the Stream', moorFlame: 'Bringing Her Flame Home', road: 'The Road Is Back', goat: 'The Colored Goat', meadow: 'The Lit Meadow', asks2: 'Bram and Sorrel Need Help', asks3: 'Posy and Saffi Need Help', asks4: 'Dov and Nell Need Help', asks5: 'Kit and Aldous Need Help', fish: 'Nell’s Big Fish', lamps: 'Kit’s Four Lanterns', plates: 'Aldous’s Brass Plates', dough: 'The Giant Dough', echo: 'Posy’s Echo', play: 'Bram’s Rehearsal', bees: 'Sorrel’s Bees', helped2: 'All Ten Done',
+  quests: 'Quests', asks: 'Ada, Joss and Perrin Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Town', prints2: 'Hoofprints on the Moor', moorQuest: 'Leona and the Lost Road', southGate: 'By the Hidden Road', moorIn: 'Onto the Moor', hill1: 'Near Hill', hill2: 'Far Hill', hill3: 'The Standing Stones', dyer: 'The Sleeping Dyer', ledges: 'A Ledge by the Stream', moorFlame: 'Bringing Her Flame Home', road: 'The Road Is Back', goat: 'The Colored Goat', meadow: 'The Lit Meadow', asks2: 'Bram and Sorrel Need Help', asks3: 'Posy and Saffi Need Help', asks4: 'Dov and Nell Need Help', asks5: 'Kit and Aldous Need Help', fish: 'Nell’s Big Fish', lamps: 'Kit’s Four Lanterns', plates: 'Aldous’s Brass Plates', shop3: 'Odo’s Last Steps', quay: 'The Harbor Lamps', kiln: 'Edda’s Furnace', dough: 'The Giant Dough', echo: 'Posy’s Echo', play: 'Bram’s Rehearsal', bees: 'Sorrel’s Bees', helped2: 'All Ten Done',
   again: 'Again', next: 'Next', first: 'Start', hero: 'Colson', fight: 'Fight', clear: 'Clear the Ticks', quick: 'All at Once', everything: 'Give Everything', nothing: 'Take Everything',
   carry: 'Each jump gives him what he would have by then. Gear you set here stays, until you press Take Everything.' };
 // ---- the Mere, the Sumps and the harbour
@@ -754,6 +765,7 @@ export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 
     ilseBack: [ilse('Who put my harbor in the lake?'), colson('The Innkeeper did. It’s back now.'), ilse('And it’s staying where it is! I’m Ilse, the harbormaster, and that’s my ferry.'), ilse('Hop on whenever you like. I’ll take you anywhere you’ve been.')],
     leonaMereAfter: [bett('I learned to row on that lake. How could I forget it?'), colson('I found a guest book, Leona. The Lampwright’s name was at the top.'), bett('His tower is the last one, Colson. We’re nearly there.')],
     odoAnchorsAfter: [odo('Forty boats! So that’s what the anchors were for.'), odo('Ilse took every one of them. She wants forty more.')],
+    ilseHat: [ilse('I saw it from the ferry. Every lamp in my harbor, all in a row!'), ilse('Boats can find their way in at night again. Here, this was my hat when I was a captain.')],
     ilseAfter: [ilse('The ferry is ready when you are.')],
     dovAfter: [dov('Welcome to the inn! The door is open, and it’s staying open.')],
     beaAfter: [bea('I’ve mopped the ferry twice today. Then I remembered it’s a boat.')],
@@ -841,6 +853,8 @@ Object.assign(TALK, {
   snuff: [colson('That thing ran right past me! It only wants my light.')],
   shardling: [colson('It broke into smaller ones! I’d better keep them all in one place.')],
   worksLamp: [colson('That’s better. This yard hasn’t been lit for a long time.')],
+  kilnCold: (n) => [colson(`The furnace is cold. It would take ${n} wickstone to get it burning.`)],
+  kilnLit: [colson('It’s roaring! I should tell Edda.')],
   furnace: [colson('The furnace is cold. There’s wickstone in the ashes.')],
   // the night watchman
   tunnelsIn: [colson('It’s cool in here. Rows and rows of lanterns, and nobody to carry them.')],
@@ -908,6 +922,8 @@ Object.assign(TALK, {
   kitHome: [kit('I’ve washed Leona’s lantern twice already. He’s still down there, isn’t he?')],
   eddaHome: [edda('The Lampwright was my teacher. Be careful, Colson, but be kind if you can.')],
   kitAfter: [kit('I’ve got a ladder, a bucket and a hundred lamps to do. Best job in town!')],
+  eddaKiln: (n) => [edda('I’d love to blow glass again, but my furnace in the Old Works is stone cold.'), edda(`It burns wickstone, and it’s a hungry one. It would take ${n} pieces.`)],
+  eddaStar: [edda('You lit my furnace! I ran all the way there, and I’ve already burned my sleeve.'), edda('This is the first glass out of it. I put a pinch of starlight in, so hold it up tonight.')],
   eddaAfter: [edda('I’m making a new window for the bakery. It will have every color in it.')],
   aldousAfter: [aldous('I mend lamps in the mornings. People bring them to me and stay to talk.')],
   aldousYes: [aldous('My name is on a map. It’s a very small name, and I look at it every day.')],
@@ -970,7 +986,7 @@ Object.assign(DEV, { wright3: 'The Last Fight, Second Half', last: 'The Old Work
 // more: [from, line, needs]. from: how many tower lanterns must be lit. needs: someone who must be home, or a sheep that must be found
 export const MORE = {
   child: { usual: ['wrenDad', 'wrenFull', 'wrenAfter', 'wrenLast'], more: [[1, [wren('If you draw something, you have to look at it properly first. That’s the best part.')]], [2, [wren('Dad lets me make the small loaves. Mine all look like hedgehogs.')]], [3, [wren('Hamish let me name one of his sheep! She already had a name, so now she has two.')], 'hamish'], [4, [wren('Bea let me steer the ferry! We went around in a circle.')], 'bea']] },
-  smith: { usual: ['odoFull'], more: [[1, [odo('Your shield has more dents than Joss’s helmet. I’m proud of every one.')]], [3, [odo('A traveler asked me who made your sword. I pretended not to hear, so that they’d ask again.')]], [4, [odo('Ilse wants hooks, chains and a new bell. It’s good to be busy.')], 'ilse']] },
+  smith: { usual: ['odoFull', 'odoMoreWait'], more: [[1, [odo('Your shield has more dents than Joss’s helmet. I’m proud of every one.')]], [3, [odo('A traveler asked me who made your sword. I pretended not to hear, so that they’d ask again.')]], [4, [odo('Ilse wants hooks, chains and a new bell. It’s good to be busy.')], 'ilse']] },
   brother: { usual: ['tamAfter', 'tamHome'], more: [[1, [tam('The mill grumbles when it’s hungry. So do I.')]], [2, [tam('Osric wants the flour finer. Osric always wants the flour finer.')]], [3, [tam('A driver came up the Market Road for flour. I gave her an extra sack, just for finding us.')]], [4, [tam('Now the harbor wants flour too. I’ll have to get up even earlier!')]]] },
   hattie: { usual: ['hattieAfter', 'hattieMill', 'hattieLast'], more: [[1, [hattie('Mind the third plank on my bridge, dear. It only creaks to say hello.')]], [2, [hattie('Sorrel sent me a jar of honey. It lasted until lunch.')], 'sorrel'], [3, [hattie('Nan says my ropes are too old. I told her I’m older, and nobody’s changing me!')], 'nan'], [4, [hattie('I’ve never been on a ferry. I like to know that my floor is staying put.')]]] },
   perrin: { usual: ['perrinAfter'], more: [[1, [perrin('When the cart’s heavy, I try to think light thoughts. It never works, but it passes the time.')]], [2, [perrin('Sorrel gave me three jars of honey to deliver. I’m only delivering two of them.')], 'sorrel'], [3, [perrin('Gil sings when he drives. That’s why I always go in front.')], 'gil'], [4, [perrin('You can’t drive a cart to an island. I asked Ilse twice.')], 'ilse']] },

@@ -5,7 +5,7 @@ import { GLASS, MENU, PLACES, SECRET, TALK } from './words.js';
 import { U } from './view.js';
 import { Color } from 'three';
 const FIVE = ['#ffb040', '#ff80bc', '#62ee6c', '#6ab8ff', '#c868ff'].map(c => new Color(c)); // Aldous's glass goes slowly from one to the next
-const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], TINT = { berry: ['#ff80bc', '#ff70b2'], fern: ['#62ee6c', '#52e85e'], honey: ['#c868ff', '#c05aff'], get five() { const t = performance.now() / 2600, i = Math.floor(t), k = Math.min(1, (t - i) * 2.5), c = '#' + FIVE[0].clone().lerpColors(FIVE[i % 5], FIVE[(i + 1) % 5], k).getHexString(); return [c, c]; } }; // the hero's own light, the planted one's. honey is the purple one: its name in saved games is from before
+const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], TINT = { berry: ['#ff80bc', '#ff70b2'], fern: ['#62ee6c', '#52e85e'], honey: ['#c868ff', '#c05aff'], star: ['#fff2d0', '#ffeec0'], get five() { const t = performance.now() / 2600, i = Math.floor(t), k = Math.min(1, (t - i) * 2.5), c = '#' + FIVE[0].clone().lerpColors(FIVE[i % 5], FIVE[(i + 1) % 5], k).getHexString(); return [c, c]; } }; // the hero's own light, the planted one's. honey is the purple one: its name in saved games is from before
 const SHOW = { wood: 'oak', hush: 'shimmerHush', cave: 'shimmerCut', cartway: 'shimmerWay' }; // one hidden spot in each area
 
 // the nearest free floor to a spot. It may be behind a gate that is still shut
@@ -24,9 +24,14 @@ export const Home = {
     const id = SHOW[A.name]; if (A.name === 'wood') { if (W.found.includes('oak')) this.door(G, A); if (W.sorrel) G.person({ who: 'sorrel', x: 73.6, z: 30.6 }); }
     if (!id || W.found.includes(id) || !W.met) return; const at = id === 'oak' ? A.oakDoor : A.name === 'cartway' ? { x: A.mouthAt.x - 5, z: A.mouthAt.z + 7 } : A.plan.rooms.find(r => r.id === (A.name === 'hush' ? 'west1' : 'east1')) || A.start; this.spot = { ...(id === 'oak' ? at : free(A, at)), id };
   },
+  // Edda's Starlight Glass: small stars stay behind where he walks, and circle his planted lantern
+  stars(G, dt) {
+    const h = G.hero, C = G.lantern, star = (x, y, z, life) => { const color = GOLD[Math.floor(Math.random() * 3)]; G.sparks.add({ x, y, z, vy: .25, life, color, size: 3, bright: 2.2 }); G.sparks.add({ x, y, z, vy: .25, life: life * .5, color: '#ffffff', size: 5, bright: 1.6 }); }; if (h.s.obj.visible === false) return;
+    const d = this.was ? len(h.x - this.was.x, h.z - this.was.z) : 9; if (d > .45) { this.was = { x: h.x, z: h.z }; if (d < 3) star(h.x + (Math.random() - .5) * .6, .2 + Math.random() * .9, h.z + (Math.random() - .5) * .6, .8 + Math.random() * .9); } if (C && Math.random() < dt * 8) { const a = G.t * 2 + Math.floor(Math.random() * 3) * 2.09; star(C.x + Math.cos(a) * 1.3, .9, C.z + Math.sin(a) * 1.3, .7); }
+  },
   // a shimmer that only the planted lantern can turn into something
   step(G, A, dt) {
-    const C = G.lantern; if (G.state.wood.tint === 'five') this.color(G); U.uStainAt.value.set(C?.x || 0, C?.z || 0, C ? C.r * Math.min(1, C.t) : 0);
+    const C = G.lantern; if (G.state.wood.tint === 'five') this.color(G); if (G.state.wood.tint === 'star') this.stars(G, dt); U.uStainAt.value.set(C?.x || 0, C?.z || 0, C ? C.r * Math.min(1, C.t) : 0);
     const P = this.spot, h = G.hero, W = G.state.wood; if (!P) return; const d = len(P.x - h.x, P.z - h.z); if (d > 17) return;
     G.fireflies(P.x, P.z, 4, 1.1); if (Math.random() < dt * 16) { const a = Math.random() * 6.283; G.sparks.add({ x: P.x + Math.cos(a) * .7, y: .1 + Math.random() * .4, z: P.z + Math.sin(a) * .4, vy: 1.3 + Math.random(), life: 1.1, color: ['#fff6dc', '#ffe08a', '#c9f0e8'][Math.floor(Math.random() * 3)], size: 2, bright: 2 }); }
     if (!G.playing || G.busy) return; const L = G.lantern; if (W.truelight && L && len(L.x - P.x, L.z - P.z) < L.r + .4) { this.show(G, A, P); return; } if (d < 3.6 && !G.fighting) { if (W.truelight) G.hint('truelight'); else if (!G.shown.has('shimmer')) { G.shown.add('shimmer'); G.say(TALK.shimmer); } }
@@ -40,7 +45,7 @@ export const Home = {
   async glass(G, k) { const W = G.state.wood; if (W.glass.includes(k)) return; W.glass.push(k); G.save(); G.busy++; G.sound('memory'); G.ui.text(GLASS[k].name, GLASS[k].t); await G.wait(2.4); G.ui.text(null); if (!G.shown.has('glass')) { G.shown.add('glass'); await G.say(TALK.glass); } G.busy--; },
   async pick(G) {
     if (!G.shown.has('odoGlass')) { G.shown.add('odoGlass'); await G.say(TALK.odoGlass); } const W = G.state.wood, el = (t, c, x) => { const e = document.createElement(t); e.className = c || ''; if (x) e.textContent = x; return e; }, close = () => { G.paused = false; G.ui.close(); G.playing && G.save(); }; G.paused = true;
-    const list = el('div', 'btns glass'); for (const k of ['', ...['berry', 'fern', 'honey', 'five'].filter(k => W.glass.includes(k))]) { const b = G.ui.button(k ? GLASS[k].name : GLASS.plain, () => { W.tint = k; this.color(G); if (G.lantern) G.snuff(true); close(); G.sound('lampLit', { vol: .6 }); G.sparks.burst(G.hero.x, 1.2, G.hero.z, 24, [this.tint(G.state)[0], '#fff6dc'], { speed: 2, up: 2, life: .9 }); }, W.tint === k ? '' : 'quiet'), dot = el('i'); dot.style.background = this.tint({ wood: { tint: k } })[0]; b.prepend(dot); list.append(b); }
+    const list = el('div', 'btns glass'); for (const k of ['', ...['berry', 'fern', 'honey', 'five', 'star'].filter(k => W.glass.includes(k))]) { const b = G.ui.button(k ? GLASS[k].name : GLASS.plain, () => { W.tint = k; this.color(G); if (G.lantern) G.snuff(true); close(); G.sound('lampLit', { vol: .6 }); G.sparks.burst(G.hero.x, 1.2, G.hero.z, 24, [this.tint(G.state)[0], '#fff6dc'], { speed: 2, up: 2, life: .9 }); }, W.tint === k ? '' : 'quiet'), dot = el('i'); dot.style.background = this.tint({ wood: { tint: k } })[0]; b.prepend(dot); list.append(b); }
     G.ui.open('glasses', el('h2', '', GLASS.title), list, G.ui.button(MENU.done, close, 'quiet'));
   },
   // ---- Osric's bread: one loaf for each trip. It is eaten at the last moment
