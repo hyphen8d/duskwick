@@ -42,7 +42,7 @@ export const Home = {
     G.ui.open('glasses', el('h2', '', GLASS.title), list, G.ui.button(MENU.done, close, 'quiet'));
   },
   // ---- Osric's bread: one loaf for each trip. It is eaten at the last moment
-  saved(G) { const W = G.state.wood, h = G.hero; if (!W.loaf || G.area.name === 'town') return false; W.loaf = false; G.save(); h.hp = 0; h.safe = 2.4; h.go('hurt', 'hurt'); h.heal(6); G.sound('secret'); G.sparks.burst(h.x, 1, h.z, 40, GOLD, { speed: 3.4, up: 3, life: 1 }); G.ui.hint(TALK.loaf[0].t, 3.5); return true; },
+  saved(G) { const W = G.state.wood, h = G.hero; if (!W.loaf || G.area.name === 'town') return false; W.loaf = false; G.save(); h.hp = 0; h.safe = 2.4; h.go('hurt', 'hurt'); h.heal(G.state.quests.dough > 2 ? h.max : 6); G.sound('secret'); G.sparks.burst(h.x, 1, h.z, 40, GOLD, { speed: 3.4, up: 3, life: 1 }); G.ui.hint(TALK.loaf[0].t, 3.5); return true; },
   bread(G) { const W = G.state.wood; if (W.loaf) return; W.loaf = true; G.save(); G.sound('pickup'); G.ui.hearts(G.hero.hp, G.hero.max); G.hint('loaf'); },
   // ---- what the people in town say once the forest sings again. null: nothing new
   talk(G, who, once) {

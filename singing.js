@@ -1,5 +1,6 @@
 // What happens in the Hush: its pipes, gates and secrets, and the fights with the two apprentices and the Choirmaster. It plugs into main.js like the forest does (see candle.js).
 import { Ring } from './foes2.js';
+import { Favours } from './favours.js';
 import { Home } from './home.js';
 import { hush } from './hush.js';
 import { RIVALS2 } from './rivals2.js';
@@ -28,7 +29,7 @@ export const singing = {
   sing(p) {
     const G = this.G, A = G.area; p.rest = p.room === 'choir' ? PIPE.arena : p.room === 'trio' ? 7 : PIPE.rest; p.m.visible = false; p.l.power = 0; G.sound('pipe', { pitch: { choir: .8, trio: 1 + A.trio.indexOf(p) * .25 }[p.room] || 1 }); G.view.shake(.1); G.sparks.burst(p.x, 1.6, p.z, 24, GOLD, { speed: 3, up: 3, life: .8 });
     G.bolts.push(new Ring(G, p.x, p.z, { r: PIPE.r, speed: PIPE.speed, color: '#ffc85e', hits: 'foes', touch: (f) => (f.rung ? f.rung() : f.sturdy ? f.bashed() : f.stun(PIPE.stun)) }));
-    if (p.room === 'trio' && !G.state.wood.found.includes('trio') && A.trio.every(o => o.rest > 0)) this.trio(); else if (!G.fighting && !G.fightOn && !G.shown.has('pipe')) this.once('pipe');
+    if (p.room === 'trio' && !G.state.wood.found.includes('trio') && A.trio.every(o => o.rest > 0)) this.trio(); else if (!G.fighting && !G.fightOn && !G.shown.has('pipe')) this.once('pipe'); Favours.rang(G, p);
   },
   // all three at once: something opens
   async trio() { const G = this.G, W = G.state.wood, at = G.area.trioAt; G.busy++; W.found.push('trio'); G.save(); await G.wait(.8); for (const p of G.area.trio) G.sparks.burst(p.x, 2, p.z, 20, GOLD, { speed: 2, up: 3, life: 1 }); await G.reveal(at, SECRET.found, ''); G.shards(at.x, at.z, 8); await G.say(TALK.pipesDone.slice(0, 1)); await Home.glass(G, 'fern'); G.busy--; },
@@ -50,7 +51,7 @@ export const singing = {
     if (!G.fightOn) for (const b of G.rivals) { const a = A.arenas[b.id]; if (len((h.x - a.x) / a.r, (h.z - a.z) / a.rz) < .8) { this.meet(b); return; } }
     if (G.foes.some(f => f.kind === 'smudge' && f.awake && !f.gone)) G.hint('smudgeTip'); if (A.pipes.some(p => p.rest <= 0 && near(p, 3.4))) G.hint('pipeTip'); if (G.fighting || G.fightOn) return;
     if (!W.big && W.sparks.length > 1 && near(A.gates.big, 4.6)) { this.openBig(); return; } if (!W.basket && near(A.basket, 3.4) && A.near(A.basket, 8)) { this.basket(A); return; }
-    if (!A.crack.gone && near(A.crackAt, 5) && A.near(A.crackAt, 7) && !G.shown.has('crack')) this.once('crackSeen'); if (A.crack.gone && near(A.practice, 2.6)) this.once('practice'); if (near(A.trioAt, 2.6) && !W.found.includes('trio')) this.once('pipesRoom');
+    if (!A.crack.gone && near(A.crackAt, 5) && A.near(A.crackAt, 7) && !G.shown.has('crack')) this.once('crackSeen'); if (A.crack.gone && near(A.practice, 2.6)) this.once('practice'); if (near(A.trioAt, 2.6) && !W.found.includes('trio') && !Favours.echo) this.once('pipesRoom');
   },
   // ---- the fights
   async meet(b) {

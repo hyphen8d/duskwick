@@ -25,6 +25,8 @@ const DEEP = { met: true, doors: FOUR, lamps: YARDS }, WING = { ...DEEP, tunnels
 // one of the townspeople's quests under way
 const helping = (quests, o) => ({ ...PERRIN, quests, ...o });
 
+const HOME2 = (quests, o) => ({ ...wood({ ...SUNG, found: ['oak'], sorrel: true, ...o }, 'osricFirst', 'sorrelPaid', 'endWood'), quests: { lunch: 3, wheel: 3, flour: 3, meadow: 3, ...quests }, trail: 3 });
+
 // Where the menu can go. To add a place, add a line:
 //   id: for the address. group: the heading. name: the button. area: which place to build
 //   state: what differs from a new game. at(G, A): where to stand, { x, z }; without it, the area's own start. room: this room is empty
@@ -83,6 +85,13 @@ export const JUMPS = [
   { id: 'goat', group: DEV.quests, name: DEV.goat, area: 'cartway', state: helping({ flour: 1 }, { trail: 2 }) },
   { id: 'meadow', group: DEV.quests, name: DEV.meadow, area: 'cartway', state: helping({ meadow: 1 }), at: () => ({ x: 23, z: 21.2 }) },
   { id: 'helped', group: DEV.quests, name: DEV.helped, area: 'town', state: helping({ lunch: 3, wheel: 3, flour: 3, meadow: 3 }, { trail: 3 }), at: () => ({ x: 50.5, z: 27.2 }) },
+  { id: 'asks2', group: DEV.quests, name: DEV.asks2, area: 'town', state: HOME2({}), at: (G, A) => ({ x: A.baker.x + 3, z: A.baker.z + 1.2 }) },
+  { id: 'dough', group: DEV.quests, name: DEV.dough, area: 'cellar', state: HOME2({ dough: 1 }) },
+  { id: 'echo', group: DEV.quests, name: DEV.echo, area: 'hush', state: HOME2({ echo: 1 }) },
+  { id: 'echo2', group: DEV.quests, name: DEV.echo2, area: 'hush', state: { ...HOME2({ echo: 1 }, { tunnels: ['hall'] }), hints: [...HOME2({}).hints, 'echoRuns'] }, at: (G, A) => ({ x: A.trioAt.x, z: A.trioAt.z }) },
+  { id: 'play', group: DEV.quests, name: DEV.play, area: 'wood', state: HOME2({ play: 1 }), at: () => ({ x: 21, z: 38.6 }) },
+  { id: 'bees', group: DEV.quests, name: DEV.bees, area: 'wood', state: HOME2({ bees: 1 }), at: (G, A) => ({ x: 66.6, z: 31.4 }) },
+  { id: 'helped2', group: DEV.quests, name: DEV.helped2, area: 'town', state: HOME2({ dough: 3, echo: 3, play: 3, bees: 3 }), at: (G, A) => ({ x: A.baker.x + 3, z: A.baker.z + 1.2 }) },
   { id: 'mereroad', group: PLACES.mere, name: DEV.mereRoad, area: 'wood', state: mere({}), gear: ready, at: () => ({ x: 53, z: 71 }) },
   { id: 'mere', group: PLACES.mere, name: DEV.mereIn, area: 'mere', state: mere({}), gear: ready, then: (G) => G.zone.arrive() },
   { id: 'lake1', group: PLACES.mere, name: DEV.lake1, area: 'mere', state: mere({ lamps: ['jetty'] }, ['mereIn']), gear: ready, at: by('jetty', -3, 1) },

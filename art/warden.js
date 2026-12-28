@@ -4,7 +4,7 @@ import { Px, sheet } from './kit.js';
 const INK = '#1a1426';
 // what Odo has made of his gear so far, 0 to 2 each. Only wardenOf() at the end changes it
 let LOOK = { sword: 0, shield: 0, lantern: 0 };
-const CLOAKS = { '': ['#123040', '#1a4a56', '#257070', '#3d9688'], red: ['#3c1420', '#6e2230', '#a8383a', '#d8694e'], green: ['#14301f', '#24522c', '#3f7d3a', '#74ac55'], gold: ['#4a2c1c', '#85521f', '#c08a2c', '#ecc257'] }; let CLOAK = CLOAKS['']; // dyed at Mill Row (quests.js)
+const CLOAKS = { '': ['#123040', '#1a4a56', '#257070', '#3d9688'], red: ['#3c1420', '#6e2230', '#a8383a', '#d8694e'], green: ['#14301f', '#24522c', '#3f7d3a', '#74ac55'], gold: ['#4a2c1c', '#85521f', '#c08a2c', '#ecc257'] }; let CLOAK = CLOAKS[''], HAT = ''; // dyed at Mill Row (quests.js), and a hat from Bram's trunk (favours.js)
 const PLATE = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'];
 const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], HAIR = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'], BOOT = ['#241a2c', '#3d2b38', '#5e4244', '#85604e'], STEEL = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], RUST = ['#4a1c26', '#7c2f2c', '#ae4c32', '#d97a44'], MIRROR = ['#6d7a80', '#a3b1b2', '#d5dfdb', '#fbfff8'];
 // a round thing lit from the upper left, in four tones
@@ -53,6 +53,17 @@ function boot(p, x, y, lift = 0, dir = 'f') { // x = middle of the foot, y = gro
   y -= lift; p.rect(x - 2, y - 7, 4, 4, PLATE[0]); p.rect(x - 2, y - 7, 2, 4, PLATE[1]); p.rect(x - 2, y - 4, 5, 3, BOOT[1]); p.rect(x - 2, y - 4, 2, 2, BOOT[3]); p.set(x, y - 4, BOOT[2]);
   if (dir === 'f') { p.rect(x - 2, y - 1, 6, 1, BOOT[0]); p.rect(x, y - 2, 4, 1, BOOT[2]); } else p.rect(x - 2, y - 1, 5, 1, BOOT[0]);
 }
+// a hat, on top of the hair. (x, y) is the middle of the head
+const FELT = ['#3a2028', '#5e3530', '#8a5038', '#b8784c'], TIN = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], GILT = ['#8a4a20', '#cc8428', '#f4bc48', '#fff0a8'], PLUME = ['#6e2230', '#a8383a', '#d8694e', '#f4a07a'];
+function hat(p, x, y, dir) {
+  const b = dir === 'b', w = b ? -1 : 1; if (HAT === 'brim') { // a traveller's hat with a feather
+    part(p, INK, (q) => { q.line(x - 4 * w, y - 6, x - 9 * w, y - 13, PLUME[1], 2); q.line(x - 5 * w, y - 8, x - 10 * w, y - 13, PLUME[2], 2); q.line(x - 7 * w, y - 11, x - 11 * w, y - 14, PLUME[3]); });
+    part(p, INK, (q) => { orb(q, x, y - 3, 10, 2.6, FELT, 0.15); }); part(p, INK, (q) => { cloth(q, [[y - 10, x - 3, x + 4], [y - 8, x - 5, x + 5], [y - 4, x - 5, x + 6]], FELT); q.rect(x - 5, y - 5, 11, 1, GILT[2]); });
+  } else if (HAT === 'miner') { // a tin helmet with a lamp on it
+    part(p, INK, (q) => { orb(q, x, y - 4, 6.8, 5.2, TIN, 0.1); q.rect(x - 7, y - 2, 15, 5, null); q.rect(x - 8, y - 3, 17, 2, TIN[1]); q.rect(x - 8, y - 3, 8, 1, TIN[3]); q.line(x, y - 9, x, y - 4, TIN[3]); });
+    if (!b) part(p, INK, (q) => { q.rect(x + 1, y - 6, 4, 4, GILT[1]); q.rect(x + 2, y - 5, 2, 2, '#fff6cf', true); });
+  } else if (HAT === 'crown') part(p, INK, (q) => { q.rect(x - 6, y - 6, 13, 4, GILT[2]); q.rect(x - 6, y - 6, 5, 4, GILT[3]); q.rect(x - 6, y - 3, 13, 1, GILT[1]); for (const k of [-6, 0, 5]) { q.poly([[x + k - 1, y - 6], [x + k + 2, y - 6], [x + k + 0.5, y - 11]], GILT[k < 0 ? 3 : 2]); } q.rect(x, y - 5, 2, 2, PLUME[2]); }); // the king's, from an old play
+}
 function head(p, x, y, dir, mood = 'open') { // x, y = middle of the head
   part(p, INK, (q) => {
     if (mood === 'bowed' && dir === 'f') { // looking down: more hair, and the face low and small
@@ -93,7 +104,7 @@ function pose(p, o, dir) {
   if (s.kneel && !b) part(p, INK, (q) => { q.line(X, hip - 2, X + 5, G - 9, PLATE[1], 4); q.rect(X + 3, G - 8, 4, 5, PLATE[1]); q.rect(X + 3, G - 8, 2, 5, PLATE[2]); orb(q, X + 5, G - 9, 2.8, 2.6, PLATE, 0.3); q.rect(X + 2, G - 3, 7, 2, BOOT[2]); q.rect(X + 2, G - 1, 8, 1, BOOT[0]); }); // the other knee up
   lantern(p, X + (b ? 8 : -6) - (b ? s.sway : 0) - (s.kneel && !b ? 1 : 0), Math.min(hip - 1 + (b ? 1 : 0), G - (LOOK.lantern ? 8 : 6)), s.lamp ?? 1); if (s.set) lantern(p, X + s.set[0] * bx, G - 7 + s.set[1]);
   if (!b && s.headLow) blade();
-  head(p, cx + s.head[0], top - 5 + s.head[1], dir, s.mood);
+  head(p, cx + s.head[0], top - 5 + s.head[1], dir, s.mood); if (HAT) hat(p, cx + s.head[0], top - 5 + s.head[1], dir);
   if (!b) { if (!s.headLow) blade(); if (s.smear && s.smearTop) { const [r, a, c] = s.smear; smear(p, X, G - 13 + s.y, r, a, c); sword(p, hand[0], hand[1], ang); } arm(shoulderS, sh); shield(p, sh[0], sh[1], s.sx); }
 }
 const frames = (list, base = {}) => ({ n: list.length, draw(p, i, dir) { pose(p, { ...base, ...list[i] }, dir); p.outline(INK); } });
@@ -109,6 +120,7 @@ function tumble(p, i, dir) { // a dive, over one shoulder, up again, to the righ
   part(p, INK, (q) => { for (let k = 0; k <= 12; k++) { const t = k / 12, m = (a) => (1 - t) ** 2 * T.top[a] + 2 * t * (1 - t) * T.mid[a] + t * t * T.hip[a]; orb(q, m(0), m(1), 5.6, 5.4, CLOAK, 0.02); } });
   leg(T.near); limb([T.top, T.hand], PLATE, 3); sword(p, ...T.hand, T.ang, 13); orb(p, ...T.hand, 2, 2, BOOT, 0.2); if (!back) shield(p, ...T.sh, 0.7); p.rect(T.hip[0] - 1, T.hip[1] - 1, 3, 3, '#ffd27a', true);
   part(p, INK, (q) => { const [x, y] = T.head, c = Math.cos(T.look), n = Math.sin(T.look); orb(q, x, y, 5.6, 5.4, HAIR, 0.1); if (!back) { orb(q, x + c * 2, y + n * 2, 3.7, 3.6, SKIN, 0.3); q.rect(x + c * 3 - n * 1.6, y + n * 3 + c * 1.6 - 1, 2, 1, INK); } for (const k of [2.4, 3.1, 3.8]) q.line(x + Math.cos(T.look + k) * 4, y + Math.sin(T.look + k) * 4, x + Math.cos(T.look + k) * 7, y + Math.sin(T.look + k) * 7, HAIR[2]); });
+  if (HAT) part(p, INK, (q) => { const [x, y] = T.head, a = T.look - 1.6, R = { brim: FELT, miner: TIN, crown: GILT }[HAT]; orb(q, x + Math.cos(a) * 4, y + Math.sin(a) * 4, 4.6, 4.2, R, 0.1); }); // he holds on to it
   for (let k = 0; k < 3; k++) p.set(16 - k * 3 - i, 50 - (k + i) % 3, '#8d8a96');
 }
 const TUMBLE = [
@@ -142,5 +154,5 @@ const anims = {
 };
 const made = new Map();
 // the hero with his gear as good as it is by now: { sword, shield, lantern }. Drawn the first time it is needed
-export function wardenOf(gear, dye = '') { const k = `${gear.sword}${gear.shield}${gear.lantern}${dye}`; if (!made.has(k)) { const was = LOOK; LOOK = { ...gear }; CLOAK = CLOAKS[dye] || CLOAKS['']; made.set(k, sheet({ w: 72, h: 64, foot: 12, anims })); LOOK = was; CLOAK = CLOAKS['']; } return made.get(k); }
-export const warden = wardenOf(LOOK), wardenBest = import.meta.url.startsWith('file:') ? wardenOf({ sword: 2, shield: 2, lantern: 2 }) : null, wardenBetter = wardenBest && wardenOf({ sword: 1, shield: 1, lantern: 1 }); // the last two only for tools/sheet.mjs
+export function wardenOf(gear, dye = '', hat = '') { const k = `${gear.sword}${gear.shield}${gear.lantern}${dye}/${hat}`; if (!made.has(k)) { const was = LOOK; LOOK = { ...gear }; CLOAK = CLOAKS[dye] || CLOAKS['']; HAT = hat; made.set(k, sheet({ w: 72, h: 64, foot: 12, anims })); LOOK = was; CLOAK = CLOAKS['']; HAT = ''; } return made.get(k); }
+export const warden = wardenOf(LOOK), wardenBest = import.meta.url.startsWith('file:') ? wardenOf({ sword: 2, shield: 2, lantern: 2 }) : null, wardenBetter = wardenBest && wardenOf({ sword: 1, shield: 1, lantern: 1 }), wardenHats = wardenBest && ['brim', 'miner', 'crown'].map(h => wardenOf(LOOK, '', h)); export const [wardenBrim, wardenMiner, wardenCrown] = wardenHats || []; // these only for tools/sheet.mjs
