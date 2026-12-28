@@ -14,6 +14,9 @@ const BOSS = { ...LAMPS, sparks: ['west', 'east'], gate: true }, FLAME = { ...BO
 // the same for Candlewood: what is new in wood, hints on top of the ones above
 const trees = ['path', 'stream', 'stage'], wood = (o, ...hints) => ({ ...PERRIN, hints: [...PERRIN.hints, 'far', ...hints], wood: { met: true, gate: true, ...o } }), HUSH = { lamps: trees, tunnels: ['hall', 'west', 'east'] };
 const SPARKS = { ...HUSH, sparks: ['shush', 'copycat'], big: true }, SUNG = { lamps: trees, done: 1, truelight: true }, by = (id, x, z) => (G, A) => { const l = A.lamps.find(l => l.id === id); return { x: l.x + x, z: l.z + z }; };
+// and for the Mere, which comes after two more powers. LAKE: its three lamps
+const LAKE = ['jetty', 'boats', 'pier'], mere = (o, hints = [], more = {}) => { const S = wood({ ...SUNG, finds: [] }, 'woodIn', 'bash', 'flare', 'truelight', ...hints); return { ...S, moor: { met: true, done: 1, lightstep: true }, mere: { met: true, ...o }, heart: true, ...more }; }, SUMPS = { lamps: LAKE, tunnels: ['hall', 'west', 'east'], beam: false };
+const INN = { ...SUMPS, sparks: ['latch', 'puddle'], big: true };
 // what a player has made by the time he gets to Candlewood
 const ready = { sword: 1, shield: 1, lantern: 1 };
 // one of the townspeople's quests under way
@@ -64,6 +67,18 @@ export const JUMPS = [
   { id: 'goat', group: DEV.quests, name: DEV.goat, area: 'cartway', state: helping({ flour: 1 }, { trail: 2 }) },
   { id: 'meadow', group: DEV.quests, name: DEV.meadow, area: 'cartway', state: helping({ meadow: 1 }), at: () => ({ x: 23, z: 21.2 }) },
   { id: 'helped', group: DEV.quests, name: DEV.helped, area: 'town', state: helping({ lunch: 3, wheel: 3, flour: 3, meadow: 3 }, { trail: 3 }), at: () => ({ x: 50.5, z: 27.2 }) },
+  { id: 'mereroad', group: PLACES.mere, name: DEV.mereRoad, area: 'wood', state: mere({}), gear: ready, at: () => ({ x: 53, z: 71 }) },
+  { id: 'mere', group: PLACES.mere, name: DEV.mereIn, area: 'mere', state: mere({}), gear: ready, then: (G) => G.zone.arrive() },
+  { id: 'lake1', group: PLACES.mere, name: DEV.lake1, area: 'mere', state: mere({ lamps: ['jetty'] }, ['mereIn']), gear: ready, at: by('jetty', -3, 1) },
+  { id: 'nell', group: PLACES.mere, name: DEV.nell, area: 'boathouse', state: mere({ lamps: ['jetty'] }, ['mereIn', 'stepsSeen']), gear: ready },
+  { id: 'lake2', group: PLACES.mere, name: DEV.lake2, area: 'mere', state: mere({ lamps: ['jetty', 'boats'] }, ['mereIn']), gear: ready, at: by('boats', -1.2, 2) },
+  { id: 'lake3', group: PLACES.mere, name: DEV.lake3, area: 'mere', state: mere({ lamps: LAKE }, ['mereIn', 'pier']), gear: ready, at: () => ({ x: 52, z: 17 }) },
+  { id: 'sumps', group: PLACES.mere, name: PLACES.sumps, area: 'sumps', state: mere({ lamps: LAKE }, ['mereIn']), gear: ready, then: (G) => G.zone.arrive() },
+  { id: 'latch', group: PLACES.mere, name: NAMES.latch, area: 'sumps', state: mere({ ...SUMPS, tunnels: ['hall', 'west'] }, ['mereIn', 'sumpsIn']), gear: ready, at: (G) => G.wake('latch') },
+  { id: 'puddle', group: PLACES.mere, name: NAMES.puddle, area: 'sumps', state: mere({ ...SUMPS, sparks: ['latch'] }, ['mereIn', 'sumpsIn']), gear: ready, at: (G) => G.wake('puddle') },
+  { id: 'innkeeper', group: PLACES.mere, name: NAMES.innkeeper, area: 'sumps', state: mere(INN, ['mereIn', 'sumpsIn']), gear: ready, at: (G) => G.wake('innkeeper') },
+  { id: 'mereflame', group: PLACES.mere, name: DEV.mereFlame, area: 'town', state: mere({ ...INN, boss: true, flame: true, beam: true, book: true }, ['mereIn', 'sumpsIn']), gear: ready },
+  { id: 'harbour', group: PLACES.mere, name: DEV.harbour, area: 'mere', state: mere({ lamps: LAKE, done: 1, beam: true, book: true, nell: true, seed: 7 }, ['mereIn', 'sumpsIn']), gear: ready, at: () => ({ x: 62, z: 29 }) },
   { id: 'stair', group: DEV.tests, name: PLACES.stair, area: 'stair', state: PERRIN },
 ];
 
@@ -92,7 +107,7 @@ export class Dev {
   // gear, sunstones and the wickstone set in the menu go along. The rest of the story is as the jump says
   jump(j) {
     const G = this.G, { gear, sun, best } = G.state; this.halt(); G.seen = true; if (j.go) { j.go(G); return; }
-    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: j.gear && !Object.values(gear).some(Boolean) ? { ...j.gear } : gear, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if ('sun' in NEW) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.seed;
+    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: j.gear && !Object.values(gear).some(Boolean) ? { ...j.gear } : gear, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if ('sun' in NEW) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.seed; if (j.area === 'sumps') S.mere.seed = S.seed;
     G.state = S; G.shown = new Set(S.hints); G.playing = true; G.fade = 1; G.fadeTo = 0; G.enter(j.area); const at = j.at?.(G, G.area); if (at) { if (at.room) G.cleared.add(at.room); G.enter(j.area, at); } G.foes = G.foes.filter(f => { const near = !f.id && !f.hung && Math.hypot(f.x - G.hero.x, f.z - G.hero.z) < 6.5; if (near) f.remove(); return !near; }); /* time to look round first */ G.ui.show(true); G.save(); j.then?.(G, G.area);
   }
   // ---- the menu
@@ -105,8 +120,8 @@ export class Dev {
       ...groups.map(g => row(g, ...JUMPS.filter(j => j.group === g).map(j => { const e = b(j.name, () => this.jump(j)); e.dataset.id = j.id; return e; }))),
       row(DEV.help, flip(DEV.safe, on.safe, () => { on.safe = !on.safe; }), flip(DEV.strong, on.strong, () => { on.strong = !on.strong; }), flip(DEV.fast, on.fast, () => { on.fast = !on.fast; TUNE.hero.speed = SPEED * (on.fast ? 2.2 : 1); })),
       row(DEV.hearts, b(DEV.full, again(() => { h.hp = h.max; ui.hearts(h.hp, h.max); })), b(DEV.half, again(() => { h.hp = 1; ui.hearts(h.hp, h.max); })), flip(DEV.extra, S.heart, () => { S.heart = !S.heart; h.max += S.heart ? 2 : -2; h.hp = S.heart ? h.max : Math.min(h.hp, h.max); ui.hearts(h.hp, h.max); })),
-      row(DEV.gear, ...Object.keys(NEW.gear).map(k => step(DEV[k] || MENU[k], S.gear[k], (n) => wear(k, n))), step(UPGRADES.stone, S.stone, (n) => purse(n * 10)), ...('sun' in NEW ? [step(DEV.suns, S.sun, (n) => { S.sun = clamp(S.sun + n, 9); })] : [])),
-      row(DEV.powers, flip(MENU.flare, S.flare, () => { S.flare = !S.flare; ui.learned(S.flare); }), flip(DEV.truelight, S.wood.truelight, () => { S.wood.truelight = !S.wood.truelight; }), flip(DEV.lightstep, S.moor.lightstep, () => { S.moor.lightstep = !S.moor.lightstep; }), flip(DEV.glass, S.wood.glass.length > 2, () => { const all = S.wood.glass.length > 2; S.wood.glass = all ? [] : ['berry', 'fern', 'honey']; if (all) S.wood.tint = ''; }), flip(DEV.loaf, S.wood.loaf, () => { S.wood.loaf = !S.wood.loaf; ui.hearts(h.hp, h.max); })));
+      row(DEV.gear, ...Object.keys(NEW.gear).map(k => step(DEV[k] || MENU[k], S.gear[k], (n) => wear(k, n))), step(UPGRADES.stone, S.stone, (n) => purse(n * 10)), ...('sun' in NEW ? [step(DEV.suns, S.sun, (n) => { S.sun = clamp(S.sun + n, 9); ui.suns(); })] : [])),
+      row(DEV.powers, flip(MENU.flare, S.flare, () => { S.flare = !S.flare; ui.learned(S.flare); }), flip(DEV.truelight, S.wood.truelight, () => { S.wood.truelight = !S.wood.truelight; }), flip(DEV.lightstep, S.moor.lightstep, () => { S.moor.lightstep = !S.moor.lightstep; }), flip(DEV.beam, S.mere.beam, () => { S.mere.beam = !S.mere.beam; }), flip(DEV.glass, S.wood.glass.length > 2, () => { const all = S.wood.glass.length > 2; S.wood.glass = all ? [] : ['berry', 'fern', 'honey']; if (all) S.wood.tint = ''; }), flip(DEV.loaf, S.wood.loaf, () => { S.wood.loaf = !S.wood.loaf; ui.hearts(h.hp, h.max); })));
     ui.panel.scrollTop = top;
   }
 }

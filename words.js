@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.12';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.12.1';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Moving Walls' };
 
@@ -412,7 +412,7 @@ export const HINTS = {
   choir: 'A stone pipe or a flare gets rid of the copies.',
   truelight: 'Plant your lantern where you see a shimmer.',
   loaf: 'Osric’s bread gets you back up once on each trip.',
-  hushStars: 'You found all three things in the Hush.',
+  hushStars: 'You found all three clues in the Hush.',
   smudgeTip: 'Smudges are weak. One swing can hit a whole group.',
   ring: 'Roll through the ring as it reaches you.',
   woodFinds: 'You found everything in Candlewood. Go and tell Wren.',
@@ -426,10 +426,10 @@ export const HINTS = {
   bash: 'Bash with your shield when one is about to strike.',
   west: 'If Nip puts out the copy, roll away and plant another.',
   east: 'Bash Tally with your shield before the count ends.',
-  dim: 'Your light can’t find a path here. Turn back.', heart: 'You feel stronger.', memory: 'You found something the Dim made everyone forget.', stars: 'You found all three things in Penny Cut.',
+  dim: 'Your light can’t find a path here. Turn back.', heart: 'You feel stronger.', memory: 'You found something the Dim made everyone forget.', stars: 'You found all three clues in Penny Cut.',
 };
-// when something hidden turns up
-export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all} sunstones` : `Found ${n} of ${all} in ${where === 'cartway' ? 'the Cartway' : PLACES[where]}`;
+// when something hidden turns up. Whatever it is, it counts as a clue, so a banner never reads as one of three banners
+export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all} sunstones` : `Found ${n} of ${all} clues ${where === 'cartway' ? 'on' : 'in'} ${PLACES[where].replace(/^The /, 'the ')}`;
 // Mill Row's street lamps (street.js)
 export const STREET = { name: 'A Street Lamp Burns Again', count: (n, all) => (n < all ? `Lit ${n} of ${all} in Mill Row` : 'Every lamp in Mill Row is lit!'), heart: 'You feel stronger.' };
 export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
