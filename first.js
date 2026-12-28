@@ -104,7 +104,7 @@ const mine = {
     for (const m of A.memories) if (!S.memories.includes(m.id)) G.secret({ x: m.x, z: m.z, r: 1.8, do: 'memory', tall: 1.2, use: (o) => remember(G, m, o) }); G.drops = S.heart ? [] : [{ ...A.heartAt, big: true }]; for (const id of ['west', 'east', 'boss']) if (id === 'boss' ? !S.boss : !S.sparks.includes(id)) { const a = A.arenas[id], B = new Boss(G, id, a.x, a.z - (id === 'boss' ? 1 : 0)); G.rivals.push(B); G.foes.push(B); }
     if (S.gate) A.fires = A.bowls; S.sparks.forEach((id, i) => G.wisp(p.x, 1.4, p.z, S.gate && A.bowls[i])); G.fill(A);
   },
-  arrive() { const G = this.G; if (!G.state.lamps.length) tell(G, 'caveIn') || tell(G, G.news); else tell(G, G.news); },
+  arrive() { const G = this.G; if (!G.state.lamps.length) tell(G, 'caveIn') || tell(G, G.news); else tell(G, G.news); G.news = null; },
   // whoever waits in an arena comes out when he walks in, and the big gate opens for both sparks
   step(G, A) { const h = G.hero; if (G.fightOn || G.busy) return; for (const b of G.rivals) { const a = A.arenas[b.id]; if (len((h.x - a.x) / a.r, (h.z - a.z) / a.rz) < .8) { meet(G, b); break; } } const g = A.gates.big; if (!G.state.gate && G.state.sparks.length > 1 && !G.fighting && len(g.x - h.x, g.z - h.z) < 4.6) openBig(G); },
   goal(s) { const n = s.sparks.length, G = this.G; return G.fightOn ? GOALS[G.fightOn] : !s.lamps.includes('hall') ? GOALS.lamp : s.gate ? GOALS.boss : n < 2 ? GOALS.sparks(n) : GOALS.gate; },

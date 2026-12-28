@@ -186,7 +186,7 @@ export const Quests = {
   },
   // ---- in town. first: only what can't wait, such as good news. Otherwise new requests, and how things stand
   talk(G, who, once, first) {
-    const S = G.state, q = ASKS[who], Q = S.quests; if (who === 'goat') return [TALK.goat]; if (!ready(S)) return null; if (GIVERS[who]) return first ? Favours.talk(G, who, open(S, q, G.shown)) : null;
+    const S = G.state, q = ASKS[who], Q = S.quests; if (who === 'goat') return [TALK.goat]; if (!ready(S) || G.area.name === 'night' || S.mere.done && !S.works.met) return null; if (GIVERS[who]) return first ? Favours.talk(G, who, open(S, q, G.shown)) : null;
     if (who === 'keeper') return first ? null : FIRST.filter(k => open(S, k)).length > 1 && S.perrin > 2 && once('leonaHelp') ? [TALK.leonaHelp] : Object.values(GIVERS).every(k => open(S, k, G.shown)) && once('leonaHelpWood') ? [TALK.leonaHelpWood] : null; if (!q) return null;
     if (Q[q] === 2) return [TALK[q + 'Thanks'], () => this.reward(G, q, who)]; if (first) return null;
     if (open(S, q)) return [TALK[q + 'Ask'], () => { this.set(G, q, 1); G.hint('quests'); if (q === 'flour') this.trail(G, G.area); }];
