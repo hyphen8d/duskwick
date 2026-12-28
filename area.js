@@ -18,19 +18,32 @@ export class Area {
   // hollow out an uneven round room, or a passage between two points
   hollow(cx, cz, rx, rz) { for (let z = Math.floor(cz - rz - 1); z <= cz + rz + 1; z++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) if (((x + .5 - cx) / rx) ** 2 + ((z + .5 - cz) / rz) ** 2 < 1 + (hash(x, z, 5) - .5) * .28) this.set(x, z, 0); }
   passage(a, b, r = 1.1) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2); for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; for (let j = Math.floor(z - r); j <= z + r; j++) for (let k = Math.floor(x - r); k <= x + r; k++) if (Math.hypot(k + .5 - x, j + .5 - z) < r + .25) this.set(k, j, 0); } }
-  // move a circle by dx, dz and slide along what is in the way
+  // how far a circle is inside a wall or something round
+  deep(o, r) {
+    let most = 0; for (let z = Math.floor(o.z - r); z <= Math.floor(o.z + r); z++) for (let x = Math.floor(o.x - r); x <= Math.floor(o.x + r); x++) if (this.solid(x, z)) most = Math.max(most, r - Math.hypot(o.x - Math.max(x, Math.min(x + 1, o.x)), o.z - Math.max(z, Math.min(z + 1, o.z))));
+    for (const c of this.round) most = Math.max(most, r + c.r - Math.hypot(o.x - c.x, o.z - c.z)); return most;
+  }
+  // move a circle by dx, dz and slide along what is in the way. It never squeezes through a gap that is too narrow for it: it might not get out again
   move(o, dx, dz, r = o.r) {
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .2)); let hit = false;
     for (let i = 0; i < n; i++) {
-      o.x += dx / n; o.z += dz / n;
+      const x0 = o.x, z0 = o.z; let bump = false; o.x += dx / n; o.z += dz / n;
       for (let pass = 0; pass < 2; pass++) for (let z = Math.floor(o.z - r); z <= Math.floor(o.z + r); z++) for (let x = Math.floor(o.x - r); x <= Math.floor(o.x + r); x++) if (this.solid(x, z)) {
         const px = Math.max(x, Math.min(x + 1, o.x)), pz = Math.max(z, Math.min(z + 1, o.z)); let ax = o.x - px, az = o.z - pz, d = Math.hypot(ax, az); if (d >= r) continue; hit = true;
         if (d < 1e-5) { const e = [[o.x - x, -1, 0], [x + 1 - o.x, 1, 0], [o.z - z, 0, -1], [z + 1 - o.z, 0, 1]].filter(([, a, c]) => !this.solid(x + a, z + c)).sort((p, q) => p[0] - q[0])[0]; if (e) { o.x += e[1] * (e[0] + r); o.z += e[2] * (e[0] + r); } } else { o.x += ax / d * (r - d); o.z += az / d * (r - d); }
       }
-      for (const c of this.round) { const ax = o.x - c.x, az = o.z - c.z, d = Math.hypot(ax, az), m = r + c.r; if (d < m && d > 1e-5) { o.x += ax / d * (m - d); o.z += az / d * (m - d); hit = true; } }
+      if (!o.loose) for (const c of this.round) { const ax = o.x - c.x, az = o.z - c.z, d = Math.hypot(ax, az), m = r + c.r; if (d < m && d > 1e-5) { o.x += ax / d * (m - d); o.z += az / d * (m - d); hit = bump = true; } }
+      if (bump) { const now = this.deep(o, r); if (now > .07 && now >= this.deep({ x: x0, z: z0 }, r)) { o.x = x0; o.z = z0; } }
     }
     return hit;
   }
+  // the hero walks. Should he ever be shut in between a wall and something round, pushing for a moment lets him step past it
+  tread(o, dx, dz, dt) {
+    const x = o.x, z = o.z; this.move(o, dx, dz); if (o.loose) { o.loose = Math.max(.001, o.loose - dt); if (o.loose < .01 && !this.round.some(c => Math.hypot(o.x - c.x, o.z - c.z) < o.r + c.r)) o.loose = 0; return; }
+    o.still = Math.hypot(o.x - x, o.z - z) < Math.hypot(dx, dz) * .2 ? (o.still || 0) + dt : 0; if (o.still > .35) { o.still = 0; if (this.boxed(o)) o.loose = .5; }
+  }
+  // is there no way out in any direction?
+  boxed(o) { for (let k = 0; k < 16; k++) { const q = { x: o.x, z: o.z, r: o.r }, a = k * .3927; for (let i = 0; i < 14; i++) this.move(q, Math.cos(a) * .06, Math.sin(a) * .06); if (Math.hypot(q.x - o.x, q.z - o.z) > .45) return false; } return true; }
   sees(a, b) { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d * 3); for (let i = 1; i < n; i++) if (this.solid(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return false; return true; }
   // the grid with the round obstacles put in, kept until a wall opens or closes
   walkable() { if (this.nav) return this.nav; const n = this.nav = Uint8Array.from(this.grid); for (const c of this.round) for (let z = Math.floor(c.z - 1); z <= c.z + 1; z++) for (let x = Math.floor(c.x - 1); x <= c.x + 1; x++) if (x >= 0 && z >= 0 && x < this.w && z < this.h && Math.hypot(x + .5 - c.x, z + .5 - c.z) < c.r + .28) n[z * this.w + x] = 1; return n; }
