@@ -1,12 +1,15 @@
 // The one door to saved progress: every localStorage read and write goes through here.
 //   - Never rename a key or change what it holds. Bump SCHEMA and add a step to MIGRATE.
 //   - Test links (?test=...) never write saves.
+//   - Dev mode (?dev) and the test address (/next/) share the browser's storage with the real game, so each has keys of its own.
 //   - Before a migration, and when a save can't be read, the old text is put aside in '<app>:backup'.
-const APP = 'duskwick', SCHEMA = 3, MIGRATE = {
+const Q = new URLSearchParams(location.search);
+export const dev = Q.has('dev'), next = /\/next\//.test(location.pathname);
+const APP = 'duskwick' + (next ? '-next' : '') + (dev ? '-dev' : ''), SCHEMA = 3, MIGRATE = {
   2: (o) => (o.boss ? { ...o, sparks: ['west', 'east'], gate: true } : o), // the two sparks and the big gate came in
   3: (o) => ({ ...o, regear: Object.values(o.gear || {}).some(n => n > 0) }), // Odo's upgrades can do more now. Whoever paid for one keeps it, and he says so once
 };
-export const testing = new URLSearchParams(location.search).has('test');
+export const testing = Q.has('test');
 const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
 const KEY = { game: `${APP}:game`, settings: `${APP}:settings` };
 // lamps, sparks and memories: ids. gate: the big gate is open. seed: which tunnels the mine has now, 0 = none yet. bell: the Foreman's flame is carried (the name is from an older story). done: how often it was brought home. best: seconds. heart: the extra heart was found.

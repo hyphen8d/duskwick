@@ -16,6 +16,7 @@
 | `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |
 | `audio.js` | All sounds and music, made by code |
 | `input.js`, `ui.js`, `style.css` | Controls, hearts, speech, menus |
+| `dev.js` | Dev mode, the menu for testing. Loaded only with `?dev` in the address |
 | `words.js`, `save.js` | All text, and saved progress |
 
 - The mine gets a new `seed`, so new tunnels and creatures, on every trip from the town. It keeps its last shape once the tower lantern is lit. Falling keeps the shape too, and rooms that were cleared stay empty until the next trip.
@@ -35,3 +36,15 @@ Merging to `main` publishes through GitHub Actions. This needs Settings > Pages 
 - `Area.rock({ smooth: true })` draws the steps of the grid as slopes, so rock never ends in even points. `Area.patches(texture, how)` lays earth over the floor with crumbling edges: `how(x, z)` says how much, best from `drift` in `tex.js`. Use these two for any cave floor instead of mixing textures in `floor`.
 - `ui.hint(text)` puts a tip in line: one at a time, each long enough to read. `ui.hint(text, seconds)` is a passing remark, dropped when a tip is up. Tips named in `TIPS` stay in the pause menu.
 - `Game.save(true)` also tells the player. Continue starts beside the last lit lamp of the place he was in, if that place is in `RESTS` (`main.js`).
+
+## Dev mode
+Add `?dev` to the address, live or on your own computer. The Dev button, or the ` key, opens a menu that goes to any place, fight or story moment and sets hearts, gear, wickstone and powers. `?dev=foreman` goes straight there. The ids are in `JUMPS` in `dev.js`.
+- **To add a place, add a line to `JUMPS`.** The comment above it says what each part means. `state` is what differs from a new game, and may name parts of nested progress, such as `wood: { gate: true }`. The smoke test visits every jump by itself (`node tools/smoke.cjs --part=dev`).
+- It has its own save, `duskwick-dev`, so the real one is never read or written.
+
+## The test address
+https://hyphen8d.github.io/duskwick/next/ shows work that isn't released. `?dev` works there too. Its saves are its own (`duskwick-next`).
+- **It follows one branch, named in `.github/next-branch` on `main`.** Push to that branch and the address is up to date about two minutes later. To show another branch, change that file with a pull request. `main` there means the released game.
+- To show work from several branches at once, merge them into the branch it follows.
+- That branch must have `main` merged in, so that it has dev mode and separate saves. `tools/savecheck.mjs` checks this, and a branch that fails is left out: the address is then empty, and the deploy shows a warning. The real game goes live either way.
+- Anyone can open it. Run the smoke test before you push, and keep notes about later parts of the story out of the branch.

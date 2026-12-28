@@ -6,6 +6,7 @@ import { AMBER, HEART, RED, STONE } from './art/things.js';
 import { gear, GOLD, SUN } from './art/gear.js';
 import { nip, snuffer, tally } from './art/creatures.js';
 import { DO, FINDS, MEMORIES, MENU, NAMES, PLACES, HINTS, TALK, TIPS, TITLE, UPGRADES, VERSION } from './words.js';
+import { next } from './save.js';
 import { Input } from './input.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const canvas = (p) => { const c = el('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.c), p.w, p.h), 0, 0); return c; };
@@ -80,7 +81,7 @@ export class UI {
   button(t, f, cls) { const b = el('button', cls, t); b.type = 'button'; b.onclick = () => { this.G.sound('ui'); f(); }; return b; }
   open(cls, ...kids) { this.panel.className = 'panel on ' + cls; this.panel.replaceChildren(...kids); this.panel.querySelector('button')?.focus({ preventScroll: true }); }
   close() { this.panel.className = 'panel'; this.panel.replaceChildren(); document.activeElement?.blur?.(); }
-  title(opts) { const h = el('h1', '', TITLE), g = el('div', 'btns'); g.append(...opts.map(([t, f], i) => this.button(t, f, i ? 'quiet' : ''))); this.open('title', h, el('p', '', opts.line), g, this.help(), el('small', 'version', VERSION)); }
+  title(opts) { const h = el('h1', '', TITLE), g = el('div', 'btns'); g.append(...opts.map(([t, f], i) => this.button(t, f, i ? 'quiet' : ''))); this.open('title', h, el('p', '', opts.line), g, this.help(), el('small', 'version', next ? `${VERSION}, ${MENU.next}` : VERSION)); }
   help() { const flare = this.G.state.flare, d = el('div', 'help'), M = { keys: [['W A S D', MENU.move], ['Click', MENU.attack], ['Space', MENU.roll], ['F', MENU.bash], ['Q', MENU.lantern], ...(flare ? [['R', MENU.flare]] : []), ['E', MENU.act]], pad: [['Stick', MENU.move], ['X', MENU.attack], ['B', MENU.roll], ['RB', MENU.bash], ['Y', MENU.lantern], ...(flare ? [['LB', MENU.flare]] : []), ['A', MENU.act]], touch: [[MENU.drag, MENU.move], ...['attack', 'roll', 'bash', 'lantern', ...(flare ? ['flare'] : [])].map(n => [ICONS[n], MENU[n]])] }; for (const m in M) { const r = el('div', m); for (const [k, t] of M[m]) { const s = el('span'); const c = typeof k === 'string' ? el('kbd', '', k) : canvas(k); s.append(c, ' ' + t); r.append(s); } d.append(r); } return d; }
   // what the tips said, for later. shown: the ones that have come up
   tipList(shown) { const d = el('div', 'tips'), l = el('ul'); for (const [i, n] of TIPS.entries()) if (i < 3 || shown.has(n)) l.append(el('li', '', HINTS[n])); d.append(el('h3', '', MENU.tips), l); return d; }
