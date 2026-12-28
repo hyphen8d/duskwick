@@ -1,0 +1,22 @@
+// The one door to saved progress: every localStorage read and write goes through here.
+//   - Never rename a key or change what it holds. Bump SCHEMA and add a step to MIGRATE.
+//   - Test links (?test=...) never write saves.
+//   - Before a migration, and when a save can't be read, the old text is put aside in '<app>:backup'.
+const APP = 'duskwick', SCHEMA = 1, MIGRATE = {};
+export const testing = new URLSearchParams(location.search).has('test');
+const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+const KEY = { game: `${APP}:game`, settings: `${APP}:settings` };
+// lamps and memories: ids. bell: carried. done: how often the bell was brought home. best: seconds. heart: the extra heart was found
+export const NEW = { schema: SCHEMA, met: false, lamps: [], memories: [], hints: [], boss: false, bell: false, done: 0, best: 0, time: 0, heart: false };
+const read = (k) => { if (!ls || testing) return null; const t = ls.getItem(KEY[k]); if (t === null) return null; try { const o = JSON.parse(t); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) { /* put aside below */ } aside(t); return null; };
+const aside = (t) => { try { ls.setItem(`${APP}:backup`, t); } catch (e) { /* full */ } };
+const write = (k, o) => { if (!ls || testing) return; try { ls.setItem(KEY[k], JSON.stringify(o)); } catch (e) { console.warn('save.js: could not save', e); } };
+export function loadGame() {
+  let o = read('game'); if (!o) return { ...structuredClone(NEW) };
+  if ((o.schema || 0) < SCHEMA) { aside(JSON.stringify(o)); for (let n = (o.schema || 0) + 1; n <= SCHEMA; n++) o = MIGRATE[n]?.(o) || o; }
+  const g = { ...structuredClone(NEW), ...o, schema: Math.max(SCHEMA, o.schema || 0) }; for (const k of ['lamps', 'memories', 'hints']) if (!Array.isArray(g[k])) g[k] = []; return g;
+}
+export const hasGame = () => !!read('game')?.met;
+export const saveGame = (g) => write('game', g);
+export const settings = { muted: false, ...(read('settings') || {}) };
+export const saveSettings = () => write('settings', settings);

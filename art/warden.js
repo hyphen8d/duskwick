@@ -1,0 +1,120 @@
+// The Warden: teal cloak, brass-trimmed plate, round lamp shield, broad short sword, a lantern at the belt.
+// One small rig draws every frame from a pose (see stand). Faces the camera and a little right ('f') or away and a little right ('b').
+import { Px, sheet } from './kit.js';
+const INK = '#1a1426';
+const CLOAK = ['#123040', '#1a4a56', '#257070', '#3d9688'], PLATE = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'];
+const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], HAIR = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'], BOOT = ['#241a2c', '#3d2b38', '#5e4244', '#85604e'], STEEL = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'];
+// a round thing lit from the upper left, in four tones
+export function orb(p, cx, cy, rx, ry, ramp, lift = 0) {
+  for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+    const u = (x - cx) / rx, v = (y - cy) / ry, d = u * u + v * v; if (d > 1) continue;
+    const l = -u * 0.5 - v * 0.62 + Math.sqrt(1 - d) * 0.6 + lift; p.set(x, y, ramp[l > 0.86 ? 3 : l > 0.42 ? 2 : l > -0.02 ? 1 : 0]);
+  }
+}
+// draw a part on its own picture, give it a dark edge, then lay it on top: parts stay readable where they overlap
+export function part(p, edge, draw) { const q = new Px(p.w, p.h); draw(q); if (edge) q.outline(edge); p.blit(q); }
+const lerp = (a, b, t) => a + (b - a) * t;
+// a hanging cloth between two edges. rows: [y, left, right], tones run from the lit left to the dark right, with folds
+export function cloth(p, rows, ramp, fold = 0) {
+  for (let k = 0; k + 1 < rows.length; k++) { const [y0, l0, r0] = rows[k], [y1, l1, r1] = rows[k + 1];
+    for (let y = Math.round(y0); y < Math.round(y1) + (k === rows.length - 2 ? 1 : 0); y++) { const t = (y - y0) / Math.max(1, y1 - y0), l = Math.round(lerp(l0, l1, t)), r = Math.round(lerp(r0, r1, t));
+      for (let x = l; x <= r; x++) { const u = (x - l) / Math.max(1, r - l); let s = u < 0.16 ? 3 : u < 0.5 ? 2 : u < 0.8 ? 1 : 0; const v = (y - rows[0][0]) / (rows[rows.length - 1][0] - rows[0][0]); if (fold && v > 0.35 && (x + Math.round(fold * v)) % 4 === 0) s = Math.max(0, s - 1); if (v > 0.9) s = Math.max(0, s - 1); p.set(x, y, ramp[s]); } } }
+}
+function sword(p, hx, hy, ang, len = 15) { // ang: 0 points right, 90 points down
+  const a = ang * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c, up = nx * -0.5 + ny * -0.8 > 0 ? 1 : -1;
+  part(p, INK, (q) => {
+    for (let i = 3; i <= len; i += 0.5) { const w = Math.min(1.5, Math.max(0, (len - i) * 0.6)); for (let j = -w; j <= w; j += 0.5) q.set(hx + c * i + nx * j, hy + s * i + ny * j, j * up > 0.6 ? STEEL[3] : j * up > -0.6 ? STEEL[2] : STEEL[1]); }
+    q.line(hx + c * 2.6 - nx * 3, hy + s * 2.6 - ny * 3, hx + c * 2.6 + nx * 3, hy + s * 2.6 + ny * 3, BRASS[2], 2); q.set(hx + c * 2.6 + nx * 3 * up, hy + s * 2.6 + ny * 3 * up, BRASS[3]);
+    q.line(hx - c * 2, hy - s * 2, hx + c * 2, hy + s * 2, BOOT[2], 1); q.set(hx - c * 3, hy - s * 3, BRASS[2]);
+  });
+}
+function smear(p, cx, cy, r, a0, a1) { // the pale trail of a fast blade, widest at a1
+  for (let a = Math.min(a0, a1); a <= Math.max(a0, a1); a += 1.5) { const k = (a - a0) / (a1 - a0), t = a * Math.PI / 180; for (let q = r - 4.5 * k; q <= r; q += 0.5) { const x = cx + Math.cos(t) * q, y = cy + Math.sin(t) * q * 0.72; p.set(x, y, q > r - 1.2 ? '#f4fbf6' : k > 0.6 ? '#bfe3dc' : '#7fb8b8'); } }
+}
+function shield(p, x, y, sx = 1, back = false) { // sx squeezes it when it is seen from the side
+  part(p, INK, (q) => {
+    orb(q, x, y, 6.6 * sx + 0.3, 7.2, BRASS, 0.05); if (back) { orb(q, x, y, 5 * sx + 0.3, 5.6, BOOT); q.line(x - 1, y - 3, x - 1, y + 3, BRASS[1]); return; }
+    orb(q, x, y, 5 * sx + 0.3, 5.6, CLOAK, 0.1);
+    q.rect(x - 1, y - 3, 3, 1, BRASS[2]); q.set(x, y - 4, BRASS[2]); q.rect(x - 1, y - 2, 3, 4, BRASS[3]); q.rect(x, y - 1, 1, 2, '#fff6cf', true); q.rect(x - 2, y + 2, 5, 1, BRASS[2]); if (sx > 0.8) { q.set(x - 3, y, BRASS[2]); q.set(x + 3, y, BRASS[1]); }
+  });
+}
+export function lantern(p, x, y, on = 1) { // 5 wide, 7 tall, hangs from (x, y)
+  part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 1, y + 1, 3, 1, BRASS[2]); q.rect(x - 2, y + 2, 5, 3, on ? '#ffd27a' : '#6d7f8a', !!on); if (on) q.rect(x - 1, y + 2, 2, 2, '#fff3c4', true); q.set(x + 2, y + 3, on ? '#f09a3e' : '#4a5270', !!on); q.rect(x - 2, y + 5, 5, 1, BRASS[1]); });
+}
+function boot(p, x, y, lift = 0, dir = 'f') { // x = middle of the foot, y = ground row
+  y -= lift; p.rect(x - 2, y - 7, 4, 4, PLATE[0]); p.rect(x - 2, y - 7, 2, 4, PLATE[1]); p.rect(x - 2, y - 4, 5, 3, BOOT[1]); p.rect(x - 2, y - 4, 2, 2, BOOT[3]); p.set(x, y - 4, BOOT[2]);
+  if (dir === 'f') { p.rect(x - 2, y - 1, 6, 1, BOOT[0]); p.rect(x, y - 2, 4, 1, BOOT[2]); } else p.rect(x - 2, y - 1, 5, 1, BOOT[0]);
+}
+function head(p, x, y, dir, mood = 'open') { // x, y = middle of the head
+  part(p, INK, (q) => {
+    if (dir === 'b') { orb(q, x, y - 0.5, 6.3, 6.2, HAIR); q.rect(x - 4, y + 4, 9, 2, HAIR[0]); q.set(x + 6, y + 2, SKIN[1]); q.set(x + 6, y + 1, SKIN[2]); for (const [a, b] of [[-3, -3], [0, -4], [3, -1], [-1, 1], [-4, 2], [2, 3]]) q.line(x + a, y + b, x + a - 1, y + b + 2, HAIR[a < 0 ? 3 : 1]); q.rect(x + 1, y - 7, 2, 1, HAIR[2]); q.set(x + 3, y - 8, HAIR[2]); q.rect(x + 4, y - 6, 2, 1, HAIR[1]); q.rect(x - 6, y - 3, 1, 2, HAIR[3]); return; }
+    orb(q, x, y - 0.5, 6.3, 6.2, HAIR);
+    orb(q, x + 1.5, y + 1.5, 4.7, 4.4, SKIN, 0.32); // the face looks a little right
+    q.rect(x - 3, y - 3, 8, 2, HAIR[2]); q.rect(x - 4, y - 4, 6, 2, HAIR[3]); q.set(x - 3, y - 1, HAIR[2]); q.set(x - 2, y - 1, HAIR[1]); q.set(x + 2, y - 1, HAIR[2]); q.set(x + 5, y - 1, HAIR[1]); q.rect(x - 5, y - 1, 2, 4, HAIR[1]); q.rect(x + 1, y - 7, 2, 1, HAIR[2]); q.set(x + 3, y - 8, HAIR[2]); q.rect(x + 4, y - 6, 2, 1, HAIR[1]); q.rect(x - 6, y - 3, 1, 2, HAIR[3]);
+    q.set(x - 3, y + 2, SKIN[2]); q.set(x - 3, y + 3, SKIN[1]);
+    if (mood === 'shut') { q.rect(x - 1, y + 2, 2, 1, INK); q.rect(x + 3, y + 2, 2, 1, INK); }
+    else { q.rect(x, y + 1, 1, 2, INK); q.rect(x + 4, y + 1, 1, 2, INK); q.set(x - 1, y + 1, '#fff4e4'); q.set(x + 3, y + 1, '#fff4e4'); if (mood === 'fierce') { q.rect(x - 1, y, 2, 1, HAIR[0]); q.rect(x + 3, y, 2, 1, HAIR[0]); } }
+    q.set(x + 2, y + 3, SKIN[1]); q.set(x + 1, y + 5, SKIN[0]); q.set(x + 2, y + 5, SKIN[0]); q.set(x - 1, y + 4, '#e8906e'); q.set(x + 5, y + 4, '#d9805f');
+  });
+}
+const stand = { y: 0, x: 0, sq: 0, lean: 0, L: [-3, 0], R: [3, 0], hand: [-10, -13], ang: 122, sh: [9, -14], sx: 0.9, sway: 0, head: [0, 0], mood: 'open', flap: 0 };
+function pose(p, o, dir) {
+  const s = { ...stand, ...o, ...(dir === 'b' ? o.B : null) }, G = 52, X = 36 + s.x, hip = G - 8 + s.sq + s.y, top = hip - 11, lx = s.lean, cx = X + lx, b = dir === 'b';
+  const bx = b && !s.B ? -1 : 1, hand = [X + s.hand[0] * bx, G + s.hand[1] + s.y], sh = [X + s.sh[0] * bx, G + s.sh[1] + s.y], ang = b && !s.B ? 180 - s.ang : s.ang; // B: a pose of its own for the back view, in plain screen directions
+  const w = b ? -1 : 1, shoulderW = [cx - 6 * w, top + 4], shoulderS = [cx + 6 * w, top + 4];
+  const capeRows = [[top, cx - 6, cx + 6], [top + 4, cx - 8, cx + 8], [hip, X - 8 - s.sway, X + 8 - s.sway], [hip + 3 + s.flap, X - 9 - s.sway * 2, X + 8 - s.sway * 2]];
+  const arm = (from, to) => { part(p, INK, (q) => { const mx = (from[0] + to[0]) / 2 + (to[0] < from[0] ? -1 : 1), my = (from[1] + to[1]) / 2 + 1; q.line(from[0], from[1], mx, my, PLATE[1], 3); q.line(mx, my, to[0], to[1], PLATE[2], 3); }); part(p, null, (q) => { orb(q, to[0], to[1], 2.2, 2.2, BOOT, 0.2); }); };
+  const blade = () => { arm(shoulderW, hand); sword(p, hand[0], hand[1], ang); orb(p, hand[0], hand[1], 1.9, 1.9, BOOT, 0.25); };
+  if (s.smear && !s.smearTop) { const [r, a, c] = s.smear; smear(p, X, G - 15 + s.y, r, a, c); }
+  if (b) { if (s.front !== false) { arm(shoulderS, sh); shield(p, sh[0], sh[1], s.sx, true); blade(); } }
+  else part(p, INK, (q) => cloth(q, capeRows, CLOAK.map((_, i) => CLOAK[Math.max(0, i - 1)]), 3 + s.sway));
+  part(p, INK, (q) => { boot(q, X + s.L[0], G, s.L[1], dir); }); part(p, INK, (q) => { boot(q, X + s.R[0], G, s.R[1], dir); });
+  if (!b) {
+    part(p, INK, (q) => { // plate, belt, tassets
+      cloth(q, [[top + 1, cx - 5, cx + 5], [hip - 2, (cx + X) / 2 - 5, (cx + X) / 2 + 5], [hip + 2, X - 6, X + 6]], PLATE); q.rect(X - 5, hip - 2, 11, 1, BOOT[1]); q.rect(X, hip - 2, 2, 1, BRASS[3]);
+      q.line(cx + 1, top + 3, X + 1, hip - 3, PLATE[3]); q.line(cx - 4, top + 7, cx + 5, top + 7, BRASS[1]); q.rect(X - 6, hip + 2, 13, 1, BRASS[1]); q.set(X - 6, hip + 2, BRASS[3]); q.line(X, hip, X, hip + 2, PLATE[0]);
+    });
+    part(p, INK, (q) => { cloth(q, [[top - 1, cx - 6, cx + 6], [top + 2, cx - 7, cx + 7], [top + 4, cx - 7, cx + 7]], CLOAK); q.rect(cx - 2, top + 3, 6, 2, null); q.rect(cx, top + 2, 2, 2, BRASS[2]); q.set(cx, top + 2, BRASS[3]); }); // the hood lies round the shoulders
+  }
+  if (b) { part(p, INK, (q) => { cloth(q, capeRows, CLOAK, 3 + s.sway); for (let x = capeRows[3][1]; x <= capeRows[3][2]; x++) if (q.has(x, hip + 3 + s.flap)) q.set(x, hip + 3 + s.flap, BRASS[x < X - 2 ? 2 : 1]); }); part(p, CLOAK[0], (q) => { q.poly([[cx - 6, top + 1], [cx + 6, top + 1], [cx + 3, top + 6], [cx, top + 8], [cx - 3, top + 6]], CLOAK[1]); q.line(cx - 5, top + 1, cx - 1, top + 6, CLOAK[3]); q.rect(cx - 3, top + 1, 5, 2, CLOAK[2]); }); }
+  if (!s.noLamp) lantern(p, X + (b ? 8 : -6) - (b ? s.sway : 0), hip - 1 + (b ? 1 : 0)); if (s.set) lantern(p, X + s.set[0] * bx, G - 7 + s.set[1]);
+  if (!b && s.headLow) blade();
+  head(p, cx + s.head[0], top - 5 + s.head[1], dir, s.mood);
+  if (!b) { if (!s.headLow) blade(); if (s.smear && s.smearTop) { const [r, a, c] = s.smear; smear(p, X, G - 13 + s.y, r, a, c); sword(p, hand[0], hand[1], ang); } arm(shoulderS, sh); shield(p, sh[0], sh[1], s.sx); }
+}
+const frames = (list, base = {}) => ({ n: list.length, draw(p, i, dir) { pose(p, { ...base, ...list[i] }, dir); p.outline(INK); } });
+const W = [[-4, 0, 4, 0], [-3, 0, 3, 3], [-1, 0, 1, 4], [4, 0, -4, 0], [3, 3, -3, 0], [1, 4, -1, 0]]; // feet over one stride
+const walk = W.map(([a, la, b, lb], i) => ({ L: [-2 + a, la], R: [2 + b, lb], y: [1, 0, -1, 1, 0, -1][i], hand: [-11 + [2, 1, 0, -1, 0, 1][i], -13 + [0, -1, 0, 0, 1, 0][i]], ang: 128 + [6, 2, -4, -8, -2, 4][i], sh: [9 + [-1, 0, 1, 1, 0, -1][i], -14], sway: [1, 2, 2, 1, 2, 2][i], flap: [0, -1, 0, 0, -1, 0][i], lean: 1 }));
+function tumble(p, i, dir) { // a ball of cloak that rolls to the right
+  const f = dir === 'b' ? -1 : 1; if (i === 0) return pose(p, { sq: 3, y: 0, lean: 4, head: [2, 2], hand: [-7, -9], ang: 150, sh: [7, -10], mood: 'fierce', L: [-5, 0], sway: 3 }, dir); if (i === 5) return pose(p, { sq: 3, lean: 1, hand: [-9, -8], ang: 40, sh: [8, -10], sway: -2 }, dir);
+  const cx = 36 + [0, 0, 1, 1, 0][i], cy = 52 - [0, 10, 11, 10, 9][i], a = (i - 1) * 95 * Math.PI / 180, at = (r, d) => [cx + Math.cos(a + d) * r, cy + Math.sin(a + d) * r * 0.92];
+  part(p, INK, (q) => orb(q, cx, cy, 9.5, 8.8, CLOAK, 0.05)); part(p, CLOAK[0], (q) => { const [x, y] = at(5, -1.4 * f); orb(q, x, y, 4.2, 4, HAIR, 0.1); }); part(p, CLOAK[0], (q) => { const [x, y] = at(6, 1.6); orb(q, x, y, 3, 2.6, BOOT, 0.2); }); part(p, INK, (q) => { const [x, y] = at(4, 0.2); orb(q, x, y, 4.2, 4.6, BRASS, 0.1); orb(q, x, y, 2.6, 3, CLOAK, 0.2); });
+  const [lx, ly] = at(8, 2.9); p.rect(lx - 1, ly - 1, 3, 3, '#ffd27a', true); for (let k = 0; k < 9; k++) { const t = a + 3.4 + k * 0.13; p.set(cx + Math.cos(t) * 8, cy + Math.sin(t) * 7.4, CLOAK[3]); }
+  for (let k = 0; k < 3; k++) p.set(cx - 13 - k * 3 - i, 50 - (k + i) % 3, '#8d8a96');
+}
+function lying(p, dir) { // down on the ground, shield beside
+  part(p, INK, (q) => { for (let x = 22; x <= 47; x++) { const u = (x - 22) / 25, h = Math.round(4 + Math.sin(u * 3) * 4); for (let k = 0; k < h; k++) q.set(x, 51 - k, CLOAK[k > h - 2 ? 3 : k > h - 4 ? 2 : k > 1 ? 1 : 0]); } });
+  part(p, INK, (q) => { orb(q, 21, 49.5, 3.4, 2.4, BOOT, 0.2); }); sword(p, 40, 55, 5, 13); if (dir === 'f') { part(p, INK, (q) => { orb(q, 49, 46, 6, 5.6, HAIR); orb(q, 50.5, 47.5, 4.2, 3.6, SKIN, 0.25); q.rect(45, 42, 7, 2, HAIR[3]); q.rect(48, 48, 2, 1, INK); q.rect(52, 48, 2, 1, INK); }); } else part(p, INK, (q) => orb(q, 49, 46, 6, 5.6, HAIR)); lantern(p, 30, 50, 1); part(p, INK, (q) => { orb(q, 20, 44, 6.4, 3.4, BRASS); orb(q, 20, 44, 4.6, 2.2, CLOAK, 0.2); });
+}
+const anims = {
+  idle: { ...frames([{}, { y: 0, head: [0, 1], hand: [-10, -12], sh: [9, -13] }, { head: [0, 1], hand: [-10, -12], sh: [9, -13], flap: 1, sway: 1 }, { sway: 1 }]), fps: 5 },
+  walk: { ...frames(walk), fps: 10 },
+  atk1: { ...frames([
+    { lean: -2, hand: [-12, -20], ang: 215, sh: [8, -13], L: [-4, 0], sway: -1, mood: 'fierce' }, { lean: -3, x: -1, hand: [-13, -22], ang: 235, sh: [7, -12], L: [-4, 0], R: [4, 0], sway: -2, mood: 'fierce' },
+    { lean: 4, x: 2, hand: [10, -9], ang: 28, sh: [4, -16], sx: 0.6, L: [-6, 0], R: [5, 0], sway: 3, smear: [27, 150, -5], mood: 'fierce', sq: 1, B: { hand: [-3, -23], ang: 215, sh: [-10, -14], sx: 0.8, sway: 1, smear: [28, 10, -150] } }, { lean: 4, x: 2, hand: [12, -11], ang: -15, sh: [2, -15], sx: 0.6, L: [-6, 0], R: [5, 0], sway: 2, mood: 'fierce', sq: 1, B: { hand: [-9, -20], ang: 195, sh: [-9, -12], sx: 0.8, sway: 0 } }, { lean: 2, x: 1, hand: [9, -11], ang: -5, sh: [6, -14], sx: 0.8, L: [-4, 0], R: [4, 0], sway: 1 }]), fps: 16, loop: false },
+  atk2: { ...frames([
+    { lean: 3, x: 1, hand: [12, -14], ang: -40, sh: [3, -14], sx: 0.6, L: [-5, 0], R: [5, 0], sway: 1, mood: 'fierce' }, { lean: 2, x: 1, hand: [11, -19], ang: -65, sh: [3, -13], sx: 0.6, L: [-5, 0], R: [5, 0], sway: -1, mood: 'fierce', sq: 1 },
+    { lean: 3, x: 3, hand: [-6, -9], ang: 165, sh: [9, -15], L: [-7, 0], R: [5, 0], sway: 3, smear: [27, 0, 160], mood: 'fierce', sq: 1, B: { hand: [11, -19], ang: -25, sh: [-9, -14], sway: 2, smear: [28, -165, -5] } }, { lean: 1, x: 3, hand: [-12, -13], ang: 195, sh: [9, -15], L: [-7, 0], R: [5, 0], sway: 1, mood: 'fierce', sq: 1 }, { lean: 0, x: 1, hand: [-12, -13], ang: 150, L: [-4, 0], R: [4, 0] }]), fps: 16, loop: false },
+  atk3: { ...frames([
+    { lean: -1, hand: [-9, -24], ang: 250, sh: [8, -13], mood: 'fierce' }, { lean: -2, y: -2, hand: [-6, -30], ang: 265, sh: [8, -15], sway: -1, L: [-3, 1], R: [3, 1], mood: 'fierce' }, { lean: -2, y: -4, hand: [-4, -31], ang: 255, sh: [8, -16], sway: -2, L: [-3, 4], R: [4, 3], flap: 1, mood: 'fierce' },
+    { lean: 5, x: 3, sq: 4, hand: [13, -6], ang: 38, sh: [2, -10], sx: 0.7, L: [-8, 0], R: [5, 0], sway: 4, flap: -2, head: [1, 2], smear: [28, -110, 30], mood: 'fierce', B: { hand: [13, -13], ang: -22, sh: [-7, -9], sway: 3, smear: [28, -150, -20] } }, { lean: 5, x: 3, sq: 4, hand: [13, -5], ang: 40, sh: [2, -10], sx: 0.7, L: [-8, 0], R: [5, 0], sway: 1, head: [1, 2], mood: 'shut', B: { hand: [13, -12], ang: -18, sh: [-7, -9] } }, { lean: 2, x: 1, sq: 2, hand: [9, -9], ang: 45, sh: [6, -12], L: [-5, 0], R: [4, 0] }]), fps: 14, loop: false },
+  roll: { n: 6, fps: 16, loop: false, draw(p, i, dir) { tumble(p, i, dir); p.outline(INK); } },
+  bash: { ...frames([
+    { lean: -2, x: -2, hand: [-11, -11], ang: 120, sh: [4, -14], sx: 0.9, sway: -2, sq: 1, mood: 'fierce' }, { lean: -3, x: -3, hand: [-12, -11], ang: 130, sh: [3, -13], sx: 1, sway: -2, sq: 2, L: [-5, 0], mood: 'fierce' },
+    { lean: 5, x: 4, hand: [-9, -13], ang: 165, sh: [15, -14], sx: 1.1, sway: 5, sq: 1, L: [-9, 0], R: [6, 0], mood: 'fierce', B: { hand: [-9, -9], ang: 150, sh: [15, -19], sx: 1.1, sway: 4 } }, { lean: 5, x: 5, hand: [-9, -12], ang: 160, sh: [15, -14], sx: 1.1, sway: 3, sq: 1, L: [-9, 0], R: [6, 0], mood: 'fierce', B: { hand: [-9, -9], ang: 150, sh: [15, -19], sway: 3 } }, { lean: 2, x: 2, hand: [-10, -12], ang: 90, sh: [11, -14], L: [-5, 0], R: [4, 0], sway: 1 }]), fps: 14, loop: false },
+  plant: { ...frames([
+    { lean: 1, sq: 2, sh: [7, -11], hand: [-9, -9], ang: 70 }, { lean: 3, sq: 5, x: 0, head: [1, 1], hand: [-10, -6], ang: 150, sh: [-2, -9], sx: 0.7, noLamp: 1, set: [13, -5], B: { set: [13, -13], hand: [11, -8], ang: 60, sh: [-8, -8] }, L: [-5, 0], R: [5, 0] }, { lean: 5, sq: 6, head: [2, 2], hand: [-10, -6], ang: 155, sh: [-3, -8], sx: 0.7, noLamp: 1, set: [14, 0], B: { set: [13, -8], hand: [11, -7], ang: 60, sh: [-8, -7] }, L: [-6, 0], R: [5, 0], mood: 'shut' }, { lean: 4, sq: 6, head: [1, 1], hand: [-10, -6], ang: 155, sh: [-1, -8], sx: 0.7, noLamp: 1, set: [14, 0], B: { set: [13, -8], hand: [11, -7], ang: 60, sh: [-8, -7] }, L: [-6, 0], R: [5, 0] }, { lean: 1, sq: 2, hand: [-10, -10], ang: 90, sh: [7, -12], noLamp: 1, set: [14, 0], B: { set: [13, -8], hand: [11, -7], ang: 60, sh: [-8, -7] } }]), fps: 10, loop: false },
+  hurt: { ...frames([{ lean: -4, x: -1, head: [-2, 0], hand: [-13, -17], ang: 160, sh: [10, -18], sway: -3, L: [-2, 0], R: [5, 2], mood: 'shut' }, { lean: -2, head: [-1, 1], hand: [-12, -13], ang: 100, sh: [9, -15], sway: -1, mood: 'shut' }]), fps: 10, loop: false },
+  fall: { n: 5, fps: 7, loop: false, draw(p, i, dir) { if (i > 3) lying(p, dir); else pose(p, [{ lean: -3, head: [-2, 0], hand: [-12, -14], ang: 120, sh: [9, -12], sway: -2, mood: 'shut' }, { lean: 1, sq: 5, head: [1, 2], hand: [-10, -5], ang: 80, sh: [9, -7], mood: 'shut' }, { lean: 3, sq: 7, head: [2, 3], hand: [-11, -3], ang: 170, sh: [10, -5], sx: 1, mood: 'shut' }, { lean: 6, sq: 8, head: [3, 5], hand: [-11, -2], ang: 178, sh: [12, -4], sx: 1, mood: 'shut', sway: 2 }][i], dir); p.outline(INK); } },
+};
+export const warden = sheet({ w: 72, h: 64, foot: 12, anims });

@@ -1,0 +1,31 @@
+# Plays the game headless on every pull request (tools/smoke.cjs), its three parts side by side.
+name: Check
+on:
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [story, boss, screens]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install headless Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps --only-shell chromium
+      - name: Play it
+        run: node tools/smoke.cjs --part=${{ matrix.part }}
+      - name: Deploy build works
+        run: node tools/stamp.cjs /tmp/site test && test -f /tmp/site/index.html
