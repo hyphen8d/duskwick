@@ -3,10 +3,11 @@
 import { moor, NEEDED } from './moor.js';
 import { Sound } from './audio.js';
 import { has } from './lightstep.js';
-import { FOUND, GOALS, HINTS, MOOR_FINDS, PLACES, TALK } from './words.js';
+import { FOUND, GOALS, HINTS, MOOR_FINDS, PLACES, SECRET, TALK } from './words.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], lit = (M) => NEEDED.filter(id => M.lamps.includes(id)).length;
 // how far he can see: the fog rolls back with every lamp on the hills
 const FOG = { first: 7.6, lamp: 1.4, done: 12.6, speed: .5 }, sight = (M) => (M.done ? FOG.done : FOG.first + lit(M) * FOG.lamp);
+const LEDGE = 10, JAR = { far: 14, many: 5 }; // wickstone on a ledge. How far the jar's fireflies notice something, and how many fly out in a second
 export const free = (A, o, r = .5) => { for (let d = 0; d < 6; d += .4) for (let i = 0; i < 12; i++) { const x = o.x + Math.cos(i * .524) * d, z = o.z + Math.sin(i * .524) * d; if ([[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => !A.solid(x + a, z + b)) && !A.round.some(c => len(c.x - x, c.z - z) < c.r + r)) return { x, z }; } return { x: o.x, z: o.z }; };
 
 // what every place of this zone does the same way
@@ -69,11 +70,19 @@ export const Roads = {
   // is it time for this road? Once he has been told of it, or has nothing else to do
   now(S) { return S.wood.done && (S.moor.met || S.wood.sorrel && S.perrin === 3); },
   enter(G, A) {
-    const S = G.state, M = S.moor; this.spot = null; this.G = G; if (A.name !== 'town') { if (A.name === 'wood' && M.done) { const t = A.finds.find(f => f.id === 'tree'); if (t) G.things.push({ x: t.x, z: t.z, r: 2, do: 'memory', tall: 1.8, use: () => { G.shown.add('nameTree'); G.say(TALK.nameTree); } }); } return; } if (S.wood.done && !M.found.includes('gate')) this.spot = { ...GATE };
+    const S = G.state, M = S.moor; this.spot = null; this.G = G; const L = A.ledge; if (L && !M.found.includes(L.id)) G.secret({ ...L, r: 1.9, do: 'take', tall: 1.4, use: (o) => this.ledge(o) }); if (A.name !== 'town') { if (A.name === 'wood' && M.done) { const t = A.finds.find(f => f.id === 'tree'); if (t) G.things.push({ x: t.x, z: t.z, r: 2, do: 'memory', tall: 1.8, use: () => { G.shown.add('nameTree'); G.say(TALK.nameTree); } }); } return; } if (S.wood.done && !M.found.includes('gate')) this.spot = { ...GATE };
   },
   step(G, A, dt) {
-    const P = this.spot, h = G.hero; if (A.name !== 'town' || G.playing && !G.busy && this.ending(G) || !P) return; const d = len(P.x - h.x, P.z - h.z); if (d > 17) return; if (Math.random() < dt * 18) { const a = Math.random() * 6.283; G.sparks.add({ x: P.x + Math.cos(a) * 1.3, y: .1 + Math.random() * .4, z: P.z + .5 + Math.sin(a) * .3, vy: 1.3 + Math.random(), life: 1.2, color: ['#fff6dc', '#ffe08a', '#c9f0e8'][Math.floor(Math.random() * 3)], size: 2, bright: 2 }); }
+    const P = this.spot, h = G.hero; if (G.playing && !G.busy && !G.fighting) { if (G.state.moor.bought.includes('jar')) this.jar(G, dt); if (A.ledge && !has(G) && !G.shown.has('ledge') && len(A.gaps[0].a.x - h.x, A.gaps[0].a.z - h.z) < 2.6) Common.once.call(this, 'ledge'); }
+    if (A.name !== 'town' || G.playing && !G.busy && this.ending(G) || !P) return; const d = len(P.x - h.x, P.z - h.z); if (d > 17) return; if (Math.random() < dt * 18) { const a = Math.random() * 6.283; G.sparks.add({ x: P.x + Math.cos(a) * 1.3, y: .1 + Math.random() * .4, z: P.z + .5 + Math.sin(a) * .3, vy: 1.3 + Math.random(), life: 1.2, color: ['#fff6dc', '#ffe08a', '#c9f0e8'][Math.floor(Math.random() * 3)], size: 2, bright: 2 }); }
     const L = G.lantern; if (!G.playing || G.busy) return; if (L && len(L.x - P.x, L.z - P.z) < L.r + .4) this.find(G, A); else if (d < 3.4) G.hint('truelight');
+  },
+  // wickstone that somebody hid across a stream, in places he has known since the start
+  async ledge(o) { const G = this.G; G.gone(o); G.busy++; G.state.moor.found.push(o.id); G.hero.look(o.x - G.hero.x, o.z - G.hero.z); await G.reveal(o, SECRET.found, ''); G.earn(LEDGE); await G.say(TALK.ledgeFound); G.busy--; },
+  // the jar on his belt: fireflies drift out of it, towards something hidden
+  jar(G, dt) {
+    const h = G.hero; let best = null, near = JAR.far; for (const o of [...G.things.filter(o => o.shine), ...G.drops.filter(d => d.big)]) { const d = len(o.x - h.x, o.z - h.z); if (d < near && d > 1.6) { near = d; best = o; } }
+    if (best && Math.random() < dt * JAR.many) { const x = (best.x - h.x) / near, z = (best.z - h.z) / near; G.sparks.add({ x: h.x + x * .4 + (Math.random() - .5) * .5, y: .7 + Math.random() * .5, z: h.z + z * .4 + (Math.random() - .5) * .5, vx: x * 2.4, vz: z * 2.4, vy: .15, life: 1.3, color: '#ffe08a', size: 3, bright: 2.2 }); }
   },
   // the fence was never there. Behind it is the road
   async find(G, A) {

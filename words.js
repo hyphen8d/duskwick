@@ -2,7 +2,7 @@
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
 export const TITLE = 'Duskwick', VERSION = 'Alpha 1.12';
-export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', sheep: 'Button' };
+export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
 const bett = (t) => ({ who: 'keeper', t }), colson = (t) => ({ who: 'warden', t }), wren = (t) => ({ who: 'child', t }), odo = (t) => ({ who: 'smith', t }), tam = (t) => ({ who: 'brother', t }), mathias = (t) => ({ who: 'trainer', t }), carved = (t) => ({ who: null, t }), boss = (t) => ({ who: 'boss', t });
@@ -332,7 +332,7 @@ export const TALK = {
   stones: [colson('Nine stones, the sign said. I count eight, and one signpost.')],
   southRoad: [colson('Broken carts and big stones. This road goes south, but nobody can get through.')],
   foldShut: [colson('There’s a little door over there! I can’t jump that far, though.')],
-  ledge: [colson('Someone lived up there. I can’t reach it yet, but I’ll remember this place.')],
+  ledge: [colson('Something is glowing over there. I can’t reach it yet, but I’ll remember this place.')],
   mislaid: [colson('That signpost was over there a moment ago. It only moves when I’m not looking!')],
   march: [colson('Boots, with nobody in them! I bet the others would trip if I bashed the front pair.')],
   trip: [colson('Ha! Down they go.')],
@@ -397,12 +397,14 @@ export const TALK = {
   odoRoadAfter: [odo('I told you it was south! Nobody ever listens to the blacksmith.')],
   leonaMarket: [bett('There are travellers on the Market Road again! Marlo the pedlar sells things you won’t find in town.')],
   marketTalk1: [marlo('I’m Marlo, my friend, and this is my stall. If I don’t have it, you don’t need it!'), marlo('I hear things, too. For a few pieces of wickstone, I’ll tell you about something you’ve missed.')],
-  marloPick: 'What will it be, my friend?',
   marloBoots: [marlo('Those boots have walked to the sea and back. They know where they’re going.')],
   marloJar: [marlo('The fireflies in there are nosy. They wake up when something is hidden close by.')],
   marloNone: [marlo('I’ve got nothing left to tell you! You’ve found everything I know about.')],
-  marloPoor: [marlo('Come back when your purse is a bit heavier, my friend.')],
-  traveller1: ['We walked all night with no road, and then suddenly there was one!', 'Is this Duskwick? My grandmother told me about it. I thought she’d made it up.'],
+  benTalk: [{ who: 'ben', t: 'We walked all night with no road. Then suddenly there was one!' }, { who: 'ben', t: 'It’s hard on the feet, though. I hope those boots on the stall are my size.' }],
+  rosaTalk: [{ who: 'rosa', t: 'Is that really Duskwick, over the hills? My grandmother told me about it.' }, { who: 'rosa', t: 'Everyone said she made it up. Wait until I tell them!' }],
+  marloAgain: [marlo('Back again, my friend? Have a look.')],
+  signSea: [{ who: null, t: '“To the sea, 30 miles. Toll bar closed until morning.”' }],
+  ledgeFound: [colson('Somebody hid their wickstone up here, a long time ago. I never could have reached it before.')],
   // ---- the Shepherd's Hole
   hamishIn: [hamish('Mind the step. Have you seen a sheep on your way in?'), colson('No, sorry. How many are you missing?'), hamish('Only one. I sent the other thirty-nine home, but Button went the wrong way.'), hamish('She’s in here somewhere. I can hear her, but I can’t get across.')],
   hamishWait: [hamish('Button is across the gap. If only I could jump as far as you.')],
@@ -469,7 +471,7 @@ export const STAIR_MEMORIES = {
   bell: { name: 'A Guide’s Bell', t: '“When the fog comes down, ring this, and I will come and find you.”', say: 'Nobody has rung it for a long time.' },
 };
 // Marlo's stall
-export const STALL = { title: 'Marlo’s Stall', hint: 'A Hint', hintFor: 'Marlo tells you about something you’ve missed.', own: 'Yours already', cost: (n) => `${n} wickstone`,
+export const STALL = { title: 'Marlo’s Stall', hint: 'A Hint', hintFor: 'Marlo tells you about something you’ve missed.', own: 'Yours Already', pick: 'What will it be, my friend?', cost: (n) => `${n} Wickstone`,
   boots: { name: 'Traveller’s Boots', t: 'You run a little faster.' },
   jar: { name: 'Jar of Fireflies', t: 'The fireflies glow when something hidden is close.' },
 };
@@ -621,4 +623,4 @@ export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Help
 // the menu for testing (dev.js)
 export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 'Dev', title: 'Dev Mode', speed: (fps, worst, every) => `${fps} fps, slowest ${worst} ms${every > 1 ? `, shadows 1 in ${every}` : ''}`, line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers', truelight: 'Truelight', lightstep: 'Lightstep', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
   iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door',
-  quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', moorQuest: 'Leona and the Lost Road', southGate: 'By the Hidden Road', moorIn: 'Onto the Moor', hill1: 'Near Hill', hill2: 'Far Hill', hill3: 'The Standing Stones', dyer: 'The Sleeping Dyer', moorFlame: 'Bringing Her Flame Home', road: 'The Road Is Back', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done' };
+  quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', moorQuest: 'Leona and the Lost Road', southGate: 'By the Hidden Road', moorIn: 'Onto the Moor', hill1: 'Near Hill', hill2: 'Far Hill', hill3: 'The Standing Stones', dyer: 'The Sleeping Dyer', ledges: 'A Ledge by the Stream', moorFlame: 'Bringing Her Flame Home', road: 'The Road Is Back', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done' };

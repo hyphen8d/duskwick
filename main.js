@@ -11,7 +11,7 @@ import { bram, osric, posy, sorrel } from './art/wood-folk.js';
 import { KINDS } from './foes2.js';
 import { Home } from './home.js';
 import { Roads } from './roads.js';
-import { gil, nan, saffi, dozing, marlo, hamish, sheep, traveller } from './art/road-folk.js';
+import { gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller } from './art/road-folk.js';
 import { Quests } from './quests.js';
 import { Street } from './street.js';
 import { TOWN, ZONES } from './candle.js';
@@ -57,7 +57,7 @@ class Game {
     for (const n of A.nodes || []) if (this.cleared.has(n.id)) { n.gone = true; n.g.visible = false; n.l.power = 0; } this.ui.stones(this.state.stone, this.hasStone); this.ui.learned(this.state.flare); this.ui.geared(this.state.gear); if (name !== 'town') this.sunstones();
     for (const d of this.drops) this.dress(d); if (this.state.bell || this.state.wood.flame || this.state.moor.flame) this.kindle(p.x - .5, 1.6, p.z + .5); Home.enter(this, A); Roads.enter(this, A); Quests.enter(this, A); Sound.music(name); this.aims();
   }
-  person(f) { const s = new Sprite({ keeper, child, brother, smith, trainer: traveller, ada, joss, hattie, perrin, posy, bram, osric, sorrel, goat, floury, gil, nan, saffi, dozing, marlo, hamish, sheep, traveller }[f.who]); s.at(f.x, f.z); s.obj.castShadow = false; this.view.scene.add(s.obj); const p = { ...f, s }; this.folk.push(p); this.things.push({ x: f.x, z: f.z, r: 1.5, do: 'talk', tall: 2, use: () => this.talk(f.who) }); return p; }
+  person(f) { const s = new Sprite({ keeper, child, brother, smith, trainer: traveller, ada, joss, hattie, perrin, posy, bram, osric, sorrel, goat, floury, gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller }[f.who]); s.at(f.x, f.z); s.obj.castShadow = false; this.view.scene.add(s.obj); const p = { ...f, s }; this.folk.push(p); this.things.push({ x: f.x, z: f.z, r: 1.5, do: 'talk', tall: 2, use: () => this.talk(f.who) }); return p; }
   // gold fireflies gather wherever something is hidden. Call it every step
   fireflies(x, z, n = 7, wide = 1) { const h = this.hero; if (len(x - h.x, z - h.z) > 17) return; for (let i = 0; i < n; i++) { const a = this.t * (.5 + i * .09) * (i % 2 ? 1 : -1) + i * 2.4 + x, r = wide * (.55 + .4 * Math.sin(this.t * .7 + i * 1.9)); if (Math.sin(this.t * 1.7 + i * 2.1) > -.75) this.sparks.add({ x: x + Math.cos(a) * r, y: .9 + Math.sin(this.t * 1.1 + i * 1.3) * .55, z: z + Math.sin(a) * r, life: .16, color: '#ffd84a', size: i % 3 ? 2 : 3, bright: 2 }); } }
   // something lost, waiting to be found: fireflies gather there, it glows, and rings softly when the hero is close
