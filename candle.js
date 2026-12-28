@@ -63,7 +63,7 @@ export const TOWN = {
   // the lamp behind the bars. A flare is the only way to it
   gate(G, A) { if (G.state.wood.gate) return; const l = A.lamps[0]; G.things.push({ x: l.x, z: l.z, r: .5, do: 'lamp', tall: 2.4, use: async (o) => { G.gone(o); G.busy++; const W = G.state.wood; W.gate = W.met = true; G.save(); G.ui.goal(null); l.set(true); G.sound('lampLit'); G.sparks.burst(l.x, 2, l.z, 40, GOLD, { speed: 3.4, up: 2.6, g: 2, life: 1.2 }); G.pan = { x: A.farAt.x, z: A.farAt.z }; await G.wait(1.1); G.sound('gate'); G.view.shake(.25); for (let k = 0; k <= 1; k += .03) { A.farGate.swing(k); await G.wait(.03); } A.farGate.open(); G.things = G.things.filter(t => t.gate !== true); G.pan = null; await G.say(TALK.gateLit); G.aims(); G.busy--; } }); },
   first: (S) => Last.goal(S), // the last part of the story comes before every errand
-  goal(S, shown) { const W = S.wood; const on = Shore.goal(S); return on ? on : !S.done || !shown.has('tam') && !shown.has('far') ? null : W.done ? (!shown.has('osricFirst') ? GOALS.bakery : W.sorrel ? GOALS.tamAsk : GOALS.sorrel) : W.gate ? forest.goal(S) : W.met ? GOALS.ironGate : GOALS.leonaWood; },
+  goal(S, shown) { const W = S.wood; const on = Shore.goal(S); return on ? on : !S.done || !shown.has('tam') && !shown.has('far') ? null : W.done ? (!shown.has('osricFirst') ? GOALS.bakery : !W.sorrel ? GOALS.sorrel : S.perrin < 3 ? GOALS.tamAsk : null) : W.gate ? forest.goal(S) : W.met ? GOALS.ironGate : GOALS.leonaWood; },
   // lines for whoever is asked, or null to let main.js go on. Each new thing is told once, before the usual talk
   talk(G, who, once) {
     const here = G.zone?.chat?.(G, who, once); if (here) return here;

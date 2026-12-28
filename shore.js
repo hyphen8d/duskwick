@@ -27,7 +27,7 @@ const lake = {
     for (const t of A.tangleAt) if (on(t)) Beam.tangle(G, A, t); G.fill({ rooms: A.rooms.filter(on) });
   },
   // a lamp on a stage that is still under water can't be reached by a flare either
-  canFlare(l) { return this.G.area.stages[l.stage].up; },
+  canFlare(l) { return this.G.area.stages[l.stage].up && l.id !== 'pier'; /* he has to cross over to that one */ },
   arrive() { this.once('mereIn'); },
   once(n) { const G = this.G; if (G.shown.has(n) || !G.playing) return false; G.shown.add(n); G.say(TALK[n]); return true; },
   first(kind) { this.G.hint(kind); }, coffer() {}, strike(h, reach) { return Tide.strike(this.G, h, reach); },
@@ -55,7 +55,7 @@ const lake = {
 const under = {
   build: cave, mood: { sky: '#7f9cc0', ground: '#2c3444', hemi: 1.3, moon: '#8090ff', moonI: 0, lantern: 8, lanternR: 9.5, back: [.004, .006, .012] },
   enter(G, A) { this.G = G; G.things.push({ ...A.out, r: 1.6, do: 'leave', tall: 1.6, use: () => G.travel('mere', { x: 14.8, z: 45.4 }) }); if (!G.state.mere.nell) { G.person({ who: 'nell', ...A.nellAt }); A.round.push({ ...A.nellAt, r: .4 }); } },
-  arrive() {}, first() {}, step(G, A, dt) { Tide.step(G, A, dt); }, rest: (G, A) => ({ ...A.start, room: 'boathouse' }), goal: () => null,
+  arrive() {}, first() {}, step(G, A, dt) { Tide.step(G, A, dt); }, rest: (G, A) => ({ ...A.start, room: 'boathouse' }), goal: (S) => lake.goal(S),
 };
 export const MERE = { mere: lake, boathouse: under, sumps: deep };
 
