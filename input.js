@@ -2,9 +2,11 @@
 //   move { x, y } on the screen (y up), aim { x, y } page position of the mouse or null, and presses: attack roll lantern bash flare use menu
 export const KEYS = { attack: ['KeyJ'], roll: ['Space', 'ShiftLeft', 'ShiftRight', 'KeyK'], lantern: ['KeyQ', 'KeyL'], bash: ['KeyF', 'Semicolon'], flare: ['KeyR', 'KeyH'], use: ['KeyE', 'Enter'], menu: ['Escape', 'KeyP'] };
 const PAD = { attack: [2], roll: [1], lantern: [3], bash: [5, 7], flare: [4, 6], use: [0], menu: [9] };
-const down = new Set(), hit = {}, held = {}, padWas = {};
+const down = new Set(), hit = {}, held = {}, padWas = {}; let navWas = '', navT = 0;
 export const Input = {
   mode: matchMedia('(hover: none) and (pointer: coarse)').matches ? 'touch' : 'keys', stick: null, aim: null, onMode: null, onGesture: null,
+  // for menus: nav is { x, y } on the step a direction is pressed (and again while it is held), padUse is true on the step the controller's A goes down
+  nav: null, padUse: false,
   press(n) { hit[n] = .18; }, hold(n, v) { held[n] = v; },
   // true once for a press, also if it came a moment too early
   take(n) { if (hit[n] > 0) { hit[n] = 0; return true; } return false; },
@@ -13,12 +15,13 @@ export const Input = {
   clear() { for (const n in hit) hit[n] = 0; for (const n in held) held[n] = false; down.clear(); this.stick = null; },
   setMode(m) { if (this.mode !== m) { this.mode = m; if (m !== 'keys') this.aim = null; this.onMode?.(m); } },
   step(dt) {
-    for (const n in hit) hit[n] -= dt; let x = 0, y = 0; if (down.has('KeyW') || down.has('ArrowUp')) y++; if (down.has('KeyS') || down.has('ArrowDown')) y--; if (down.has('KeyA') || down.has('ArrowLeft')) x--; if (down.has('KeyD') || down.has('ArrowRight')) x++;
+    for (const n in hit) hit[n] -= dt; this.padUse = false; let x = 0, y = 0; if (down.has('KeyW') || down.has('ArrowUp')) y++; if (down.has('KeyS') || down.has('ArrowDown')) y--; if (down.has('KeyA') || down.has('ArrowLeft')) x--; if (down.has('KeyD') || down.has('ArrowRight')) x++;
     const l = Math.hypot(x, y) || 1; x /= l; y /= l; if (this.stick) { x = this.stick.x; y = this.stick.y; }
     const p = [...(navigator.getGamepads?.() || [])].find(g => g?.connected && g.mapping === 'standard'); if (p) {
       let [a, b] = p.axes; b = -b; if (p.buttons[12]?.pressed) b = 1; if (p.buttons[13]?.pressed) b = -1; if (p.buttons[14]?.pressed) a = -1; if (p.buttons[15]?.pressed) a = 1; const m = Math.hypot(a, b); if (m > .25) { x = a / Math.max(1, m); y = b / Math.max(1, m); this.setMode('pad'); }
-      for (const n in PAD) { const v = PAD[n].some(i => p.buttons[i]?.pressed); if (v && !padWas[n]) { this.setMode('pad'); this.press(n); this.onGesture?.(); } padWas[n] = v; }
+      for (const n in PAD) { const v = PAD[n].some(i => p.buttons[i]?.pressed); if (v && !padWas[n]) { this.setMode('pad'); this.press(n); if (n === 'use') this.padUse = true; this.onGesture?.(); } padWas[n] = v; }
     }
+    const ny = this.stick ? 0 : Math.abs(y) > .6 ? Math.sign(y) : 0, nx = this.stick || ny ? 0 : Math.abs(x) > .6 ? Math.sign(x) : 0, way = nx + ',' + ny; this.nav = null; if (!nx && !ny) navWas = ''; else if (way !== navWas) { navWas = way; navT = .4; this.nav = { x: nx, y: ny }; } else if ((navT -= dt) <= 0) { navT = .16; this.nav = { x: nx, y: ny }; }
     this.move = { x, y }; if (held.attack && !(hit.attack > 0)) hit.attack = .02;
   }, move: { x: 0, y: 0 },
 };

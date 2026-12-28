@@ -70,6 +70,9 @@ A new zone is its own files, plus one line in each of these places:
 - When the last creature of a room falls, `calm` plays a chime and leaves two more. Give creatures a `room` and a new place gets this for free.
 - Hearts fall more often when the hero has few left.
 
+## Menus
+Every menu opens through `open` in `ui.js`, and that gives it the arrow keys and the controller for free (`nav`). A menu ignores Enter, Space and A for its first half second, so a press meant for the speech before it can't buy or answer anything. A menu of the kind `ask` is a question: the menu key doesn't close it. A tip that names a move makes that button beat (`TELLS`).
+
 ## Trying numbers
 Every fight number is in `TUNE` (`actors.js`). To try one without a reload, open the console and set it, such as `__dusk.TUNE.hero.speed = 5`. Most are read on every step. With `?dev`, the menu sets hearts, gear and wickstone, and the line under the Dev button shows how fast this device draws: frames each second, the slowest frame, and how often the lantern's shadows are redrawn.
 
