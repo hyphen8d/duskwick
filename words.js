@@ -21,11 +21,12 @@ export const TALK = {
     maren('What do you need?'),
     bett('Something to burn. This lamp won’t take wood or oil, only things that people loved.'),
     bett('There’s an old brass bell in the mine, Penny Cut. The miners loved it, so bring it to me.'),
+    bett('Go out through the gate and follow the path. The mine is at the end of it.'),
     bett('Take your lantern. The creatures in there are weak in the light.'),
   ],
   bettWhy: [maren('Why does the lamp only burn things people loved?'), bett('I don’t know. My father built it, and he never told me.')],
   bettCord: [maren('What are the knots on your cord for?'), bett('There are nineteen. I’ve worn it since I was small, and I can’t remember why.')],
-  bettWait: [bett('The mine is up the path. Find the bell and bring it back to me.')],
+  bettWait: [bett('The mine is out through the gate, at the end of the path. Find the bell and bring it back to me.')],
   bettBell: [maren('I got the bell. Something down there was guarding it.'), bett('Well done, Maren. Into the lamp it goes.')],
   bettAfter: [bett('Look at that! We’re safe for tonight.'), maren('There was a name inside the bell. Who was Harl Dunnock?')],
   bettTurn: [
@@ -57,8 +58,8 @@ export const MEMORIES = {
   drawing: { name: 'A Child’s Drawing', t: 'A family of four, holding one lantern. One of the two children has been rubbed out.', say: 'Who would rub out a child?' },
 };
 export const GOALS = {
-  talk: { name: 'Talk to Old Bett', t: 'She looks after the great lamp, and it is going out.' },
-  go: { name: 'Go to Penny Cut', t: 'The bell in the old mine can keep the lamp burning.' },
+  talk: { name: 'Talk to Old Bett', t: 'She is waiting beside the great lamp, and it is going out.' },
+  go: { name: 'Go to Penny Cut', t: 'Go out through the town gate and follow the path to the old mine.' },
   lamps: (n) => ({ name: `Light the lamps: ${n} of 3`, t: 'All three must be lit to open the gate.' }),
   gate: { name: 'Go through the gate', t: 'The bell is on the other side.' },
   boss: { name: 'Get the bell', t: 'The Foreman is wearing it. Fight him in your lantern light.' },
