@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.8';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.9';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak' };
 
@@ -195,8 +195,8 @@ export const TALK = {
   cofferGot: [colson('Got you! It was full of wickstone.')],
   cofferLost: [colson('It dug itself into the ground. I’ll be quicker next time.')],
   log: [colson('Wickstone, right where the fireflies were. Hattie was right.')],
-  isle: [colson('A drawbridge! It’s tied to that dark lamp on the island.'), colson('I can’t get to the lamp, but a flare could.')],
-  island: [colson('The rope burned through! I can get across now.')],
+  isle: [colson('A drawbridge! I bet it comes down when that lamp on the island is lit.'), colson('I can’t get to the lamp, but a flare could.')],
+  island: [colson('The lamp brought the bridge down! I can get across now.')],
   coats: [colson('Four coats on the line. I’m sure one of them is watching me.')],
   shimmer: [colson('Something is shimmering here, but I can’t make it out. I’ll come back.')],
   wrenWoodAsk: [wren('Will you look around Candlewood for me? I want to draw all of it.')],
