@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.9.1';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.9.2';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak' };
 
@@ -243,7 +243,7 @@ export const TALK = {
   tamBaker: [tam('The flour was for Osric! I owe that man forty sacks.')],
   odoWoodAfter: [odo('Singing at breakfast, singing at supper. I’ll never complain about it again.')],
   posyAfter: [posy('DO YOU WANT TO HEAR A SONG? Sorry, I’ll say that again more quietly.')],
-  bramAfter: [bram('“Fresh loaf for you, Colson.” That’s my Osric voice.')],
+  bramAfter: [bram('I’m writing a play about the night you came. Who should play you, Colson?')],
   hattieWood: [hattie('I can hear them from the bridge at night. It makes the crossing feel short.')],
   posyAsk: [posy('Sorrel keeps the bees, but nobody has seen her. Her house is inside a big oak tree.'), colson('I’ve seen that oak. It didn’t have a door.'), posy('It always had a door!')],
   posyWait: [posy('Look for the biggest oak in Candlewood. Sorrel’s door has to be there somewhere.')],
@@ -321,7 +321,7 @@ export const WOOD_FINDS = {
 // and in the Hush
 export const HUSH_MEMORIES = {
   drops: { name: 'A Tin of Throat Sweets', t: '“For Posy, who sang so loudly that she cracked a window.”', say: 'I’d like to meet Posy.' },
-  score: { name: 'A Song Sheet', t: 'Someone has written “Bram, please use your OWN voice this time.”', say: 'I bet he didn’t.' },
+  score: { name: 'A Song Sheet', t: 'Someone has written “Bram sings all five parts. Nobody does voices like him.”', say: 'I’d love to hear that.' },
   apron: { name: 'A Baker’s Apron', t: 'There’s a drawing in the pocket. It shows a man, a girl and a very large loaf.', say: 'That looks like one of Wren’s drawings.' },
 };
 export const UPGRADES = {
