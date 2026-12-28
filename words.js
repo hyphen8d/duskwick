@@ -606,6 +606,7 @@ export const GOALS = {
 // The pause menu keeps these: the first three from the start, the rest once they have come up
 export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'leapTip', 'gapTip', 'leapHold', 'mislaidTip', 'marchTip', 'wrong', 'dead', 'way', 'wallTip', 'loaf', 'grumble', 'doughTip', 'beesTip'];
 export const HINTS = {
+  noSave: 'Your progress can’t be saved on this device right now.',
   quests: 'The pause menu shows who you’re helping and where to go.',
   grumble: 'When the Grumble rolls, get out of the way and let it hit a wall.',
   doughTip: 'Bash the dough, then hit the lumps before they roll back to it.',
