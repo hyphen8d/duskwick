@@ -6,8 +6,10 @@ const mats = {};
 export const mat = (n, kind = 'world') => (mats[n + kind] ||= patch(new THREE.MeshLambertMaterial({ map: tex(n), vertexColors: true, side: THREE.FrontSide }), kind));
 const FLAT = new Set(['grass', 'dirt']);
 export class Build {
-  constructor() { this.b = {}; }
-  to(m) { return (this.b[m] ||= { p: [], n: [], u: [], c: [] }); }
+  constructor() { this.b = {}; this.tag = ''; }
+  to(m) { return (this.b[m + this.tag] ||= { p: [], n: [], u: [], c: [] }); }
+  // what f builds never opens up round the hero: for props, which would look broken with a piece missing
+  whole(f) { const t = this.tag; this.tag = '*'; f(); this.tag = t; }
   tri(m, a, b, c, ua, ub, uc, ca = 1, cb = ca, cc = ca, tint = [1, 1, 1]) {
     const o = this.to(m), x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], i = c[0] - a[0], j = c[1] - a[1], k = c[2] - a[2]; let nx = y * k - z * j, ny = z * i - x * k, nz = x * j - y * i; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
     o.p.push(...a, ...b, ...c); o.n.push(nx, ny, nz, nx, ny, nz, nx, ny, nz); o.u.push(...ua, ...ub, ...uc); for (const s of [ca, cb, cc]) o.c.push(tint[0] * s, tint[1] * s, tint[2] * s);
@@ -36,7 +38,7 @@ export class Build {
     for (const s of [1, -1]) this.box('beam', x + s * X, y - .12, z + Z - .05, .1, .16, .1);
   }
   mesh(group, { cast = true } = {}) {
-    for (const [m, o] of Object.entries(this.b)) { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', o.p, 3], ['normal', o.n, 3], ['uv', o.u, 2], ['color', o.c, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.computeBoundingSphere(); const e = new THREE.Mesh(g, mat(m, FLAT.has(m) ? 'flat' : 'world')); e.castShadow = cast && !FLAT.has(m); e.receiveShadow = true; group.add(e); }
+    for (const [key, o] of Object.entries(this.b)) { const m = key.replace('*', ''), g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', o.p, 3], ['normal', o.n, 3], ['uv', o.u, 2], ['color', o.c, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.computeBoundingSphere(); const e = new THREE.Mesh(g, mat(m, FLAT.has(m) || key !== m ? 'flat' : 'world')); e.castShadow = cast && !FLAT.has(m); e.receiveShadow = true; group.add(e); }
     this.b = {}; return group;
   }
 }
