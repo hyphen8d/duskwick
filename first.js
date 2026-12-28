@@ -66,7 +66,7 @@ function layCellar(G, A) {
   const S = G.state; G.things.push({ ...A.out, r: 1.6, do: 'leave', tall: 1.8, use: () => G.travel('town', { x: A.back.x, z: A.back.z }) }); if (!S.carts.includes('cellar')) G.things.push({ ...A.cartAt, r: 2.2, do: 'search', tall: 1.7, use: (o) => searchCellar(G, A.cartAt, o) });
   if (S.perrin < 2) { G.person({ who: 'perrin', ...A.perrinAt }); G.things.pop(); } G.fill(A);
 }
-async function searchCellar(G, c, o) { G.gone(o); G.busy++; G.hero.look(c.x - G.hero.x, c.z - G.hero.z); G.state.carts.push('cellar'); G.sparks.burst(c.x, .8, c.z, 20, ['#ffe7a8', '#ffb04a', '#fff6dc'], { speed: 2, up: 2.4, g: 2, life: .9 }); await G.say(TALK.cellarCart); G.earn(5); G.busy--; }
+async function searchCellar(G, c, o) { G.gone(o); G.busy++; G.hero.look(c.x - G.hero.x, c.z - G.hero.z); G.state.carts.push('cellar'); G.state.stone += 5; G.sparks.burst(c.x, .8, c.z, 20, ['#ffe7a8', '#ffb04a', '#fff6dc'], { speed: 2, up: 2.4, g: 2, life: .9 }); await G.say(TALK.cellarCart); G.earn(5, true); G.busy--; }
 async function rescue(G, l) {
   const S = G.state, A = G.area, B = A.bridge, f = G.folk[0]; G.busy++; G.hero.go('free'); G.ui.goal(null); G.pan = { x: l.x - 2, z: l.z + 1 }; S.perrin = 2; G.save(); await G.wait(1.2); G.sound('gate'); G.pan = { x: B.x + 1, z: B.z }; B.falling = true; await G.wait(1.6); B.open(); G.sound('bossSlam', { vol: .5 }); G.view.shake(.3); G.sparks.burst(B.x, .1, B.z + 3, 20, ['#d8cfc0', '#b5a68e'], { speed: 3, up: 2, life: .6, bright: .8 }); await G.wait(.6);
   G.pan = { x: f.x + 1, z: f.z + 2 }; await G.say(TALK.perrinOut); G.leave(f, A.out); G.pan = f; await G.wait(2.6); G.pan = null; G.aims(); G.busy--;
@@ -90,7 +90,7 @@ async function remember(G, m, o) { G.gone(o); G.busy++; G.sound('memory'); G.spa
 // ---- the apprentices and the Foreman. b: which of them
 async function meet(G, b) {
   const R = RIVALS[b.id], big = b.id === 'boss'; G.boss = b; G.fightOn = b.id; G.busy++; G.bar(G.area.arenas[b.id].gate); Sound.music(big ? 'boss' : 'rival'); G.pan = { x: b.x - (big ? 2 : 1), z: b.z - (big ? 2 : 1) }; const shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 }); await G.wait(1); G.sound('bossRoar', { pitch: { west: 1.9, east: .8, boss: 1 }[b.id] }); G.view.shake(big ? .35 : .15); G.ui.text(R.card.name, R.card.t); await G.wait(2.6); G.ui.text(null);
-  await G.say(R.before); G.view.lights.delete(shine); G.pan = null; b.st = 'idle'; b.rest = 1.2; G.ui.boss(1, b.id); G.aims(); G.busy--; if (!big) G.hint(b.id);
+  await G.say(G.brief(b.id, R.before)); G.view.lights.delete(shine); G.pan = null; b.st = 'idle'; b.rest = 1.2; G.ui.boss(1, b.id); G.aims(); G.busy--; if (!big) G.hint(b.id);
 }
 async function won(G) {
   let freed; const b = G.boss, S = G.state, R = RIVALS[b.id], big = b.id === 'boss'; G.lost[b.id] = 0; G.busy++; G.stop(.25); G.ui.count(null); G.ui.goal(null); G.ui.boss(0); if (big) S.boss = S.bell = true; else S.sparks.push(b.id); G.save(); G.sound(big ? 'bossFall' : 'stun'); G.view.shake(.5); Sound.music(null); Sound.danger(0); for (const f of G.foes) if (f !== b && !f.gone && f.awake && f.st !== 'wait') f.die(); for (const o of G.bolts) o.dead = true; G.pan = { x: b.x, z: b.z };

@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 2.0.6';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 2.1';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
@@ -247,7 +247,7 @@ export const TALK = {
   wrenDrawing: [wren('You found my drawing in the mine! I made it for Dad, when he took bread to the miners.')],
   osricFirst: [osric('You brought me back to my girl. You’ll never pay for bread here.'), osric('Take a loaf. If you’re ever in trouble, it’ll get you back on your feet.')],
   osricAfter: [osric('Fresh loaf for you, Colson. Mind, it’s hot.')],
-  loaf: [colson('Osric’s bread. I feel better already.')],
+  loafEaten: [colson('Osric’s bread. I feel better already.')],
   tamBaker: [tam('The flour was for Osric! I owe that man a whole cartload.')],
   odoWoodAfter: [odo('Singing at breakfast, singing at supper. I’ll never complain about it again.')],
   posyAfter: [posy('DO YOU WANT TO HEAR A SONG? Sorry, I’ll say that again more quietly.')],
@@ -637,7 +637,7 @@ export const HINTS = {
   ring: 'Roll through the ring as it reaches you.',
   woodFinds: 'You found everything in Candlewood. Go and tell Wren.',
   coatTip: 'Bash a Hollowcoat to knock it open. Then hit it as much as you can.',
-  isle: 'Face the lamp on the island and send a flare.',
+  isleTip: 'Face the lamp on the island and send a flare.',
   stream: 'Face the lamp across the water and send a flare.',
   flare: 'Flare stuns creatures and lights lamps that are far away.',
   cart: 'Old carts may still have wickstone in them.', fireflies: 'Gold fireflies gather wherever something is hidden.', sign: 'Signs tell you what is down each path.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo, the blacksmith in town, trades wickstone for better gear.',
@@ -649,11 +649,11 @@ export const HINTS = {
   dim: 'Your light can’t find a path here. Turn back.', heart: 'You feel stronger.', memory: 'You found something the Dim made everyone forget.', stars: 'You found all three clues in Penny Cut.',
 };
 // when something hidden turns up. Whatever it is, it counts as a clue, so a banner never reads as one of three banners
-export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all} sunstones` : `Found ${n} of ${all} clues ${where === 'cartway' ? 'on' : 'in'} ${PLACES[where].replace(/^The /, 'the ')}`;
+export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all} sunstones` : `Found ${n} of ${all} clues ${['cartway', 'moor'].includes(where) ? 'on' : 'in'} ${PLACES[where].replace(/^The /, 'the ')}`;
 // Mill Row's street lamps (street.js)
 export const STREET = { name: 'A Street Lamp Burns Again', count: (n, all) => (n < all ? `Lit ${n} of ${all} in Mill Row` : 'Every lamp in Mill Row is lit!'), heart: 'You feel stronger.' };
 export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
-export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass', ride: 'Ride', drink: 'Drink Tea', dye: 'Change Cloak', buy: 'Buy', wake: 'Wake', hat: 'Change Hat', honey: 'Eat Honey' };
+export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', search: 'Search', take: 'Take', glass: 'Change Glass', ride: 'Ride', drink: 'Drink Tea', dye: 'Change Cloak', buy: 'Buy', wake: 'Wake', hat: 'Change Hat', honey: 'Eat Honey' };
 export const GLASS = {
   title: 'Lantern Glass', plain: 'Clear Glass',
   berry: { name: 'Berry Glass', t: 'Turns your lantern light pink.' },

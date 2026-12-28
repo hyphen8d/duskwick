@@ -44,6 +44,7 @@ export class Wrongway extends Rival {
     if (this.st === 'dash') { const hit = G.area.move(this, Math.cos(this.angle) * T.dash * dt, Math.sin(this.angle) * T.dash * dt); if (!this.did && h.l < .95) { this.did = true; G.hero.hurt(T.dmg, this.x, this.z); } if (this.t > T.far / T.dash || hit && this.t > .3) this.idle(.6); }
   }
   hurt(n, from) { return this.hidden ? false : super.hurt(n, from); }
+  burn(n, c) { if (!this.hidden) super.burn(n, c); } // the burning line of a jump is no way round it
   stun(s) { if (this.hidden) return; super.stun(s); }
 }
 
@@ -103,6 +104,7 @@ export class Waymaster extends Rival {
   remove() { this.unmark(); super.remove(); this.G.ui.count(null); }
   unmark() { super.unmark(); for (const l of this.lanes || []) l.mark.dispose(); this.lanes = null; }
   hurt(n, from) { return this.hidden ? false : super.hurt(n, from); }
+  burn(n, c) { if (!this.hidden) super.burn(n, c); } // the burning line of a jump is no way round it
   bashed() { if (!this.hidden) super.bashed(); }
   broke() { if (this.hidden || this.gone) return; this.shout('broke'); if (this.st === 'stun') { this.stunFor = Math.max(this.stunFor, this.t + 1.5); return; } this.stun(this.T.broken); }
   // where a wall sets out so that it comes past him: from the edge of the hall, along one of the four ways

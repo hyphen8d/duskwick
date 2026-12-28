@@ -29,7 +29,7 @@ jobs:
       # The test version, at /next/. If it can't be built, or would share saves with the real game, it is left out and the real game still goes live
       - name: Which branch is being tested
         id: next
-        run: echo "branch=$(cat .github/next-branch)" >> "$GITHUB_OUTPUT"
+        run: echo "branch=$(cat .github/next-branch 2>/dev/null || echo main)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         id: source
         continue-on-error: true
@@ -40,6 +40,23 @@ jobs:
         if: steps.source.outcome == 'success'
         run: |
           if node tools/savecheck.mjs .next && node tools/stamp.cjs _next "$(git -C .next rev-parse --short=8 HEAD)" .next; then mv _next _site/next; else echo "::warning::The test version was left out."; fi
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.63.0-chromium
+      - name: Get a browser
+        id: browser
+        timeout-minutes: 5
+        continue-on-error: true # without one the game goes live unopened, rather than not at all
+        run: mkdir /tmp/pw && cd /tmp/pw && npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      # Nothing goes live that doesn't start. A test version that doesn't start is left out
+      - name: Open the site before it goes live
+        if: steps.browser.outcome == 'success'
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          node tools/sitecheck.cjs _site ''
+          if [ -d _site/next ] && ! node tools/sitecheck.cjs _site next/; then rm -rf _site/next; echo "::warning::The test version doesn't start, so it was left out."; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,7 +1,7 @@
 // The game itself: which place you are in, what can be used there, fights, the story's scenes and saving.
 import * as THREE from 'three';
 import { mat, glow } from './geo.js';
-import { View, Sprite, Sparks, Mark, U, UP, RIGHT } from './view.js';
+import { tidy, View, Sprite, Sparks, Mark, U, UP, RIGHT } from './view.js';
 import { MILL_LIGHT, SQUARE_LIGHT, town } from './places.js';
 import * as Gear from './gear.js';
 import * as Light from './lightstep.js';
@@ -25,6 +25,10 @@ import { Sound } from './audio.js';
 import { keeper, child, brother, smith, ada, joss, hattie } from './art/folk.js';
 import { bea, dov, ilse, nell } from './art/mere-folk.js';
 import { perrin } from './art/carter.js';
+import { gloam, moth } from './art/creatures.js';
+import { smudge, smudge2, smudge3 } from './art/hush.js';
+import { boots1, boots2, boots3 } from './art/moor.js';
+import { shardBig, shardMid, shardSmall } from './art/works.js';
 import { floury, goat } from './art/quests.js';
 import { aldous, edda, kit, rafe } from './art/works-folk.js';
 import { heart, bigHeart, stone } from './art/things.js';
@@ -39,13 +43,20 @@ const ghost = (color, k, a) => Object.assign(glow(color, k), { transparent: true
 // a lantern. copy: the one made of light that the hero plants. The real one stays on his belt
 const lanternShape = (x, z, copy) => { const [brass, flame] = copy ? [pale, shine] : [BRASS, FLAME]; const g = new THREE.Group(), add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; g.add(o); }; add(LC, brass, .05); add(LB, flame, .26); add(LC, brass, .46); if (copy) g.scale.setScalar(1.3); g.position.set(x, 0, z); return g; };
 
+// the rooms that were emptied and the things that were broken on this trip. Each place has its own, for names such as 'first' or 'coffer' are used in more than one
+const cleared = (G) => { const s = new Set(), k = (id, place) => `${place || G.area.name}:${id}`; return { has: (id, place) => s.has(k(id, place)), add: (id, place) => s.add(k(id, place)), clear: () => s.clear() }; };
 class Game {
+  // how many scenes hold the controls. It never falls below zero, so a scene that ends after unlock() can't lock them again
+  get busy() { return this.held || 0; } set busy(n) { this.held = Math.max(0, n); }
+  // a scene broke off with an error: the controls and the picture come back, so that nobody has to reload
+  unlock() { if (!this.playing || !this.busy && this.fadeTo < 1) return; this.busy = 0; this.falling = false; this.fadeTo = 0; this.pan = null; this.ui.text(null); Input.clear(); }
   constructor() {
-    this.view = new View(document.getElementById('view')); this.sparks = new Sparks(this.view.scene); this.state = loadGame(); this.ui = new UI(document.getElementById('ui'), this); this.t = 0; this.foes = []; this.bolts = []; this.waits = []; this.busy = 0; this.freeze = 0; this.redness = 0; this.fade = 1; this.fadeTo = 0; this.lost = {}; this.wisps = []; this.flares = []; this.waves = []; this.cleared = new Set(); this.playing = false; this.paused = false; this.remember(); onOther(() => this.other()); this.pan = null;
+    this.view = new View(document.getElementById('view')); this.sparks = new Sparks(this.view.scene); this.state = loadGame(); this.ui = new UI(document.getElementById('ui'), this); this.t = 0; this.foes = []; this.bolts = []; this.waits = []; this.busy = 0; this.freeze = 0; this.redness = 0; this.fade = 1; this.fadeTo = 0; this.lost = {}; this.wisps = []; this.flares = []; this.waves = []; this.cleared = cleared(this); this.playing = false; this.paused = false; this.remember(); onOther(() => this.other()); this.pan = null;
     pointers(document.getElementById('view')); Input.onMode = (m) => this.ui.mode(m); Input.onGesture = () => Sound.start(); Sound.muted = settings.muted;
     document.addEventListener('visibilitychange', () => { Sound.pause(document.hidden); if (document.hidden) { this.save(); this.pause(); } }); addEventListener('pagehide', () => this.save());
     // an iPad may take the picture away from a page that was left in the background. Then the game starts again from its save
     const V = document.getElementById('view'); V.addEventListener('webglcontextlost', () => this.save()); V.addEventListener('webglcontextrestored', () => location.reload());
+    addEventListener('unhandledrejection', (e) => { if (e.reason instanceof TypeError || e.reason instanceof ReferenceError || e.reason instanceof RangeError) this.unlock(); }); // a mistake in the code, not a sound or a network that said no
     this.enter('town'); this.home(true);
   }
   sound(n, o) { Sound.play(n, o); }
@@ -54,17 +65,19 @@ class Game {
   // another tab has saved the game. This one goes back to the title with that progress, so it can't write its older one over it
   other() { if (this.playing) { this.playing = false; /* so that leaving doesn't save */ location.reload(); return; } this.state = loadGame(); this.remember(); this.home(); }
   remember() { this.shown = new Set(this.state.hints); if (this.state.done || this.state.lamps.length) this.shown.add('caveIn').add('lamp1'); }
+  // what is said before a fight. After a loss only the line of the one he fights, not the whole talk again
+  brief(id, lines) { return this.lost[id] ? lines.slice(...(lines.at(-1).who === 'warden' ? [0, 1] : [-1])) : lines; }
   stop(s) { this.freeze = Math.max(this.freeze, s); }
   hint(n) { if (this.shown.has(n) || !this.playing) return; this.shown.add(n); this.ui.hint(HINTS[n]); }
   // ---- places
   enter(name, at) {
-    if (this.area) { this.snuff(true); this.douse(); for (const w of this.wisps) this.quench(w); this.wisps = []; this.area.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); this.area.group.removeFromParent(); for (const a of [this.hero, ...this.foes]) a?.remove(); for (const b of this.bolts) b.remove(); for (const p of this.folk) p.s.dispose(); for (const d of this.drops || []) d.s?.dispose(); this.view.lights.clear(); this.sparks.p.length = 0; }
+    Sound.ahead(); if (this.area) { this.snuff(true); this.douse(); for (const w of this.wisps) this.quench(w); this.wisps = []; this.area.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of o.userData.own || []) { m.map?.dispose(); m.dispose(); } } }); this.area.group.removeFromParent(); for (const a of [this.hero, ...this.foes]) a?.remove(); for (const b of this.bolts) b.remove(); for (const p of this.folk) p.s.dispose(); for (const d of this.drops || []) d.s?.dispose(); this.view.lights.clear(); this.sparks.p.length = 0; }
     for (const f of this.flares) f.end(); this.flares = []; Beam.end(this); Gear.clear(this); this.glare = null; this.foes = []; this.bolts = []; this.folk = []; this.boss = null; this.rivals = []; this.fightOn = false; this.gateMove = null; const A = this.area = (name === 'town' ? town : ZONES[name].build)(this.state); A.lit = (l) => this.view.light(l); this.view.scene.add(A.group); for (const l of A.lights) this.view.light(l); this.zone = ZONES[name]; TOWN.leave(name); this.view.mood(this.zone ? this.zone.mood : MOOD); if (A.safe) U.uSafe.value.set(A.safe.x, A.safe.z, A.safe.r, 4); else U.uSafe.value.set(0, 0, 999, 4); this.pools(A.safe2 ? [A.safe2] : []);
     const p = at || A.start; this.hero = new Hero(this, p.x, p.z); this.ui.hearts(this.hero.hp, this.hero.max); this.ui.boss(null); this.ui.count(null); this.view.focus.set(p.x, .6, p.z); this.things = []; this.drops = [];
     if (name === 'town') { for (const f of A.people) this.person(f); if (this.state.done) this.millThings(); }
     else this.zone.enter(this, A);
     for (const n of A.nodes || []) if (this.cleared.has(n.id)) { n.gone = true; n.g.visible = false; n.l.power = 0; } this.ui.stones(this.state.stone, this.hasStone); this.ui.learned(this.state.flare); this.ui.geared(this.state.gear); if (name !== 'town') this.sunstones();
-    for (const d of this.drops) this.dress(d); if (this.state.bell || this.state.wood.flame || this.state.moor.flame || this.state.mere.flame || this.state.works.flame) this.kindle(p.x - .5, 1.6, p.z + .5); Home.enter(this, A); Roads.enter(this, A); Last.enter(this, A); Shore.roots(this, A); Quests.enter(this, A); Sound.music(A.music || name); this.aims();
+    for (const d of this.drops) this.dress(d); if (this.state.bell || this.state.wood.flame || this.state.moor.flame || this.state.mere.flame || this.state.works.flame) this.kindle(p.x - .5, 1.6, p.z + .5); Home.enter(this, A); Roads.enter(this, A); Last.enter(this, A); Shore.roots(this, A); Quests.enter(this, A); Sound.music(A.music || name); this.aims(); tidy();
   }
   sheets = { keeper, child, brother, smith, trainer: traveller, ada, joss, hattie, perrin, posy, bram, osric, sorrel, goat, floury, gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller, kit, edda, rafe, aldous, dov, bea, ilse, nell };
   person(f) { const s = new Sprite(this.sheets[f.who]); s.at(f.x, f.z); s.obj.castShadow = false; this.view.scene.add(s.obj); const p = { ...f, s }; this.folk.push(p); this.things.push({ x: f.x, z: f.z, r: 1.5, do: 'talk', tall: 2, use: () => this.talk(f.who) }); return p; }
@@ -93,7 +106,8 @@ class Game {
     h.look(f.x - h.x, f.z - h.z); f.s.flip = (h.x - f.x) * RIGHT.x + (h.z - f.z) * RIGHT.z < 0;
   }
   get hasStone() { const S = this.state; return S.stone > 0 || S.carts.length > 0 || S.mined.length > 0 || S.bridge; }
-  earn(n) { this.state.stone += n; this.sound('pickup', { pitch: 1 + Math.random() * .15 }); this.ui.stones(this.state.stone, true, true); this.save(); }
+  // had: it is in the purse already, put there with the find itself so that closing the game during the talk can't lose it
+  earn(n, had) { if (!had) this.state.stone += n; this.sound('pickup', { pitch: 1 + Math.random() * .15 }); this.ui.stones(this.state.stone, true, true); this.save(); }
   // splinters of wickstone: they lie there for a moment, then fly to the hero
   shards(x, z, n) { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random(), s = new Sprite(stone, { glow: .8, shadow: false }); this.view.scene.add(s.obj); this.drops.push({ x, z, stone: true, vx: Math.cos(a) * 2.4, vz: Math.sin(a) * 2.4, t: 0, s }); } }
   async fadeIn(s, a, z) { for (let k = 0; k <= 1; k += .05) { s.u.uFade.value = a + (z - a) * k; await this.wait(.05); } }
@@ -127,7 +141,7 @@ class Game {
   spawn(kind, x, z, now) { const f = new ({ stray: Stray, moth: Gutterwing, ...KINDS, ...KINDS5 }[kind])(this, x, z); this.area.move(f, .01, .01); if (now) { f.awake = true; this.sparks.burst(x, .4, z, 18, ['#8f7fe8', '#5a4bb0'], { speed: 1.5, up: 2.5, g: 0, life: .7 }); } this.foes.push(f); return f; }
   // Every trip out of the town finds new tunnels, until the tower's lantern has been lit
   async travel(name, at) {
-    const S = this.state, from = this.area.name; this.busy++; Input.clear(); this.fadeTo = 1; await this.wait(.7); if (from === 'town') this.cleared.clear(); if (from === 'town' && name === 'cartway' || !S.seed) { const was = S.seed; if (!was || !S.done) S.seed = 1 + Math.floor(Math.random() * 1e6); this.news = was ? (S.done ? 'settled' : 'moved') : null; } if (name === 'wood' && from === 'town' && !(S.wood.done && S.wood.seed)) S.wood.seed = 1 + Math.floor(Math.random() * 1e6); if (name === 'moor' && from === 'town' && !(S.moor.done && S.moor.seed)) S.moor.seed = 1 + Math.floor(Math.random() * 1e6); Shore.seed(S, name, from); if (name === 'works' && from === 'town' && !(S.works.done && S.works.seed)) S.works.seed = 1 + Math.floor(Math.random() * 1e6); this.enter(name, at); this.save(true); this.ui.text(PLACES[name]); this.fadeTo = 0; await this.wait(.4); this.busy--; await this.wait(1.3); this.ui.text(null);
+    const S = this.state, from = this.area.name, trip = this.trip = (this.trip || 0) + 1; this.busy++; Input.clear(); this.fadeTo = 1; await this.wait(.7); if (from === 'town') this.cleared.clear(); if (from === 'town' && name === 'cartway' || !S.seed) { const was = S.seed; if (!was || !S.done) S.seed = 1 + Math.floor(Math.random() * 1e6); this.news = was ? (S.done ? 'settled' : 'moved') : null; } if (name === 'wood' && from === 'town' && !(S.wood.done && S.wood.seed)) S.wood.seed = 1 + Math.floor(Math.random() * 1e6); if (name === 'moor' && from === 'town' && !(S.moor.done && S.moor.seed)) S.moor.seed = 1 + Math.floor(Math.random() * 1e6); Shore.seed(S, name, from); if (name === 'works' && from === 'town' && !(S.works.done && S.works.seed)) S.works.seed = 1 + Math.floor(Math.random() * 1e6); this.enter(name, at); this.save(true); this.ui.text(PLACES[name]); this.fadeTo = 0; await this.wait(.4); this.busy--; await this.wait(1.3); if (trip !== this.trip) return; /* he has turned straight back: that trip has its own name card and arrival */ this.ui.text(null);
     this.zone?.arrive?.();
   }
   aims() { const s = this.state, z = this.zone; this.ui.goal(z?.apart ? z.goal(s) : !s.met ? GOALS.talk : s.bell ? GOALS.back : s.wood.flame ? GOALS.woodFlame : s.moor.flame ? GOALS.moorFlame : s.mere.flame ? GOALS.mereFlame : s.works.flame ? GOALS.lastFlame : z && !(s.done && this.area.name === 'cartway') /* only a road by then: the story goes on elsewhere */ ? z.goal(s) : TOWN.first(s) ? TOWN.first(s) : s.perrin === 1 ? GOALS.perrin : s.perrin === 2 ? GOALS.tam : s.done && !this.shown.has('far') && !this.shown.has('tam') ? (s.perrin ? GOALS.far : GOALS.look) : Roads.now(s) && Roads.goal(s, this.shown) ? Roads.goal(s, this.shown) : TOWN.goal(s, this.shown) || GOALS.go); this.ui.side(this.fightOn || z?.apart ? null : Quests.now(s)); }
@@ -152,7 +166,7 @@ class Game {
   wake(who) { return this.zone ? this.zone.rest(this, this.area, who) : null; }
   // something may keep him on his feet
   lifted() { return Home.saved(this); }
-  fall() { const who = this.fightOn; Quests.fell(this); this.falling = true; this.busy++; this.snuff(true); Sound.danger(0); (async () => { this.sound('fall'); await this.wait(1.3); this.fadeTo = 1; await this.wait(1); this.sound('lampLit', { vol: .8 }); this.ui.text(TALK.fall); await this.wait(2.6); if (who) this.lost[who] = (this.lost[who] || 0) + 1; const at = this.wake(who); if (at) this.cleared.add(at.room); this.save(); this.enter(at ? at.name || this.area.name : 'town', at); this.falling = false; this.ui.text(null); this.fadeTo = 0; await this.wait(.6); this.busy--; })(); }
+  fall() { const who = this.fightOn; Quests.fell(this); this.falling = true; this.busy++; this.snuff(true); Beam.end(this); Gear.clear(this); for (const b of this.bolts) b.dead = true; /* nothing of his may win the fight once he is down */ Sound.danger(0); (async () => { this.sound('fall'); await this.wait(1.3); this.fadeTo = 1; await this.wait(1); this.sound('lampLit', { vol: .8 }); this.ui.text(TALK.fall); await this.wait(2.6); if (who) this.lost[who] = (this.lost[who] || 0) + 1; const at = this.wake(who); if (at) this.cleared.add(at.room, at.name); this.save(); this.enter(at ? at.name || this.area.name : 'town', at); this.falling = false; this.ui.text(null); this.fadeTo = 0; await this.wait(.6); this.busy--; })(); }
   // the flame taken from the Foreman. It floats beside the hero, or goes to flame.to
   kindle(x, y, z) { this.douse(); this.flame = this.burning(x, y, z, 1, 8, 6); }
   douse() { if (this.flame) this.quench(this.flame); this.flame = null; }
@@ -193,7 +207,7 @@ class Game {
   }
   // full: with the closing words. Then the last page, and back to the town
   async credits(full, words = TALK.end) {
-    const s = this.state; this.busy++; this.ui.goal(null); Sound.music(full ? 'ending' : null); this.fadeTo = 1; await this.wait(1.2); this.ui.show(false); for (const l of words.slice(full ? 0 : 1, -1)) { this.ui.text(l); await this.wait(4.2); this.ui.text(null); await this.wait(.7); } Sound.music(null); this.save(); this.playing = false; this.busy--; this.ui.show(false); const end = document.createElement('p'); end.textContent = words.at(-1); const h = document.createElement('h2'); h.textContent = TITLE; const g = document.createElement('div'); g.className = 'btns'; g.append(this.ui.button(MENU.again, () => { this.ui.close(); this.enter('town'); this.begin(); })); const tm = document.createElement('p'); tm.textContent = `${MENU.best}: ${clock(s.best)}`; this.ui.open('end', h, end, tm, g, this.ui.found(s));
+    const s = this.state; this.busy++; this.ui.goal(null); Sound.music(full ? 'ending' : null); this.fadeTo = 1; await this.wait(1.2); this.ui.show(false); for (const l of words.slice(full ? 0 : 1, -1)) { this.ui.text(l); await this.wait(4.2); this.ui.text(null); await this.wait(.7); } Sound.music(null); if (!full) s.time = 0; /* the next time round starts with Go Again */ this.save(); this.playing = false; this.busy--; this.ui.show(false); const end = document.createElement('p'); end.textContent = words.at(-1); const h = document.createElement('h2'); h.textContent = TITLE; const g = document.createElement('div'); g.className = 'btns'; g.append(this.ui.button(MENU.again, () => { this.ui.close(); this.enter('town'); this.begin(); })); const tm = document.createElement('p'); tm.textContent = `${MENU.best}: ${clock(s.best)}`; this.ui.open('end', h, end, tm, g, this.ui.found(s));
   }
   // ---- menus
   home(first) { this.playing = false; this.paused = false; this.ui.show(false); if (!first) this.enter('town'); this.fadeTo = 0; const go = () => { this.ui.close(); this.begin(true); }, o = [[hasGame() || this.state.met ? MENU.go : MENU.play, go], [`${MENU.sound}: ${settings.muted ? MENU.off : MENU.on}`, () => { this.mute(); this.home(true); }]]; if (this.state.met) o.push([MENU.over, () => this.startOver()]); o.line = TAGLINE; this.ui.title(o); }
@@ -269,7 +283,13 @@ class Game {
   }
   draw(dt) { const p = this.view.post.uniforms; p.hurt.value = Math.max(this.redness * .5, this.hero.hp <= 2 && this.playing ? .22 + Math.sin(this.t * 5) * .08 : 0); p.fade.value = this.fade; p.dark.value += ((this.dark || 0) - p.dark.value) * Math.min(1, dt * 4); const A = this.area, cut = U.uCut.value; if (A.covers.length) { cut.y = 1; cut.x += ((A.hides(this.hero) ? 1 : 0) - cut.x) * Math.min(1, dt * 9); if (cut.x < .02) cut.x = 0; } else cut.set(1, 0); this.view.draw(dt, this.t, this.hero); const n = this.near; if (n) this.ui.place(this.ui.prompt, this.view.toPage(n.x, n.tall, n.z)); if (this.ui.countAt) this.ui.place(this.ui.countEl, this.view.toPage(this.ui.countAt.x, 4.6, this.ui.countAt.z)); this.ui.stick(); }
 }
-const G = new Game(); let last = 0, slow = 0;
-const loop = (now) => { if (!G.manual) { requestAnimationFrame(loop); const raw = (now - last) / 1000 || .016; last = now; const dt = Math.min(.05, raw); G.step(dt); G.draw(dt); slow += ((raw > .024 ? 1 : 0) - slow) * .02; if (slow > .7 && (G.view.every || 1) < 4) { G.view.every = (G.view.every || 1) + 1; slow = 0; } } };
-requestAnimationFrame(loop); window.__dusk = { G, Sound, Input, TUNE, testing, NEW, UP, RIGHT, resume: () => { G.manual = false; requestAnimationFrame(loop); } };
+const G = new Game(); let last = 0, slow = 0, usual = .016, since = 0, hold = 20;
+// The lantern's shadows are drawn less often while frames come late, and as often as before once they have been on time for a while (hold: seconds, longer each time that didn't last).
+// Late is measured against the device's own usual frame, so a screen that is held at 30 frames a second isn't taken for a slow one
+export const pace = (raw, view) => { usual = Math.min(usual * 1.0005, Math.max(raw, .008)); since += raw; slow += ((raw > .024 && raw > usual * 1.4 ? 1 : 0) - slow) * .02; const every = view.every || 1;
+  if (slow > .7 && every < 4) { view.every = every + 1; slow = 0; if (since < hold * 2) hold = Math.min(600, hold * 2); since = 0; } else if (slow < .05 && every > 1 && since > hold) { view.every = every - 1; slow = .3; since = 0; } };
+const loop = (now) => { if (!G.manual) { requestAnimationFrame(loop); const raw = (now - last) / 1000 || .016; last = now; const dt = Math.min(.05, raw); G.step(dt); G.draw(dt); pace(raw, G.view); } };
+// the small creatures that are called into a fight are drawn while nothing else happens, not when they first turn up. The big ones are drawn with their place
+(function warm(list) { const sh = list.shift(); if (sh) setTimeout(() => { sh.c; warm(list); }, 120); })([heart, stone, gloam, moth, smudge, smudge2, smudge3, boots1, boots2, boots3, shardBig, ...shardMid, ...shardSmall]);
+requestAnimationFrame(loop); window.__dusk = { G, Sound, Input, TUNE, testing, NEW, UP, RIGHT, RESTS, pace, resume: () => { G.manual = false; requestAnimationFrame(loop); } };
 if (dev) import('./dev.js').then(({ Dev }) => { window.__dusk.dev = new Dev(G); });

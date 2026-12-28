@@ -46,6 +46,7 @@ export class Hollowcoat extends Foe {
   // hung: it hangs quite still, like a real coat, until the hero is close or hits it
   update(dt) { if (this.hung && !this.awake) { this.shade(dt); const h = this.toHero(); this.s.play('idle'); this.s.dir = 'f'; if (h.l > 2.6 || this.G.busy) { this.s.t = 0; this.end(dt); return; } this.wake(); } super.update(dt); if (this.st === 'open' && !this.gone && !this.G.busy) { const a = this.t * 5, k = Math.floor(this.t * 16); if (k !== this.ring) { this.ring = k; for (const b of [0, 2.1, 4.2]) this.G.sparks.add({ x: this.x + Math.cos(a + b) * .62, y: 2.25, z: this.z + Math.sin(a + b) * .62, life: .2, color: '#ffe27a', size: 2, bright: 2 }); } if (this.t > this.T.open) { this.go('idle', 'idle'); this.rest = .5; } } }
   wake() { if (this.awake) return; super.wake(); this.G.sound('bossRoar', { pitch: 1.6, vol: .5 }); this.G.zone?.first?.('hollow'); }
+  burn(n, c) { super.burn(this.st === 'open' ? n : n * this.T.shut, c); } // a shut coat shrugs off the burning line as it does a blade
   hurt(n, from, kick) {
     const G = this.G; if (this.st === 'open') return super.hurt(n * this.T.wide / (this.lit ? 1 : TUNE.dark), from, 0);
     if (!this.gone && G.t > (this.told || 0)) { this.knocks = (this.knocks || 0) + 1; if (this.knocks > 2) { this.knocks = 0; this.told = G.t + 9; G.ui.hint(HINTS.coatTip); } } return super.hurt(n * this.T.shut, from, 0);

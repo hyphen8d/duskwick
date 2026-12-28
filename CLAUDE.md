@@ -18,5 +18,5 @@ A single-player pixel art adventure for the browser. It has to play well on an i
 
 ## Checking your change
 1. `python3 -m http.server`, then open http://localhost:8000/. `?test=1` never writes a save.
-2. `node tools/smoke.cjs` (needs Playwright) plays the whole game headless in about three minutes. While you work, run only the part that covers your change, such as `--part=wild` (10 to 50 seconds each, the names are in `PARTS`). `--shots <dir>` also saves pictures: look at them after any change to the look. A part that fails prints its seed, and `--seed=<n>` plays exactly that again.
+2. `node tools/smoke.cjs` (needs Playwright) plays the whole game headless. All of it takes a small computer ten minutes, so leave that to the checks on the pull request. While you work, run only the part that covers your change, such as `--part=wild` (half a minute to two minutes each, the names are in `PARTS`, `--part=a,b` plays several). `--shots <dir>` also saves pictures: look at them after any change to the look. A part that fails prints its seed, and `--seed=<n>` plays exactly that again.
 3. `window.__dusk` in the console has the game (`G`), the input and the numbers to tune (`TUNE`).

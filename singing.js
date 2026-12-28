@@ -56,7 +56,7 @@ export const singing = {
   // ---- the fights
   async meet(b) {
     const G = this.G, C = CAST[b.id], T = WOOD_CARDS[b.id], big = b.id === 'choir'; G.boss = b; G.fightOn = b.id; G.busy++; Sound.hush?.(0); G.bar(G.area.arenas[b.id].gate); Sound.music(big ? 'choir' : 'rival'); G.pan = { x: b.x - (big ? 1.5 : 1), z: b.z - (big ? 1.5 : 1) }; const shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 });
-    await G.wait(1); G.sound('bossRoar', { pitch: C.roar }); G.view.shake(big ? .35 : .15); G.ui.text(T.name, T.t); await G.wait(2.6); G.ui.text(null); await G.say(TALK[C.before]); G.view.lights.delete(shine); G.pan = null; b.go('idle', 'idle'); b.rest = 1.2; G.ui.boss(1, b.id); G.aims(); G.busy--; G.hint(b.id);
+    await G.wait(1); G.sound('bossRoar', { pitch: C.roar }); G.view.shake(big ? .35 : .15); G.ui.text(T.name, T.t); await G.wait(2.6); G.ui.text(null); await G.say(G.brief(b.id, TALK[C.before])); G.view.lights.delete(shine); G.pan = null; b.go('idle', 'idle'); b.rest = 1.2; G.ui.boss(1, b.id); G.aims(); G.busy--; G.hint(b.id);
   },
   async won(b) {
     const G = this.G, W = G.state.wood, C = CAST[b.id], big = b.id === 'choir', R = { who: C.who, after: TALK[C.after] }; let freed; G.lost[b.id] = 0; G.busy++; G.stop(.25); G.ui.count(null); G.ui.goal(null); G.ui.boss(0); if (big) W.boss = W.flame = true; else W.sparks.push(b.id); G.save(); G.sound(big ? 'bossFall' : 'stun'); G.view.shake(.5); Sound.music(null); Sound.danger(0);

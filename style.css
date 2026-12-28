@@ -5,6 +5,7 @@
 html, body { margin: 0; -webkit-touch-callout: none; height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 400 23px/1.2 Text, ui-monospace, monospace; user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; outline: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; }
+#wait { position: fixed; left: 50%; top: 50%; width: 14px; height: 18px; margin: -9px -7px; background: #ffd27a; box-shadow: 0 0 34px 16px #ff9a3c70; animation: wait 1.4s infinite; } #ui:not(:empty) ~ #wait { display: none; } @keyframes wait { 50% { opacity: .35; } } /* a small flame until the game is there */
 #ui canvas { image-rendering: pixelated; display: block; }
 button { font: inherit; color: inherit; cursor: pointer; }
 kbd { font: 400 18px/1 Text, monospace; background: var(--paper); color: var(--ink); padding: 4px 7px 3px; box-shadow: 0 3px 0 #a08f78; display: inline-block; text-shadow: none; } .prompt kbd { font-size: 24px; padding: 3px 9px 2px; }
@@ -36,7 +37,7 @@ kbd { font: 400 18px/1 Text, monospace; background: var(--paper); color: var(--i
 @media (prefers-reduced-motion: reduce) { .hearts canvas, .talk .next { animation: none !important; } }
 .hearts canvas.gain { animation: gain .7s ease-out; } @keyframes gain { 0% { transform: scale(2.1); filter: brightness(2.6) drop-shadow(0 0 10px #ff7a86); } 45% { transform: scale(1.5); filter: brightness(1.6) drop-shadow(0 0 8px #ff7a86); } 100% { transform: none; } } .fly { position: absolute; left: 0; top: 0; z-index: 3; width: 36px; height: 36px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #ff5468) drop-shadow(0 2px 0 #000a); }
 .talk p i { visibility: hidden; font-style: normal; } .talk.plain { padding: 16px 48px 16px 20px; }
-.talking .skills, .talking .bossbar { visibility: hidden; }
+.talking .skills, .talking .bossbar, #ui:has(.panel.pause.on) .talk { visibility: hidden; }
 @media (max-width: 900px), (max-height: 460px) { #ui.duel .goal span { display: none; } }
 
 .bag { display: flex; gap: 18px; margin-top: 9px; } .stone { display: none; align-items: center; gap: 7px; font-size: 24px; color: var(--gold); text-shadow: 0 2px 0 #000; } .stone.on { display: flex; } .stone canvas, .purse canvas { width: 21px; height: 24px; image-rendering: pixelated; } .stone b { font-weight: 400; } .stone.sun canvas { width: 27px; height: 27px; margin: -1px 0 -2px; } .stone.gain b, .stone.gain canvas { animation: gain .5s ease-out; }

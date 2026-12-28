@@ -69,9 +69,12 @@ export class Area {
   // steps to the goal from every point where a circle has room. All creatures of one width share it. t: the time, for it is only drawn up again now and then
   trail(goal, r, t) {
     const room = this.room(r), all = this.trails ||= new Map(), key = r + (goal.kind || ''); let T = all.get(key); if (T && T.room === room && (t - T.t < .2 && t >= T.t || Math.hypot(goal.x - T.x, goal.z - T.z) < 2 || Math.hypot(goal.x - T.x, goal.z - T.z) < .1)) return T; if (!T) all.set(key, T = { f: new Int16Array(room.length), q: new Int32Array(room.length) }); Object.assign(T, { room, t, x: goal.x, z: goal.z });
-    const W = this.w * 2 + 1, { f, q } = T; f.fill(-1); let a = 0, b = 0; for (const far of [2, 4, 6]) { for (let j = Math.ceil(goal.z * 2 - far); j <= goal.z * 2 + far; j++) for (let i = Math.ceil(goal.x * 2 - far); i <= goal.x * 2 + far; i++) if (i >= 0 && j >= 0 && i < W && j * W + i < room.length && room[j * W + i] && this.sees(goal, { x: i / 2, z: j / 2 })) q[b++] = j * W + i; if (b) break; }
-    const away = (n) => Math.abs(n % W - goal.x * 2) + Math.abs(Math.floor(n / W) - goal.z * 2); q.subarray(0, b).sort((m, n) => away(m) - away(n)); for (let i = 0; i < b; i++) f[q[i]] = Math.round(away(q[i]));
-    while (a < b) { const c = q[a++], d = f[c] + 1; if (d > 180) break; for (const o of [1, -1, W, -W]) { const n = c + o; if (n < 0 || n >= f.length || !room[n] || f[n] >= 0 || o === 1 && n % W === 0 || o === -1 && c % W === 0) continue; f[n] = d; q[b++] = n; } } return T;
+    const W = this.w * 2 + 1, { f, q } = T; const away = (n) => Math.abs(n % W - goal.x * 2) + Math.abs(Math.floor(n / W) - goal.z * 2);
+    for (const far of [2, 4, 6]) { // a goal squeezed in behind a prop has only a pocket round it, cut off from the rest: then from a little further out
+      f.fill(-1); let a = 0, b = 0; for (let j = Math.ceil(goal.z * 2 - far); j <= goal.z * 2 + far; j++) for (let i = Math.ceil(goal.x * 2 - far); i <= goal.x * 2 + far; i++) if (i >= 0 && j >= 0 && i < W && j * W + i < room.length && room[j * W + i] && this.sees(goal, { x: i / 2, z: j / 2 })) q[b++] = j * W + i;
+      q.subarray(0, b).sort((m, n) => away(m) - away(n)); for (let i = 0; i < b; i++) f[q[i]] = Math.round(away(q[i]));
+      while (a < b) { const c = q[a++], d = f[c] + 1; if (d > 180) break; for (const o of [1, -1, W, -W]) { const n = c + o; if (n < 0 || n >= f.length || !room[n] || f[n] >= 0 || o === 1 && n % W === 0 || o === -1 && c % W === 0) continue; f[n] = d; q[b++] = n; } } if (b > (r > .26 ? 0 : 60)) break; // the wide ones then try the way of a small creature (hunt)
+    } return T;
   }
   // which way to the goal? Straight there if nothing is between them, or else to the point furthest along the way that it can go straight to. null: there is no way
   // Where every way is too narrow for it, it takes the one a small creature would, and squeezes through (step in actors.js)
@@ -111,13 +114,15 @@ export class Area {
   floor(kind, tint) {
     const step = .5;
     const near = (x, z) => { let n = 0; for (const [i, j] of [[-.1, -.1], [.1, -.1], [-.1, .1], [.1, .1]]) if (this.solid(x + i, z + j)) n++; return n ? .58 : 1; };
-    for (let z = 0; z < this.h; z += step) for (let x = 0; x < this.w; x += step) { const k = kind(x + step / 2, z + step / 2); if (!k) continue; this.ground[Math.round(z / step) * this.w * 2 + Math.round(x / step)] = k; const c = [[x, z + step], [x + step, z + step], [x + step, z], [x, z]], v = c.map(([a, e]) => near(a, e) * (.9 + .2 * hash(Math.round(a / 2), Math.round(e / 2), 3))); this.b.quad(k, ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), v, tint?.(k, x, z)); }
+    const W = this.w * 2 + 1, known = new Float64Array(W * (this.h * 2 + 1)).fill(-1), bright = ([a, e]) => { const i = e * 2 * W + a * 2; return known[i] >= 0 ? known[i] : (known[i] = near(a, e) * (.9 + .2 * hash(Math.round(a / 2), Math.round(e / 2), 3))); }; // four half cells share each corner
+    for (let z = 0; z < this.h; z += step) for (let x = 0; x < this.w; x += step) { const k = kind(x + step / 2, z + step / 2); if (!k) continue; this.ground[Math.round(z / step) * this.w * 2 + Math.round(x / step)] = k; const c = [[x, z + step], [x + step, z + step], [x + step, z], [x, z]], v = c.map(bright); this.b.quad(k, ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), v, tint?.(k, x, z)); }
   }
   // loose ground laid over the floor in patches with crumbling edges. how(x, z): how much of it lies there, 0 to 1. It shows from .5
   patches(m, how, { tint = [1, 1, 1], y = .012, sound } = {}) {
+    const W = this.w * 2 + 1, known = new Float64Array(W * (this.h * 2 + 1)).fill(-1), shade = new Float64Array(known.length), much = (i, j, x, z) => { const k = j * W + i; return known[k] >= 0 ? known[k] : (known[k] = Math.max(0, Math.min(1, how(x, z)))); };
     const p = [], u = [], c = [], n = [], step = .5, old = this.ground; for (let j = 0; j < this.h * 2; j++) for (let i = 0; i < this.w * 2; i++) {
-      if (!old[j * this.w * 2 + i]) continue; const e = [[0, 1], [1, 1], [1, 0], [0, 0]].map(([a, b]) => { const x = (i + a) * step, z = (j + b) * step; return [x, z, Math.max(0, Math.min(1, how(x, z)))]; }); if (!e.some(o => o[2] > .12)) continue; if (sound && e.reduce((s, o) => s + o[2], 0) > 2) old[j * this.w * 2 + i] = sound;
-      for (const k of [0, 1, 2, 0, 2, 3]) { const [x, z, a] = e[k], s = .86 + drift(x * .6, z * .6, 4) * .28; p.push(x, y, z); n.push(0, 1, 0); u.push(x / 2, z / 2); c.push(tint[0] * s, tint[1] * s, tint[2] * s, a); }
+      if (!old[j * this.w * 2 + i]) continue; const e = [[0, 1], [1, 1], [1, 0], [0, 0]].map(([a, b]) => { const x = (i + a) * step, z = (j + b) * step; return [x, z, much(i + a, j + b, x, z)]; }); if (!e.some(o => o[2] > .12)) continue; if (sound && e.reduce((s, o) => s + o[2], 0) > 2) old[j * this.w * 2 + i] = sound;
+      for (const k of [0, 1, 2, 0, 2, 3]) { const [x, z, a] = e[k], at = z * 2 * W + x * 2, s = shade[at] ||= .86 + drift(x * .6, z * .6, 4) * .28; p.push(x, y, z); n.push(0, 1, 0); u.push(x / 2, z / 2); c.push(tint[0] * s, tint[1] * s, tint[2] * s, a); }
     }
     const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', p, 3], ['normal', n, 3], ['uv', u, 2], ['color', c, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); const e = new THREE.Mesh(g, SOFT[m] ||= patch(new THREE.MeshLambertMaterial({ map: tex(m), vertexColors: true, alphaTest: .5 }), 'soft')); e.receiveShadow = true; this.group.add(e); return e;
   }
@@ -126,7 +131,7 @@ export class Area {
   plants(pics, spots) {
     const w = pics[0].w, h = pics[0].h, all = new Px(w * pics.length, h); pics.forEach((p, i) => all.blit(p, i * w, 0)); const t = new THREE.DataTexture(new Uint8Array(all.c.buffer), all.w, h); t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true;
     const p = [], n = [], u = [], W = w / PPU / 2, H = h / PPU / COS; for (const [x0, z0, k] of spots) { const a = Math.round((x0 * S - z0 * S) * PPU) / PPU, e = Math.round(-(x0 + z0) * S * SIN * PPU) / PPU / SIN, x = (a - e) * S, z = (-a - e) * S, l = [x - W * S, z + W * S], r = [x + W * S, z - W * S], U0 = k / pics.length, U1 = (k + 1) / pics.length; p.push(l[0], 0, l[1], r[0], 0, r[1], r[0], H, r[1], l[0], 0, l[1], r[0], H, r[1], l[0], H, l[1]); u.push(U0, 0, U1, 0, U1, 1, U0, 0, U1, 1, U0, 1); for (let i = 0; i < 6; i++) n.push(0, 1, 0); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); const m = new THREE.Mesh(g, patch(new THREE.MeshLambertMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide }), 'tuft')); m.receiveShadow = true; this.group.add(m);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); const m = new THREE.Mesh(g, patch(new THREE.MeshLambertMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide }), 'tuft')); m.receiveShadow = true; m.userData.own = [m.material]; this.group.add(m);
   }
   crate(x, z, s = .7, turn = .3) { this.b.whole(() => { this.b.box('plank', x, 0, z, s, s, s, { turn }); for (const y of [0, s - .12]) this.b.box('beam', x, y, z, s + .06, .1, s + .06, { turn }); }); this.round.push({ x, z, r: s * .6 }); }
   barrel(x, z) { this.b.whole(() => { this.b.shape('plank', cyl(.3, .26, .7, 9), x, 0, z); this.b.shape('iron', cyl(.32, .31, .07, 9), x, .16, z); this.b.shape('iron', cyl(.32, .32, .07, 9), x, .5, z); }); this.round.push({ x, z, r: .32 }); }
@@ -160,7 +165,7 @@ export class Area {
   // a lantern on a post. on: burning now. far: its light is seen even through the Dim. Returns { x, z, on, set(on) }
   lampPost(x, z, { on = false, tall = 1.5, power = 5, range = 7, far = false } = {}) {
     const b = this.b; b.whole(() => { b.shape('stone', cyl(.24, .32, .22, 6), x, 0, z); b.shape('iron', cyl(.05, .07, tall, 5), x, .2, z); b.box('brass', x, tall + .12, z, .34, .07, .34); b.shape('brass', cone(.3, .24, 4), x, tall + .52, z, { turn: Math.PI / 4 }); for (const [i, k] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) b.box('brass', x + i * .14, tall + .18, z + k * .14, .05, .36, .05); });
-    const kind = (m) => far ? m : patch(m, 'flat'), lit = kind(glow('#ffc25e', 2.4)), dead = kind(glow('#2c3040', .7)), g = new THREE.Mesh(new THREE.BoxGeometry(.2, .3, .2), dead); g.position.set(x, tall + .35, z); this.group.add(g); this.round.push({ x, z, r: .3 }); let l = null; const area = this;
+    const kind = (m) => far ? m : patch(m, 'flat'), lit = kind(glow('#ffc25e', 2.4)), dead = kind(glow('#2c3040', .7)), g = new THREE.Mesh(new THREE.BoxGeometry(.2, .3, .2), dead); g.position.set(x, tall + .35, z); g.userData.own = [lit, dead]; /* materials of its own: they go with the place */ this.group.add(g); this.round.push({ x, z, r: .3 }); let l = null; const area = this;
     const o = { x, z, on: false, set(v) { o.on = v; g.material = v ? lit : dead; if (v && !l) { l = area.light({ x: x + .3, y: tall + .35, z: z + .3, color: '#ffb45e', power, range, flicker: .1 }); area.lit?.(l); } if (l) l.power = v ? power : 0; } }; if (on) o.set(true); return o;
   }
   finish() { this.b.mesh(this.group); return this; }
