@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Area } from './area.js';
 import { vein } from './cartway.js';
 import { ball, cone, cyl, glow } from './geo.js';
-import { hash, rnd } from './tex.js';
+import { drift, hash, rnd } from './tex.js';
 const W = 13, D = 12.5, COLS = 7, ROWS = 4, MID = 3; // the map is a board of 7 x 4 squares with at most one room in each
 const X = (c) => 8 + c * W, Z = (r) => 10 + r * D;
 
@@ -35,8 +35,10 @@ export function cave(state) {
   // ---- tunnels. Each crosses the edge between two squares in the middle: that is where gates and cracked walls stand
   const lines = []; for (const l of P.links) { const { a, b: e } = l, side = a.r === e.r; l.side = side; l.x = side ? Math.round((X(a.c) + X(e.c)) / 2) : Math.round(X(a.c)); l.z = side ? Math.round(Z(a.r)) : Math.round((Z(a.r) + Z(e.r)) / 2); const m = [l.x, l.z]; if (!l.gate) m[side ? 1 : 0] += Math.round((R() - .5) * 3); A.passage([a.x, a.z], m); A.passage(m, [e.x, e.z]); lines.push([a.x, a.z, ...m], [...m, e.x, e.z]); if (l.gate) for (let i = -2; i <= 1; i++) for (let j = -5; j <= 4; j++) A.set(l.x + (side ? i : j), l.z + (side ? j : i), j < -2 || j > 1 ? 1 : 0); }
   const off = (x, z) => { let d = 99; for (const [x0, z0, x1, z1] of lines) { const i = x1 - x0, j = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * i + (z - z0) * j) / (i * i + j * j || 1))); d = Math.min(d, Math.hypot(x - x0 - i * t, z - z0 - j * t)); } return d; }; // how far from the middle of a tunnel
-  const S = by.start; A.start = { x: S.x, z: S.z + 1 }; A.out = { x: S.x, z: S.z + 4.4 }; A.fill(Math.round(S.x) - 1, Math.round(S.z) + 1, Math.round(S.x) + 1, Math.round(S.z) + 6, 0); lines.push([S.x, S.z, S.x, S.z + 5]);
-  { const g = P.links.find(l => l.gate === 'big'); A.fill(g.x - 5, g.z + 2, g.x + 5, g.z + 5, 0); } A.rock({ tall: 2.2 }); A.floor((x, z) => { if (A.solid(x, z)) return null; const v = hash(Math.floor(x / 1.5), Math.floor(z / 1.5), 6); return v < .12 ? 'dirt' : 'stone'; });
+  const S = by.start; A.start = { x: S.x, z: S.z + 1 }; A.out = { x: S.x, z: S.z + 4.4 }; A.round.push({ x: S.x, z: S.z + 6.3, r: 1 }); /* the night outside: nobody walks past the way out */ A.fill(Math.round(S.x) - 1, Math.round(S.z) + 1, Math.round(S.x) + 1, Math.round(S.z) + 6, 0); lines.push([S.x, S.z, S.x, S.z + 5]);
+  { const g = P.links.find(l => l.gate === 'big'); A.fill(g.x - 5, g.z + 2, g.x + 5, g.z + 5, 0); } A.rock({ tall: 2.2, smooth: true }); A.floor((x, z) => A.solid(x, z) ? null : 'stone');
+  // earth on the bare rock: worn into the middle of the tunnels, drifted into some corners, in no regular shape
+  A.patches('dirt', (x, z) => { const n = drift(x * .42, z * .42, P.seed) * .68 + drift(x * 1.3, z * 1.3, P.seed + 1) * .32; return .5 + (n - .6 + Math.max(0, .17 - off(x + (n - .5) * 2, z) * .13)) * 3.2; }, { tint: [.56, .6, .74], sound: 'dirt' });
   b.quad('top', [A.out.x - 1.6, 0, A.out.z + 1.3], [A.out.x + 1.6, 0, A.out.z + 1.3], [A.out.x + 1.6, 2.4, A.out.z + 1.3], [A.out.x - 1.6, 2.4, A.out.z + 1.3], [[0, 0], [1, 0], [1, 1], [0, 1]], [.25, .25, .2, .2]); A.light({ x: A.out.x, y: 1.6, z: A.out.z - .4, color: '#7f8fd0', power: 5, range: 6 });
   // ---- lamps and the gates they open
   const slab = (cells, build) => { for (const [x, z] of cells) A.set(x, z, 1); const G = new Area(1, 1); build(G.b); G.finish(); A.group.add(G.group); return { g: G.group, open(now) { for (const [x, z] of cells) A.set(x, z, 0); if (now) G.group.visible = false; }, shut() { for (const [x, z] of cells) A.set(x, z, 1); G.group.visible = true; } }; };
