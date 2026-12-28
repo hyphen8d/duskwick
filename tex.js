@@ -36,6 +36,10 @@ const T = {
   chalk: (g) => { speckle(g, '#b3adb4', ['#bdb7bd', '#a8a2ab', '#c6c1c5'], 200); for (let y = 0; y < N; y += 8) g.rect(0, y, N, 1, '#928c98'); },
   // worn pale rock, with no lines in it: large floors stay one surface
   worn: (g) => { speckle(g, '#7d7888', ['#827d8d', '#787383', '#7f7a89'], 420); for (let i = 0; i < 14; i++) g.set(g.r() * N, g.r() * N, g.pick(['#948f9d', '#6a6576'])); },
+  // the last zone: old dark bricks, a yard of cinders, and heaps of slag
+  brick: (g) => bricks(g, 10, 5, '#2c2430', ['#6e4040', '#784644', '#643a3e', '#5a3a44'], '#8c5650', '#4a2c34'),
+  cinder: (g) => { speckle(g, '#4a4450', ['#524c58', '#423c48', '#5a5460', '#3c3642'], 380); for (let i = 0; i < 16; i++) { const x = g.r() * N, y = g.r() * N; g.rect(x, y, 2, 1, '#6e6872'); g.rect(x, y + 1, 2, 1, '#322c3a'); } for (let i = 0; i < 6; i++) g.set(g.r() * N, g.r() * N, '#9a5a44'); },
+  slag: (g) => { speckle(g, '#4e4452', ['#584c5a', '#463c4a', '#625464'], 320); for (let i = 0; i < 22; i++) { const x = g.r() * N, y = g.r() * N, s = 1 + Math.floor(g.r() * 2); g.blob(x, y, s, '#3a303e'); g.rect(x - s, y - s, s + 1, 1, '#7a6c78'); } },
   iron: (g) => speckle(g, '#3c4250', ['#454c5c', '#333947', '#525a6c'], 160),
   cloth: (g) => { speckle(g, '#d8d2c6', ['#e2dccf', '#cec8bc'], 200); for (let y = 0; y < N; y += 4) for (let x = (y % 8) / 2; x < N; x += 4) g.set(x, y, '#c4beb2'); },
 };

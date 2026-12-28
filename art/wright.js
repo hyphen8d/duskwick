@@ -1,7 +1,7 @@
 // The Lampwright and his two apprentices: shade (a hooded lamp on long legs) and prism (a lady of coloured glass).
 import { sheet } from './kit.js'; import { S, C, PI, noise, tone, light, ball, limb, part, dissolve, flash, trail, eye, wave } from './choir.js';
 const LINE = '#0e0a1e', DARK = '#120d26', VIO = ['#6a35c8', '#a05cf0', '#d9a2ff', '#fff0ff'], BRASS = ['#3b2430', '#6e4430', '#a8713a', '#dba650', '#ffe39a'];
-const TIN = ['#1c2036', '#30384e', '#4e5a6e', '#7c8a98', '#c0ccd0'], SUIT = ['#141020', '#221a38', '#362a54', '#544478', '#8472ae'], CUFF = ['#5a5670', '#8a88a0', '#bcbccc', '#e4e4ea', '#ffffff'];
+const CLOTH = ['#10202c', '#183644', '#265664', '#3f8088', '#7cb8b0'], SUIT = ['#141020', '#221a38', '#362a54', '#544478', '#8472ae'], CUFF = ['#5a5670', '#8a88a0', '#bcbccc', '#e4e4ea', '#ffffff'];
 const lerp = (a, b, t) => a + (b - a) * t;
 // ---- shade. All is measured from the feet at (cx, G)
 function hood(p, dir, o) {
@@ -13,7 +13,8 @@ function hood(p, dir, o) {
   const hx = sx + 1 + S(tilt) * 12, hy = shY - 13;
   part(p, (q) => { const P = [[hx - 7, hy - 2], [hx + 7, hy - 2], [hx + 8, hy + 10], [hx - 8, hy + 10]]; q.poly(P, flame ? '#ffb95a' : '#191430', !!flame); if (flame) q.ellipse(hx, hy + 5, 3.4, 4.6, '#fff3c4', true); for (const x of [-8, -1, 7]) q.line(hx + x * .9, hy - 2, hx + x, hy + 10, BRASS[x < 0 ? 3 : 1], x === -1 && f ? 0 : 1); q.rect(hx - 9, hy + 10, 19, 3, BRASS[2]); q.rect(hx - 9, hy + 10, 8, 1, BRASS[4]); }); // his head is a lantern
   if (f) { eye(p, hx - 3, hy + 4, e); eye(p, hx + 5, hy + 4, e); }
-  part(p, (q) => { for (let y = 0; y < 14; y++) { const w = 3 + y * .95 + (y > 10 ? 2 : 0); for (let x = -w; x <= w; x++) { const u = x / w; q.set(hx + x + S(tilt) * (14 - y) * .5, hy - 14 + y + (y > 10 ? (1 - u * u) * 2 : 0), tone(TIN, light(u, -.5, Math.sqrt(1 - u * u)) + (y === 9 ? -.35 : 0))); } } ball(q, hx + S(tilt) * 7, hy - 15, 2.4, 2.4, BRASS, .1); }); // a tin lampshade pulled low, like a hood
+  part(p, (q) => { // a soft hood pulled over the lamp: open in front, with a drooping tip behind
+    limb(q, hx - 3, hy - 9, hx - 13 - S(tilt) * 6, hy - 9 + S(step) * 1.5, 6, 1.6, CLOTH); for (let y = -13; y <= 15; y++) for (let x = -13; x <= 13; x++) { const u = x / 12.4, v = (y + 1) / (y < 0 ? 12.4 : 17), d = u * u + v * v; if (d > 1) continue; if (f && y > -5 && Math.abs(x - 1) < 8 - Math.max(0, -y) * .5 && y < 13) continue; q.set(hx + x, hy + y, tone(CLOTH, light(u, v, Math.sqrt(1 - d)) + (f && y > -7 && Math.abs(x - 1) < 9.6 ? .45 : 0))); } q.rect(hx - 9, hy + 13, 19, 2, CLOTH[1]); if (f) { q.rect(hx - 1, hy + 13, 4, 4, BRASS[3]); q.set(hx - 1, hy + 13, BRASS[4]); } });
   arm(1, h1);
 }
 export const shade = sheet({ w: 96, h: 96, foot: 12, anims: {
@@ -88,7 +89,7 @@ export const lampwright = sheet({ w: 160, h: 148, foot: 20, anims: {
   slam_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => wright(p, d, { ph: i, bob: -i, tilt: -.05 * i, lean: -i, h1: [[18, -52], [18, -66], [12, -80], [8, -84]][i], h2: [-14, -38 - i * 9], a: [-1.5, -1.6, -1.9, -2.1][i], len: 34, tip: i, e: 2.4 + i * .3 }) },
   slam: { n: 4, fps: 14, loop: false, draw: (p, i, d) => { wright(p, d, [{ ph: 1, lean: 5, h1: [22, -60], a: -.5, len: 40, tip: 3, e: 3, tilt: .1, arc: [64, -1.7, -.6, 9, 1] }, { ph: 2, lean: 9, kneel: 7, h1: [24, -28], a: .55, len: 34, tip: 3.4, e: 3.2, tilt: .2, arc: [62, -.8, .5, 12, 1] }, { ph: 3, lean: 9, kneel: 8, h1: [24, -28], a: .55, len: 34, tip: 2, e: 3, tilt: .2 }, { ph: 4, lean: 5, kneel: 4, h1: [21, -34], a: .2, len: 38, tilt: .1 }][i]); } },
   point_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => wright(p, d, { ph: i, h1: [18 + i * 2, -44 - i * 3], h2: [-15 - i * 5, -40 - i * 5], a: -1.45, tip: i * .7, tilt: -.03 * i, e: 2.4 + i * .2 }) },
-  point: { n: 4, fps: 10, loop: false, draw: (p, i, d) => wright(p, d, [{ ph: 1, lean: 6, h1: [27, -50], h2: [-28, -46], a: -.1, len: 40, tip: 2, e: 3.2 }, { ph: 2, lean: 8, h1: [29, -46], h2: [-30, -44], a: 0, len: 40, tip: 2, e: 3.2 }, { ph: 3, lean: 7, h1: [28, -46], h2: [-28, -44], a: 0, len: 40, tip: 1 }, { ph: 4, lean: 3, h1: [22, -42], a: -.7 }][i]) },
+  point: { n: 4, fps: 10, loop: false, draw: (p, i, d) => wright(p, d, [{ ph: 1, lean: 6, h1: [27, -50], h2: [-28, -46], a: -.1, len: 26, back: 40, tip: 2, e: 3.2 }, { ph: 2, lean: 8, h1: [29, -46], h2: [-30, -44], a: 0, len: 26, back: 40, tip: 2, e: 3.2 }, { ph: 3, lean: 7, h1: [28, -46], h2: [-28, -44], a: 0, len: 26, back: 40, tip: 1 }, { ph: 4, lean: 3, h1: [22, -42], a: -.7 }][i]) },
   call: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { const u = [.25, .7, 1, 1, 1, .45][i]; wright(p, d, { ph: i, bob: -u * 3, tilt: -.1 * u, h1: [18 + u * 10, -44 - u * 26], h2: [-15 - u * 13, -36 - u * 36], a: -1.45 + u * .2, len: 40, tip: u * 2, e: 2.4 + u }); } },
   stun: { n: 4, fps: 6, draw: (p, i, d) => { const s = S(i * PI / 2); wright(p, d, { ph: i, kneel: 16, lean: 6, tilt: .35 + s * .07, bob: Math.round(s), h1: [22, -26], h2: [-10, -24], a: 1.2, len: 14, back: 44, e: i === 2 ? 0 : 1 }); } },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { wright(p, d, { ph: i, lean: -6 + i * 2, tilt: -.2 + i * .1, h1: [18, -48], h2: [-18, -46], e: 1 }); if (!i) flash(p); } },

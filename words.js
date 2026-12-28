@@ -445,3 +445,164 @@ export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Help
 export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 'Dev', title: 'Dev Mode', speed: (fps, worst, every) => `${fps} fps, slowest ${worst} ms${every > 1 ? `, shadows 1 in ${every}` : ''}`, line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers', truelight: 'Truelight', lightstep: 'Lightstep', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
   iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door',
   quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done' };
+
+// ---- the last zone and what comes after it. All of its words are here, in one piece
+const [wright, shade, kit, prism, edda, rafe, aldous, wrenN] = ['wright', 'shade', 'kit', 'prism', 'edda', 'rafe', 'aldous', 'child'].map(who => (t) => ({ who, t }));
+Object.assign(NAMES, { wright: 'The Lampwright', shade: 'Shade', kit: 'Kit', prism: 'Prism', edda: 'Edda', rafe: 'Rafe', aldous: 'Aldous' });
+Object.assign(PLACES, { works: 'The Old Works', cooling: 'The Cooling Tunnels', under: 'The Underwick', night: 'Lantern Night' });
+Object.assign(TALK, {
+  // the lantern in the square begins to fail
+  leonaWorks: [
+    bett('My lantern flickered! It has never done that before.'),
+    colson('Somebody is putting it out.'),
+    bett('It’s the Lampwright. He built every lantern in this town, and mine was the first.'),
+    bett('The other four are beaten, so he’s doing it himself. If this lantern goes out, we have nothing left.'),
+    bett('His workshops are down the lane, south of the square. We called them the Old Works.'),
+    colson('Then that’s where I’m going. Keep it burning, Leona.'),
+  ],
+  leonaWorksWait: [bett('The lane to the Old Works is just south of here. I’ll keep this lantern burning as long as I can.')],
+  leonaWorksOn: [bett('It flickers more every hour. Please hurry, Colson.')],
+  leonaWorksWhy: [colson('What was the Lampwright like?'), bett('Quiet. He would mend your lamp and be gone before you could thank him.')],
+  closeWren: [wrenN('Can I stand next to you until it stops doing that?')],
+  closeOdo: [odo('I can mend a hinge, and I can mend a sword. I don’t know how to mend a light.')],
+  closeTam: [tam('We’re all standing close together, so nobody gets lost again.')],
+  closeAll: { hattie: [hattie('I crossed that bridge in the dark for forty years. I don’t want to do it again.')], ada: [ada('Joss is holding my hand. He says it’s for me.')], joss: [joss('I’m not scared. I’m just holding Ada’s hand in case she is.')], posy: [posy('I’m singing very quietly. It helps.')], bram: [bram('I know a hundred brave speeches. I can’t remember one of them.')], osric: [osric('I baked for everybody tonight. Nobody should be scared and hungry.')], perrin: [perrin('My cart is ready if we have to leave. I hope we don’t.')], trainer: [mathias('I’d come with you, but someone has to stand guard here. You’re ready for this.')] },
+  // the workshops
+  worksIn: [colson('So this is where the lanterns were made. It should be the brightest place of all.')],
+  signWorks: [carved('“THE OLD WORKS. Lanterns made and mended. No job too small.”')],
+  signKilns: [carved('“GLASS YARD, this way. Mind your fingers!”')],
+  signTunnels: [carved('“COOLING TUNNELS. New glass is resting. Please walk softly.”')],
+  signUnder: [carved('“THE UNDERWICK. Lamp store. Master Lampwright only.”')],
+  door1: [colson('An iron door, with a dark lamp behind the bars. I’ve seen this trick before.'), colson('A flare could reach it.')],
+  door1Lit: [colson('That’s one door. He must have built these to keep everyone out.')],
+  door2: [colson('The cart tracks go straight into this wall. That can’t be right.')],
+  door2Tip: 'Plant your lantern by the wall where the tracks end.',
+  door2Open: [colson('There was a door here all along. He made people forget it.')],
+  door3: [colson('The bridge over the canal is gone. My light could get across.')],
+  door3Over: [colson('Lightstep, and I didn’t even get my boots wet.')],
+  door4: [colson('Something dark has grown all over the way in. My sword won’t cut it.'), colson('It needs burning.')],
+  door4Tip: 'Plant your lantern on the far side of the roots, then jump to it.',
+  door4Open: [colson('That’s the last door. Now there’s nothing between us.')],
+  snuff: [colson('That thing ran right past me! It only wants my light.')],
+  shardling: [colson('It broke into smaller ones! I’d better keep them all in one place.')],
+  worksLamp: [colson('That’s better. This yard hasn’t been lit for a long time.')],
+  furnace: [colson('The furnace is cold. There’s wickstone in the ashes.')],
+  // the night watchman
+  tunnelsIn: [colson('It’s cool in here. Rows and rows of lanterns, and nobody to carry them.')],
+  rafeFound: [rafe('Halt! Nobody comes through this door without a pass.'), colson('What door?'), rafe('This one! I’ve guarded it all night.'), colson('Rafe, there’s nothing there. It’s only a hole in the wall.')],
+  rafeWait: [rafe('I can’t go home until this door is locked. A watchman doesn’t leave his door.')],
+  rafeTip: 'Plant your lantern where the door used to be.',
+  rafeDoor: [rafe('There she is! Good solid oak.'), rafe('One turn of the key, and all’s well.'), colson('You can go home now, Rafe. Your watch is over.')],
+  rafeOut: [rafe('Is it morning already? My wife will think I got lost.')],
+  rafeHome: [rafe('I’ve walked round the square twelve times tonight. All’s well!')],
+  rafeAfter: [rafe('I still check every door in town before bed. All of them are there.')],
+  // the mine under the town
+  underIn: [colson('These are the cellars under Duskwick. He’s been right below us the whole time.')],
+  lampDies: [colson('The lamp went out behind me! At least the gate stayed open.')],
+  underLamp: 'These lamps go out again after a while. You can light them as often as you like.',
+  gust: [colson('He put out the light! I’ve still got my own.')],
+  mirrors: [colson('A tall mirror on a stand. It moves when I hit it.')],
+  shadeIn: [shade('I put all the lamps away. That one isn’t put away.'), colson('That’s because I’m using it.')],
+  shadeOut: [shade('It’s so warm. I used to polish these until they shone.'), kit('Kit! My name is Kit, and I cleaned every lamp in this town!'), kit('Sorry I took your lantern. I would have given it back clean.'), colson('Go on home, Kit. There’s a big lantern up there that could use you.')],
+  prismIn: [prism('Look at me, and you’ll only see your own light. It slides right off.'), colson('Then I’ll have to send it back to you.')],
+  prismOut: [prism('Every colour at once. I made that, didn’t I?'), edda('I’m Edda. I blew the glass for every lantern in this town.'), edda('He asked me to make a glass that no light could get through. I should have asked him why.'), colson('Come home, Edda. They’ll be glad to see you.')],
+  underSpark1: [colson('That’s one spark. The other apprentice must be on the far side.')],
+  underSpark2: [colson('Two sparks, and one more gate. He’s in there.')],
+  underGate: [colson('It’s open.'), wright('You’re early. I haven’t finished putting them out.')],
+  underAll: [colson('He made all of it. Every lamp, every lantern, and nobody ever wrote down who.')],
+  // the last fight
+  wrightIn: [colson('You built the light for this whole town. Why would you put it out?'), wright('They walked home by my lamps for fifty years. Not one of them ever asked who made them.'), wright('I taught the other four everything they know. Let me show you.')],
+  wrightDark: [wright('Enough. I made that lantern too.'), wright('And I can unmake it.')],
+  darkColson: [colson('It’s out. I can’t see anything.'), colson('Is anybody there?')],
+  darkBett: [bett('We’re here, Colson.')],
+  darkWren: [wrenN('We followed your lamps. You left them on for us!')],
+  darkMathias: [mathias('I told you I’d stand guard. I didn’t say where.')],
+  darkAll: [bett('You brought every one of us home. Did you think we’d let you do this alone?')],
+  together: [colson('Thank you. All of you.'), colson('Now let’s finish this.')],
+  wrightOut: [
+    wright('So many lights. I made every one of those.'), aldous('I only wanted somebody to remember me.'),
+    colson('So you made everybody forget everything else?'), aldous('It got away from me. First one lamp, and then I couldn’t stop.'),
+    bett('I never forgot you, Aldous. I’ve looked after your lantern every night of my life.'), aldous('You know my name.'),
+    bett('Of course I do, you silly old man.'), bett('Now come up out of the dark. It’s nearly time for supper.'),
+  ],
+  wrightAfter: [colson('He’s just an old man who was scared. I’m not angry any more.'), colson('Let’s take the last flame home.')],
+  // home with the last flame
+  leonaLast: [colson('This is the last one, Leona. That’s all of them.'), bett('Then let’s put it back where it belongs.')],
+  lastBack: 'Every lantern in Duskwick is burning.',
+  leonaNight: [bett('Look at it, Colson. You can see all the way to the hills.'), bett('We had a party for our lanterns every year. I think it’s time we had another.'), wrenN('Lantern Night! Can it be tonight, please?'), bett('I don’t see why not.')],
+  // the party
+  nightIn: [bett('Go and see everybody, Colson. When you’re ready, come and find me by the lantern.')],
+  nightLeona: [bett('There’s still time to go round. Shall we light the last lantern now?')],
+  knots: [bett('Do you remember my cord? One knot for every place I thought we’d lost.'), bett('Penny Cut, Candlewood, the Moor, the Mere and the Old Works.'), bett('That’s all of them. I don’t need my cord any more.')],
+  lastLight: [mathias('One lantern left. I carried a light to this town once, a long time ago.'), mathias('Will you do it with me?'), colson('On three. One, two...')],
+  wrenMap: [wrenN('I finished my map! Everybody and every place is on it, except for one corner.'), wrenN('Should I put the Lampwright on it? He did a very bad thing, but he made all the lanterns too.')],
+  mapYes: [wrenN('Just a small one, then. In the corner, next to the lamp.'), aldous('That’s more than I ever asked for. Thank you.')],
+  mapNo: [wrenN('Then I’ll leave the corner empty. Maybe I’ll draw something there one day.'), aldous('That’s fair. I’ll start by helping with the lamps.')],
+  chair: [carved('An empty chair, with a lantern on it. Someone in this town is still waiting to be found.')],
+  nightBack: [bett('We could have Lantern Night again, you know. I’d like that.')],
+  end5: ['Duskwick is a township built on top of its mines.', 'Every lantern in it is burning, and everybody knows the way home.', 'The End'],
+  // what each of them says at the party
+  party: {
+    keeper: [bett('I haven’t danced for years. My knees remember it better than I do.')], child: [wrenN('Dad says I can stay up as late as I want. I’m never going to bed again!')], smith: [odo('I made forty lantern hooks for tonight. Not one of them squeaks.')], brother: [tam('Forty loaves, and every crumb of the flour was mine!')], perrin: [perrin('I gave six people a ride here. Nobody fell off.')], hattie: [hattie('I left the bridge down tonight, dear. Anyone who wants to come, can come.')], ada: [ada('Joss and I are saving you a seat. He’s already eating your cake.')], joss: [joss('It’s very good cake.')],
+    posy: [posy('TONIGHT I DON’T HAVE TO BE QUIET AT ALL!')], bram: [bram('My play is called “The Boy with the Lantern”. You die beautifully in it, and then you get up again.')], osric: [osric('Three kinds of bread, and a cake as big as my daughter. Eat!')], sorrel: [sorrel('I’ll only be a minute. I left the bees dancing.')], goat: [goat('Meh-eh-eh!')], trainer: [mathias('I sent you down that road with one lantern. Look at what you did with it.')],
+    kit: [kit('I cleaned every single lantern for tonight. Go on, find a smudge!')], edda: [edda('Five colours of glass, one for each tower. Hold yours up to the light.')], rafe: [rafe('Twelve o’clock, and all’s well. I’ve waited a long time to say that.')], aldous: [aldous('Nobody has asked me to leave. I keep waiting for it.'), aldous('A little girl gave me a slice of cake. She wanted to know how a wick works.')],
+  },
+  // and afterwards, in town
+  kitHome: [kit('I’ve washed Leona’s lantern twice already. He’s still down there, isn’t he?')],
+  eddaHome: [edda('The Lampwright was my teacher. Be careful, Colson, but be kind if you can.')],
+  kitAfter: [kit('I’ve got a ladder, a bucket and a hundred lamps to do. Best job in town!')],
+  eddaAfter: [edda('I’m making a new window for the bakery. It will have every colour in it.')],
+  aldousAfter: [aldous('I mend lamps in the mornings. People bring them to me and stay to talk.')],
+  aldousYes: [aldous('My name is on a map. It’s a very small name, and I look at it every day.')],
+  aldousNo: [aldous('There’s an empty corner on that map. I’d like to earn it.')],
+});
+export const LAST_CARDS = {
+  shade: { name: 'Shade', t: 'The Lampwright’s apprentice. Steals lanterns.' },
+  prism: { name: 'Prism', t: 'The Lampwright’s apprentice. Light slides off her.' },
+  wright: { name: 'The Lampwright', t: 'The first Dimkeeper. He taught all the others.' },
+};
+export const WRIGHT_SAY = { slam: 'The Foreman’s hammer!', ring: 'The Choirmaster’s song!', wall: 'The Waymaster’s road!', door: 'The Innkeeper’s welcome!', steal: 'Mine!', rain: 'Shatter!' };
+export const WORKS_FINDS = {
+  mould: { name: 'The First Mould', t: 'A lantern shape carved in stone. “NUMBER ONE. For the square.”', say: 'That’s Leona’s lantern. This is where it began.' },
+  heights: { name: 'A Marked Doorpost', t: 'Five names are cut into the wood at five heights. The top name has been scratched away.', say: 'They all learned to make light here, a long time ago.' },
+  window: { name: 'A Window of Five Colours', t: 'Each pane is a different colour. In one corner it says “Edda made this.”', say: 'I hope Edda is all right.' },
+};
+export const UNDER_MEMORIES = {
+  book: { name: 'The Lamp Book', t: 'Every lantern in Duskwick is in here, with the name of the person it was made for.', say: 'There’s no line for the person who made it.' },
+  plate: { name: 'A Brass Plate', t: '“THIS LANTERN WAS MADE BY”. The rest has been left empty.', say: 'There’s a whole box of these. He never put one on a lamp.' },
+  card: { name: 'A Birthday Card', t: '“To the man who mends the lamps. Sorry, I don’t know your name! Love, Wren.”', say: 'He kept it. It’s been folded and unfolded a hundred times.' },
+};
+Object.assign(GOALS, {
+  leonaWorks: { name: 'Talk to Leona', t: 'Something is wrong with her lantern.' },
+  toWorks: { name: 'Go to the Old Works', t: 'The lane is south of the square, behind Leona’s lantern.' },
+  worksDoors: (n) => ({ name: `Open the way: ${n} of 4 doors`, t: ['The first door has a lamp behind its bars.', 'The cart tracks run into a wall in the glass yard.', 'The canal has no bridge. It is past the tall chimneys.', 'Dark roots cover the way to the mine.'][n] || '' }),
+  under: { name: 'Go into the Underwick', t: 'The mine is open. It runs right under the town.' },
+  underSparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Lampwright’s apprentices have them. They open the big gate.' }),
+  shade: { name: 'Beat Shade', t: 'When he takes your lantern, bash him so he drops it.' },
+  prism: { name: 'Beat Prism', t: 'Hit a mirror when she is in front of it. Then she can be hurt.' },
+  underGate: { name: 'Open the big gate', t: 'Take both sparks to it. The Lampwright is on the other side.' },
+  wright: { name: 'Beat the Lampwright', t: 'He fights like the other four. You know how to beat them.' },
+  wright3: { name: 'Finish it together', t: 'There is light everywhere now. He has nowhere left to hide.' },
+  rafe: { name: 'Help Rafe', t: 'He is in the Cooling Tunnels, guarding a door that isn’t there.' },
+  lastFlame: { name: 'Take the last flame to Leona', t: 'She is waiting by her lantern in the square.' },
+  goNight: { name: 'Talk to Leona', t: 'Everyone is ready for Lantern Night.' },
+  night: { name: 'Lantern Night', t: 'Go and see everybody. Then find Leona by the lantern.' },
+});
+Object.assign(HINTS, {
+  snuffTip: 'Snufflings run to any light. Plant your lantern and catch them on the way.',
+  shardTip: 'Each piece splits again. Hit them all at once, or bash them together.',
+  shadeTip: 'Bash Shade while he carries your lantern. He drops it and falls over.',
+  prismTip: 'Hit a mirror to turn its light on Prism. Then hit her while she glows.',
+  wrightTip: 'He calls out each trick before he does it. Listen, and get ready.',
+  worksFinds: 'You found everything in the Old Works. Go and tell Wren.',
+  underStars: 'You found all three things in the Underwick.',
+});
+TIPS.push('snuffTip', 'shardTip', 'shadeTip', 'prismTip', 'wrightTip');
+Object.assign(TALK, {
+  wrenWorksAsk: [wrenN('My map has one empty side left. Will you look around the Old Works for me?')],
+  wrenWorksSome: [wrenN('I’m drawing that right now! Is there more?')],
+  wrenWorksFull: [wrenN('That’s the last side of my map. Take this, it glows in the dark!')],
+});
+Object.assign(DO, { relight: 'Light', ready: 'Light It', night: 'Lantern Night' });
+Object.assign(MENU, { yes: 'Put His Name On It', no: 'Leave It Blank', now: 'Light the Lantern', later: 'Look Around First' });
+Object.assign(DEV, { last: 'The Old Works', worksHook: 'The Lantern Flickers', worksIn: 'Into the Old Works', works2: 'The Glass Yard', works3: 'The Canal', works4: 'The Last Door', cooling: 'The Cooling Tunnels', under: 'The Underwick', shade: 'Shade', prism: 'Prism', wright: 'The Lampwright', wrightDark: 'The Lampwright, Part Two', lastFlame: 'The Last Flame', night: 'Lantern Night', after: 'After the Ending' });
