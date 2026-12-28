@@ -248,6 +248,8 @@ const S = this.state; this.things.push({ ...A.out, r: 1.5, do: 'leave', tall: 1.
   // on the Cartway the hero's own lantern keeps the Dim off. A lit lamp holds a place open for good
   onCartway(A, h, dt) {
     const c = U.uSafe.value, k = 1 - Math.exp(-dt * 6); if (len(c.x - h.x, c.y - h.z) > 12) c.set(h.x, h.z, A.follow, 4); c.set(c.x + (h.x - c.x) * k, c.y + (h.z - c.y) * k, A.follow + Math.sin(this.t * .9) * .25, 4); this.pools([...this.lampPools(dt), ...this.folk.filter(f => f.path).map(f => ({ x: f.x, z: f.z, r: 2.4 }))]); const l = A.lamps[0];
+    // on the way up to the mine with enough wickstone for something better: he thinks of the blacksmith, once
+    const m = A.mouthAt, steps = Object.values(this.state.gear).map(n => TUNE.gear.cost[n] ?? Infinity); if (!this.busy && !this.fighting && !this.shown.has('odoAdvice') && len(m.x - h.x, m.z - h.z) < 7 && Math.sin(h.angle) < 0 && this.state.stone >= Math.min(...steps)) { this.shown.add('odoAdvice'); this.save(); this.say(['odofalse', 'odotrue', 'odoCall', 'odoShop'].some(k => this.shown.has(k)) ? TALK.odoAdvice : TALK.odoAdviceNew); }
     if (this.busy) return; if (!this.state.bridge && !this.shown.has('bridge') && !this.fighting && len(l.x - h.x, l.z - h.z) < 4.5) { this.shown.add('bridge'); if (this.state.stone < BRIDGE) this.say(TALK.bridgeUp).then(() => this.aims()); } if (A.carts.some(o => !o.gone && len(o.x - h.x, o.z - h.z) < 4.5)) this.hint('cart');
   }
   mute() { settings.muted = !settings.muted; Sound.muted = settings.muted; saveSettings(); }
