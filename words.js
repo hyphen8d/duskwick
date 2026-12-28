@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.9';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.9.1';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak' };
 
@@ -419,7 +419,7 @@ export const GLASS = {
   title: 'Lantern Glass', plain: 'Clear Glass',
   berry: { name: 'Berry Glass', t: 'Turns your lantern light pink.' },
   fern: { name: 'Fern Glass', t: 'Turns your lantern light green.' },
-  honey: { name: 'Honey Glass', t: 'Turns your lantern light deep gold.' },
+  honey: { name: 'Plum Glass', t: 'Turns your lantern light purple.' },
 };
 export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Helping Out', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sure: 'Erase and Start Over?' };
 // the menu for testing (dev.js)
