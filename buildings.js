@@ -133,7 +133,7 @@ export function smithy(V, x, z) {
     const T = x + 5.12; fine.box('beam', T, 1.02, z + .8, .08, .1, 1.1); for (const [e, l, m] of [[-.4, .6, 'iron'], [-.13, .75, 'plank'], [.14, .55, 'iron'], [.4, .7, 'plank']]) { fine.box(m, T + .07, 1.05 - l, z + .8 + e, .05, l, .06, { tint: [1.4, 1.4, 1.4] }); if (m === 'plank') fine.box('iron', T + .08, 1.05 - l, z + .8 + e, .1, .16, .24, { tint: [1.5, 1.5, 1.6] }); } }); A.round.push({ x: x + 4, z: z + 4.7, r: .42 }, { x: x + 5.45, z: z + 2.3, r: .3 }, { x: x + 5.45, z: z + 2.9, r: .3 });
   A.light({ x: sx, y: .9, z: f + 1, color: '#ff7a30', power: 6, range: 5.5, flicker: .3 });
 }
-// The child's home: small, mended many times, and never tidy
+// A small house, mended many times and never tidy
 export function patchedHouse(V, x, z) {
   const { A, fine } = V, rise = 2, H = V.house({ x, z, w: 5, d: 4, h: 1.8, wallTint: [1.12, .88, .72], roof: 'tile', rise, over: .4, beam: [1.1, 1, .95] }), F = H.front(), S = H.side(), blue = [.55, 1, 1.75], on = (v) => H.h + rise * (1 - v / 2.4);
   V.door(F, 1.1, .74, 1.3, { half: true, tint: blue, frame: [1.1, 1, 1] }); V.window(F, -.95, .8, .8, .5, { bars: [2, 0], shutters: blue, flowers: [RED, [1.1, .6, .75]] }); V.window(S, -.7, .85, .4, .4, { bars: [1, 1] }); V.window(S, .85, .72, .7, .62, { shutters: blue }); V.round(S, 0, 2.55, .3, { color: '#ffd27a' });
