@@ -4,7 +4,7 @@ import { tex, hash } from './tex.js';
 import { patch } from './view.js';
 const mats = {};
 export const mat = (n, kind = 'world') => (mats[n + kind] ||= patch(new THREE.MeshLambertMaterial({ map: tex(n), vertexColors: true, side: THREE.FrontSide }), kind));
-const FLAT = new Set(['grass', 'dirt']);
+const FLAT = new Set(['grass', 'dirt']), NOSHADE = new Set(['brass*', 'stone*']); // the feet and caps of lamp posts and signs: nobody misses their shadows, and each costs up to 7 draws
 export class Build {
   constructor() { this.b = {}; this.tag = ''; }
   to(m) { return (this.b[m + this.tag] ||= { p: [], n: [], u: [], c: [] }); }
@@ -38,7 +38,7 @@ export class Build {
     for (const s of [1, -1]) this.box('beam', x + s * X, y - .12, z + Z - .05, .1, .16, .1);
   }
   mesh(group, { cast = true } = {}) {
-    for (const [key, o] of Object.entries(this.b)) { const m = key.replace('*', ''), g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', o.p, 3], ['normal', o.n, 3], ['uv', o.u, 2], ['color', o.c, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.computeBoundingSphere(); const e = new THREE.Mesh(g, mat(m, FLAT.has(m) || key !== m ? 'flat' : 'world')); e.castShadow = cast && !FLAT.has(m); e.receiveShadow = true; group.add(e); }
+    for (const [key, o] of Object.entries(this.b)) { const m = key.replace('*', ''), g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', o.p, 3], ['normal', o.n, 3], ['uv', o.u, 2], ['color', o.c, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.computeBoundingSphere(); const e = new THREE.Mesh(g, mat(m, FLAT.has(m) || key !== m ? 'flat' : 'world')); e.castShadow = cast && !FLAT.has(m) && !NOSHADE.has(key); e.receiveShadow = true; group.add(e); }
     this.b = {}; return group;
   }
 }
