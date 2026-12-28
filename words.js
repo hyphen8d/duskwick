@@ -52,7 +52,7 @@ export const TALK = {
   odo: [odo('Wren keeps talking about a mill. There’s never been a mill here.')],
   odoAfter: [odo('Tam owes me three sacks of flour. I’ve never been so happy to remember it.')],
   tamAfter: [tam('Why does everyone keep hugging me? I only went to work this morning.'), colson('It’s been a bit longer than that, Tam.'), tam('Well, Ada and Joss are back too. They’re inside, sharing a lunch.')],
-  caveIn: [carved('A sign reads: “Light all three lamps to open the gate.”')],
+  caveIn: [carved('A miners’ safety sign: “No light, no entry. Light all three lamps to open the gate.”')],
   boot: [colson('It fell apart, and there was a boot inside. The Dim makes them out of lost things.')],
   lamp1: [colson('One lit. Two to go.')],
   lampGate: [colson('That’s all three. The gate is open.'), boss('Who lit my lamps?')],
