@@ -1,4 +1,4 @@
-// Wren's map of the whole township, drawn with crayons on brown paper. kept: 'yes' puts a small lamp and a name in the last corner.
+// Wren's map of the whole township, drawn with crayons on brown paper. kept: works.kept in save.js.
 import { Px } from './kit.js';
 const INK = '#4a3428';
 export function wrenMap(kept = '') {

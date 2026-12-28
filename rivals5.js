@@ -104,7 +104,7 @@ export class Prism extends Rival {
   }
 }
 
-// ---- the last Dimkeeper. He knows what the other four do, one trick after the other. Then come the dark, and the lights (together.js)
+// ---- the last Dimkeeper. He knows what the other four do (and see together.js)
 export class Lampwright extends Rival {
   constructor(G, x, z) { super(G, 'wright', lampwright, x, z); this.turnOf = 0; this.end3 = false; this.chain = []; }
   get half() { return !this.end3 && this.hp < this.max * .72; }
