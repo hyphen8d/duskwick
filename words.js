@@ -660,7 +660,7 @@ export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 
   iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door',
   quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', moorQuest: 'Leona and the Lost Road', southGate: 'By the Hidden Road', moorIn: 'Onto the Moor', hill1: 'Near Hill', hill2: 'Far Hill', hill3: 'The Standing Stones', dyer: 'The Sleeping Dyer', ledges: 'A Ledge by the Stream', moorFlame: 'Bringing Her Flame Home', road: 'The Road Is Back', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done', asks2: 'Candlewood’s People Need Help', dough: 'The Giant Dough', echo: 'Posy’s Echo', echo2: 'Three Pipes', play: 'Bram’s Rehearsal', bees: 'Sorrel’s Bees', helped2: 'All Eight Done',
   again: 'Again', next: 'Next', first: 'Start', hero: 'Colson', fight: 'Fight', clear: 'Clear the Ticks', quick: 'All at Once', everything: 'Give Everything', nothing: 'Take Everything',
-  carry: 'Gear, wickstone and sunstones stay with him on a jump. Hearts and powers are set by each jump.' };
+  carry: 'Each jump gives him what he would have by then. Gear you set here stays, until you press Take Everything.' };
 // ---- the Mere, the Sumps and the harbour
 {
   const [latch, dov, puddle, bea, inn, ilse, nell] = ['latch', 'dov', 'puddle', 'bea', 'innkeeper', 'ilse', 'nell'].map(who => (t) => ({ who, t }));

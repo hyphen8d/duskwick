@@ -32,7 +32,7 @@ const HOME2 = (quests, o) => ({ ...wood({ ...SUNG, found: ['oak'], sorrel: true,
 // Where the menu can go. To add a place, add a line where it comes in the story. The Next button follows this order:
 //   id: for the address, each one only once. group: the tab, one for each zone. name: the button. A name from NAMES is marked as a fight. area: which place to build
 //   state: what differs from a new game. at(G, A): where to stand, { x, z }; without it, the area's own start. room: this room is empty
-//   gear: what he wears if the menu hasn't set anything. then(G, A): anything else, once he stands there
+//   gear: what he wears if the menu hasn't set anything. Without it: nothing special in the first zone, ready after it. then(G, A): anything else, once he stands there
 export const JUMPS = [
   { id: 'new', group: PLACES.town, name: DEV.opening, go: (G) => G.fresh() },
   { id: 'road', group: PLACES.town, name: PLACES.road, area: 'road', then: (G, A) => { A.road.lit = true; } },
@@ -141,14 +141,14 @@ const hurt = Hero.prototype.hurt; Hero.prototype.hurt = function (...a) { return
 
 export class Dev {
   constructor(G) {
-    this.G = G; this.memo = { tab: '', last: '', seen: [], ...settings.dev }; // which tab was open, the last jump, and the jumps tried so far
+    this.G = G; this.memo = { tab: '', last: '', seen: [], own: false, ...settings.dev }; // which tab was open, the last jump, the jumps tried so far, and whether his gear was set in the menu
     const strike = G.strike; G.strike = (h, reach, arc, dmg, kick) => strike.call(G, h, reach, arc, on.strong ? dmg * STRONG : dmg, kick);
     const b = this.tab = document.createElement('button'); b.type = 'button'; b.className = 'devbtn'; b.textContent = DEV.button; b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onclick = () => { b.blur(); this.toggle(); }; G.ui.root.append(b);
     // how fast it draws on this device: frames in the last second, the slowest of them, and how often the lantern's shadows are redrawn
     const sp = document.createElement('p'); sp.className = 'devspeed'; G.ui.root.append(sp); let n = 0, worst = 0, last = performance.now(), since = last;
     const frame = (now) => { requestAnimationFrame(frame); n++; worst = Math.max(worst, now - last); last = now; if (now - since >= 1000) { sp.textContent = [DEV.speed(Math.round(n * 1000 / (now - since)), Math.round(worst), G.view.every || 1), ...Object.keys(on).filter(k => on[k]).map(k => DEV[k])].join('\n'); n = 0; worst = 0; since = now; } }; requestAnimationFrame(frame);
     addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat) { e.preventDefault(); this.toggle(); } if (e.code === 'Escape' && this.open) this.close(); });
-    const id = new URLSearchParams(location.search).get('dev'), j = JUMPS.find(j => j.id === id); if (j) { this.jump(j); const u = new URL(location); u.searchParams.set('dev', ''); history.replaceState(null, '', u); } // from here on a reload, which an iPad may do by itself, goes on from the save instead of jumping again
+    const id = new URLSearchParams(location.search).get('dev'), j = JUMPS.find(j => j.id === id); if (j) { this.jump(j, Object.values(G.state.gear).some(Boolean)); /* a link never takes gear away */ const u = new URL(location); u.searchParams.set('dev', ''); history.replaceState(null, '', u); } // from here on a reload, which an iPad may do by itself, goes on from the save instead of jumping again
   }
   get open() { return this.G.ui.panel.classList.contains('dev'); }
   toggle() { if (this.open) this.close(); else this.show(); }
@@ -158,11 +158,11 @@ export class Dev {
     const G = this.G; G.waits.length = 0; G.onSaid = G.saying = G.speaker = G.pan = G.spot = null; G.busy = G.freeze = G.redness = 0; G.falling = G.arriving = G.paused = G.sure = false; G.boot = 0; G.lost = {}; G.cleared.clear(); G.news = null; G.asked = undefined; G.near = null; G.view.base = undefined;
     G.ui.hush(); G.ui.clearTips(); G.ui.text(null); G.ui.count(null); G.ui.use(null); G.ui.film(null); G.ui.goal(null); G.ui.close(); Input.clear();
   }
-  // gear, sunstones and the wickstone set in the menu go along. The rest of the story is as the jump says
-  jump(j) {
+  // what the menu has set of gear, sunstones and wickstone goes along (keep). Everything else is as the jump says
+  jump(j, keep = this.memo.own) {
     this.note({ last: j.id, tab: j.group, seen: [...new Set([...this.memo.seen, j.id])] }); this.tab.textContent = DEV.button;
     const G = this.G, { gear, sun, best } = G.state; this.halt(); G.seen = true; if (j.go) { j.go(G); return; }
-    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: j.gear && !Object.values(gear).some(Boolean) ? { ...j.gear } : gear, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if ('sun' in NEW) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.moor.seed = S.seed; if (j.area === 'sumps') S.mere.seed = S.seed; if (j.group === DEV.last) S.works.seed = S.seed;
+    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: keep ? gear : { ...NEW.gear, ...(j.gear || (j.group === PLACES.town ? {} : ready)) }, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if (keep) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.moor.seed = S.seed; if (j.area === 'sumps') S.mere.seed = S.seed; if (j.group === DEV.last) S.works.seed = S.seed;
     G.state = S; G.shown = new Set(S.hints); G.playing = true; G.fade = 1; G.fadeTo = 0; G.enter(j.area); const at = j.at?.(G, G.area); if (at) { if (at.room) G.cleared.add(at.room); G.enter(j.area, at); } G.foes = G.foes.filter(f => { const near = !f.id && !f.hung && Math.hypot(f.x - G.hero.x, f.z - G.hero.z) < 6.5; if (near) f.remove(); return !near; }); /* time to look round first */ G.ui.show(true); G.save(); j.then?.(G, G.area);
   }
   note(o) { Object.assign(this.memo, o); settings.dev = this.memo; saveSettings(); }
@@ -186,10 +186,10 @@ export class Dev {
   }
   hero() {
     const G = this.G, S = G.state, h = G.hero, most = TUNE.gear.cost.length, clamp = (n, max) => Math.max(0, Math.min(max, n)), row = (name, ...kids) => el('section', '', el('h3', '', name), el('div', 'row', ...kids)), step = (name, n, add) => el('span', 'count-of', this.press('−', this.change(() => add(-1))), el('b', '', `${name}: ${n}`), this.press('+', this.change(() => add(1))));
-    const purse = (n) => { this.stone = S.stone = clamp(n, 999); }, extra = (v) => { if (!!S.heart === v) return; S.heart = v; h.max += v ? 2 : -2; h.hp = v ? h.max : Math.min(h.hp, h.max); }, all = (v) => { for (const k in S.gear) S.gear[k] = v ? most : 0; purse(v ? 200 : 0); S.sun = v ? 9 : 0; for (const p of POWERS) p.set(S, v); extra(v); };
+    const own = (v) => this.note({ own: v }), purse = (n) => { this.stone = S.stone = clamp(n, 999); }, extra = (v) => { if (!!S.heart === v) return; S.heart = v; h.max += v ? 2 : -2; h.hp = v ? h.max : Math.min(h.hp, h.max); }, all = (v) => { for (const k in S.gear) S.gear[k] = v ? most : 0; purse(v ? 200 : 0); S.sun = v ? 9 : 0; for (const p of POWERS) p.set(S, v); extra(v); own(v); };
     return [
       row(DEV.quick, this.press(DEV.everything, this.change(() => all(true))), this.press(DEV.nothing, this.change(() => all(false)))),
-      row(DEV.gear, ...Object.keys(NEW.gear).map(k => step(DEV[k] || MENU[k], S.gear[k], (n) => { S.gear[k] = clamp(S.gear[k] + n, most); })), step(UPGRADES.stone, S.stone, (n) => purse(S.stone + n * 10)), step(UPGRADES.suns, S.sun, (n) => { S.sun = clamp(S.sun + n, 9); })),
+      row(DEV.gear, ...Object.keys(NEW.gear).map(k => step(DEV[k] || MENU[k], S.gear[k], (n) => { own(true); S.gear[k] = clamp(S.gear[k] + n, most); })), step(UPGRADES.stone, S.stone, (n) => purse(S.stone + n * 10)), step(UPGRADES.suns, S.sun, (n) => { own(true); S.sun = clamp(S.sun + n, 9); })),
       row(DEV.powers, ...POWERS.map(p => this.flip(p.name, p.get(S), () => p.set(S, !p.get(S))))),
       row(DEV.hearts, this.flip(DEV.extra, S.heart, () => extra(!S.heart)), this.press(DEV.half, this.change(() => { h.hp = 1; }))),
     ];

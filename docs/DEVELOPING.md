@@ -74,7 +74,7 @@ A new zone is its own files, plus one line in each of these places:
 Every fight number is in `TUNE` (`actors.js`). To try one without a reload, open the console and set it, such as `__dusk.TUNE.hero.speed = 5`. Most are read on every step. With `?dev`, the menu sets hearts, gear and wickstone, and the line under the Dev button shows how fast this device draws: frames each second, the slowest frame, and how often the lantern's shadows are redrawn.
 
 ## The test
-`tools/smoke.cjs` plays the game with a scripted player, in the parts named in `PARTS`. Without `--part` it plays them all side by side.
+`tools/smoke.cjs` plays the game with a scripted player, in the parts named in `PARTS`. Without `--part` it plays them all side by side. `whole` takes one save through all of the story, without the mines, and checks that saves from older versions carry on.
 - Chance comes from a seed, in the game and in the player. A part that fails prints its seed, and is played once more with another. If the second try passes, the first was chance or a trap that is rarely met: `--part=<name> --seed=<n>` plays it again to find out which.
 - The player steps the clock by itself and draws nothing, so a minute of play takes a few seconds.
 
@@ -95,7 +95,7 @@ Add `?dev` to the address, live or on your own computer. The Dev button, or the 
 - **A tab for each zone** goes to any place, fight or story moment, in the order they are played. What has been tried gets a tick, and the tab counts them. **Again** repeats the last one, **Next** goes on to the one after it.
 - **The hero's tab** sets gear, wickstone, sunstones, powers and hearts. No Damage, Strong Blows and Run Fast are on every tab, and the line under the Dev button says which are on. They go off with a reload.
 - `?dev=foreman` goes straight to a jump. The ids are in `JUMPS` in `dev.js`.
-- **To add a place, add a line to `JUMPS`**, where it comes in the story. The comment above it says what each part means. A new zone gets its tab from `group`, a new power needs a line in `POWERS`. `state` is what differs from a new game, and may name parts of nested progress, such as `wood: { gate: true }`. The smoke test visits every jump by itself (`--part=jumps1` and `--part=jumps2`), and `--part=dev` tries the menu.
+- **To add a place, add a line to `JUMPS`**, where it comes in the story. The comment above it says what each part means. A new zone gets its tab from `group`, a new power needs a line in `POWERS`. `state` is what differs from a new game, and may name parts of nested progress, such as `wood: { gate: true }`. The smoke test visits every jump by itself (`--part=jumps1` to `--part=jumps3`), and `--part=dev` tries the menu.
 - `?dev=<id>` jumps once. The address then turns into `?dev=`, so a reload goes on from the dev save.
 - It has its own save, `duskwick-dev`, so the real one is never read or written.
 
