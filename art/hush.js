@@ -2,7 +2,7 @@
 //   smudge, smudge2, smudge3   a hopping handful of small things
 //   hollowcoat                 a big old work coat with nobody in it
 //   humdrum                    a split drum that walks on broken umbrellas
-//   pinchpurse                 a fat lost coin purse that runs away
+//   coffer                     a little treasure chest that runs away
 //   node tools/sheet.mjs art/hush.js smudge out.png 6      to look at them
 import { Px, sheet } from './kit.js';
 
@@ -182,36 +182,30 @@ export const humdrum = sheet({ w: 72, h: 64, foot: 10, anims: {
   die: { n: 6, fps: 11, loop: false, draw: (p, i, d) => { drum(p, d, { ph: i, y: -Math.min(7, i * 2), spread: i * 2, e: 0, gap: 1 }); dissolve(p, FADE[i], 18); } },
 } });
 
-// ---- pinchpurse
+// ---- coffer
 const coin = (p, x, y, r = 2, thin = 1) => { p.ellipse(x, y, r * thin + .3, r + .3, COIN[1], true); p.ellipse(x - .4, y - .4, Math.max(.6, r * thin - .8), Math.max(.6, r - .8), COIN[2], true); p.glow(x - 1 * thin, y - 1, COIN[3]); };
-function purse(p, dir, o) {
-  const { ph = 0, run = 0, y = 0, x = 0, sx = 1, sy = 1, gape = 0, e = 1.6, sink = 0, legs = 1, look = 0 } = o, f = dir === 'f', G = 36, q = new Px(p.w, p.h), cx = 24 + x, cy = G - 9.5 - y, rx = 10 * sx, ry = 7 * sy;
-  if (legs) for (const [k, far] of [[-3, 1], [5, 1], [-5, 0], [2, 0]]) part(q, r => { const a = ph + k * 1.7, fx = cx + k + C(a) * 4 * run, fy = G - 1 - (far ? 2 : 0) - Math.max(0, S(a)) * 3 * run - y * .5; limb(r, cx + k * .8, cy + 4, fx, fy, 1.2, 1, far ? FAR : INK); r.rect(fx - 1, fy, 4, 1, BRASS[far ? 1 : 3]); });
-  // the lid behind, the coins, then the pouch: two brass jaws with money between
-  const my = cy - ry * .38, up = 6 + gape, lid = (r) => { ball(r, cx - 1, my - up + 1, rx * .84, 5.6 * sy, PLUM, .12); r.rect(0, Math.round(my - up + 3), p.w, 20, null); };
-  if (f) {
-    part(q, r => { lid(r); for (let u = -1; u <= 1; u += .05) { const X = cx - 1 + u * rx * .9, Y = my - up + 2 + (1 - u * u) * .8; r.set(X, Y, BRASS[u < 0 ? 4 : 3]); r.set(X, Y + 1, BRASS[u < .3 ? 2 : 1]); } });
-    q.ellipse(cx - .5, my + 1 - gape * .4, rx * .84, 3 + gape * .6, VOID); for (const [u, v] of [[.62, 0], [-.6, .2], [-.02, .3]]) part(q, r => coin(r, cx + u * rx, my - 1.2 - v + (Math.abs(u) < .1 ? 1.8 : 0) - gape * .3, 2.3));
-  }
-  part(q, r => { ball(r, cx, cy, rx, ry, PLUM, .05); r.rect(0, 0, p.w, Math.round(my), null); if (!f) lidB(r);
-    for (const u of [-.6, -.15, .35, .7]) r.line(cx + u * rx * .8, my + 3, cx + u * rx * .95, my + 6 + (1 - Math.abs(u)) * 3, PLUM[u > 0 ? 0 : 1]); // gathers
-    for (let u = -1; u <= 1; u += .04) { const X = cx + u * rx * .98, Y = my + (f ? (1 - u * u) * 2.6 : -(1 - u * u) * 1); r.set(X, Y, BRASS[u < 0 ? 4 : 3]); r.set(X, Y + 1, BRASS[u < .3 ? 3 : 2]); r.set(X, Y + 2, BRASS[1]); } });
-  function lidB(r) { ball(r, cx, my - 1, rx * .92, 5.6 * sy + gape * .5, PLUM, .1); }
-  if (f) { part(q, r => ball(r, cx + .5, my + 5, 1.6, 1.6, BRASS, .35)); // the knob of the clasp
-    const ex = Math.round(cx) - 2 + look, ey = Math.round(my - up - (e > 2 ? .6 : 0)); for (const k of [0, 6]) { q.rect(ex + k - 2, ey - 2 - (e > 1.8), 4, 4 + (e > 1.8), PLUM[0]); eye(q, ex + k, ey, e); } }
-  else { for (const u of [-.5, 0, .5]) q.line(cx + u * rx * .7, my - 5, cx + u * rx, my - 2, PLUM[u > .2 ? 1 : 2]); part(q, r => { r.rect(cx - 2, my - 2, 5, 4, BRASS[2]); r.rect(cx - 2, my - 2, 5, 1, BRASS[4]); r.set(cx, my, BRASS[0]); }); part(q, r => coin(r, cx + rx * .92, my - 1.4, 2)); }
-  // a patch of thread, so it looks well used
-  q.line(cx - rx * .5, cy + 2, cx - rx * .5 + 2, cy + 4, CREAM[3]); q.line(cx - rx * .5 + 2, cy + 2, cx - rx * .5, cy + 4, CREAM[3]);
+function chest(p, dir, o) {
+  const { ph = 0, run = 0, y = 0, x = 0, sx = 1, sy = 1, gape = 0, e = 1.9, sink = 0, look = 0 } = o, f = dir === 'f', G = 36, q = new Px(p.w, p.h), cx = 24 + x, w = Math.round(11 * sx), bh = Math.round(9 * sy), lh = Math.round(7 * sy), foot = G - 4 - Math.round(y), my = foot - bh, up = f ? my - 5 - Math.round(gape) : my;
+  for (const [k, far] of [[-5, 1], [7, 1], [-7, 0], [5, 0]]) part(q, r => { const a = ph + k * 1.7, fx = cx + k + C(a) * 4 * run, fy = G - 1 - (far ? 2 : 0) - Math.max(0, S(a)) * 3 * run - y * .5; limb(r, cx + k * .9, foot - 1, fx, fy, 1.5, 1.2, far ? FAR : INK); r.rect(fx - 1, fy, 4, 1, BRASS[far ? 1 : 3]); });
+  // one row of boards with its iron bands. n: rows from the top, l: how light
+  const row = (r, Y, half, l, band) => { for (let i = -half; i <= half; i++) { const u = i / w, strap = Math.abs(Math.abs(u) - .62) < .13, edge = Math.abs(i) >= half - 1; r.set(cx + i, Y, tone(band || strap || edge ? BRASS : CLOTH, l - u * .3 + (band || strap ? .12 : 0) + (noise(i, Y) - .5) * .12)); } };
+  if (f) { q.rect(cx - w + 1, up - 1, w * 2 - 1, my - up + 2, VOID); for (const [u, v, k] of [[-.72, 0, 2.2], [.7, .4, 2.4], [-.3, .8, 2], [.3, 1, 2], [0, 1.4, 2]]) part(q, r => coin(r, cx + u * w, my - v + .4, k), null); }
+  part(q, r => { for (let j = 0; j < bh; j++) row(r, my + j, w, j % 3 === 2 ? -.2 : .5 - j * .05, j === 0 || j === bh - 1); });
+  part(q, r => { for (let j = 0; j < lh; j++) row(r, up - lh + j, w + 1 - (j === 0 ? 4 : j === 1 ? 2 : j === 2 ? 1 : 0), (j < 2 ? 1.05 : j === 3 ? .1 : .72 - j * .06), j === lh - 1); });
+  if (f) { // the lock, with its keyhole
+    part(q, r => { r.rect(cx - 2, my, 5, 5, BRASS[3]); r.rect(cx - 2, my, 5, 1, BRASS[4]); r.rect(cx + 2, my + 1, 1, 4, BRASS[2]); r.rect(cx, my + 2, 1, 2, VOID); });
+    for (const k of [-4, 4]) eye(q, cx + k + look, up + 2 + Math.min(1, gape * .4), e);
+  } else { for (const k of [-.62, .62]) q.rect(cx + k * w - 1, my - 2, 3, 4, BRASS[4]); part(q, r => coin(r, cx + w * .9, my - .4, 2)); }
   if (sink) { const s = new Px(p.w, p.h); s.blit(q, 0, sink); s.rect(0, G - 1, p.w, p.h, null); p.blit(s); } else p.blit(q);
 }
 const DIRT = ['#2a2030', '#46343c', '#6c5048', '#94745a'];
 const dig = (p, i) => { const w = [7, 11, 13, 12][i]; part(p, q => { for (let u = -w; u <= w; u++) { const h = (1 - (u / w) ** 2) * [2, 3.4, 4, 3.6][i] + noise(u, i) * 1.4; for (let v = 0; v < h; v++) q.set(24 + u, 36 - v, DIRT[v > h - 1.6 ? (u < 0 ? 3 : 2) : 1]); } }); for (let k = 0; k < 12; k++) { const s = k % 2 ? 1 : -1, t = ((k * .37 + i * .23) % 1), X = 24 + s * (5 + t * 15), Y = 33 - S(t * PI) * (9 + (k * 5) % 9); p.rect(X, Y, k % 3 ? 2 : 1, k % 3 ? 2 : 1, DIRT[1 + k % 3]); } };
-export const pinchpurse = sheet({ w: 48, h: 44, foot: 8, anims: {
-  idle: { n: 4, fps: 6, draw: (p, i, d) => purse(p, d, { ph: 0, sx: [1, 1.02, 1.04, 1.02][i], sy: [1, .98, .95, .98][i], gape: [0, 0, 1, 1][i], look: [0, 0, 1, 1][i] }) },
-  walk: { n: 6, fps: 16, draw: (p, i, d) => purse(p, d, { ph: i * PI * 2 / 3, run: 1, x: 1, y: [1, 3, 2, 1, 3, 2][i], sx: [1.05, .97, 1, 1.05, .97, 1][i], sy: [.94, 1.05, 1, .94, 1.05, 1][i], gape: [0, 1, 2, 0, 1, 2][i], e: 2 }) },
-  wind: { n: 2, fps: 8, loop: false, draw: (p, i, d) => { purse(p, d, { ph: 1 + i, run: .6, y: [2, 5][i], sx: .94, sy: 1.08, gape: 3 + i, e: 2.4 }); if (d === 'f') coin(p, 36 + i * 3, 12 - i * 3, 1.8, .7); } },
-  atk: { n: 4, fps: 10, loop: false, draw: (p, i, d) => { purse(p, d, { ph: i * 2, run: .5, x: i % 2 ? 1 : -1, sink: [4, 8, 12, 17][i], e: 1.6, gape: 1 }); dig(p, i); } },
-  hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { purse(p, d, { ph: i, run: .5, x: -2, y: i ? 0 : 2, sx: i ? 1.1 : .92, sy: i ? .88 : 1.1, gape: 3 - i, e: 1 }); if (!i) flash(p); } },
-  die: { n: 6, fps: 11, loop: false, draw: (p, i, d) => { purse(p, d, { ph: i, sx: 1.12 + i * .05, sy: 1 - i * .08, gape: 5, e: 0 }); dissolve(p, FADE[i], 10); // the coins fly out and go dark last
+export const coffer = sheet({ w: 48, h: 44, foot: 8, anims: {
+  idle: { n: 4, fps: 6, draw: (p, i, d) => chest(p, d, { ph: 0, sx: [1, 1.02, 1.04, 1.02][i], sy: [1, .98, .95, .98][i], gape: [0, 0, 1, 1][i], look: [0, 0, 1, 1][i] }) },
+  walk: { n: 6, fps: 16, draw: (p, i, d) => chest(p, d, { ph: i * PI * 2 / 3, run: 1, x: 1, y: [1, 3, 2, 1, 3, 2][i], sx: [1.05, .97, 1, 1.05, .97, 1][i], sy: [.94, 1.05, 1, .94, 1.05, 1][i], gape: [0, 1, 2, 0, 1, 2][i], e: 2 }) },
+  wind: { n: 2, fps: 8, loop: false, draw: (p, i, d) => { chest(p, d, { ph: 1 + i, run: .6, y: [2, 3][i], sx: .94, sy: 1.08, gape: 3 + i, e: 2.4 }); if (d === 'f') coin(p, 36 + i * 3, 12 - i * 3, 1.8, .7); } },
+  atk: { n: 4, fps: 10, loop: false, draw: (p, i, d) => { chest(p, d, { ph: i * 2, run: .5, x: i % 2 ? 1 : -1, sink: [4, 8, 12, 17][i], e: 1.6, gape: 1 }); dig(p, i); } },
+  hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { chest(p, d, { ph: i, run: .5, x: -2, y: i ? 0 : 2, sx: i ? 1.1 : .92, sy: i ? .88 : 1.1, gape: 3 - i, e: 1 }); if (!i) flash(p); } },
+  die: { n: 6, fps: 11, loop: false, draw: (p, i, d) => { chest(p, d, { ph: i, sx: 1.12 + i * .05, sy: 1 - i * .08, gape: 5, e: 0 }); dissolve(p, FADE[i], 10); // the coins fly out and go dark last
     if (i < 5) for (let k = 0; k < 11 - i; k++) { const a = -PI * (k + .5) / 11, t = (i + 1) / 5, r = (5 + t * 17) * (.7 + noise(k, 5) * .6), X = 24 + C(a) * r, Y = Math.min(34, 24 + S(a) * r * 1.1 + t * t * 7); coin(p, X, Y, i < 3 ? 2 : i < 4 ? 1.5 : .8, (k + i) % 3 ? 1 : .45); } } },
 } });

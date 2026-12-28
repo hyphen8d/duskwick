@@ -67,6 +67,6 @@ export function hush(state) {
   const all = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 5), glow('#bfe4f4', 1.05), points.length); points.forEach((m, i) => all.setMatrixAt(i, m)); A.group.add(all);
   // who waits where. b Smudge, h Hollowcoat, d Humdrum, s Stray, m Gutterwing
   const MIX = { hall: ['bbbb', 'bbbs'], cross: ['hb', 'db', 'dm'], 0: ['bbbbb', 'hbb', 'ssb'], 1: ['h', 'dbb', 'dm', 'ssm'], 2: ['hbb', 'dd', 'hm', 'dsb'] };
-  A.rooms = P.rooms.filter(r => ['room', 'hall', 'cross'].includes(r.kind)).map(r => ({ id: r.id, x: r.x, z: r.z, r: Math.min(r.rx, r.rz), mix: MIX[r.id] || MIX[r.id.slice(-1)] })); A.purseAt = by[R() < .5 ? 'west0' : 'east0'];
+  A.rooms = P.rooms.filter(r => ['room', 'hall', 'cross'].includes(r.kind)).map(r => ({ id: r.id, x: r.x, z: r.z, r: Math.min(r.rx, r.rz), mix: MIX[r.id] || MIX[r.id.slice(-1)] })); A.cofferAt = by[R() < .5 ? 'west0' : 'east0'];
   return A.finish();
 }

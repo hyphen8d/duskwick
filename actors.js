@@ -35,14 +35,14 @@ export class Hero extends Actor {
   // the mouse decides where a blow goes. Without one: the way you push, bent towards the nearest creature
   aim() {
     const G = this.G; if (Input.mode === 'keys' && Input.aim) { const g = G.view.toGround(Input.aim.x, Input.aim.y); if (len(g.x - this.x, g.z - this.z) > .3) this.look(g.x - this.x, g.z - this.z); return; }
-    const d = this.dir(); if (d) this.look(d.x, d.z); let best = null, score = 3.4; for (const f of G.foes) if (!f.gone) { const a = f.x - this.x, b = f.z - this.z, l = len(a, b) - f.r, off = Math.abs(turnTo(this.angle, Math.atan2(b, a))), s = l + off * .8; if (l < 2.9 && s < score) { score = s; best = [a, b]; } } if (best) this.look(...best);
+    const d = this.dir(); if (d) this.look(d.x, d.z); let best = null, score = 3.4; for (const f of G.foes) if (!f.gone) { const a = f.x - this.x, b = f.z - this.z, l = len(a, b) - f.r, off = Math.abs(turnTo(this.angle, Math.atan2(b, a))), s = l + off * .8 - (f.st === 'open' ? 1.6 : 0); if (l < 2.9 && s < score) { score = s; best = [a, b]; } } if (best) this.look(...best);
   }
   update(dt) {
     const G = this.G, H = TUNE.hero, d = this.led || (G.busy ? null : this.dir()); this.t += dt; this.safe -= dt; for (const k in this.rest) this.rest[k] = Math.max(0, this.rest[k] - dt); const take = (n) => !G.busy && Input.take(n);
     if (this.st === 'fall') { this.end(dt); return; }
     if (this.st === 'free' || (this.st === 'atk' && this.did)) {
       if (take('roll') && !this.rest.roll) { if (d) this.look(d.x, d.z); this.go('roll', 'roll'); this.safe = .3; G.sound('roll'); }
-      else if (take('bash') && !this.rest.bash) { this.aim(); this.go('bash', 'bash'); this.rest.bash = H.bash.rest; this.safe = .25; G.sound('swing', { pitch: .7 }); }
+      else if (take('bash') && !this.rest.bash) { this.aim(); this.hits = null; this.go('bash', 'bash'); this.rest.bash = H.bash.rest; this.safe = .25; G.sound('swing', { pitch: .7 }); }
       else if (G.state.flare && take('flare') && !this.rest.flare) { this.aim(); this.go('flare', 'plant'); this.rest.flare = H.flare.rest; }
       else if (take('lantern') && !this.rest.lantern) { this.go('plant', 'plant'); }
     }

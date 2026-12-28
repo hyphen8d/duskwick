@@ -17,11 +17,11 @@ export const singing = {
     for (const m of A.memories) if (!W.memories.includes(m.id)) G.secret({ x: m.x, z: m.z, r: 1.8, do: 'memory', tall: 1.2, use: (o) => this.remember(m, o) });
     if (W.basket) G.things.push({ x: A.basket.x, z: A.basket.z, r: 1.7, do: 'memory', tall: 1.6, use: () => G.say(TALK.basket.slice(0, 1)) });
     for (const id in CAST) if (id === 'choir' ? !W.boss : !W.sparks.includes(id)) { const a = A.arenas[id], b = new RIVALS2[id](G, a.x, a.z - 1); G.rivals.push(b); G.foes.push(b); }
-    if (W.big) A.fires = A.bowls; W.sparks.forEach((id, i) => G.wisp(G.hero.x, 1.4, G.hero.z, W.big && A.bowls[i])); G.fill(A); if (!G.cleared.has('purse') && Math.random() < .6) G.spawn('purse', A.purseAt.x, A.purseAt.z).room = 'purse';
+    if (W.big) A.fires = A.bowls; W.sparks.forEach((id, i) => G.wisp(G.hero.x, 1.4, G.hero.z, W.big && A.bowls[i])); G.fill(A); if (!G.cleared.has('coffer') && Math.random() < .6) G.spawn('coffer', A.cofferAt.x, A.cofferAt.z).room = 'coffer';
   },
   arrive() { if (!this.once('hushIn') && this.G.state.wood.flame) this.G.aims(); },
   once(n) { const G = this.G; if (G.shown.has(n) || !G.playing) return false; G.shown.add(n); G.say(TALK[n]); return true; },
-  first(kind) { if (kind === 'hollow') this.G.hint('hollow'); }, purse() {},
+  first(kind) { if (kind === 'hollow') this.G.hint('hollow'); }, coffer() {},
   // ---- the stone pipes. A blow makes a ring of light that stuns whatever it passes
   strike(h, reach) { let n = 0; for (const p of this.G.area.pipes) { const x = p.x - h.x, z = p.z - h.z, l = len(x, z); if (p.rest > 0 || l > reach + .5 || l > .95 && Math.cos(Math.atan2(z, x) - h.angle) < .2) continue; this.sing(p); n++; } return n; },
   sing(p) {
