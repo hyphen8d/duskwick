@@ -3,6 +3,7 @@
 import { wood } from './wood.js';
 import { singing } from './singing.js';
 import { Sound } from './audio.js';
+import { Home, hollow } from './home.js';
 import { FOUND, GOALS, HINTS, SECRET, TALK, WOOD_FINDS } from './words.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], TREES = ['path', 'stream', 'stage'], lit = (W) => TREES.filter(id => W.lamps.includes(id)).length;
 // the sounds of the forest come back with its lamps. Never quite silent
@@ -24,11 +25,11 @@ const forest = {
   after(n) { const G = this.G; if (G.shown.has(n) || !G.playing) return; G.shown.add(n); this.later.push(n); },
   first(kind) { if (kind === 'coffer') { if (!this.G.shown.has('coffer')) { this.G.shown.add('coffer'); this.G.ui.hint(TALK.coffer[0].t, 3); } } else if (this.once(kind) && kind === 'hollow') this.G.wait(1).then(() => this.G.hint('hollow')); },
   coffer(got) { this.after(got ? 'cofferGot' : 'cofferLost'); },
-  died(f) { if (f.kind === 'smudge') this.after('smudge'); if (f.room === 'coats') this.G.shards(f.x, f.z, 6); },
+  died(f) { if (f.kind === 'smudge') this.after('smudge'); if (f.room === 'coats') { this.G.shards(f.x, f.z, 6); this.G.wait(1).then(() => Home.glass(this.G, 'berry')); } },
   step(G, A, dt) {
     const h = G.hero, W = G.state.wood, near = (o, d) => len(o.x - h.x, o.z - h.z) < d, B = A.gate; if (B.rising) { B.up = Math.min(1, B.up + dt * .7); B.g.position.y = B.up * -2.7; }
-    G.fireflies(A.oakDoor.x, A.oakDoor.z + .4, 6, 1.5); if (!G.state.wood.island) G.fireflies(A.lamps[3].x, A.lamps[3].z, 5, .8); if (!G.playing || G.busy) return; if (G.foes.some(f => f.kind === 'smudge' && f.awake && !f.gone)) G.hint('smudge'); if (G.fighting) return; if (this.later.length) { G.say(TALK[this.later.shift()]); return; }
-    const dark = (id) => A.lamps.some(l => l.id === id && !l.on); if (dark('stream') && near(A.bank, 3.5)) this.once('streamLamp'); if (dark('island') && near(A.heartAt, 8.5)) { this.once('isle'); this.stood = (this.stood || 0) + dt; if (this.stood > 9) { this.stood = -30; G.ui.hint(HINTS.isle, 5); } } if (dark('stage') && G.foes.some(f => f.room === 'stage' && !f.awake) && near({ x: 16, z: 37 }, 8.5)) this.once('stageLamp'); if (this.coat && !this.coat.awake && !this.coat.gone && near(A.line, 5.5)) this.once('coats'); if (lit(W) < 3 && near(A.mouthAt, 5)) this.once('mineShut'); if (near(A.oakDoor, 3)) this.once('shimmer');
+    if (!G.state.wood.island) G.fireflies(A.lamps[3].x, A.lamps[3].z, 5, .8); if (!G.playing || G.busy) return; if (G.foes.some(f => f.kind === 'smudge' && f.awake && !f.gone)) G.hint('smudge'); if (G.fighting) return; if (this.later.length) { G.say(TALK[this.later.shift()]); return; }
+    const dark = (id) => A.lamps.some(l => l.id === id && !l.on); if (dark('stream') && near(A.bank, 3.5)) this.once('streamLamp'); if (dark('island') && near(A.heartAt, 8.5)) { this.once('isle'); this.stood = (this.stood || 0) + dt; if (this.stood > 9) { this.stood = -30; G.ui.hint(HINTS.isle, 5); } } if (dark('stage') && G.foes.some(f => f.room === 'stage' && !f.awake) && near({ x: 16, z: 37 }, 8.5)) this.once('stageLamp'); if (this.coat && !this.coat.awake && !this.coat.gone && near(A.line, 5.5)) this.once('coats'); if (lit(W) < 3 && near(A.mouthAt, 5)) this.once('mineShut');
   },
   glow(l) { const G = this.G; l.set(true); l.grown = 0; G.sound('lampLit'); G.sparks.burst(l.x, 2.2, l.z, 40, GOLD, { speed: 3.4, up: 2.6, g: 2, life: 1.2 }); },
   async wake(l, o) {
@@ -42,21 +43,21 @@ const forest = {
   async find(f, o) { const G = this.G, W = G.state.wood, F = WOOD_FINDS[f.id]; G.gone(o); G.busy++; G.sound('memory'); W.finds.push(f.id); G.save(); await G.wait(.3); await G.reveal(f, F.name, FOUND(W.finds.length, 3, 'wood')); await G.say([{ who: null, title: F.name, t: F.t }, { who: 'warden', t: F.say }]); if (W.finds.length > 2) G.ui.hint(HINTS.woodFinds, 4); G.busy--; },
   // where to wake after a fall
   rest(G, A) { const h = G.hero, l = A.lamps.filter(l => l.on && l.id !== 'island' && l.id !== 'stream').sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; return l ? { x: l.x + (l.id === 'stage' ? .2 : -1.5), z: l.z + 1.8, room: l.id === 'stage' ? 'stage' : 'first' } : { ...A.start, room: 'first' }; },
-  goal: (S) => (lit(S.wood) > 2 ? GOALS.hush : GOALS.treeLamps(lit(S.wood))),
+  goal: (S) => (S.wood.done ? (S.wood.sorrel ? null : GOALS.sorrel) : lit(S.wood) > 2 ? GOALS.hush : GOALS.treeLamps(lit(S.wood))),
 };
-export const ZONES = { wood: forest, hush: singing };
+export const ZONES = { wood: forest, hush: singing, oak: hollow };
 
 // ---- the town's side of it: the iron gate past the mill, and what people know
 export const TOWN = {
   leave: () => listen(-1),
   // the lamp behind the bars. A flare is the only way to it
   gate(G, A) { if (G.state.wood.gate) return; const l = A.lamps[0]; G.things.push({ x: l.x, z: l.z, r: .5, do: 'lamp', tall: 2.4, use: async (o) => { G.gone(o); G.busy++; const W = G.state.wood; W.gate = W.met = true; G.save(); G.ui.goal(null); l.set(true); G.sound('lampLit'); G.sparks.burst(l.x, 2, l.z, 40, GOLD, { speed: 3.4, up: 2.6, g: 2, life: 1.2 }); G.pan = { x: A.farAt.x, z: A.farAt.z }; await G.wait(1.1); G.sound('gate'); G.view.shake(.25); for (let k = 0; k <= 1; k += .03) { A.farGate.swing(k); await G.wait(.03); } A.farGate.open(); G.things = G.things.filter(t => t.gate !== true); G.pan = null; await G.say(TALK.gateLit); G.aims(); G.busy--; } }); },
-  goal(S, shown) { const W = S.wood; return !S.done || !shown.has('tam') && !shown.has('far') ? null : W.gate ? forest.goal(S) : W.met ? GOALS.ironGate : GOALS.leonaWood; },
+  goal(S, shown) { const W = S.wood; return !S.done || !shown.has('tam') && !shown.has('far') ? null : W.done ? (!shown.has('osricFirst') ? GOALS.bakery : W.sorrel ? null : GOALS.sorrel) : W.gate ? forest.goal(S) : W.met ? GOALS.ironGate : GOALS.leonaWood; },
   // lines for whoever is asked, or null to let main.js go on. Each new thing is told once, before the usual talk
   talk(G, who, once) {
-    const S = G.state, W = S.wood; if (!S.done || S.bell) return null; const has = W.lamps.length || W.finds.length;
+    const S = G.state, W = S.wood, home = Home.talk(G, who, once); if (home) return home; if (!S.done || S.bell || W.done) return null; const has = W.lamps.length || W.finds.length;
     if (who === 'keeper') { if (!W.met) { W.met = true; G.save(); return [TALK.leonaWood, () => G.aims()]; } if (G.shown.has('wrenAlone') && once('leonaWren')) return [TALK.leonaWren]; if (!W.gate) return [TALK.leonaWoodWait]; }
-    if (!W.met) return null; if (who === 'child') { if (once('wrenAlone')) return [TALK.wrenAlone]; if (W.gate && !W.finds.length && once('wrenWoodAsk')) return [TALK.wrenWoodAsk]; if (has && W.finds.length && once('wrenWood' + W.finds.length)) return [TALK.wrenWoodSome]; }
+    if (!W.met) return null; if (who === 'child') { if (once('wrenAlone')) return [TALK.wrenAlone]; if (W.gate && !W.finds.length && once('wrenWoodAsk')) return [TALK.wrenWoodAsk]; if (has && W.finds.length && once('wrenWood' + W.finds.length)) return [W.finds.length > 2 ? TALK.wrenWoodFull : TALK.wrenWoodSome]; }
     if (who === 'smith' && once('odoWood')) return [TALK.odoWood]; if (who === 'brother' && S.perrin === 3 && once('tamWood')) return [TALK.tamWood]; if (who === 'perrin' && once('perrinWood')) return [TALK.perrinWood]; return null;
   },
 };

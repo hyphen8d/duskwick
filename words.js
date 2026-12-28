@@ -185,6 +185,7 @@ export const TALK = {
   shimmer: [colson('Something is shimmering here, but I can’t make it out. I’ll come back.')],
   wrenWoodAsk: [wren('Will you look around Candlewood for me? I want to draw all of it.')],
   wrenWoodSome: [wren('That’s going on the map! Did you see anything else?')],
+  wrenWoodFull: [wren('That’s all of Candlewood! My name is on that tree too, but I can’t remember who lifted me up.')],
   wrenWoodAll: [wren('My name is on that tree too! Dad lifted me up to carve it.'), wren('This glowing stone was in my pencil box. It’s for you.')],
   glass: [colson('Coloured glass! Odo could fit this to my lantern.')],
   practice: [colson('A secret practice room. Someone wrote “POSY IS TOO LOUD” on the wall.')],
@@ -209,6 +210,7 @@ export const TALK = {
   choirOut: [choir('That tune. I taught it to them, and they still know it.'), colson('He’s gone. I can hear the whole forest singing.')],
   trueGet: [colson('My lantern feels different. It’s showing me things that weren’t there before.'), { who: null, title: 'Truelight', t: 'Singers once used this light to find their places in the dark. Your lantern’s copy now shows hidden things.' }],
   leonaFlame: [colson('I have his flame, Leona. Is Wren here?'), bett('She’s by the lantern with her map. Go on, light it.')],
+  leonaFlameAgain: [colson('I have his flame again, Leona.')],
   woodBack: 'Candlewood is singing again.',
   osricBack: [
     osric('There you are, Wren! Your supper’s getting cold.'),
@@ -334,6 +336,12 @@ export const HINTS = {
 };
 // when something hidden turns up
 export const FOUND = (n, all, where) => `Found ${n} of ${all} in ${where === 'cartway' ? 'the Cartway' : PLACES[where]}`;
-export const SECRET = { name: 'A Secret Room!', t: 'Something is hidden inside.' };
-export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search' };
+export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
+export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', glass: 'Change Glass' };
+export const GLASS = {
+  title: 'Lantern Glass', plain: 'Clear Glass',
+  berry: { name: 'Berry Glass', t: 'Turns your lantern light pink.' },
+  fern: { name: 'Fern Glass', t: 'Turns your lantern light green.' },
+  honey: { name: 'Honey Glass', t: 'Turns your lantern light deep gold.' },
+};
 export const MENU = { done: 'Done', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', sure: 'Erase and Start Over?' };

@@ -63,7 +63,7 @@ export class Hero extends Actor {
   swing(n) { this.aim(); this.combo = n; this.go('atk', TUNE.hero.atk[n].n); }
   hurt(n, x, z) {
     if (this.safe > 0 || this.st === 'fall' || this.G.busy) return false; const G = this.G; this.hp = Math.max(0, this.hp - n); this.safe = TUNE.hero.safe; this.flash = 1; this.push(this.x - x, this.z - z, 6); G.sound('hurt'); G.view.shake(.3); G.stop(.07); G.redness = 1; G.sparks.burst(this.x, .8, this.z, 8, WARM, { speed: 2.4 }); G.ui.hearts(this.hp, this.max);
-    if (this.hp <= 0) { this.go('fall', 'fall'); this.s.u.uFade.value = 1; G.fall(); } else if (this.st !== 'plant') this.go('hurt', 'hurt'); return true;
+    if (this.hp <= 0 && G.lifted()) return true; if (this.hp <= 0) { this.go('fall', 'fall'); this.s.u.uFade.value = 1; G.fall(); } else if (this.st !== 'plant') this.go('hurt', 'hurt'); return true;
   }
   heal(n) { const was = this.hp, G = this.G; this.hp = Math.min(this.max, this.hp + n); if (this.hp > was && G.playing) { G.ui.gain(was, this, G.view.toPage(this.x, 1.6, this.z)); G.sparks.burst(this.x, .9, this.z, 18, ['#ff5468', '#ffb0b8', '#fff0d8'], { speed: 1.6, up: 2.6, g: .6, life: .9 }); } else G.ui.hearts(this.hp, this.max); }
 }

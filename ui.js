@@ -14,6 +14,7 @@ const art = (rows, pal) => { const p = new Px(rows[0].length, rows.length); rows
 const half = (r) => r.map(s => [...s].map((k, i) => (i > 4 && 'bcw'.includes(k) ? 'd' : k)).join(''));
 const H = RED, E = { ...H, b: H.d, c: H.d, w: H.d };
 const icon = (f) => { const p = new Px(16, 16); f(p); p.outline('#1a1426'); return p; };
+const LOAF = icon(p => { p.ellipse(8, 9, 6, 4, '#b8692c'); p.ellipse(7.5, 8, 5, 2.8, '#dd9a48'); p.ellipse(6.5, 7, 3, 1.2, '#f4c878'); for (const x of [5, 8, 11]) p.line(x, 6, x - 1, 9, '#8a4a22'); });
 const ICONS = {
   attack: icon(p => { p.line(4, 11, 12, 3, '#cfd8e6', 2); p.line(5, 11, 12, 4, '#8fa0b8'); p.line(3, 8, 7, 12, '#d8a848', 2); p.line(2, 13, 4, 11, '#6e4a34', 2); }), roll: icon(p => { p.ellipse(8.5, 8, 4.2, 4.2, '#2f7f78'); p.ellipse(8, 7.5, 2.4, 2.4, '#4aa79a'); p.line(1, 12, 4, 12, '#b5a68e'); p.line(1, 9, 2, 9, '#b5a68e'); p.line(9, 7, 11, 9, '#ffe7a8'); }),
   lantern: icon(p => { p.rect(5, 5, 6, 7, '#ffd27a'); p.rect(7, 6, 2, 5, '#fff6dc'); p.rect(4, 3, 8, 2, '#c08a3c'); p.rect(4, 12, 8, 2, '#c08a3c'); p.line(6, 1, 9, 1, '#c08a3c'); p.set(5, 2, '#c08a3c'); p.set(10, 2, '#c08a3c'); }), bash: icon(p => { p.ellipse(8, 7.5, 5.6, 6, '#c08a3c'); p.ellipse(8, 7.5, 4.3, 4.7, '#27635f'); p.ellipse(7.5, 6.5, 3, 3, '#3c8f86'); p.rect(7, 5, 2, 5, '#ffd27a'); }),
@@ -33,7 +34,7 @@ export class UI {
   }
   mode(m) { this.root.dataset.mode = m; for (const n in this.sk) this.sk[n].k.textContent = KEYNAME[m][n]; this.key = KEYNAME[m].use; if (this.near) this.near = undefined; }
   show(on) { this.hud.classList.toggle('on', on); }
-  hearts(hp, max) { this.heartsEl.replaceChildren(...Array.from({ length: max / 2 }, (_, i) => canvas(hp >= i * 2 + 2 ? art(HEART, H) : hp > i * 2 ? art(half(HEART), H) : art(HEART, E)))); this.heartsEl.classList.toggle('low', hp <= 2); this.heartsEl.setAttribute('aria-label', `${hp / 2} / ${max / 2}`); }
+  hearts(hp, max) { this.heartsEl.replaceChildren(...Array.from({ length: max / 2 }, (_, i) => canvas(hp >= i * 2 + 2 ? art(HEART, H) : hp > i * 2 ? art(half(HEART), H) : art(HEART, E)))); if (this.G.state.wood.loaf) this.heartsEl.append(canvas(LOAF)); this.heartsEl.classList.toggle('low', hp <= 2); this.heartsEl.setAttribute('aria-label', `${hp / 2} / ${max / 2}`); }
   // the purse. It shows once there has been something in it
   stones(n, seen, bump) { this.stoneEl.classList.toggle('on', seen); this.stoneEl.lastChild.textContent = n; this.stoneEl.setAttribute('aria-label', `${UPGRADES.stone}: ${n}`); if (bump) { this.stoneEl.classList.remove('gain'); void this.stoneEl.offsetWidth; this.stoneEl.classList.add('gain'); } }
   // Odo's workshop: three things to improve, each in a few steps
