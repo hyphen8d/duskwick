@@ -6,7 +6,7 @@ A single-player pixel art adventure for the browser. It has to play well on an i
 - **No build step.** Plain static HTML and ES modules. three.js is vendored in `lib/three/` and resolved through the import map in `index.html`.
 - **Never write `?v=` numbers.** The deploy stamps them (`tools/stamp.cjs`).
 - **Saved progress** goes only through `save.js`. Never rename a key or change what it holds: bump `SCHEMA` and add a `MIGRATE` step. Saves belong to the web address, so it must not change once the game is public.
-- **Words** live only in `words.js`: two short sentences at most in a speech box, readable by an 11-year-old. Text that explains something ends with a period. Buttons are in Title Case.
+- **Words** live only in `words.js`, in American spelling (keys and saves keep the names they have): two short sentences at most in a speech box, readable by an 11-year-old. Text that explains something ends with a period. Buttons are in Title Case.
 - **No spoilers.** The story is a mystery. Answers stay out of the code, comments, commits, pull requests and README.
 - **Original work only.** All art, music and text is made for this game. Don't name other games anywhere in the repository.
 - Spooky and warm, never gory. Falling in a fight costs nothing that was found.
