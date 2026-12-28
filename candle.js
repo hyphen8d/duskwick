@@ -13,7 +13,7 @@ const forest = {
   build: wood, mood: { sky: '#6f93c8', ground: '#2c4048', hemi: .9, moon: '#a8d0ff', moonI: 1.15, lantern: 8, lanternR: 9.5 },
   enter(G, A) {
     const W = G.state.wood; listen(lit(W)); this.G = G; this.later = []; for (const l of A.lamps) if (!l.on) G.things.push({ x: l.x, z: l.z, r: 1.8, do: 'lamp', tall: 2.7, use: (o) => (l.id === 'island' ? this.plank(l, o) : this.wake(l, o)) });
-    for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.9, do: 'read', tall: 2.9, use: () => G.say(TALK[s.say]) }); for (const f of A.finds) if (!W.finds.includes(f.id)) G.secret({ x: f.x, z: f.z, r: 2, do: 'memory', tall: 1.6, use: (o) => this.find(f, o) });
+    for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.9, do: 'read', tall: 2.1, use: () => G.say(TALK[s.say]) }); for (const f of A.finds) if (!W.finds.includes(f.id)) G.secret({ x: f.x, z: f.z, r: 2, do: 'memory', tall: 1.6, use: (o) => this.find(f, o) });
     if (!W.found.includes('log')) G.secret({ x: A.log.x + 1.4, z: A.log.z + 1, r: 2.2, do: 'search', tall: 1.5, use: (o) => this.log(o) }); if (!W.heart) G.drops.push({ ...A.heartAt, big: true, of: W });
     G.things.push({ ...A.mouthAt, z: A.mouthAt.z + .5, r: 2, do: lit(W) > 2 ? 'enter' : 'memory', tall: 3.2, use: () => (lit(W) > 2 ? G.travel('hush') : G.say(TALK.mineShut)) });
     G.fill(A); if (!G.cleared.has('coats')) { this.coat = G.spawn('coat', A.line.x + .8, A.line.z); Object.assign(this.coat, { room: 'coats', hung: true, x: A.line.x + .8, z: A.line.z + .1 }); } for (const f of G.foes) if (f.room === 'stage') f.hung = true;
