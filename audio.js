@@ -170,13 +170,14 @@ export const Sound = {
   start() {
     safe(() => {
       if (!ctx) {
-        const C = globalThis.AudioContext || globalThis.webkitAudioContext; if (!C) return; ctx = new C({ latencyHint: 'interactive' }); E = engine(ctx); E.danger = danger; if (muted) E.out.gain.value = 0;
+        const C = globalThis.AudioContext || globalThis.webkitAudioContext; if (!C) return; if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* an iPad set to silent still plays the game's sound */ ctx = new C({ latencyHint: 'interactive' }); E = engine(ctx); E.danger = danger; if (muted) E.out.gain.value = 0;
         if (dark) E.dark(dark); if (want) E.music(want);
         setInterval(() => { if (ctx.state === 'running' && !paused) safe(() => E.pump(ctx.currentTime + AHEAD)); }, 90);
       }
       if (ctx.state !== 'running' && !paused) ctx.resume?.()?.catch?.(() => {}); // also after a phone call on an iPad: call start() on every tap
     });
   },
+  get state() { return ctx?.state || 'none'; },
   get muted() { return muted; }, set muted(v) { muted = !!v; if (E) safe(level); },
   pause(v) { v = !!v; if (v === paused) return; paused = v; clearTimeout(off); if (!E) return; safe(() => { level(); if (v) off = setTimeout(() => ctx.suspend?.()?.catch?.(() => {}), 350); else ctx.resume?.()?.catch?.(() => {}); }); },
   play(name, o) { if (E && !muted && !paused && ctx.state === 'running') safe(() => E.play(name, o)); },

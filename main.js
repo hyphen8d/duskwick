@@ -31,6 +31,8 @@ class Game {
     this.view = new View(document.getElementById('view')); this.sparks = new Sparks(this.view.scene); this.state = loadGame(); this.ui = new UI(document.getElementById('ui'), this); this.t = 0; this.foes = []; this.bolts = []; this.waits = []; this.busy = 0; this.freeze = 0; this.redness = 0; this.fade = 1; this.fadeTo = 0; this.lost = {}; this.wisps = []; this.flares = []; this.cleared = new Set(); this.playing = false; this.paused = false; this.shown = new Set(this.state.hints); this.pan = null;
     pointers(document.getElementById('view')); Input.onMode = (m) => this.ui.mode(m); Input.onGesture = () => Sound.start(); Sound.muted = settings.muted;
     document.addEventListener('visibilitychange', () => { Sound.pause(document.hidden); if (document.hidden) { this.save(); this.pause(); } }); addEventListener('pagehide', () => this.save());
+    // an iPad may take the picture away from a page that was left in the background. Then the game starts again from its save
+    const V = document.getElementById('view'); V.addEventListener('webglcontextlost', () => this.save()); V.addEventListener('webglcontextrestored', () => location.reload());
     this.enter('town'); this.home(true);
   }
   sound(n, o) { Sound.play(n, o); }
@@ -191,7 +193,7 @@ const S = this.state; this.things.push({ ...A.out, r: 1.5, do: 'leave', tall: 1.
   home(first) { this.playing = false; this.paused = false; this.ui.show(false); if (!first) this.enter('town'); this.fadeTo = 0; const go = () => { this.ui.close(); this.begin(); }, o = [[hasGame() || this.state.met ? MENU.go : MENU.play, go], [`${MENU.sound}: ${settings.muted ? MENU.off : MENU.on}`, () => { this.mute(); this.home(true); }]]; if (this.state.met) o.push([this.sure ? MENU.sure : MENU.over, () => { if (!this.sure) { this.sure = true; this.home(true); return; } this.sure = false; this.fresh(); }]); o.line = TAGLINE; this.ui.title(o); }
   // the whole story from the beginning. Only the best time is kept
   fresh() { this.state = { ...structuredClone(NEW), best: this.state.best }; this.shown = new Set(); this.seen = false; this.asked = undefined; this.lost = {}; this.ui.goalText = null; this.playing = true; this.save(); this.ui.close(); this.enter('town'); this.begin(); }
-  begin() { this.sure = false;  Sound.start(); Sound.music('town'); this.playing = true; this.ui.show(true); this.aims(); Input.clear(); if (!this.state.met && !this.seen) this.intro(); }
+  begin() { this.sure = false; Sound.start(); if (!testing) navigator.storage?.persist?.().catch(() => {}); Sound.music('town'); this.playing = true; this.ui.show(true); this.aims(); Input.clear(); if (!this.state.met && !this.seen) this.intro(); }
   // the opening: the Dim swallows the town, then the trainer sends the hero down the Old Road. Skip goes straight to the town
   async intro() {
     this.seen = true; this.busy++; let over = false; this.ui.film(() => { over = true; this.onSaid?.(); this.onSaid = null; }); const wait = async (t) => { for (; t > 0 && !over; t -= .1) await this.wait(.1); }, tell = async (lines) => { for (const l of lines) if (!over) await this.say([l]); };
@@ -252,4 +254,4 @@ const S = this.state; this.things.push({ ...A.out, r: 1.5, do: 'leave', tall: 1.
 }
 const G = new Game(); let last = 0, slow = 0;
 const loop = (now) => { if (!G.manual) { requestAnimationFrame(loop); const raw = (now - last) / 1000 || .016; last = now; const dt = Math.min(.05, raw); G.step(dt); G.draw(dt); slow += ((raw > .024 ? 1 : 0) - slow) * .02; if (slow > .7 && (G.view.every || 1) < 4) { G.view.every = (G.view.every || 1) + 1; slow = 0; } } };
-requestAnimationFrame(loop); window.__dusk = { G, Input, TUNE, testing, NEW, UP, RIGHT, resume: () => { G.manual = false; requestAnimationFrame(loop); } };
+requestAnimationFrame(loop); window.__dusk = { G, Sound, Input, TUNE, testing, NEW, UP, RIGHT, resume: () => { G.manual = false; requestAnimationFrame(loop); } };

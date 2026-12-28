@@ -1,5 +1,5 @@
 # Publishes the site to GitHub Pages on every push to main.
-# tools/stamp.cjs adds ?v=<commit> to every script link, so browsers (and the Quest) always load
+# tools/stamp.cjs adds ?v=<commit> to every script link, so browsers always load
 # matching, fresh code. Needs Settings > Pages > Build and deployment > Source: "GitHub Actions".
 name: Deploy to Pages
 on:

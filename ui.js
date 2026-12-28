@@ -4,7 +4,7 @@ import { portraits } from './art/folk.js';
 import { perrinFace } from './art/carter.js';
 import { AMBER, HEART, RED, STONE } from './art/things.js';
 import { nip, snuffer, tally } from './art/creatures.js';
-import { DO, FINDS, MEMORIES, MENU, NAMES, PLACES, TITLE, UPGRADES } from './words.js';
+import { DO, FINDS, MEMORIES, MENU, NAMES, PLACES, TITLE, UPGRADES, VERSION } from './words.js';
 import { Input } from './input.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const canvas = (p) => { const c = el('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.c), p.w, p.h), 0, 0); return c; };
@@ -59,7 +59,7 @@ export class UI {
   type(n) { this.textEl.replaceChildren(this.full.slice(0, n), el('i', '', this.full.slice(n))); }
   hush() { this.hud.classList.remove('talking'); this.box.classList.remove('on'); this.line = null; }
   step(dt) {
-    if (!this.line) return false; const n = this.full.length, tap = ['use', 'attack', 'roll'].filter(k => Input.take(k)).length > 0; this.age += dt; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = tap && this.age > .35 ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.type(now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5, west: 1.7, ada: 1.25, east: .6, joss: .8, hattie: 1, perrin: .7, trainer: .7 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
+    if (!this.line) return false; const n = this.full.length, tap = ['use', 'attack', 'roll', 'tap'].filter(k => Input.take(k)).length > 0; this.age += dt; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = tap && this.age > .35 ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.type(now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5, west: 1.7, ada: 1.25, east: .6, joss: .8, hattie: 1, perrin: .7, trainer: .7 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
     this.held += dt; return tap && this.held > .45;
   }
   text(t, sub) { const again = this.goalLater || this.goalEl.classList.contains('new'); this.card.classList.toggle('on', !!t); this.root.classList.toggle('carding', !!t); if (again) this.pop(); if (t) this.card.replaceChildren(el('p', '', t), ...(sub ? [el('small', '', sub)] : [])); }
@@ -68,8 +68,8 @@ export class UI {
   button(t, f, cls) { const b = el('button', cls, t); b.type = 'button'; b.onclick = () => { this.G.sound('ui'); f(); }; return b; }
   open(cls, ...kids) { this.hintEl.classList.remove('on'); this.panel.className = 'panel on ' + cls; this.panel.replaceChildren(...kids); this.panel.querySelector('button')?.focus({ preventScroll: true }); }
   close() { this.panel.className = 'panel'; this.panel.replaceChildren(); document.activeElement?.blur?.(); }
-  title(opts) { const h = el('h1', '', TITLE), g = el('div', 'btns'); g.append(...opts.map(([t, f], i) => this.button(t, f, i ? 'quiet' : ''))); this.open('title', h, el('p', '', opts.line), g, this.help()); }
-  help() { const flare = this.G.state.flare, d = el('div', 'help'), M = { keys: [['W A S D', MENU.move], ['Click', MENU.attack], ['Space', MENU.roll], ['F', MENU.bash], ['Q', MENU.lantern], ...(flare ? [['R', MENU.flare]] : []), ['E', MENU.act]], pad: [['Stick', MENU.move], ['X', MENU.attack], ['B', MENU.roll], ['RB', MENU.bash], ['Y', MENU.lantern], ...(flare ? [['LB', MENU.flare]] : []), ['A', MENU.act]] }; for (const m in M) { const r = el('div', m); for (const [k, t] of M[m]) { const s = el('span'); s.append(el('kbd', '', k), ' ' + t); r.append(s); } d.append(r); } return d; }
+  title(opts) { const h = el('h1', '', TITLE), g = el('div', 'btns'); g.append(...opts.map(([t, f], i) => this.button(t, f, i ? 'quiet' : ''))); this.open('title', h, el('p', '', opts.line), g, this.help(), el('small', 'version', VERSION)); }
+  help() { const flare = this.G.state.flare, d = el('div', 'help'), M = { keys: [['W A S D', MENU.move], ['Click', MENU.attack], ['Space', MENU.roll], ['F', MENU.bash], ['Q', MENU.lantern], ...(flare ? [['R', MENU.flare]] : []), ['E', MENU.act]], pad: [['Stick', MENU.move], ['X', MENU.attack], ['B', MENU.roll], ['RB', MENU.bash], ['Y', MENU.lantern], ...(flare ? [['LB', MENU.flare]] : []), ['A', MENU.act]], touch: [[MENU.drag, MENU.move], ...['attack', 'roll', 'bash', 'lantern', ...(flare ? ['flare'] : [])].map(n => [ICONS[n], MENU[n]])] }; for (const m in M) { const r = el('div', m); for (const [k, t] of M[m]) { const s = el('span'); const c = typeof k === 'string' ? el('kbd', '', k) : canvas(k); s.append(c, ' ' + t); r.append(s); } d.append(r); } return d; }
   found(state) { const d = el('div', 'found'); for (const [name, all, has] of [[PLACES.cartway, FINDS, state.finds], [PLACES.cave, MEMORIES, state.memories]]) { if (!has.length && !state.met) continue; d.append(el('h3', '', `${name}: ${has.length} / 3`)); for (const id in all) { const m = all[id], got = has.includes(id), r = el('div', got ? 'mem' : 'mem no'); r.append(el('strong', '', got ? m.name : MENU.unknown)); if (got) r.append(el('p', '', m.t), el('p', 'said', m.say)); d.append(r); } } return d; }
 }
 export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

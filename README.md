@@ -1,10 +1,10 @@
 # Duskwick
 
-*Every map of the Wold used to be bigger.*
+*Light the lanterns. Bring everyone home.*
 
 ![The town square of Duskwick at night, with the great lamp glowing in the middle and dark woods closing in](docs/title.jpg)
 
-A pixel art adventure for your browser. The land around the town of Duskwick is going dark, and nobody remembers why. Take your shield and your lantern, follow the path to the old mine, and bring something back.
+A pixel art adventure for your browser. The Dim has swallowed the town of Duskwick, and everyone outside has forgotten it. Take your shield and your lantern, find the town, and light its way back.
 
 Free, with nothing to install. Plays on a computer or an iPad.
 
@@ -15,8 +15,9 @@ Free, with nothing to install. Plays on a computer or an iPad.
 | Roll | Space | B | Roll |
 | Shield bash | F or right click | RB | Shield |
 | Plant lantern | Q | Y | Lantern |
+| Flare, once you have learned it | R | LB | The round light |
 | Talk or use | E | A | Sword, when it says so |
 
-**Version: first playable slice.** One hero, one town, and one mine with new tunnels on every trip.
+**Version: Alpha 1.** The town, the Cartway, the mine under it with new tunnels on every trip, and what comes back when its lantern is lit. More of the township is still to come.
 
 Fonts: Pixelify Sans and Jersey 10, under the SIL Open Font License. 3D: three.js, under the MIT License.
