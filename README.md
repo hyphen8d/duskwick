@@ -18,6 +18,6 @@ Free, with nothing to install. Plays on a computer or an iPad.
 | Flare, once you have learned it | R | LB | The round light |
 | Talk or use | E | A | Sword, when it says so |
 
-**Version: Alpha 1.1.** The town, the Cartway, the mine under it with new tunnels on every trip, and what comes back when its lantern is lit. More of the township is still to come.
+**Version: Alpha 1.3.** The town, the Cartway, the mine under it with new tunnels on every trip, and what comes back when its lantern is lit. More of the township is still to come.
 
 Fonts: Pixelify Sans and Jersey 10, under the SIL Open Font License. 3D: three.js, under the MIT License.
