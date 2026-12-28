@@ -5,10 +5,12 @@ import { ball, cone, cyl } from './geo.js';
 import { TUFTS } from './places.js';
 import { Common } from './roads.js';
 import { Input } from './input.js';
+import { near } from './sunstones.js';
+import { show } from './rockets.js';
 import { Sound } from './audio.js';
 import { hash, rnd } from './tex.js';
 import { GOALS, MENU, RUMOURS, STALL, TALK, WOOD_FINDS, FINDS, MEMORIES, HUSH_MEMORIES, MOOR_FINDS, STAIR_MEMORIES, UPGRADES } from './words.js';
-const len = Math.hypot, GOODS = { boots: 25, jar: 20 }, HINT = 3; // what things cost, in wickstone
+const len = Math.hypot, GOODS = { boots: 25, jar: 20 }, HINT = 3, ROCKETS = 5; // what things cost, in wickstone. Hints and fireworks can be bought again and again
 
 export function market(state) {
   const A = new Area(64, 40, false), b = A.b, R = rnd(77); A.name = 'market'; A.wild = true; A.follow = 14; A.carts = []; A.rooms = []; A.nodes = []; A.view = { x: 27, z: 19.5 };
@@ -41,7 +43,7 @@ export function market(state) {
 // ---- what he can still tell about: a list of names in RUMOURS, in the order he would come across them
 export function rumours(S) {
   const W = S.wood, M = S.moor, all = (o, l) => l.length < Object.keys(o).length, had = (...l) => l.every(id => W.found.includes(id));
-  return [all(FINDS, S.finds) && 'finds', all(MEMORIES, S.memories) && 'memories', S.street.length < 4 && 'street', !W.found.includes('log') && 'log', !W.heart && 'isle', (all(WOOD_FINDS, W.finds) || !W.sorrel) && 'wood', (all(HUSH_MEMORIES, W.memories) || !had('trio')) && 'hush', S.suns.length < 3 && 'suns', !M.dyer && 'dyer', all(MOOR_FINDS, M.finds) && 'moor', all(STAIR_MEMORIES, M.memories) && 'stair', !M.heart && 'heart', !M.sheep && 'fold', !(M.found.includes('ledgeWay') && M.found.includes('ledgeWood')) && 'ledges'].filter(Boolean);
+  return [all(FINDS, S.finds) && 'finds', all(MEMORIES, S.memories) && 'memories', S.street.length < 4 && 'street', !W.found.includes('log') && 'log', !W.heart && 'isle', (all(WOOD_FINDS, W.finds) || !W.sorrel) && 'wood', (all(HUSH_MEMORIES, W.memories) || !had('trio')) && 'hush', S.suns.length < near(S) && 'suns', !M.dyer && 'dyer', all(MOOR_FINDS, M.finds) && 'moor', all(STAIR_MEMORIES, M.memories) && 'stair', !M.heart && 'heart', !M.sheep && 'fold', !(M.found.includes('ledgeWay') && M.found.includes('ledgeWood')) && 'ledges'].filter(Boolean);
 }
 
 export const stalls = {
@@ -54,6 +56,7 @@ export const stalls = {
     const S = G.state, M = S.moor, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }, close = () => { G.paused = false; Input.clear(); G.ui.close(); G.ui.stones(S.stone, G.hasStone); }, pay = (n) => { S.stone -= n; G.save(); close(); G.sound('coins'); }; if (G.busy) return; G.paused = true; Input.clear(); const list = el('div', 'shop');
     const row = (name, t, price, own, buy) => { const r = el('div', 'ware'), b = G.ui.button(own ? STALL.own : STALL.cost(price), buy, own ? 'quiet' : ''); if (own || S.stone < price) b.disabled = true; r.append(el('strong', '', name), el('p', '', t), b); list.append(r); };
     for (const k in GOODS) row(STALL[k].name, STALL[k].t, GOODS[k], M.bought.includes(k), () => { M.bought.push(k); pay(GOODS[k]); G.sound('secret', { vol: .6 }); G.sparks.burst(G.hero.x, 1, G.hero.z, 30, ['#ffe7a8', '#ffc25e', '#fff6dc'], { speed: 2.2, up: 2.4, life: .9 }); G.say(TALK[k === 'boots' ? 'marloBoots' : 'marloJar']); });
+    row(STALL.rockets, STALL.rocketsFor, ROCKETS, false, () => { pay(ROCKETS); show(G); });
     const left = rumours(S); if (left.length) row(STALL.hint, STALL.hintFor, HINT, false, () => { pay(HINT); const r = left[M.told++ % left.length]; G.save(); G.say([{ who: 'marlo', t: RUMOURS[r] }]); }); else row(STALL.hint, TALK.marloNone[0].t, 0, true, () => {}); const face = el('div', 'odo'); face.append(G.ui.faces.marlo, el('span', '', STALL.pick)); G.ui.open('store', el('h2', '', STALL.title), face, el('div', 'purse', `${UPGRADES.stone}: ${S.stone}`), list, G.ui.button(MENU.back, close, 'quiet'));
   },
 };

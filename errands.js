@@ -99,7 +99,7 @@ export const Errands = {
     const Q = G.state.quests; this.echo?.s.dispose(); this.catch?.shade.dispose(); this.catch?.s.dispose(); this.dough = this.echo = this.listen = this.goat = this.catch = this.yard = null; if (A.name === 'works') G.zone.flareInFight = false;
     if (Q.echo > 2 && A.wild && !['road', 'oak'].includes(A.name)) this.listen = 2.5; if (A.name === 'stair' && Q.echo === 1) this.haunt(G, A);
     if (Q.flour === 1) this.trail(G, A);
-    if (A.name === 'mere') { if (Q.dough === 1) this.rise(G, A); if (Q.fish === 1) this.angle(G, A); if (Q.fish > 2) this.hook(G, A); }
+    if (A.name === 'mere') { if (Q.dough === 1) this.rise(G, A); if (Q.fish === 1) this.angle(G, A); this.hang(G, A); }
     if (A.name === 'works' && Q.lamps) this.posts(G, A); if (Q.plates && PLATES[A.name]) this.brass(G, A);
   },
   // nobody else waits in these rooms while there is something to do there
@@ -181,9 +181,11 @@ export const Errands = {
   async land(G) {
     const F = this.catch, h = G.hero, n = F.n, from = { x: F.x, z: F.z, y: F.up || 1 }, to = free(G.area, { x: Math.max(13.5, Math.min(19, h.x + 1.3)), z: 26.6 }, .3); F.st = 'land'; G.busy++; h.go('free'); for (let k = 0; k <= 1; k += .05) { F.x = from.x + (to.x - from.x) * k; F.z = from.z + (to.z - from.z) * k; F.up = from.y * (1 - k) + Math.sin(k * Math.PI) * 1.2; await G.wait(.02); } F.up = 0; G.sound(n === 1 ? 'coins' : 'stepWood'); G.view.shake(n > 1 ? .3 : .06); G.sparks.burst(F.x, .1, F.z, 14, FOAM, { speed: 2, up: 1.6, life: .5 }); h.look(F.x - h.x, F.z - h.z); await G.wait(.5); F.n++;
     if (n < 2) { await G.say(TALK['fish' + n]); F.s.obj.visible = false; F.a = 0; Object.assign(F, { x: 15, z: 34, st: 'away', t: 0, wait: 1.2 }); G.busy--; return; }
-    G.sound('secret'); await G.say(TALK.fishGot); const a = { x: F.x, z: F.z }; for (let k = 0; k <= 1; k += .04) { F.x = a.x; F.z = a.z + (31 - a.z) * k; F.up = Math.sin(k * Math.PI) * 1.8; await G.wait(.02); } G.sound('splash'); G.view.shake(.2); G.sparks.burst(a.x, .1, 31, 60, FOAM, { speed: 4, up: 4.6, g: 6, life: .8 }); F.s.dispose(); F.shade.dispose(); this.catch = null; await G.wait(.6); await G.say(TALK.fishThanks); this.reward(G, 'fish'); G.shards(h.x, h.z, 6); this.hook(G, G.area); G.busy--;
+    G.sound('secret'); await G.say(TALK.fishGot); const a = { x: F.x, z: F.z }; for (let k = 0; k <= 1; k += .04) { F.x = a.x; F.z = a.z + (31 - a.z) * k; F.up = Math.sin(k * Math.PI) * 1.8; await G.wait(.02); } G.sound('splash'); G.view.shake(.2); G.sparks.burst(a.x, .1, 31, 60, FOAM, { speed: 4, up: 4.6, g: 6, life: .8 }); F.s.dispose(); F.shade.dispose(); this.catch = null; await G.wait(.6); await G.say(TALK.fishThanks); this.reward(G, 'fish'); G.shards(h.x, h.z, 6); this.hang(G, G.area); G.busy--;
   },
   // a post with a hat on it
+  // his hats hang by the jetty once he has one from the Mere: Nell's, or the one from Ilse
+  hang(G, A) { if (!A.hung && (G.state.quests.fish > 2 || G.shown.has('ilseHat'))) { A.hung = true; this.hook(G, A); } },
   hook(G, A) { const at = free(A, HOOK, .4), g = new THREE.Group(), b = new Build(); b.whole(() => { b.box('beam', 0, 0, 0, .16, 1.7, .16, { tint: [1.3, 1.15, 1] }); b.box('beam', .16, 1.42, .16, .4, .08, .08, { turn: -.785 }); b.shape('cloth', cyl(.36, .4, .08, 12), .22, 1.42, .22, { tint: [2, 1.8, 1] }); b.shape('cloth', cyl(.2, .24, .24, 10), .22, 1.5, .22, { tint: [2, 1.8, 1] }); }); b.mesh(g); g.position.set(at.x, 0, at.z); A.group.add(g); A.round.push({ ...at, r: .2 }); A.nav = null; G.things.push({ ...at, r: 1.4, do: 'hat', tall: 2, use: () => Favours.hats(G) }); },
 
   // ---- four lanterns in the first yard. P.n: which wave, -1 while they aren't all lit

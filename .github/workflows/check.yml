@@ -24,7 +24,7 @@ jobs:
           - last,favours,jumps2,quests
           - mines,gear,jumps3,touch
           - sumps,under,hush,asks3
-          - asks4,asks5
+          - asks4,asks5,spend
         engine: [chromium]
         include:
           - part: touch
