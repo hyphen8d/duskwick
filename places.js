@@ -5,7 +5,7 @@ import { Build, ball, cone, cyl, glow } from './geo.js';
 import { patch } from './view.js';
 import { hash, rnd } from './tex.js';
 import { Px } from './art/kit.js';
-import { Village, bakery, bench, cat, keepersHouse, patchedHouse, plainHouse, planter, smithy } from './buildings.js';
+import { Village, bench, cat, keepersHouse, patchedHouse, plainHouse, planter, shutShop, smithy } from './buildings.js';
 const tuft = (cols, tall, flower) => { const p = new Px(12, 12); cols.forEach((c, i) => { const x = 2 + i * 2, h = tall - Math.abs(i - 2) - (i % 2); p.line(x, 11, x + (i - 2) * .5, 11 - h, c); }); if (flower) { p.rect(5, 11 - tall, 2, 2, flower); p.set(8, 13 - tall, flower); p.set(3, 14 - tall, flower); } return p; };
 export const TUFTS = [tuft(['#3d6b43', '#5c935a', '#6da862', '#4c7a4a', '#3d6b43'], 5), tuft(['#4c7a4a', '#6da862', '#86b96a', '#5c935a', '#447045'], 8), tuft(['#3d6b43', '#5c935a', '#5c935a', '#4c7a4a', '#3d6b43'], 7, '#f0d678'), tuft(['#3d6b43', '#5c935a', '#6da862', '#4c7a4a', '#3d6b43'], 7, '#c9a0e8'), tuft(['#8a8450', '#a89c5c', '#beb068', '#948a50', '#7a7448'], 10)];
 const WHEAT = [tuft(['#a8742c', '#d8a040', '#f0c45a', '#c98a30', '#a8742c'], 9), tuft(['#8a6a30', '#c98a30', '#e0b04a', '#d8a040', '#93582c'], 8, '#ffe08a')];
@@ -23,7 +23,7 @@ export function town(state) {
   for (const x of [20, 25]) { b.box('cobble', x, 0, 18.5, 1.3, 3, 1.3); b.box('stone', x, 3, 18.5, 1.5, .25, 1.5); b.shape('slate', cone(1.15, 1.1, 4), x, 3.2, 18.5, { turn: Math.PI / 4 }); A.round.push({ x, z: 18.5, r: .75 }); } b.box('beam', 22.5, 2.55, 18.5, 4, .3, .4);
   // ---- houses (buildings.js). The square's own, and what is in the mill's quarter or comes back with it
   const V = new Village(A, A.group, b), V2 = new Village(A, far, fb), house = (...o) => plainHouse(V2, ...o);
-  keepersHouse(V, 12, 22); smithy(V, 30, 21); patchedHouse(V, 30, 30); const bread = bakery(V, V2, 11, 30);
+  keepersHouse(V, 12, 22); smithy(V, 30, 21); patchedHouse(V, 30, 30); A.shop = shutShop(V, 11, 30);
   V.washing(25.9, 28.7, 22.7); bench(V, 21.2, 25.2); cat(V, 15.1, 4.18, 32, [1.15, 1.08, 1]); planter(V, 17, 26.7, [[1.1, .8, .3], [.95, .35, .4]]); planter(V, 16.8, 34.4, [[.75, .55, 1], [1, .95, .8]]);
   // the things people leave outside, and the well
   A.barrel(35.6, 29.6); A.barrel(35.7, 30.4); A.crate(17.6, 25.4); A.crate(17.5, 24.4, .55, .8); A.barrel(29.4, 23.2);
@@ -55,7 +55,7 @@ export function town(state) {
   const FIELD = [54.5, 65, 31.4, 38], field = () => { for (const [x, z, r] of [[52.4, 35.6, .8], [51.2, 36.6, .65], [66.2, 33, .75]]) { fb.whole(() => { fb.shape('pale', cone(r * 1.15, r * 1.9, 9), x, 0, z, { wob: .1, tint: [1.5, 1.35, 1.1], low: .6 }); }); A.round.push({ x, z, r: r * .95 }); } const [x0, x1, z0, z1] = FIELD, s = []; for (let z = z0 + .5; z < z1; z += .55) for (let x = x0 + .3; x < x1; x += .42) s.push([x + (hash(x, z) - .5) * .25, z + (hash(x, z, 1) - .5) * .2, hash(x, z, 2) < .5 ? 0 : 1]); const g = A.group; A.group = far; A.plants(WHEAT, s); A.group = g; };
   // the way on: the road goes through an iron gate and into the Dim. It stays shut for now
   const farGate = () => { const x = 69; A.fill(x, 21, x + 1, 34); for (let z = 21; z < 34; z++) if (Math.abs(z + .5 - 27) > 2) { const h = 1.4 + (hash(z, 7) - .5) * .3; fb.box('cobble', x + .5, 0, z + .5, .8, h, 1); if (z % 2) fb.box('cobble', x + .5, h, z + .5, .8, .28, .6); } for (const z of [24.8, 29.2]) { fb.box('cobble', x + .5, 0, z, 1.2, 3, 1.2); fb.box('stone', x + .5, 3, z, 1.4, .24, 1.4); fb.shape('slate', cone(1.05, 1, 4), x + .5, 3.2, z, { turn: Math.PI / 4 }); } fb.whole(() => { for (let z = 25.6; z < 28.7; z += .4) { fb.box('iron', x + .5, 0, z, .1, 2.1 + Math.sin((z - 25.4) / 3.2 * Math.PI) * .5, .1); } for (const y of [.35, 1.6]) fb.box('iron', x + .5, y, 27, .12, .12, 3.4); }); A.farAt = { x: x - .6, z: 27 }; };
-  quarter(); A.b = b; A.mill = { ...MILL, on: false, set() { A.mill.on = far.visible = true; bread.set(); } }; far.visible = false; A.group.add(far); if (state.done) A.mill.set();
+  quarter(); A.b = b; A.mill = { ...MILL, on: false, set() { A.mill.on = far.visible = true; } }; far.visible = false; A.group.add(far); if (state.done) A.mill.set();
   // ---- lamps along the path, fences, trees, plants
   for (const [x, z] of [[20.4, 22.4], [24.6, 14.6], [20.2, 10.4]]) A.lampPost(x, z, { on: true, power: 3.6, range: 6 });
   const fence = (x, z, n, dx, dz) => b.whole(() => { for (let i = 0; i <= n; i++) { b.box('beam', x + i * dx, 0, z + i * dz, .14, .75, .14); if (i < n && hash(x + i, z, 6) > .18) for (const y of [.28, .56]) b.box('plank', x + (i + .5) * dx, y, z + (i + .5) * dz, dx ? 1 : .07, .1, dz ? 1 : .07); A.round.push({ x: x + i * dx, z: z + i * dz, r: .18 }, { x: x + (i + .5) * dx, z: z + (i + .5) * dz, r: .18 }, { x: x + (i + .25) * dx, z: z + (i + .25) * dz, r: .18 }, { x: x + (i + .75) * dx, z: z + (i + .75) * dz, r: .18 }); } }); fence(25.8, 16.4, 5, 1, 0); fence(18.6, 11.2, 4, 0, 1); fence(17, 35, 9, 1, 0);

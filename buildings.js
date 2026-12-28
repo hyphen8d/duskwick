@@ -146,20 +146,20 @@ export function patchedHouse(V, x, z) {
   fine.whole(() => { fine.shape('cloth', ball(.17, 1), x - .9, .17, z + 4.5, { tint: RED }); });
   A.light({ x: H.cx - .9, y: 1, z: z + 5, color: '#ffa94e', power: 2.4, range: 4, flicker: .06 });
 }
-// The bakery: thatched, with a counter towards the square. No flour, so it is shut. V2 holds what is there once the mill is back.
-// Returns { set() }, which opens it
-export function bakery(V, V2, x, z) {
-  const { A, fine, b } = V, shut = new THREE.Group(), H = V.house({ x, z, w: 5, d: 4, h: 1.95, wallTint: [1.18, 1.02, .8], roof: 'pale', roofTint: [.82, .72, .66], rise: 2.1, over: .4, beam: [.85, .8, .8] }), F = H.front(), S = H.side(), S2 = { ...S, box: (m, u, y, o, w, h, d, op) => { const [X, Y, Z] = S.at(u, y, o); V2.fine.box(m, X, Y, Z, d, h, w, op); }, pane: (u, y, w, h, c, k, f, o = .07) => V2.pane(S.at(u - w / 2, y, o), S.at(u + w / 2, y, o), S.at(u + w / 2, y + h, o), S.at(u - w / 2, y + h, o), c, k, f) };
+// A thatched shop with a counter towards the square. It is boarded up, and nothing opens it yet: town().shop.set() does.
+// Returns { x, z, open, set() }. x, z: where to stand at the counter
+export function shutShop(V, x, z) {
+  const { A, fine, b } = V, shut = new THREE.Group(), open = new THREE.Group(), V2 = new Village(A, open, null), H = V.house({ x, z, w: 5, d: 4, h: 1.95, wallTint: [1.18, 1.02, .8], roof: 'pale', roofTint: [.82, .72, .66], rise: 2.1, over: .4, beam: [.85, .8, .8] }), F = H.front(), S = H.side(), S2 = { ...S, box: (m, u, y, o, w, h, d, op) => { const [X, Y, Z] = S.at(u, y, o); V2.fine.box(m, X, Y, Z, d, h, w, op); }, pane: (u, y, w, h, c, k, f, o = .07) => V2.pane(S.at(u - w / 2, y, o), S.at(u + w / 2, y, o), S.at(u + w / 2, y + h, o), S.at(u - w / 2, y + h, o), c, k, f) };
   for (const s of [-1, 1]) b.box('pale', H.cx, H.h - .16, H.cz + s * 2.32, 5.8, .24, .24, { tint: [.7, .6, .55] }); b.box('pale', H.cx, H.h + 2.03, H.cz, 5.85, .2, .5, { tint: [.68, .55, .5] }); // thatch is thick: its edge and its ridge
   V.door(F, -1.2, .8, 1.32, { tint: [1.25, .75, .6] }); V.window(F, .8, .75, 1.1, .6, { shut: [.95, .9, .9] }); 
-  // the counter: a wide opening in the end wall. Boards over it, until there is bread
+  // the counter: a wide opening in the end wall. Boards over it, for now
   S.box('beam', 0, .62, .01, 2.5, 1.1, .08); S.box('beam', 0, .6, .2, 2.7, .1, .5, { cast: true }); for (const e of [-1.2, 1.2]) S.box('beam', e, 0, .36, .1, .6, .1); const boards = new Build(); for (let i = 0; i < 4; i++) { const [X, Y, Z] = S.at(0, .74 + i * .235, .07); boards.box('plank', X, Y, Z, .06, .21, 2.3, { tint: [.9, .88, .9] }); } for (const e of [-.8, .8]) { const [X, Y, Z] = S.at(e, .72, .11); boards.box('beam', X, Y, Z, .04, .96, .12); } boards.mesh(shut, { cast: false }); V.group.add(shut);
-  V.round(S, 0, 2.85, .34, { color: '#8f86b8', k: .5 }); V.sign(S, -1.7, 1.86, WOOD, (put) => { put(.5, .45, .74, .34, [1.15, .7, .3]); put(.5, .62, .54, .16, [1.3, .85, .4]); for (const e of [.32, .5, .68]) put(e, .56, .06, .24, [.75, .42, .2]); }, .6);
+  V.round(S, 0, 2.85, .34, { color: '#8f86b8', k: .5 }); V.sign(S, -1.7, 1.86, WOOD, () => {}, .6); V2.sign(S, -1.7, 1.86, WOOD, (put) => { put(.5, .45, .74, .34, [1.15, .7, .3]); put(.5, .62, .54, .16, [1.3, .85, .4]); for (const e of [.32, .5, .68]) put(e, .56, .06, .24, [.75, .42, .2]); }, .6);
   // the oven stands out at the back corner, with its own chimney
   V.chimney(H.cx - 1.2, H.h + .6, H.cz - .7, { w: .7, h: 2.3, tint: [1.1, .85, .75], smoke: 0 }); fine.whole(() => { for (const [i, y] of [[0, 0], [1, 0], [2, 0], [.5, .22], [1.5, .22], [1, .44]]) { const g = new THREE.CylinderGeometry(.12, .12, .7, 7).rotateX(Math.PI / 2); fine.shape('bark', g, x + 3.3 + i * .25, .12 + y, z + 4.45, { tint: [1.3, 1.2, 1.1] }); } }); A.round.push({ x: x + 3.4, z: z + 4.45, r: .35 }, { x: x + 3.8, z: z + 4.45, r: .35 }, { x: x + 5.3, z: H.cz - 1, r: .3 }, { x: x + 5.3, z: H.cz, r: .3 }, { x: x + 5.3, z: H.cz + 1, r: .3 });
   // open: light, a striped cloth, and loaves on the counter
   S2.pane(0, .72, 2.3, .94, '#ffae50', 1.15, .3); S2.box('beam', 0, 1.18, .1, 2.3, .06, .1); V2.awning(S2, 0, 1.92, 2.9, .95, .42, [RED, CREAM]); const loaf = (u, y, o, w, t) => { const [X, Y, Z] = S.at(u, y, o); V2.fine.whole(() => V2.fine.shape('cloth', ball(.14, 1), X, Y + .06, Z, { scale: [.9, .75, w], tint: t, low: .6 })); }; for (const [u, w, t] of [[-1, 1.5, [1.1, .62, .26]], [-.55, 1, [1.25, .8, .4]], [-.2, 1, [1.2, .72, .34]], [.35, 1.7, [1.05, .58, .24]], [.95, 1.1, [1.25, .8, .4]]]) loaf(u, .7, .26, w, t); for (const u of [-.8, -.45, -.1, .3, .65]) loaf(u, 1.24, .12, 1, [.85, .5, .24]); 
-  V2.smoke(H.cx - 1.2, H.h + 3.1, H.cz - .7, 11); const l = A.light({ x: x + 6, y: 1.1, z: H.cz, color: '#ffb45e', power: 0, range: 5.5, flicker: .06 }); return { set() { shut.visible = false; l.power = 4.5; } };
+  V2.smoke(H.cx - 1.2, H.h + 3.1, H.cz - .7, 11); const l = A.light({ x: x + 6, y: 1.1, z: H.cz, color: '#ffb45e', power: 0, range: 5.5, flicker: .06 }); V2.finish(); open.visible = false; V.group.add(open); const o = { x: x + 6.1, z: H.cz, open: false, set() { o.open = open.visible = true; shut.visible = false; l.power = 4.5; } }; return o;
 }
 // A plain house, for the rows further out
 export function plainHouse(V, x, z, w, d, h, roof, door = 0) {
