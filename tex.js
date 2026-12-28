@@ -37,6 +37,7 @@ const T = {
   // worn pale rock, with no lines in it: large floors stay one surface
   worn: (g) => { speckle(g, '#7d7888', ['#827d8d', '#787383', '#7f7a89'], 420); for (let i = 0; i < 14; i++) g.set(g.r() * N, g.r() * N, g.pick(['#948f9d', '#6a6576'])); },
   iron: (g) => speckle(g, '#3c4250', ['#454c5c', '#333947', '#525a6c'], 160),
+  cloth: (g) => { speckle(g, '#d8d2c6', ['#e2dccf', '#cec8bc'], 200); for (let y = 0; y < N; y += 4) for (let x = (y % 8) / 2; x < N; x += 4) g.set(x, y, '#c4beb2'); },
 };
 const cache = {};
 // smooth noise from 0 to 1, about one hill per unit
