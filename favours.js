@@ -11,9 +11,9 @@ import { Home } from './home.js';
 import { blob, cutout, dough, echo } from './art/favours.js';
 import { CALLS, DOUGH_CARD, ECHO, HATS, HINTS, MENU, TALK } from './words.js';
 Object.assign(TUNE, {
-  // size: from 3 down to nothing, one for each bash. r and wide: for each size, how big it is and how wide it lands. leash: how far the hero may go before it settles down again
-  dough: { hp: 1, speed: 1.25, r: .9, rs: [.5, .55, .75, .95], wide: [1, 1.2, 1.6, 2], dmg: 1, rest: 1.5, wind: .8, air: .5, flop: 1.7, lumps: 4, leash: 12 },
-  blob: { hp: 1, speed: 1.5, r: .28, dmg: 0, daze: 1.7 }, // daze: seconds until a lump starts to roll back
+  // size: from 3 down to nothing, one for each bash. The smaller it is, the more often it leaps in a row. r and wide: for each size, how big it is and how wide it lands. leash: how far the hero may go before it settles down again
+  dough: { hp: 1, speed: 1.7, r: .9, rs: [.5, .55, .75, .95], wide: [1, 1.2, 1.6, 2], dmg: 1, rest: 1.2, wind: .68, air: .45, flop: 1.4, lumps: 4, leash: 12 },
+  blob: { hp: 1, speed: 1.7, r: .28, dmg: 0, daze: 1.5 }, // daze: seconds until a lump starts to roll back
   echo: { hits: 3, stays: 2.6, less: .35 }, // stays: seconds on one pipe, and how much less after each hit
   bees: { speed: 4.4, sees: 9.5, home: 5.2 }, // sees: how far off they notice the lantern
   play: { late: 3.2, quick: 6 }, // seconds for a move in the second act, and how many there are
@@ -30,7 +30,7 @@ export class Dough extends Foe {
   get pic() { return SIZES[this.size]; }
   shade(dt) { super.shade(dt); this.s.u.uShroud.value *= .8; }
   wake() {} burn() {}
-  start() { this.awake = true; this.calm(1); }
+  start() { this.awake = true; this.hops = 1; this.calm(1); }
   calm(rest = this.T.rest) { this.go('idle', this.pic); this.rest = rest * (.8 + Math.random() * .4); }
   resize(n) { this.size = n; this.r = this.T.rs[n]; this.blob.dispose(); this.blob = new Mark(this.G.view.scene, { r: this.r * 1.15, color: '#000000' }); this.blob.m.uniforms.soft.value = 2; this.blob.alpha = .38; if (n) this.G.ui.boss(n / 3); }
   settle() { this.awake = false; this.unmark(); this.y = 0; this.x = this.home.x; this.z = this.home.z; this.resize(3); this.go('sleep', 'big'); for (const f of this.G.foes) if (f.kind === 'blob') f.gone = f.dead = true; this.G.ui.boss(null); }
@@ -41,20 +41,20 @@ export class Dough extends Foe {
   stun() { this.bashed(); }
   bashed() {
     const G = this.G; if (!this.awake || this.st === 'flop' || this.st === 'flat') return; const was = this.pic; this.unmark(); this.y = 0; G.sound('bossSlam', { vol: .6, pitch: 1.5 }); G.sound('bash', { pitch: .6 }); G.view.shake(.25); G.sparks.burst(this.x, 1, this.z, 36, FLOUR, { speed: 4, up: 3, life: .8 }); this.resize(this.size - 1);
-    if (!this.size) { this.awake = false; this.go('flat', 'flat'); Favours.kneaded(G, this); return; } this.go('flop', was + '_o'); const a0 = Math.random() * 6.28, wave = { grown: false };
-    for (let i = 0; i < this.T.lumps; i++) { const a = a0 + i / this.T.lumps * 6.28, b = new Lump(G, this.x + Math.cos(a) * .6, this.z + Math.sin(a) * .6, this, wave); G.area.move(b, .01, .01); b.push(Math.cos(a), Math.sin(a), 13); G.foes.push(b); }
+    if (!this.size) { this.awake = false; this.go('flat', 'flat'); Favours.kneaded(G, this); return; } this.go('flop', was + '_o'); const a0 = Math.random() * 6.28, wave = { grown: false }, n = Math.max(2, this.T.lumps - (G.lost.dough || 0)); /* fewer after each loss */
+    for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.28, b = new Lump(G, this.x + Math.cos(a) * .6, this.z + Math.sin(a) * .6, this, wave); G.area.move(b, .01, .01); b.push(Math.cos(a), Math.sin(a), 13); G.foes.push(b); }
   }
   rise() { if (this.st === 'flat' || !this.awake) return; if (this.size < 3) { this.resize(this.size + 1); if (this.st === 'idle') this.s.play(this.pic, true); } this.G.sound('plant', { pitch: .6 }); this.G.sparks.burst(this.x, 1, this.z, 16, FLOUR, { speed: 1.6, up: 2.4, life: .7 }); }
   update(dt) {
     this.t += dt; this.shade(dt); const G = this.G, T = this.T, h = this.toHero(); if (G.busy || this.st === 'sleep' || this.st === 'flat') { if (this.st === 'sleep') this.s.play('big'); this.end(dt); return; }
     if (len(G.hero.x - this.home.x, G.hero.z - this.home.z) > T.leash) { this.settle(); this.end(dt); return; }
-    if (this.st === 'flop') { if (this.t > T.flop) this.calm(); }
+    if (this.st === 'flop') { if (this.t > T.flop) { this.hops = 4 - this.size; this.calm(.15); } }
     else if (this.st === 'idle') { this.rest -= dt; if (h.l > this.r + .7) { const y = Math.abs(Math.sin(this.t * 6)); this.chase(dt, T.speed * (1.3 - this.size * .1) * (.4 + y)); } this.s.play(this.pic); this.s.face(h.x, h.z);
       if (this.rest <= 0 && h.l < 6 && G.area.sees(this, G.hero)) { this.at = { x: G.hero.x, z: G.hero.z }; this.from = { x: this.x, z: this.z }; this.go('wind', this.pic + '_w'); this.mark = new Mark(G.view.scene, { r: T.wide[this.size] }).at(this.at.x, this.at.z); G.sound('wind', { pitch: .5 }); } }
     else if (this.st === 'wind') { this.mark.fill = Math.min(1, this.t / (T.wind + T.air)); if (this.t > T.wind) this.go('leap', this.pic + '_j'); }
     else if (this.st === 'leap') {
       const k = Math.min(1, this.t / T.air); this.y = Math.sin(k * Math.PI) * 1.9; this.mark.fill = (T.wind + this.t) / (T.wind + T.air); G.area.move(this, this.from.x + (this.at.x - this.from.x) * k - this.x, this.from.z + (this.at.z - this.from.z) * k - this.z);
-      if (k >= 1) { this.y = 0; this.unmark(); G.sound('bossSlam', { vol: .6, pitch: 1.2 }); G.view.shake(.25); G.sparks.burst(this.x, .1, this.z, 22, FLOUR, { speed: 4, up: 2, life: .6 }); if (len(G.hero.x - this.x, G.hero.z - this.z) < T.wide[this.size] + .2) G.hero.hurt(T.dmg, this.x, this.z); this.calm(); }
+      if (k >= 1) { this.y = 0; this.unmark(); G.sound('bossSlam', { vol: .6, pitch: 1.2 }); G.view.shake(.25); G.sparks.burst(this.x, .1, this.z, 22, FLOUR, { speed: 4, up: 2, life: .6 }); if (len(G.hero.x - this.x, G.hero.z - this.z) < T.wide[this.size] + .2) G.hero.hurt(T.dmg, this.x, this.z); this.calm(--this.hops > 0 ? .15 : T.rest); }
     } this.end(dt);
   }
 }
@@ -94,6 +94,7 @@ export const Favours = {
   clear(G, f) { G.things = G.things.filter(t => t.do !== 'talk' || t.x !== f.x || t.z !== f.z); G.area.round = G.area.round.filter(c => len(c.x - f.x, c.z - f.z) > .1); G.area.nav = null; },
   goAhead(G) { const f = G.folk.find(p => p.who === 'bram'); if (!f || G.area.name !== 'town') return; this.clear(G, f); G.leave(f, { x: 34, z: 27.4 }); },
   // ---- the dough
+  fell(G) { if (this.dough?.met) G.lost.dough = (G.lost.dough || 0) + 1; },
   async meet(G) { const D = this.dough; D.met = true; G.busy++; G.pan = { x: D.x - .6, z: D.z - .6 }; G.hero.look(D.x - G.hero.x, D.z - G.hero.z); G.hero.go('free'); await G.wait(.8); D.s.play('big_j', true); G.sound('bossRoar', { pitch: 1.7, vol: .6 }); G.ui.text(DOUGH_CARD.name, DOUGH_CARD.t); await G.wait(2.4); G.ui.text(null); await G.say(TALK.doughIn); G.pan = null; D.start(); G.ui.boss(1, 'dough'); G.busy--; G.hint('doughTip'); },
   async kneaded(G, D) { this.dough = null; G.busy++; G.cleared.add('stones'); this.set(G, 'dough', 2); G.stop(.12); for (const f of G.foes) if (f.kind === 'blob' && !f.gone) f.die(); G.pan = { x: D.x, z: D.z }; await G.wait(1); G.ui.boss(null); await G.say(TALK.doughOut); G.sparks.burst(D.x, .4, D.z, 30, FLOUR, { speed: 2, up: 2.4 }); G.sound('pickup'); D.gone = D.dead = true; G.hero.heal(20); G.pan = null; G.busy--; },
   // ---- the echo. on: the pipe it sits on. It starts at the first pipe, and once it has fled from there it stays with the three

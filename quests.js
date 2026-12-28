@@ -161,7 +161,7 @@ export const Quests = {
   died(G, f) { if (f.kind !== 'grumble') return false; G.shards(f.x, f.z, 8); G.cleared.add('cross'); G.lost.grumble = 0; this.beast = null; this.beaten(G, f); return true; },
   async beaten(G, f) { G.busy++; this.set(G, 'lunch', 2); G.sound('bossFall', { pitch: 1.3 }); G.stop(.2); G.view.shake(.5); G.pan = { x: f.x, z: f.z }; for (const o of G.foes) if (o !== f && !o.gone && o.awake && !o.sturdy) o.die(); await G.wait(1.4); G.ui.boss(null); await G.say(TALK.grumbleOut); G.pan = null; G.hero.heal(20); G.busy--; },
   // he fell. The next try is a little easier
-  fell(G) { if (this.beast?.met) G.lost.grumble = (G.lost.grumble || 0) + 1; },
+  fell(G) { Favours.fell(G); if (this.beast?.met) G.lost.grumble = (G.lost.grumble || 0) + 1; },
   // ---- the wheel
   async caught(G, f) { G.busy++; this.set(G, 'wheel', 2); G.pan = { x: f.x, z: f.z }; G.sound('secret'); await G.wait(.9); await G.say(TALK.wheelGot); G.sparks.burst(f.x, .4, f.z, 24, GOLD, { speed: 2, up: 2 }); f.gone = f.dead = true; G.pan = null; G.busy--; },
   // where to? He rides with Perrin, straight there
