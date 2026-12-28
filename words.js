@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.4';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.6';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak' };
 
@@ -137,9 +137,13 @@ export const TALK = {
   wrenAll: [wren('Forty carts, hot soup and a party! Our town was amazing.'), wren('Here, I found this wickstone. You can have it.')],
   // ---- Odo's workshop
   odoShop: [odo('Is that wickstone? Bring me enough, and I’ll make your gear stronger.')],
-  odoPick: [odo('What are we fixing up today?')],
-  odoShort: [odo('You need a bit more wickstone for that. Try the mine, or have a look around Mill Row.')],
-  odoMade: [odo('There you go. Try not to dent it.')],
+  odoPick: 'What are we making today?',
+  // after his first piece of work: what the next step needs
+  odoSun: [odo('I can make it even better, but I’ll need a sunstone. They’re very rare.'), odo('Someone hid a few of them long ago. Look where the gold fireflies gather.')],
+  // for those who paid for an upgrade before he learned new tricks
+  odoRegear: [odo('I had another look at the gear I made you. It can do something new now, so try it out!')],
+  sunFirst: [{ who: null, title: 'A Sunstone', t: 'A drop of light as warm as the day it was made. Even the Dim couldn’t put it out.' }, colson('Odo could make something amazing with this.')],
+  sunAgain: [colson('Another sunstone! I should take it to Odo.')],
   odoFull: [odo('That’s the best I can make it. Go and show it to a Dimkeeper.')],
   // ---- Candlewood
   wrenAlone: [
@@ -277,10 +281,20 @@ export const HUSH_MEMORIES = {
   apron: { name: 'A Baker’s Apron', t: 'There’s a drawing in the pocket. It shows a man, a girl and a very large loaf.', say: 'That looks like one of Wren’s drawings.' },
 };
 export const UPGRADES = {
-  title: 'Odo’s Workshop', stone: 'Wickstone', cost: (n) => `${n} wickstone`,
-  sword: { name: 'Sharper Sword', t: 'Your sword hits harder.' },
-  shield: { name: 'Stronger Shield', t: 'Your bash stuns for longer.' },
-  lantern: { name: 'Brighter Lantern', t: 'The copy of your lantern lights a wider circle.' },
+  title: 'Odo’s Workshop', stone: 'Wickstone', sun: 'A Sunstone!', suns: 'Sunstones', cost: (n, sun) => `${n} wickstone${sun ? '\n+ 1 sunstone' : ''}`,
+  // the two steps of each piece. odo: what he says as he starts to work on it
+  sword: [
+    { name: 'Sunray Sword', t: 'Your third swing sends out a wave of light.', odo: 'Swing it three times in a row, and watch what the last one does.' },
+    { name: 'Firefly Sword', t: 'Creatures you hit light up, so the dark can’t protect them.', odo: 'This blade leaves a bit of light on everything it touches.' },
+  ],
+  shield: [
+    { name: 'Thunder Shield', t: 'Your bash knocks back every creature close to you.', odo: 'If they ever surround you, one good bash will give you some room.' },
+    { name: 'Mirror Shield', t: 'Shots from the front bounce off, even without a bash.', odo: 'I’ll polish this one until I can see my beard in it.' },
+  ],
+  lantern: [
+    { name: 'Ember Lantern', t: 'The copy of your lantern burns creatures in its light.', odo: 'This one runs hot. Plant the copy, and let the creatures come to you.' },
+    { name: 'Homing Lantern', t: 'Press the lantern button again, and the copy flies to you.', odo: 'A good lantern should always know its way home.' },
+  ],
 };
 export const GOALS = {
   hushSparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Choirmaster’s apprentices have them. They open the big gate.' }),
@@ -336,9 +350,9 @@ export const HINTS = {
   dim: 'Your light can’t find a path here. Turn back.', heart: 'You feel stronger.', memory: 'You found something the Dim made everyone forget.', stars: 'You found all three things in Penny Cut.',
 };
 // when something hidden turns up
-export const FOUND = (n, all, where) => `Found ${n} of ${all} in ${where === 'cartway' ? 'the Cartway' : PLACES[where]}`;
+export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all} sunstones` : `Found ${n} of ${all} in ${where === 'cartway' ? 'the Cartway' : PLACES[where]}`;
 export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
-export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', glass: 'Change Glass' };
+export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass' };
 export const GLASS = {
   title: 'Lantern Glass', plain: 'Clear Glass',
   berry: { name: 'Berry Glass', t: 'Turns your lantern light pink.' },

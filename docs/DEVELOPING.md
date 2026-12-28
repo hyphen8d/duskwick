@@ -6,6 +6,8 @@
 | `actors.js` | The Warden, the creatures, the Foreman and his two apprentices. `TUNE` at the top holds every fight number |
 | `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
 | `buildings.js` | Houses with their own shape, windows, doors, signs and colours, cloth in the wind, benches and flowers. `Village` holds the parts |
+| `gear.js` | What Odo's work on the sword, the shield and the lantern does in play, and the scene at his forge. Numbers are in `TUNE.gear` (`actors.js`), pictures in `art/gear.js`, the hero's look in `art/warden.js` |
+| `sunstones.js` | The stones the best upgrades need, one call to place each. When a zone adds some, give them new ids and raise `SUNS` |
 | `cartway.js` | The Cartway, the wild road between the town and the mine: bridge, carts, camp, things to find |
 | `cellar.js` | The Flour Cellar under the mill |
 | `mine.js` | Penny Cut: `plan(seed)` draws up the tunnels, `cave(state)` builds them |
@@ -23,7 +25,7 @@
 - Each lit lamp opens its own gate. The two apprentices behind the wing lamps each hold a spark, and both sparks open the big gate.
 - `U.uSafe` and `U.uPools` are the circles that the Dim stays out of: the square or the hero's own lantern, then the mill's quarter or lit lamps.
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
-- The pull request check draws up 80 mines and plays the story, the boss and the touch screen, on four machines.
+- The pull request check draws up 80 mines and plays the story, the boss and the touch screen, on ten machines.
 
 - `ZONES` in `candle.js` lists the places that plug into `main.js`. Each has `build` (the map), `mood` (its light), `enter`, `arrive`, `step`, `goal` and `rest` (where to wake after a fall), and may have `strike`, `won` and `died`.
 - Progress in Candlewood lives in `state.wood` (see `save.js`). `wood.done` counts how often the flame was brought home.

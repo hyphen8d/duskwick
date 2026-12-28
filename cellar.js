@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { Area } from './area.js';
 import { vein } from './cartway.js';
-import { Build, ball, cone, cyl } from './geo.js';
+import { sunstone } from './sunstones.js';
+import { Build, ball, cone, cyl, glow } from './geo.js';
 import { hash, rnd } from './tex.js';
 const W = 34, H = 28, TALL = 2.2, LOW = .7, DEEP = 4.2;
 const PIT = { x0: 19, x1: 31, z0: 8, z1: 14 }, WAY = { x0: 22, x1: 25 }; // where the floor is gone, and the part of it that the bridge covers
@@ -11,7 +12,7 @@ const BRICK = [1.3, .98, .8], FLOUR = [1.25, 1.22, 1.2], SACK = [1.1, 1, .82];
 export function cellar(state) {
   const A = new Area(W, H, false), b = A.b, R = rnd(31); A.name = 'cellar'; A.wild = true;
   // ---- the rooms: store, nook, millstones, far room, and the passages between them
-  for (const r of [[5, 17, 15, 25], [5, 11, 10, 15], [6, 15, 8, 17], [15, 19, 19, 22], [19, 14, 31, 25], [19, 2, 31, 8], [PIT.x0, PIT.z0, PIT.x1, PIT.z1], [1, 22, 5, 25]]) A.fill(...r, 0);
+  for (const r of [[5, 17, 15, 25], [5, 11, 10, 15], [6, 15, 8, 17], [15, 19, 19, 22], [19, 14, 31, 25], [19, 2, 31, 8], [PIT.x0, PIT.z0, PIT.x1, PIT.z1], [1, 22, 5, 25], [15, 3, 18, 7], [18, 4, 19, 6]]) A.fill(...r, 0);
   A.back = { x: 59.4, z: 21.8 }; /* where the stairs come out in Mill Row */ A.open = (x, z) => x > PIT.x0 && x < PIT.x1 && z > PIT.z0 - .5 && z < PIT.z1 + .5; /* a flare flies over the hole */ A.start = { x: 7.4, z: 23.4 }; A.out = { x: 4.5, z: 23.5 };
   // ---- brick walls. Tall behind a room, low in front of it, so they never hide the hero. Only the nook is walled in on every side
   const free = (x, z) => x >= 0 && z >= 0 && x < W && z < H && !A.solid(x, z), some = (x0, x1, z0, z1) => { for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (free(x, z)) return true; return false; };
@@ -26,7 +27,7 @@ export function cellar(state) {
   }
   // blind arches along the walls that face the camera: what is left of the vault. turn 0 looks to +z, a quarter turn to +x
   const arch = (x, z, side, r = .95) => { const turn = side ? Math.PI / 2 : 0, P = (u, v) => side ? [x + v, z - u] : [x + u, z + v], ring = new THREE.TorusGeometry(r, .15, 4, 9, Math.PI), [gx, gz] = P(0, .07); b.shape('cobble', new THREE.CircleGeometry(r, 10, 0, Math.PI), gx, 1, gz, { turn, tint: [.5, .4, .38], low: 1 }); b.shape('cobble', new THREE.PlaneGeometry(r * 2, 1), gx, .5, gz, { turn, tint: [.5, .4, .38] }); b.shape('stone', ring, ...((q) => [q[0], 1, q[1]])(P(0, .1)), { turn, tint: [1.35, 1.25, 1.15] }); for (const s of [-r, r]) { const [px, pz] = P(s, .1); b.box('stone', px, 0, pz, .34, 1, .34, { tint: [1.35, 1.25, 1.15] }); } };
-  arch(9.9, 17); arch(13.4, 17); arch(19, 16.4, true); arch(19, 24, true, .7); for (const x of [21.4, 25, 28.6]) arch(x, 2); arch(19, 5, true); arch(5, 19.4, true);
+  arch(9.9, 17); arch(13.4, 17); arch(19, 16.4, true); arch(19, 24, true, .7); for (const x of [21.4, 25, 28.6]) arch(x, 2); arch(5, 19.4, true);
   // ---- the floor: flagstones with worn brick between them, and nothing at all where it fell in
   A.floor((x, z) => A.solid(x, z) || x < 4 || z > PIT.z0 && z < PIT.z1 && x > PIT.x0 && x < PIT.x1 ? null : hash(Math.floor(x / 1.5), Math.floor(z / 1.5), 6) < .2 ? 'cobble' : 'stone');
   A.fill(PIT.x0, PIT.z0, PIT.x1, PIT.z1); A.fill(1, 22, 4, 25);
@@ -67,6 +68,10 @@ export function cellar(state) {
   // the bridge hangs from the far side and comes down towards the hero
   { const G = new THREE.Group(), q = new Build(), mid = (WAY.x0 + WAY.x1) / 2, L = PIT.z1 - PIT.z0, w = WAY.x1 - WAY.x0; q.whole(() => { for (let i = 0; i < 12; i++) q.box('plank', 0, -.08, .3 + i * .5, w - .1, .12, .46, { tint: i % 2 ? [1, 1, 1] : [.9, .88, .86] }); for (const s of [-1, 1]) { q.box('beam', s * (w / 2 - .08), -.06, L / 2 + .05, .16, .16, L + .1); for (const z of [.4, L / 2, L - .4]) q.box('beam', s * (w / 2 - .08), .06, z, .12, .75, .12); q.box('beam', s * (w / 2 - .08), .72, L / 2, .1, .1, L - .6); } }); q.mesh(G); G.position.set(mid, 0, PIT.z0); A.group.add(G);
     A.bridge = { x: mid, z: (PIT.z0 + PIT.z1) / 2, g: G, up: 1, set(k) { G.rotation.x = -k * 1.15; }, open() { A.fill(WAY.x0, PIT.z0, WAY.x1, PIT.z1, 0); A.planks.push([WAY.x0, WAY.x1, PIT.z0, PIT.z1]); } }; prop(WAY.x0 - .25, PIT.z0 - .3, WAY.x1 + .25, PIT.z0 - .3, 2.5); for (const x of [WAY.x0 - .25, WAY.x1 + .25]) A.round.push({ x, z: PIT.z0 - .3, r: .2 }); A.bridge.set(state.perrin ? 0 : 1); if (state.perrin) { A.bridge.up = 0; A.bridge.open(); } }
+  // ---- behind the far room, a small one that was bricked up. It stays open once its sunstone has been taken
+  { const cells = [[18, 4], [18, 5]], G = new Area(1, 1), q = G.b, m = glow('#ffb04a', 1.5), gone = !!state.suns?.includes('cellar'); b.whole(() => { for (const z of [3.85, 6.15]) b.box('stone', 18.6, 0, z, .7, 2, .4, { tint: [1.35, 1.25, 1.15] }); b.box('stone', 18.6, 2, 5, .8, .3, 2.8, { tint: [1.35, 1.25, 1.15] }); });
+    q.whole(() => { for (let r = 0; r < 6; r++) for (let i = 0; i < 4; i++) q.box('cobble', 18.6 + (hash(r, i, 3) - .5) * .12, r * .32, 4.25 + i * .5 + (r % 2 ? .12 : -.12), .5, .3, .47, { tint: BRICK, turn: (hash(r, i) - .5) * .14 }); }); G.finish(); for (const [y, z, h, t] of [[.35, 4.7, .5, .5], [.75, 4.85, .5, -.4], [1.2, 4.75, .4, .5], [.5, 5.5, .5, -.5], [.95, 5.35, .45, .4]]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.06, h, .06), m); e.position.set(18.9, y + h / 2, z); e.rotation.x = t; G.group.add(e); } A.group.add(G.group);
+    A.crack = { side: true, gone, l: [], open() { for (const [x, z] of cells) A.set(x, z, 0); G.group.visible = false; } }; A.crackAt = { x: 18.6, z: 5 }; if (gone) A.crack.open(); else { for (const [x, z] of cells) A.set(x, z, 1); A.crack.l.push(A.light({ x: 19.8, y: 1, z: 5, color: '#ffb45e', power: 2.4, range: 3.6 })); } sunstone(A, 'cellar', 16.3, 5); }
   // ---- wickstone: one vein among the millstones, one in the nook behind the barrels
   A.nodes = [{ id: 'c1', x: 30.1, z: 19.6, n: 3 }, { id: 'c2', x: 8.9, z: 14.2, n: 3 }].filter(o => !(state.mined || []).includes(o.id)).map(o => ({ ...o, keep: true, g: vein(A.group, o), l: A.light({ x: o.x + .3, y: 1, z: o.z + .4, color: '#ffb04a', power: 2.6, range: 4 }) }));
   A.rooms = [{ id: 'store', x: 12.3, z: 21.4, r: 2.4, mix: ['ss', 'sm'] }, { id: 'stones', x: 25.5, z: 20.6, r: 3.8, mix: ['sss', 'ssm', 'mms'] }];

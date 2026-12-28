@@ -35,7 +35,7 @@ class Rival extends Foe {
   hurt(n, from) {
     const G = this.G, T = this.T; if (this.gone || this.st === 'wait') return false; if (this.fake) { this.pop(); return true; }
     const f = this.st === 'stun' ? 1.4 : this.lit ? 1 : T.dark; this.hp -= n * f; this.flash = f < 1 ? .4 : 1; G.sound(f < 1 ? 'hitShroud' : 'hit'); G.sparks.burst(this.x + (from.x - this.x) * .4, 1.1, this.z + (from.z - this.z) * .4, f < 1 ? 5 : 11, f < 1 ? DARK : WARM, { speed: 3 }); G.ui.boss(Math.max(0, this.hp / this.max)); if (f < 1) G.hint('shroud');
-    if (this.hp <= 0) this.die(); else if (this.lit && this.st !== 'stun') { this.taken += n; if (this.taken >= T.stunAfter) this.stun(T.stun); } return true;
+    if (this.hp <= 0) this.die(); else if (this.inLight && this.st !== 'stun') { this.taken += n; if (this.taken >= T.stunAfter) this.stun(T.stun); } return true;
   }
   pop() { if (this.gone) return; this.gone = this.dead = true; this.unmark(); const G = this.G; G.sound('pop'); G.sparks.burst(this.x, 1, this.z, 26, PUFF, { speed: 3.4, up: 2, g: -.6, life: .7 }); this.of.copies = this.of.copies.filter(f => f !== this); }
   popAll() { for (const f of [...this.copies]) f.pop(); }

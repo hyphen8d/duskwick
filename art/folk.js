@@ -38,17 +38,19 @@ function childAt(p, i, talk) {
 }
 // two brothers, one drawing: the smith, and the miller in flour white without a hammer
 const SMITH = { LINEN, LEATH, BEARD, hammer: true }, MILLER = { LINEN: ['#4a3a5c', '#6a5a8c', '#8f86b8', '#bdb8dc'], LEATH: ['#8a7a68', '#c2b49c', '#e6dcc4', '#fff8e4'], BEARD: ['#4a2418', '#8a4a26', '#c0763a', '#e8a85a'] };
-function smithAt(p, i, talk, { LINEN, LEATH, BEARD, hammer } = SMITH) {
+function smithAt(p, i, talk, { LINEN, LEATH, BEARD, hammer } = SMITH, work = false) {
   const G = 48, x = 24, d = [0, 0, 1, 1][i], hy = G - 24 + d, t = talk ? [0, -2, 0, -1][i] : 0;
   feet(p, x, G, 4);
   part(p, INK, (q) => { q.rect(x - 6, G - 8, 13, 5, WOOD[1]); q.rect(x - 6, G - 8, 4, 5, WOOD[2]); q.line(x, G - 6, x, G - 3, WOOD[0]); });
   part(p, INK, (q) => cloth(q, [[G - 20 + d, x - 8, x + 8], [G - 16 + d, x - 10, x + 10], [G - 9, x - 8, x + 8]], LINEN));
   part(p, INK, (q) => { cloth(q, [[G - 17 + d, x - 4, x + 5], [G - 13 + d, x - 5, x + 6], [G - 4, x - 7, x + 7]], LEATH); q.rect(x - 7, G - 10, 15, 1, WOOD[0]); q.rect(x, G - 10, 2, 1, BRASS[2]); q.rect(x + 2, G - 8, 4, 3, LEATH[1]); q.rect(x + 2, G - 8, 4, 1, LEATH[3]); });
-  if (hammer) part(p, INK, (q) => { q.line(x + 13, G - 13 + d, x + 13, G - 1, WOOD[2], 2); q.rect(x + 9, G - 4, 9, 4, '#5f6a88'); q.rect(x + 9, G - 4, 9, 1, '#c2d2da'); q.rect(x + 9, G - 1, 9, 1, '#3a3f5c'); }); // hammer, head down
-  part(p, INK, (q) => { q.line(x + 9, G - 17 + d, x + 13, G - 12 + d, LINEN[1], 4); q.line(x + 12, G - 13 + d, x + 13, G - 10 + d, SKIN[1], 4); q.set(x + 12, G - 12 + d, SKIN[2]); });
+  if (hammer && !work) part(p, INK, (q) => { q.line(x + 13, G - 13 + d, x + 13, G - 1, WOOD[2], 2); q.rect(x + 9, G - 4, 9, 4, '#5f6a88'); q.rect(x + 9, G - 4, 9, 1, '#c2d2da'); q.rect(x + 9, G - 1, 9, 1, '#3a3f5c'); }); // hammer, head down
+  if (!work) part(p, INK, (q) => { q.line(x + 9, G - 17 + d, x + 13, G - 12 + d, LINEN[1], 4); q.line(x + 12, G - 13 + d, x + 13, G - 10 + d, SKIN[1], 4); q.set(x + 12, G - 12 + d, SKIN[2]); });
   part(p, INK, (q) => { q.line(x - 10, G - 17 + d, x - 13, G - 12 + d, LINEN[2], 4); q.rect(x - 14, G - 12 + d, 2, 2, LINEN[3]); if (talk) q.line(x - 13, G - 10 + d, x - 11, G - 12 + d + t, SKIN[2], 4); else q.line(x - 12, G - 10 + d, x - 10, G - 8 + d, SKIN[2], 4); });
   part(p, INK, (q) => { orb(q, x + 1, hy, 5.6, 5.6, SKIN, 0.22); q.rect(x - 4, hy - 1, 2, 4, BEARD[1]); face(q, x + 1, hy - 2, !talk && i === 2, 0); q.rect(x, hy - 4, 2, 1, BEARD[1]); q.rect(x + 4, hy - 4, 2, 1, BEARD[1]); q.rect(x + 2, hy + 1, 2, 1, SKIN[1]); q.set(x + 2, hy + 1, SKIN[3]); });
   part(p, BEARD[0], (q) => { const o = talk ? [1, 0, 1, 0][i] : 0; cloth(q, [[hy + 3, x - 4, x + 6], [hy + 6, x - 4, x + 6], [hy + 10 + o, x - 1, x + 3]], BEARD); q.rect(x, hy + 5, 4, 1, talk && o ? '#3a1024' : BEARD[0]); if (talk && o) q.rect(x, hy + 6, 4, 1, '#c0545a'); q.set(x - 1, hy + 7, BEARD[3]); });
+  if (work) part(p, INK, (q) => { const up = i < 2, b = i === 1 ? 2 : 0, head = (a, c, w, h) => { q.rect(a, c, w, h, '#5f6a88'); q.rect(a, c, w, 1, '#c2d2da'); q.rect(a, c + h - 1, w, 1, '#3a3f5c'); }; // hammer over his head, then down on the anvil
+    if (up) { q.line(x + 12, G - 26 - b, x + 9, G - 37 - b, WOOD[2], 2); head(x + 4, G - 40 - b, 10, 5); q.line(x + 8, G - 16, x + 12, G - 21, LINEN[1], 4); q.line(x + 12, G - 21, x + 12, G - 25 - b, SKIN[2], 4); } else { q.line(x + 8, G - 6, x - 2, G - 3, WOOD[2], 2); head(x - 7, G - 5, 6, 8); q.line(x + 9, G - 15, x + 11, G - 11, LINEN[1], 4); q.line(x + 11, G - 11, x + 8, G - 7, SKIN[2], 4); } });
 }
 const CLOAK = ['#1c2c34', '#2c4a4e', '#46706a', '#7a9c88'], GREY = ['#4a4658', '#77748a', '#a8a8b8', '#dcdce0'];
 // the trainer: an old Warden in a worn travelling cloak
@@ -82,7 +84,7 @@ export const walker = (at, idle, talk) => ({ ...pair((p, i, t) => at(p, i, t), i
 const base = { w: 48, h: 56, foot: 8, dirs: ['f'] };
 export const keeper = sheet({ ...base, anims: pair(keeperAt, 4, 7) });
 export const child = sheet({ ...base, anims: pair(childAt, 5, 7) });
-export const smith = sheet({ ...base, anims: pair(smithAt, 4, 7) });
+export const smith = sheet({ ...base, anims: { ...pair(smithAt, 4, 7), work: { n: 4, fps: 6, loop: false, draw(p, i) { smithAt(p, i, false, SMITH, true); } } } });
 export const trainer = sheet({ ...base, anims: pair(trainerAt, 3, 6) });
 export const brother = sheet({ ...base, anims: pair((p, i, t) => smithAt(p, i, t, MILLER), 3, 7) });
 const miner = (who) => (p, i, t, ...o) => minerAt(p, i, t, who, ...o), both = { ...base, dirs: ['f', 'b'] };
