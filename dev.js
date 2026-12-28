@@ -62,6 +62,7 @@ export const JUMPS = [
   { id: 'goat', group: DEV.quests, name: DEV.goat, area: 'cartway', state: helping({ flour: 1 }, { trail: 2 }) },
   { id: 'meadow', group: DEV.quests, name: DEV.meadow, area: 'cartway', state: helping({ meadow: 1 }), at: () => ({ x: 23, z: 21.2 }) },
   { id: 'helped', group: DEV.quests, name: DEV.helped, area: 'town', state: helping({ lunch: 3, wheel: 3, flour: 3, meadow: 3 }, { trail: 3 }), at: () => ({ x: 50.5, z: 27.2 }) },
+  { id: 'stair', group: DEV.tests, name: PLACES.stair, area: 'stair', state: PERRIN },
 ];
 
 // ---- what stays switched on from one jump to the next

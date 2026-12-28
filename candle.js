@@ -3,6 +3,7 @@
 import { FIRST } from './first.js';
 import { wood } from './wood.js';
 import { singing } from './singing.js';
+import { moving } from './stair.js';
 import { Sound } from './audio.js';
 import { Home, hollow } from './home.js';
 import { FOUND, GOALS, HINTS, SECRET, TALK, WOOD_FINDS } from './words.js';
@@ -46,7 +47,7 @@ const forest = {
   rest(G, A, who) { const h = G.hero, on = A.lamps.filter(l => l.on && l.id !== 'island' && l.id !== 'stream'), l = on.find(l => l.id === who) || on.sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; return l ? { x: l.x + (l.id === 'stage' ? .2 : -1.5), z: l.z + 1.8, room: l.id === 'stage' ? 'stage' : 'first' } : { ...A.start, room: 'first' }; },
   goal: (S) => (S.wood.done ? (S.wood.sorrel ? null : GOALS.sorrel) : lit(S.wood) > 2 ? GOALS.hush : GOALS.treeLamps(lit(S.wood))),
 };
-export const ZONES = { ...FIRST, wood: forest, hush: singing, oak: hollow };
+export const ZONES = { ...FIRST, wood: forest, hush: singing, oak: hollow, stair: moving };
 
 // ---- the town's side of it: the iron gate past the mill, and what people know
 export const TOWN = {
