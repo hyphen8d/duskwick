@@ -10,11 +10,11 @@ import { WAY_SAY } from './words.js';
 Object.assign(TUNE, {
   // wind and fast: seconds of warning, fast below half health. dark, stunAfter, stun, ease: as for the Choirmaster's people in rivals2.js
   // wrong: every: seconds between two runs. gone: seconds out of sight. dash: how fast he comes back in. steps: how near he has to be to see the footprints without a lantern there. dazzle: seconds he is stunned when he runs into the light
-  wrong: { hp: 88, speed: 3.4, r: .45, wind: .8, fast: .62, rest: 1, stop: 1.8, dark: .4, stunAfter: 13, stun: 2.2, ease: .12, easeMax: .4, reach: 2.8, dmg: 1, every: 7, gone: 1.9, dash: 10, far: 8, steps: 3.4, dazzle: 3 },
+  wrong: { hp: 96, speed: 3.6, r: .45, wind: .7, fast: .55, rest: .8, stop: 1.8, dark: .4, stunAfter: 13, stun: 2.2, ease: .12, easeMax: .4, reach: 2.8, dmg: 1, every: 7, gone: 1.9, dash: 10, far: 8, steps: 3.4, dazzle: 3 },
   // dead: box: seconds the walls stay up. every: seconds between two boxes. charge: how fast she runs, hit: seconds she is stunned when she meets a wall
-  dead: { hp: 112, speed: 1.9, r: .7, wind: 1.05, fast: .85, rest: 1.2, stop: 2.4, dark: .4, stunAfter: 18, stun: 2.4, ease: .12, easeMax: .4, reach: 3, dmg: 1, box: 5, every: 8, charge: 10.5, far: 14, hit: 3.4, bump: 2 },
-  // way: slab: how long a sliding wall is, slide: how fast, slabDmg: what it does. wall: seconds of warning before one. broken: seconds she is stunned when a wall breaks on the light. below: share of health from which she walks through walls, step: seconds between two of those
-  way: { hp: 195, speed: 2.1, r: .7, wind: 1, fast: .8, rest: 1.25, stop: 2.8, dark: .3, stunAfter: 20, stun: 3, ease: .1, easeMax: .4, reach: 3.8, dmg: 2, slab: 5, slide: 5.4, slabDmg: 1, wall: 1.5, broken: 3.8, below: .5, step: 9, gone: 1.1 },
+  dead: { hp: 122, speed: 2.1, r: .7, wind: .95, fast: .76, rest: .95, stop: 2.4, dark: .4, stunAfter: 18, stun: 2.4, ease: .12, easeMax: .4, reach: 3, dmg: 1, box: 5, every: 8, charge: 10.5, far: 14, hit: 3.4, bump: 2 },
+  // way: calm: seconds she waits after sending a wall. slab: how long a sliding wall is, slide: how fast, slabDmg: what it does. wall: seconds of warning before one. broken: seconds she is stunned when a wall breaks on the light. below: share of health from which she walks through walls, step: seconds between two of those
+  way: { hp: 230, speed: 2.5, r: .7, wind: .92, fast: .72, rest: .85, stop: 2.8, dark: .3, stunAfter: 26, stun: 2.6, calm: .6, ease: .1, easeMax: .4, reach: 3.8, dmg: 2, slab: 5, slide: 6.2, slabDmg: 1, wall: 1.4, broken: 3, below: .6, step: 7, gone: 1.1 },
 });
 const len = Math.hypot, turn = (a, b) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return d; };
 const DUST = ['#8a8598', '#5b5768', '#b0aabb'], GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], SHUT = [1.15, 1.1, 1.2];
@@ -118,7 +118,7 @@ export class Waymaster extends Rival {
   }
   act(dt, h) {
     const T = this.T, G = this.G; if (this.st === 'sweep') { this.swung(h); return; }
-    if (this.st === 'point') { if (!this.did) { this.did = true; } if (this.t > .7) this.idle(1.2); return; }
+    if (this.st === 'point') { if (!this.did) { this.did = true; } if (this.t > .5) this.idle(T.calm); return; }
     if (this.st === 'step') { if (this.t > .55 && !this.hidden) { this.hidden = true; G.sparks.burst(this.x, 1.4, this.z, 26, DUST, { speed: 2.4, up: 2, life: .7, size: 3 }); const a = G.area.arenas.way, b = Math.atan2(this.z - a.z, this.x - a.x) + Math.PI + (Math.random() - .5), p = this.spot(a.x + Math.cos(b) * a.r * .72, a.z + Math.sin(b) * a.rz * .62); this.x = p.x; this.z = p.z; this.mark = new Mark(G.view.scene, { r: 1.5 }).at(p.x, p.z); }
       if (this.hidden) { if (this.mark) this.mark.fill = Math.min(1, (this.t - .55) / T.gone); if (this.t > .55 + T.gone) { this.hidden = false; this.unmark(); this.stepIn = T.step; G.sound('wallMove'); G.view.shake(.25); G.sparks.burst(this.x, 1.4, this.z, 30, DUST, { speed: 3, up: 2.4, life: .7, size: 3 }); if (h.l < 1.7) G.hero.hurt(1, this.x, this.z); this.idle(.35); } } }
   }

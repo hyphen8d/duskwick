@@ -93,7 +93,7 @@ class Game {
   // ---- Mill Row, and the cellar under it. Perrin the carter sits behind a floor that fell in, by a lamp only a flare can reach
   // ---- sunstones (sunstones.js)
   sunstones() { for (const s of this.area.suns || []) if (this.state.suns.includes(s.id)) s.hide(); else this.secret({ x: s.x, z: s.z, r: 1.9, do: 'take', tall: 1.8, use: (o) => this.takeSun(s, o) }); }
-  async takeSun(s, o) { const S = this.state; this.gone(o); this.busy++; this.hero.look(s.x - this.hero.x, s.z - this.hero.z); this.hero.go('free'); s.hide(); S.suns.push(s.id); S.sun++; this.save(); this.sound('memory'); await this.reveal(s, UPGRADES.sun, FOUND(S.suns.length, SUNS, 'suns')); await this.say(S.suns.length > 1 ? TALK.sunAgain : TALK.sunFirst); this.busy--; }
+  async takeSun(s, o) { const S = this.state; this.gone(o); this.busy++; this.hero.look(s.x - this.hero.x, s.z - this.hero.z); this.hero.go('free'); s.hide(); S.suns.push(s.id); S.sun++; this.ui.suns(true); this.save(); this.sound('memory'); await this.reveal(s, UPGRADES.sun, FOUND(S.suns.length, SUNS, 'suns')); await this.say(S.suns.length > 1 ? TALK.sunAgain : TALK.sunFirst); this.busy--; }
   millThings() { this.sunstones(); Street.lay(this, this.area); if (!this.state.wood.gate) this.things.push(this.farGate()); TOWN.gate(this, this.area); this.things.push({ ...this.area.hatchAt, z: this.area.hatchAt.z + .9, r: 1.5, do: 'enter', tall: 1.8, use: () => this.travel('cellar') }); }
   // ---- Flare: a ball of light flies the way the hero looks. Where it lands it bursts: creatures reel, and a dark lamp there begins to burn
   flare(h) {
