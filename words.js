@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.11';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.12';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Moving Walls' };
 
@@ -177,6 +177,9 @@ export const TALK = {
   ],
   leonaWren: [colson('Leona, does Wren have a family?'), bett('Of course she does! She has... oh, Colson, I can’t remember.')],
   leonaWoodWait: [bett('Go through Mill Row to the iron gate. Candlewood is on the other side.')],
+  // he comes back to her in the middle of it
+  leonaWoodOn: [bett('Follow the lamp path to the Singing Mine. Its gate opens when three lamps in the trees are lit.')],
+  leonaHushOn: [bett('The Singing Mine is open now. The Choirmaster is down there with the flame.')],
   odoWood: [odo('It’s so quiet in that forest that you won’t hear anything coming. Keep your eyes open.')],
   tamWood: [tam('I used to send flour to a baker. I still fill the sacks, but I can’t think who they’re for.')],
   perrinWood: [perrin('I had the sweetest honey in Candlewood once. I wish I knew who sold it.')],
@@ -187,6 +190,7 @@ export const TALK = {
   signCampWood: [carved('“WOODCUTTERS’ CAMP, this way. Hang up your wet coat.”')],
   signStream: [carved('“THE STREAM, this way. Honey stall on the other side.”')],
   mineShut: [colson('Three lamps over the gate, all dark. There must be three more in the trees.')],
+  mineShutSome: [colson('Some of the lamps over the gate are still dark. There must be more in the trees.')],
   treeLamp1: [colson('Listen, that’s the wind! Lighting the lamps brings the sound back.')],
   streamLamp: [colson('That lamp is across the water. A flare could reach it.')],
   treeLamp2: [colson('Birds! I didn’t know I could miss birds.')],
@@ -198,7 +202,7 @@ export const TALK = {
   coffer: [colson('Did that treasure chest just run away from me?')],
   cofferGot: [colson('Got you! It was full of wickstone.')],
   cofferLost: [colson('It dug itself into the ground. I’ll be quicker next time.')],
-  log: [colson('Wickstone, right where the fireflies were. Hattie was right.')],
+  log: [colson('Wickstone, right where the fireflies were. Wren was right.')],
   isle: [colson('A drawbridge! I bet it comes down when that lamp on the island is lit.'), colson('I can’t get to the lamp, but a flare could.')],
   island: [colson('The lamp brought the bridge down! I can get across now.')],
   coats: [colson('Four coats on the line. I’m sure one of them is watching me.')],
@@ -210,7 +214,7 @@ export const TALK = {
   glass: [colson('Coloured glass! Odo could fit this to my lantern.')],
   practice: [colson('A secret practice room. Someone wrote “POSY IS TOO LOUD” on the wall.')],
   pipesRoom: [colson('Three stone pipes. If I’m quick, I can light them all at once.')],
-  pipesDone: [colson('That did it! Something opened.')],
+  pipesDone: [colson('That did it! Look what was hidden in here.')],
   hushIn: [carved('“THE SINGING MINE. Sing as you walk, so your friends can find you.”'), colson('Somebody has scratched it out and written “HUSH”.')],
   pipe: [colson('Hitting that pipe made a ring of light. It could stun anything close to me.')],
   basket: [
@@ -348,12 +352,12 @@ export const UPGRADES = {
     { name: 'Homing Lantern', t: 'Press the lantern button again, and the copy flies to you.', odo: 'A good lantern should always know its way home.' },
   ],
 };
-// The townspeople's quests, for the pause menu. call: what they call after him in town. t: what to do and where. tell: who to tell. done: how it ended
+// The townspeople's quests, for the pause menu. back: the line at the top of the screen once it is done out there. call: what they call after him in town. t: what to do and where. tell: who to tell. done: how it ended
 export const QUESTS = {
-  lunch: { name: 'Beat the Grumble', call: 'Colson! Something stole our lunch!', t: 'It is in Penny Cut, where the tunnels cross, past the first lamp. Ada and Joss want their lunch back.', tell: 'You have the lunch. Take it to Ada and Joss in the square.', done: 'Ada and Joss shared their lunch, and you got one more heart.' },
-  wheel: { name: 'Catch the runaway wheel', call: 'Colson! Can you help me with my cart?', t: 'It is in the cart yard on the Cartway. Perrin needs it for his cart.', tell: 'You have the wheel. Take it to Perrin by the mill.', done: 'Perrin’s cart takes you straight to places you know.' },
-  flour: { name: 'Follow the hoofprints', call: 'Colson! Something is eating my flour!', t: ['Someone is eating Tam’s flour. The white prints start in the Flour Cellar.', 'The white prints go across Mill Row, from the cellar.', 'The white prints go out of the town gate and along the Cartway.', ''], tell: 'It was a goat called Pudding. Tell Tam, by the mill.', done: 'Pudding lives by the mill. The pots at the dye house change the colour of your cloak.' },
-  meadow: { name: 'Light the meadow', call: 'Colson, dear! Do you have a minute?', t: 'It is on the Cartway, past the bridge and to the left. Light the lantern on the table and stay close.', tell: 'Every lantern is lit. Tell Hattie, in the square.', done: 'The meadow is lit for good. Hattie’s tea there fills up your hearts.' },
+  lunch: { name: 'Beat the Grumble', back: 'Take the lunch to Ada and Joss', call: 'Colson! Something stole our lunch!', t: 'It is in Penny Cut, where the tunnels cross, past the first lamp. Ada and Joss want their lunch back.', tell: 'You have the lunch. Take it to Ada and Joss in the square.', done: 'Ada and Joss shared their lunch, and you got one more heart.' },
+  wheel: { name: 'Catch the runaway wheel', back: 'Take the wheel to Perrin', call: 'Colson! Can you help me with my cart?', t: 'It is in the cart yard on the Cartway. Perrin needs it for his cart.', tell: 'You have the wheel. Take it to Perrin by the mill.', done: 'Perrin’s cart takes you straight to places you know.' },
+  flour: { name: 'Follow the hoofprints', back: 'Tell Tam about Pudding', call: 'Colson! Something is eating my flour!', t: ['Someone is eating Tam’s flour. The white prints start in the Flour Cellar.', 'The white prints go across Mill Row, from the cellar.', 'The white prints go out of the town gate and along the Cartway.', ''], tell: 'It was a goat called Pudding. Tell Tam, by the mill.', done: 'Pudding lives by the mill. The pots at the dye house change the colour of your cloak.' },
+  meadow: { name: 'Light the meadow', back: 'Tell Hattie about the meadow', call: 'Colson, dear! Do you have a minute?', t: 'It is on the Cartway, past the bridge and to the left. Light the lantern on the table and stay close.', tell: 'Every lantern is lit. Tell Hattie, in the square.', done: 'The meadow is lit for good. Hattie’s tea there fills up your hearts.' },
 };
 export const GRUMBLE_CARD = { name: 'The Grumble', t: 'It is always hungry.' };
 export const RIDE = 'Where To?';
@@ -411,6 +415,7 @@ export const HINTS = {
   woodFinds: 'You found everything in Candlewood. Go and tell Wren.',
   coatTip: 'Bash a Hollowcoat to knock it open. Then hit it as much as you can.',
   isle: 'Face the lamp on the island and send a flare.',
+  stream: 'Face the lamp across the water and send a flare.',
   flare: 'Flare stuns creatures and lights lamps that are far away.',
   cart: 'Old carts may still have wickstone in them.', fireflies: 'Gold fireflies gather wherever something is hidden.', sign: 'Signs tell you what is down each path.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo, the blacksmith in town, trades wickstone for better gear.',
   roll: 'A red patch shows where a blow will land. Roll away before it fills up.',

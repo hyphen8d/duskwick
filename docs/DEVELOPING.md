@@ -47,6 +47,9 @@ A new zone is its own files, plus one line in each of these places:
 
 `G.shown` remembers tips, talks that happen once, and steps of the story, all under one set of names. **A tip in `HINTS` and a talk in `TALK` must never share a name**, or one hides the other.
 
+## How creatures find their way
+`chase` in `actors.js` asks `hunt` in `area.js` which way to go: straight on if there is room, or else along a way that is wide enough for this creature. Use `chase`, not `walk`, for anything that has to get somewhere. A creature that gets nowhere for a moment steps past the prop that holds it (`step`).
+
 ## What a fight gives
 - Every creature leaves a splinter of wickstone (`died` in `main.js`). The small ones that get called into a fight only do now and then, so nobody can stand there and collect.
 - When the last creature of a room falls, `calm` plays a chime and leaves two more. Give creatures a `room` and a new place gets this for free.
@@ -75,6 +78,7 @@ Merging to `main` publishes through GitHub Actions. This needs Settings > Pages 
 ## Dev mode
 Add `?dev` to the address, live or on your own computer. The Dev button, or the ` key, opens a menu that goes to any place, fight or story moment and sets hearts, gear, wickstone and powers. `?dev=foreman` goes straight there. The ids are in `JUMPS` in `dev.js`.
 - **To add a place, add a line to `JUMPS`.** The comment above it says what each part means. `state` is what differs from a new game, and may name parts of nested progress, such as `wood: { gate: true }`. The smoke test visits every jump by itself (`node tools/smoke.cjs --part=dev`).
+- `?dev=<id>` jumps once. The address then turns into `?dev=`, so a reload goes on from the dev save.
 - It has its own save, `duskwick-dev`, so the real one is never read or written.
 
 ## The test address
