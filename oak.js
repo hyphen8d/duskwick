@@ -21,6 +21,6 @@ export function oak(state) {
   // the bees sleep in the air: small warm dots that bob, and drift faster once their keeper is awake
   const bees = new THREE.InstancedMesh(new THREE.BoxGeometry(.1, .09, .1), glow('#ffd25a', 1.6), 26), at = Array.from({ length: 26 }, (_, i) => [C.x + (hash(i, 1) - .5) * 8, .7 + hash(i, 2) * 1.5, C.z + (hash(i, 3) - .5) * 6, hash(i, 4) * 6.3]); bees.frustumCulled = false; A.group.add(bees); A.awake = !!state.wood.sorrel;
   A.ticks.push((dt, t) => { const v = A.awake ? 2.2 : .5, w = A.awake ? .9 : .12; at.forEach(([x, y, z, a], i) => bees.setMatrixAt(i, P.makeTranslation(x + Math.sin(t * v + a) * w, y + Math.sin(t * v * 1.7 + a) * .12, z + Math.cos(t * v * .8 + a) * w))); bees.instanceMatrix.needsUpdate = true; });
-  for (const [x, z, p] of [[10, 5.8, 9], [6.8, 8.4, 5], [13, 9.6, 6]]) A.light({ x, y: 1.7, z, color: '#ffb04a', power: p, range: 6.5, flicker: .04 }); A.light({ x: 10, y: 1.6, z: 15.6, color: '#8fb4e8', power: 4, range: 4, flicker: .02 });
+  for (const [x, z, p] of [[10, 5.8, 9], [6.8, 8.4, 5], [13, 9.6, 6]]) A.light({ x, y: 1.7, z, color: '#ffb04a', power: p, range: 6.5, flicker: .04 }); A.wayOut('#8fb4e8', [1.1, .95, .75]);
   return A.finish();
 }

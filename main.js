@@ -66,7 +66,7 @@ class Game {
     if (name === 'town') { for (const f of A.people) this.person(f); if (this.state.done) this.millThings(); }
     else this.zone.enter(this, A);
     for (const n of A.nodes || []) if (this.cleared.has(n.id)) { n.gone = true; n.g.visible = false; n.l.power = 0; } this.ui.stones(this.state.stone, this.hasStone); this.ui.learned(this.state.flare); this.ui.geared(this.state.gear); if (name !== 'town') this.sunstones();
-    for (const d of this.drops) this.dress(d); if (this.state.bell || this.state.wood.flame || this.state.moor.flame || this.state.mere.flame || this.state.works.flame) this.kindle(p.x - .5, 1.6, p.z + .5); Home.enter(this, A); Roads.enter(this, A); Last.enter(this, A); Shore.roots(this, A); Quests.enter(this, A); Sound.music(A.music || name); this.aims();
+    for (const d of this.drops) if (!d.s) this.dress(d); if (this.state.bell || this.state.wood.flame || this.state.moor.flame || this.state.mere.flame || this.state.works.flame) this.kindle(p.x - .5, 1.6, p.z + .5); Home.enter(this, A); Roads.enter(this, A); Last.enter(this, A); Shore.roots(this, A); Quests.enter(this, A); Sound.music(A.music || name); this.aims();
   }
   sheets = { keeper, child, brother, smith, trainer: traveller, ada, joss, hattie, perrin, posy, bram, osric, sorrel, goat, floury, gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller, kit, edda, rafe, aldous, dov, bea, ilse, nell };
   person(f) { const s = new Sprite(this.sheets[f.who]); s.at(f.x, f.z); s.obj.castShadow = false; this.view.scene.add(s.obj); const p = { ...f, s }; this.folk.push(p); this.things.push({ x: f.x, z: f.z, r: 1.5, do: 'talk', tall: 2, use: () => this.talk(f.who) }); return p; }

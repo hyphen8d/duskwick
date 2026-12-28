@@ -136,12 +136,18 @@ export class Area {
     if (hash(x * 3, z * 3, 2) < .5) for (const [y, r, h] of [[.8, 1.05, 1.3], [1.6, .8, 1.2], [2.35, .52, 1.1]]) b.shape(kind, cone(r * s, h * s, 8), x, y * s, z, { wob: .2, turn: x + y, tint, low: .6 }); else for (const [i, y, k, r] of [[0, 1.9, 0, .95], [.55, 1.55, .3, .6], [-.5, 1.6, .35, .62], [.1, 2.5, -.25, .6]]) b.shape(kind, ball(r * s, 1), x + i * s, y * s, z + k * s, { wob: .28, tint, low: .55 });
   }
   // a signpost, turned to the camera so that it can be read. boards: [height, 1 points right or -1 left]. lamp: a little lantern still burns on it. K: its size. It is painted wood and must never look lit itself: keep PAINT low enough not to bloom
+  // the way out of a mine, at A.out: timbers round it, and the night sky's own light on the floor
+  wayOut(color, wood) {
+    const { x, z } = this.out, b = this.b; b.quad('top', [x - 1.6, 0, z + 1.3], [x + 1.6, 0, z + 1.3], [x + 1.6, 1.9, z + 1.3], [x - 1.6, 1.9, z + 1.3], [[0, 0], [1, 0], [1, 1], [0, 1]], [.25, .25, .2, .2]);
+    b.whole(() => { for (const s of [-1, 1]) b.box('beam', x + s * 1.12, 0, z - 1.6, .3, 2.5, .3, { tint: wood }); b.box('beam', x, 2.45, z - 1.6, 3, .3, .36, { tint: wood }); });
+    this.light({ x, y: 1.5, z: z + .2, color, power: 13, range: 6.5 });
+  }
   signPost(x, z, boards = [[1.3, 1]], lamp = true) {
-    boards = boards.map(([y, s]) => [y + .35, s]); const b = this.b, T = Math.PI / 4, K = .58, tall = Math.max(...boards.map(o => o[0])) + .75, at = (u, v = 0) => [x + (u + v) * S * K, z + (v - u) * S * K], put = (m, u, y, v, w, h, d, tint) => { const [a, c] = at(u, v); b.box(m, a, y * K, c, w * K, h * K, d * K, { turn: T, tint, low: .9 }); }, PAINT = [.88, .78, .62];
+    boards = boards.map(([y, s]) => [y + .35, s]); const b = this.b, T = Math.PI / 4, K = .58, tall = Math.max(...boards.map(o => o[0])) + .75, at = (u, v = 0) => [x + (u + v) * S * K, z + (v - u) * S * K], put = (m, u, y, v, w, h, d, tint) => { const [a, c] = at(u, v); b.box(m, a, y * K, c, w * K, h * K, d * K, { turn: T, tint, low: .9 }); }, PAINT = [.62, .53, .4];
     b.whole(() => { b.shape('stone', cyl(.22, .3, .17, 6), x, 0, z); put('beam', 0, 0, 0, .2, tall, .2, [1.3, 1.2, 1.1]);
       for (const [y, s] of boards) { put('beam', s * .12, y - .05, .13, 1.9, .6, .06); put('plaster', s * .12, y, .17, 1.8, .5, .06, PAINT); for (let i = 0; i < 4; i++) { const h = .5 - i * .12; put('plaster', s * (1.06 + i * .1), y + .25 - h / 2, .17, .11, h, .06, PAINT); } for (const [row, words] of [[.3, [.34, .2, .42, .16]], [.12, [.18, .44, .26]]]) { let u = -.62; for (const w of words) { put('top', s * .12 + u + w / 2, y + row, .21, w, .09, .02); u += w + .1; } } }
       if (lamp) { put('iron', .28, tall - .1, 0, .6, .06, .06); put('brass', .5, tall - .22, 0, .2, .06, .2); put('brass', .5, tall - .52, 0, .2, .05, .2); } });
-    if (lamp) { const [a, c] = at(.5), g = new THREE.Mesh(new THREE.BoxGeometry(.13, .2, .13), glow('#ffc879', 1)); g.position.set(a, (tall - .35) * K, c); this.group.add(g); const [i, j] = at(.35, .7); this.light({ x: i, y: (tall - .4) * K, z: j, color: '#ffd9a0', power: 1.6, range: 3.2 }); }
+    if (lamp) { const [a, c] = at(.5), g = new THREE.Mesh(new THREE.BoxGeometry(.13, .2, .13), glow('#ffc879', 1)); g.position.set(a, (tall - .35) * K, c); this.group.add(g); const [i, j] = at(.35, .7); this.light({ x: i, y: (tall - .4) * K, z: j, color: '#ffd9a0', power: .9, range: 3.2 }); }
     this.round.push({ x, z, r: .3 });
   }
   // a tent of striped canvas on two crossed poles. Its open end looks to +z, towards the camera

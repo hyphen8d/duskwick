@@ -31,7 +31,7 @@ export function sumps(state) {
   { const wall = (x, z) => { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (A.solid(x + i * .75, z + j * .75)) n++; return n / 9; }, memo = new Map(), shade = (x, z) => { const k = x * 1000 + z; if (!memo.has(k)) memo.set(k, (.74 + noise(x, z, 3.1, 4) * .3 + noise(x, z, 1.3, 5) * .14) * (1 - .5 * wall(x, z))); return memo.get(k); };
     for (let z = 0; z < A.h; z += .5) for (let x = 0; x < A.w; x += .5) { if (A.solid(x + .25, z + .25)) continue; A.ground[Math.round(z * 2) * A.w * 2 + Math.round(x * 2)] = 'stone'; const c = [[x, z + .5], [x + .5, z + .5], [x + .5, z], [x, z]]; b.quad('worn', ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), c.map(([a, e]) => shade(a, e)), [.86, .98, 1]); } }
   A.patches('moss', (x, z) => noise(x, z, 2.6, 8) * .9 + noise(x, z, .8, 9) * .3 + (Math.min(off(x, z), 3) - 1.4) * .12 - .12, { tint: [.55, .9, .9], sound: 'moss' });
-  b.quad('top', [A.out.x - 1.6, 0, A.out.z + 1.3], [A.out.x + 1.6, 0, A.out.z + 1.3], [A.out.x + 1.6, 2.4, A.out.z + 1.3], [A.out.x - 1.6, 2.4, A.out.z + 1.3], [[0, 0], [1, 0], [1, 1], [0, 1]], [.25, .25, .2, .2]); A.light({ x: A.out.x, y: 1.6, z: A.out.z - .4, color: '#7fb8d8', power: 5, range: 6 });
+  A.wayOut('#7fb8d8');
   // ---- gates: heavy cellar doors that sink into the floor
   const slab = (cells, build) => { for (const [x, z] of cells) A.set(x, z, 1); const G = new Area(1, 1); build(G.b); G.finish(); A.group.add(G.group); return { g: G.group, open(now) { for (const [x, z] of cells) A.set(x, z, 0); if (now) G.group.visible = false; }, shut() { for (const [x, z] of cells) A.set(x, z, 1); G.group.visible = true; } }; };
   const cells = (l) => [-2, -1, 0, 1].map(j => l.side ? [l.x, l.z + j] : [l.x + j, l.z]); A.gates = {}; A.arenas = {};
@@ -43,7 +43,7 @@ export function sumps(state) {
       A.crack.l = [-1, 1].map(k => { const [x, z] = at(0, k * 1.1); return A.light({ x, y: 1, z, color: '#ffb45e', power: 2.2, range: 3.6 }); }); if (S.memories.includes('note')) { A.crack.open(true); A.crack.gone = true; for (const l of A.crack.l) l.power = 0; } continue;
     }
     const h = big ? 2.3 : 1.9, g = slab(cells(l), (q) => q.whole(() => { for (let i = 0; i < 8; i++) box(q, 'plank', -1.72 + i * .49, 0, 0, .46, h - (i % 2) * .05, .26, { tint: i % 2 ? [1.05, .85, .75] : [.95, .78, .7] }); for (const y of [.35, h - .5]) box(q, 'iron', 0, y, 0, 3.9, .16, .34); box(q, 'brass', 0, .95, 0, .5, .5, .42); if (big) for (const u of [-1.2, 1.2]) box(q, 'brass', u, 1, 0, .28, .28, .4); }));
-    b.whole(() => { for (const u of [-2.2, 2.2]) { const [x, z] = at(u); b.box('stone', x, 0, z, .7, big ? 2.9 : 2.4, .7, { tint: DAMP }); } }); box(b, 'beam', 0, big ? 2.6 : 2.15, 0, 4.8, .34, .6);
+    b.whole(() => { for (const u of [-2.2, 2.2]) { const [x, z] = at(u); b.box('stone', x, 0, z, .7, big ? 2.9 : 2.4, .7, { tint: DAMP }); } box(b, 'beam', 0, big ? 2.6 : 2.15, 0, 4.8, .34, .6); });
     A.gates[l.gate] = Object.assign(g, { x: cx, z: cz, side: s }); if (l.gate !== 'hall') { const e = l.b; A.arenas[{ big: 'innkeeper', west: 'latch', east: 'puddle' }[l.gate]] = { x: e.x, z: e.z, r: e.rx, rz: e.rz, gate: g }; }
   }
   // ---- the doors in the arenas. hot(k): how bright the light behind one is, 0 to 1
