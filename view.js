@@ -8,7 +8,8 @@ export const RIGHT = { x: S, z: -S }, UP = { x: -S, z: -S }; // the screen's rig
 const R3 = new THREE.Vector3(S, 0, -S), U3 = new THREE.Vector3(-S * SIN, COS, -S * SIN), F3 = new THREE.Vector3(-S * COS, -SIN, -S * COS);
 const NEAR = 1, FAR = 90, DIST = 45, SLOTS = 7;
 
-export const U = { uHero: { value: new THREE.Vector3() }, uSafe: { value: new THREE.Vector4(0, 0, 999, 4) }, uPools: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, -999)) }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uCut: { value: new THREE.Vector2(1, 0) } }; // uCut: how far open, 0 to 1, and 0 = wide (caves) or 1 = just round the hero (town)
+// uStain: the color of his lantern glass, w: how strong (0 = clear glass). uStainAt: his planted lantern, z: its reach, 0 = none
+export const U = { uStain: { value: new THREE.Vector4(1, 1, 1, 0) }, uStainAt: { value: new THREE.Vector3() }, uHero: { value: new THREE.Vector3() }, uSafe: { value: new THREE.Vector4(0, 0, 999, 4) }, uPools: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, -999)) }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uCut: { value: new THREE.Vector2(1, 0) } }; // uCut: how far open, 0 to 1, and 0 = wide (caves) or 1 = just round the hero (town)
 const NOISE = `float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}`;
 // kinds: 'world' (walls near the camera open up round the hero), 'flat' (never opens), 'soft' (ground whose edge crumbles pixel by pixel, see Area.patches), 'sprite', 'tuft' (sways)
 export function patch(mat, kind = 'world') {
@@ -25,13 +26,14 @@ export function patch(mat, kind = 'world') {
         vW = (modelMatrix * wp).xyz; vV = mvPosition.xyz; vH = (viewMatrix * vec4(uHero, 1.)).xyz;
         ${kind === 'sprite' ? `vec4 an = projectionMatrix * modelViewMatrix * vec4(0.,0.,0.,1.); vec2 px = (an.xy*.5+.5)*uRes; gl_Position.xy += (floor(px+.5)-px)/uRes*2.;
         gl_Position.z -= (max(0., -vW.y)/${SIN.toFixed(4)} + .12) * ${(2 / (FAR - NEAR)).toFixed(5)};` : ''}`);
-    s.fragmentShader = `varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec4 uSafe; uniform vec3 uPools[4]; uniform float uTime; uniform vec2 uCut; ${kind === 'sprite' ? 'uniform float uFlash, uShroud, uFade;' : ''}\n${NOISE}\n` + s.fragmentShader
+    s.fragmentShader = `varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec4 uSafe; uniform vec3 uPools[4]; uniform float uTime; uniform vec2 uCut; ${kind === 'sprite' ? '' : 'uniform vec4 uStain; uniform vec3 uStainAt, uHero;'} ${kind === 'sprite' ? 'uniform float uFlash, uShroud, uFade;' : ''}\n${NOISE}\n` + s.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         ${kind === 'world' ? `{ vec2 q = (vV.xy - vH.xy - vec2(0., mix(.5, .62, uCut.y))) / mix(vec2(2.5, 2.1), vec2(1.25, 1.4), uCut.y); float near = vV.z - vH.z; vec2 g = mod(floor(gl_FragCoord.xy), 2.); float bay = (g.x + g.y*2. - g.x*g.y*2.)*.25;
           if ((uCut.y > .5 ? near - vW.y * ${SIN.toFixed(4)} > .35 : near > .9) && vW.y > .35 && dot(q,q) < uCut.x * mix(.8 + bay*.45, .3 + bay*.95, uCut.y)) discard; }` : ''}
         ${kind === 'sprite' ? `{ vec2 g = floor(gl_FragCoord.xy); if (uFade < .99 && hs(g) > uFade) discard; }` : ''}`)
       .replace('#include <alphatest_fragment>', `${kind === 'soft' ? 'vec2 grit = floor(vW.xz * 20.); diffuseColor.a += (ns(grit * .23) - .5) * .5 + (hs(grit) - .5) * .3;' : ''}\n#include <alphatest_fragment>`)
       .replace('#include <opaque_fragment>', `
+        ${kind === 'sprite' ? '' : `if (uStain.w > 0.) { /* colored glass: green grass and brown earth would swallow most of it */ float g = 1. - smoothstep(1.5, 6., length(vW.xz - uHero.xz)); if (uStainAt.z > 0.) g = max(g, 1. - smoothstep(uStainAt.z*.5, uStainAt.z*1.5, length(vW.xz - uStainAt.xy))); outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.4, .45, .3)) * uStain.rgb, g * uStain.w); }`}
         ${kind === 'sprite' ? `outgoingLight = min(outgoingLight + diffuseColor.rgb*.07, diffuseColor.rgb*1.05 + totalEmissiveRadiance); outgoingLight = mix(outgoingLight, outgoingLight*vec3(.42,.36,.78) + vec3(.012,.008,.035), uShroud); outgoingLight += uFlash * vec3(1.,.93,.8);` : ''}
         { vec2 p = floor(vW.xz*10.)/10.; float d = length(p - uSafe.xy) - uSafe.z; for (int i = 0; i < 4; i++) d = min(d, length(p - uPools[i].xy) - uPools[i].z); d += (ns(p*.55 + uTime*.12) - .5)*5. + (ns(p*1.7 - uTime*.2) - .5)*2.; float k = smoothstep(0., uSafe.w, d); k = floor(k*6.+hs(floor(gl_FragCoord.xy))*.5)/6.;
           float wisp = smoothstep(.62,.8, ns(p*.9 + vec2(uTime*.25,-uTime*.15))) * smoothstep(0.,.5,k)*(1.-smoothstep(.6,1.,k)); outgoingLight = mix(outgoingLight, vec3(.012,.008,.03), k) + wisp*vec3(.05,.03,.13); }

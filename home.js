@@ -2,7 +2,8 @@
 import { Sound } from './audio.js';
 import { oak } from './oak.js';
 import { GLASS, MENU, PLACES, SECRET, TALK } from './words.js';
-const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], TINT = { berry: ['#ff86ac', '#ff7aa6'], fern: ['#a4e07c', '#8fdc6a'], honey: ['#ff9d30', '#ff8a1c'] }; // the hero's own light, the planted one's
+import { U } from './view.js';
+const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], TINT = { berry: ['#ff80bc', '#ff70b2'], fern: ['#62ee6c', '#52e85e'], honey: ['#c868ff', '#c05aff'] }; // the hero's own light, the planted one's. honey is the purple one: its name in saved games is from before
 const SHOW = { wood: 'oak', hush: 'shimmerHush', cave: 'shimmerCut', cartway: 'shimmerWay' }; // one hidden spot in each area
 
 // the nearest free floor to a spot. It may be behind a gate that is still shut
@@ -12,15 +13,18 @@ function free(A, o) {
 
 export const Home = {
   tint: (S) => TINT[S.wood.tint] || ['#ffc27a', '#ffbe6a'],
+  // the glass he has on now colors his light, and the ground and walls it falls on (uStain in view.js)
+  color(G) { const c = G.view.lantern.color.set(this.tint(G.state)[0]); U.uStain.value.set(c.r * 2, c.g * 2, c.b * 2, TINT[G.state.wood.tint] ? .65 : 0); },
   // ---- every place, each time it is entered
   enter(G, A) {
-    const S = G.state, W = S.wood; this.spot = null; G.view.lantern.color.set(this.tint(S)[0]); if (W.found.includes('trio') && !W.glass.includes('fern')) W.glass.push('fern');
+    const S = G.state, W = S.wood; this.spot = null; this.color(G); if (W.found.includes('trio') && !W.glass.includes('fern')) W.glass.push('fern');
     if (A.name === 'town') { if (W.glass.length) G.things.push({ x: A.rack.x, z: A.rack.z, r: 1.4, do: 'glass', tall: 1.9, use: () => this.pick(G) }); return; }
     const id = SHOW[A.name]; if (A.name === 'wood') { if (W.found.includes('oak')) this.door(G, A); if (W.sorrel) G.person({ who: 'sorrel', x: 73.6, z: 30.6 }); }
     if (!id || W.found.includes(id) || !W.met) return; const at = id === 'oak' ? A.oakDoor : A.name === 'cartway' ? { x: A.mouthAt.x - 5, z: A.mouthAt.z + 7 } : A.plan.rooms.find(r => r.id === (A.name === 'hush' ? 'west1' : 'east1')) || A.start; this.spot = { ...(id === 'oak' ? at : free(A, at)), id };
   },
   // a shimmer that only the planted lantern can turn into something
   step(G, A, dt) {
+    const C = G.lantern; U.uStainAt.value.set(C?.x || 0, C?.z || 0, C ? C.r * Math.min(1, C.t) : 0);
     const P = this.spot, h = G.hero, W = G.state.wood; if (A.name === 'town' && G.playing && !G.busy && this.ending(G) || !P) return; const d = len(P.x - h.x, P.z - h.z); if (d > 17) return;
     G.fireflies(P.x, P.z, 4, 1.1); if (Math.random() < dt * 16) { const a = Math.random() * 6.283; G.sparks.add({ x: P.x + Math.cos(a) * .7, y: .1 + Math.random() * .4, z: P.z + Math.sin(a) * .4, vy: 1.3 + Math.random(), life: 1.1, color: ['#fff6dc', '#ffe08a', '#c9f0e8'][Math.floor(Math.random() * 3)], size: 2, bright: 2 }); }
     if (!G.playing || G.busy) return; const L = G.lantern; if (W.truelight && L && len(L.x - P.x, L.z - P.z) < L.r + .4) { this.show(G, A, P); return; } if (d < 3.6 && !G.fighting) { if (W.truelight) G.hint('truelight'); else if (!G.shown.has('shimmer')) { G.shown.add('shimmer'); G.say(TALK.shimmer); } }
@@ -34,7 +38,7 @@ export const Home = {
   async glass(G, k) { const W = G.state.wood; if (W.glass.includes(k)) return; W.glass.push(k); G.save(); G.busy++; G.sound('memory'); G.ui.text(GLASS[k].name, GLASS[k].t); await G.wait(2.4); G.ui.text(null); if (!G.shown.has('glass')) { G.shown.add('glass'); await G.say(TALK.glass); } G.busy--; },
   async pick(G) {
     if (!G.shown.has('odoGlass')) { G.shown.add('odoGlass'); await G.say(TALK.odoGlass); } const W = G.state.wood, el = (t, c, x) => { const e = document.createElement(t); e.className = c || ''; if (x) e.textContent = x; return e; }, close = () => { G.paused = false; G.ui.close(); G.playing && G.save(); }; G.paused = true;
-    const list = el('div', 'btns glass'); for (const k of ['', ...['berry', 'fern', 'honey'].filter(k => W.glass.includes(k))]) { const b = G.ui.button(k ? GLASS[k].name : GLASS.plain, () => { W.tint = k; G.view.lantern.color.set(this.tint(G.state)[0]); close(); G.sound('lampLit', { vol: .6 }); G.sparks.burst(G.hero.x, 1.2, G.hero.z, 24, [this.tint(G.state)[0], '#fff6dc'], { speed: 2, up: 2, life: .9 }); }, W.tint === k ? '' : 'quiet'), dot = el('i'); dot.style.background = this.tint({ wood: { tint: k } })[0]; b.prepend(dot); list.append(b); }
+    const list = el('div', 'btns glass'); for (const k of ['', ...['berry', 'fern', 'honey'].filter(k => W.glass.includes(k))]) { const b = G.ui.button(k ? GLASS[k].name : GLASS.plain, () => { W.tint = k; this.color(G); if (G.lantern) G.snuff(true); close(); G.sound('lampLit', { vol: .6 }); G.sparks.burst(G.hero.x, 1.2, G.hero.z, 24, [this.tint(G.state)[0], '#fff6dc'], { speed: 2, up: 2, life: .9 }); }, W.tint === k ? '' : 'quiet'), dot = el('i'); dot.style.background = this.tint({ wood: { tint: k } })[0]; b.prepend(dot); list.append(b); }
     G.ui.open('glasses', el('h2', '', GLASS.title), list, G.ui.button(MENU.done, close, 'quiet'));
   },
   // ---- Osric's bread: one loaf for each trip. It is eaten at the last moment
