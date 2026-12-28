@@ -51,7 +51,7 @@ export const singing = {
     if (!G.fightOn) for (const b of G.rivals) { const a = A.arenas[b.id]; if (len((h.x - a.x) / a.r, (h.z - a.z) / a.rz) < .8) { this.meet(b); return; } }
     if (G.foes.some(f => f.kind === 'smudge' && f.awake && !f.gone)) G.hint('smudgeTip'); if (A.pipes.some(p => p.rest <= 0 && near(p, 3.4))) G.hint('pipeTip'); if (G.fighting || G.fightOn) return;
     if (!W.big && W.sparks.length > 1 && near(A.gates.big, 4.6)) { this.openBig(); return; } if (!W.basket && near(A.basket, 3.4) && A.near(A.basket, 8)) { this.basket(A); return; }
-    if (!A.crack.gone && near(A.crackAt, 5) && A.near(A.crackAt, 7) && !G.shown.has('crack')) this.once('crackSeen'); if (A.crack.gone && near(A.practice, 2.6)) this.once('practice'); if (near(A.trioAt, 2.6) && !W.found.includes('trio')) this.once('pipesRoom');
+    if (!A.crack.gone && near(A.crackAt, 5) && A.near(A.crackAt, 7) && !G.shown.has('crack')) this.once('crackSeen'); if (A.crack.gone && near(A.practice, 2.6)) this.once('practice'); if (near(A.trioAt, 2.6) && !W.found.includes('trio') && !Favours.echo) this.once('pipesRoom');
   },
   // ---- the fights
   async meet(b) {
