@@ -34,6 +34,8 @@ const T = {
   teal: (g) => { speckle(g, '#24565a', ['#1f4b52', '#2c6466'], 300); for (let i = 0; i < 60; i++) { const x = g.r() * N, y = g.r() * N, c = g.pick(['#3a7f7a', '#4c9a8c', '#1a3f49']); g.rect(x, y, 2, 1, c); g.set(x + 1, y + 1, c); } },
   birch: (g) => { speckle(g, '#d6ccb8', ['#e2d9c6', '#c8bda9', '#cfc4b2'], 200); for (let i = 0; i < 26; i++) g.rect(g.r() * N, g.r() * N, 2 + g.r() * 4, 1, g.pick(['#8d8078', '#a4988c', '#75696a'])); },
   chalk: (g) => { speckle(g, '#b3adb4', ['#bdb7bd', '#a8a2ab', '#c6c1c5'], 200); for (let y = 0; y < N; y += 8) g.rect(0, y, N, 1, '#928c98'); },
+  // worn pale rock, with no lines in it: large floors stay one surface
+  worn: (g) => { speckle(g, '#7d7888', ['#827d8d', '#787383', '#7f7a89'], 420); for (let i = 0; i < 14; i++) g.set(g.r() * N, g.r() * N, g.pick(['#948f9d', '#6a6576'])); },
   iron: (g) => speckle(g, '#3c4250', ['#454c5c', '#333947', '#525a6c'], 160),
 };
 const cache = {};

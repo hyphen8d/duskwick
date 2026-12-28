@@ -1,6 +1,7 @@
 // What happens in Candlewood: its lamps, secrets and gate, and what the townspeople say about it. main.js asks here first (see ZONES),
 // so the forest needs only a line or two over there. G is the game, A the area, W the forest's part of the saved game.
 import { wood } from './wood.js';
+import { singing } from './singing.js';
 import { Sound } from './audio.js';
 import { FOUND, GOALS, HINTS, SECRET, TALK, WOOD_FINDS } from './words.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], TREES = ['path', 'stream', 'stage'], lit = (W) => TREES.filter(id => W.lamps.includes(id)).length;
@@ -13,7 +14,7 @@ const forest = {
     const W = G.state.wood; listen(lit(W)); this.G = G; this.later = []; for (const l of A.lamps) if (!l.on) G.things.push({ x: l.x, z: l.z, r: 1.8, do: 'lamp', tall: 2.7, use: (o) => (l.id === 'island' ? this.plank(l, o) : this.wake(l, o)) });
     for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.9, do: 'read', tall: 2.9, use: () => G.say(TALK[s.say]) }); for (const f of A.finds) if (!W.finds.includes(f.id)) G.secret({ x: f.x, z: f.z, r: 2, do: 'memory', tall: 1.6, use: (o) => this.find(f, o) });
     if (!W.found.includes('log')) G.secret({ x: A.log.x + 1.4, z: A.log.z + 1, r: 2.2, do: 'search', tall: 1.5, use: (o) => this.log(o) }); if (!W.heart) G.drops.push({ ...A.heartAt, big: true, of: W });
-    G.things.push({ ...A.mouthAt, z: A.mouthAt.z + .5, r: 2, do: lit(W) > 2 ? 'enter' : 'memory', tall: 3.2, use: () => G.say(lit(W) > 2 ? TALK.mineSoon : TALK.mineShut) });
+    G.things.push({ ...A.mouthAt, z: A.mouthAt.z + .5, r: 2, do: lit(W) > 2 ? 'enter' : 'memory', tall: 3.2, use: () => (lit(W) > 2 ? G.travel('hush') : G.say(TALK.mineShut)) });
     G.fill(A); if (!G.cleared.has('coats')) { this.coat = G.spawn('coat', A.line.x + .8, A.line.z); Object.assign(this.coat, { room: 'coats', hung: true, x: A.line.x + .8, z: A.line.z + .1 }); } for (const f of G.foes) if (f.room === 'stage') f.hung = true;
     if (!G.cleared.has('purse')) { const p = A.purses[Math.floor(Math.random() * A.purses.length)]; G.spawn('purse', p.x, p.z).room = 'purse'; }
   },
@@ -43,7 +44,7 @@ const forest = {
   rest(G, A) { const h = G.hero, l = A.lamps.filter(l => l.on && l.id !== 'island' && l.id !== 'stream').sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; return l ? { x: l.x + (l.id === 'stage' ? .2 : -1.5), z: l.z + 1.8, room: l.id === 'stage' ? 'stage' : 'first' } : { ...A.start, room: 'first' }; },
   goal: (S) => (lit(S.wood) > 2 ? GOALS.hush : GOALS.treeLamps(lit(S.wood))),
 };
-export const ZONES = { wood: forest };
+export const ZONES = { wood: forest, hush: singing };
 
 // ---- the town's side of it: the iron gate past the mill, and what people know
 export const TOWN = {
