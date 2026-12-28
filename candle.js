@@ -47,7 +47,7 @@ const forest = {
   async find(f, o) { const G = this.G, W = G.state.wood, F = WOOD_FINDS[f.id]; G.gone(o); G.busy++; G.sound('memory'); W.finds.push(f.id); G.save(); await G.wait(.3); await G.reveal(f, F.name, FOUND(W.finds.length, 3, 'wood')); await G.say([{ who: null, title: F.name, t: F.t }, { who: 'warden', t: F.say }]); if (W.finds.length > 2) G.ui.hint(HINTS.woodFinds, 4); G.busy--; },
   // where to wake after a fall
   rest(G, A, who) { const h = G.hero, on = A.lamps.filter(l => l.on && l.id !== 'island' && l.id !== 'stream'), l = on.find(l => l.id === who) || on.sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; return l ? { x: l.x + (l.id === 'stage' ? .2 : -1.5), z: l.z + 1.8, room: l.id === 'stage' ? 'stage' : 'first' } : { ...A.start, room: 'first' }; },
-  goal: (S) => (S.wood.done ? (S.wood.sorrel ? null : GOALS.sorrel) : lit(S.wood) > 2 ? GOALS.hush : GOALS.treeLamps(lit(S.wood))),
+  goal: (S) => (S.wood.done ? Shore.goal(S) || (S.wood.sorrel ? null : GOALS.sorrel) : lit(S.wood) > 2 ? GOALS.hush : GOALS.treeLamps(lit(S.wood))),
 };
 export const ZONES = { ...FIRST, wood: forest, hush: singing, oak: hollow, stair: moving, ...MERE };
 

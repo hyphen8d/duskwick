@@ -15,7 +15,7 @@ const BOSS = { ...LAMPS, sparks: ['west', 'east'], gate: true }, FLAME = { ...BO
 const trees = ['path', 'stream', 'stage'], wood = (o, ...hints) => ({ ...PERRIN, hints: [...PERRIN.hints, 'far', ...hints], wood: { met: true, gate: true, ...o } }), HUSH = { lamps: trees, tunnels: ['hall', 'west', 'east'] };
 const SPARKS = { ...HUSH, sparks: ['shush', 'copycat'], big: true }, SUNG = { lamps: trees, done: 1, truelight: true }, by = (id, x, z) => (G, A) => { const l = A.lamps.find(l => l.id === id); return { x: l.x + x, z: l.z + z }; };
 // and for the Mere, which comes after two more powers. LAKE: its three lamps
-const LAKE = ['jetty', 'boats', 'pier'], mere = (o, hints = [], more = {}) => { const S = wood({ ...SUNG, finds: [] }, 'woodIn', 'bash', 'flare', 'truelight', ...hints); return { ...S, moor: { met: true, done: 1, lightstep: true }, mere: { met: true, ...o }, heart: true, ...more }; }, SUMPS = { lamps: LAKE, tunnels: ['hall', 'west', 'east'], beam: false };
+const LAKE = ['jetty', 'boats', 'pier'], mere = (o, hints = [], more = {}) => { const S = wood({ ...SUNG, sorrel: true, island: true, heart: true, found: ['oak'] }, 'osricFirst', 'endWood', 'woodIn', 'bash', 'flare', 'truelight', ...hints); return { ...S, moor: { met: true, done: 1, lightstep: true }, mere: { met: true, ...o }, heart: true, ...more }; }, SUMPS = { lamps: LAKE, tunnels: ['hall', 'west', 'east'], beam: false };
 const INN = { ...SUMPS, sparks: ['latch', 'puddle'], big: true };
 // what a player has made by the time he gets to Candlewood
 const ready = { sword: 1, shield: 1, lantern: 1 };
