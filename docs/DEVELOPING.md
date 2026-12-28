@@ -15,6 +15,9 @@
 | `candle.js`, `wood.js`, `foes2.js` | Candlewood: what happens there and the town's side of it, its map, its creatures |
 | `singing.js`, `hush.js`, `rivals2.js` | The Hush, the mine under Candlewood: what happens there, its map, its two apprentices and its Dimkeeper |
 | `home.js`, `oak.js` | The way home from the Hush, hidden spots that the planted lantern shows, lantern glass, bread, and the Hollow Oak |
+| `works.js`, `wright.js`, `foes5.js` | The Old Works and the Cooling Tunnels: their maps, what happens there, their creatures. `A.doors` holds the four doors |
+| `under.js`, `rivals5.js`, `together.js` | The Underwick: its map (`A.lamps` burn out), its three fights, and a scene in the last one |
+| `night.js`, `lane.js`, `folk5.js` | The town's side of the last zone, and who is in town. A new person in the town needs a line in `EVERYONE` (`folk5.js`) |
 | `lightstep.js` | The jump to the planted lantern, and the gaps its copy floats across. `gap(A, a, b)` puts a pair of landing stones into any place |
 | `street.js` | Mill Row's street lamps, which burn wickstone. `COST` holds the prices |
 | `quests.js` | The townspeople's quests: who asks, what happens out there, the rewards. The top of the file says how to add one |
@@ -42,7 +45,7 @@ A new zone is its own files, plus one line in each of these places:
 2. `RESTS` in `main.js`, so that Continue can start there.
 3. `TIPS` in `words.js` for its tips, with the rest of its words.
 4. `JUMPS` in `dev.js`: one jump for each place, fight and story moment.
-5. `tools/smoke.cjs`: a part of its own in `PARTS`, and its places in the check that nothing holds the hero for good.
+5. `tools/smoke.cjs`: a part of its own in `PARTS`, and its places in the two checks of `mines`: nothing holds the hero for good, and nobody can walk past a doorway.
 6. `.github/workflows/check.yml`: the new part in the list.
 7. `SUNS` in `sunstones.js`, if it hides sunstones.
 

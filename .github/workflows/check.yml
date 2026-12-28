@@ -1,4 +1,4 @@
-# Plays the game headless on every pull request (tools/smoke.cjs), its thirteen parts side by side, and the touch part once more in Safari's engine.
+# Plays the game headless on every pull request (tools/smoke.cjs), its parts side by side, and the touch part once more in Safari's engine.
 name: Check
 on:
   pull_request:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [mines, wild, mill, paths, wood, hush, gear, story, boss, screens, touch, dev, quests]
+        part: [mines, wild, mill, paths, wood, hush, gear, story, boss, screens, touch, dev, quests, works, under, last]
         engine: [chromium]
         include:
           - part: touch
