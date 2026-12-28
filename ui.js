@@ -28,13 +28,15 @@ export class UI {
   mode(m) { this.root.dataset.mode = m; for (const n in this.sk) this.sk[n].k.textContent = KEYNAME[m][n]; this.key = KEYNAME[m].use; if (this.near) this.near = undefined; }
   show(on) { this.hud.classList.toggle('on', on); }
   hearts(hp, max) { this.heartsEl.replaceChildren(...Array.from({ length: max / 2 }, (_, i) => canvas(hp >= i * 2 + 2 ? art(HEART, H) : hp > i * 2 ? art(half(HEART), H) : art(HEART, E)))); this.heartsEl.classList.toggle('low', hp <= 2); this.heartsEl.setAttribute('aria-label', `${hp / 2} / ${max / 2}`); }
-  goal(g) { if (this.goalText === g.name) return; this.goalText = g.name; this.goalEl.replaceChildren(el('strong', '', g.name), el('span', '', g.t)); this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); }
+  goal(g) { if (this.goalText === g.name) return; this.goalText = g.name; this.goalEl.replaceChildren(el('strong', '', g.name), el('span', '', g.t)); this.pop(); }
+  // a new goal shows large first. It waits while a place name or a name card is up, so the two never overlap
+  pop() { this.goalEl.classList.remove('new'); if (this.goalLater = this.root.classList.contains('carding')) return; void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.goalEl.onanimationend = () => this.goalEl.classList.remove('new'); }
   rest(rest, all) { for (const n of ['bash', 'lantern']) { const v = Math.ceil(rest[n] / all[n] * 20) / 20; if (this.sk[n].v !== v) { this.sk[n].v = v; this.sk[n].cd.style.height = v * 100 + '%'; this.sk[n].b.classList.toggle('ready', !v); } } }
   use(o) { if (this.near === o) return; this.near = o; this.prompt.classList.toggle('on', !!o); if (o) { this.prompt.replaceChildren(...(this.key ? [el('kbd', '', this.key)] : []), DO[o.do]); } this.sk.attack.b.classList.toggle('use', !!o && !this.G.fighting); this.sk.attack.b.lastChild.textContent = o ? DO[o.do] : MENU.attack; }
   place(e, p) { e.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`; }
   hint(t, s = 4.5) { this.hintEl.textContent = t; this.hintEl.classList.add('on'); clearTimeout(this.ht); this.ht = setTimeout(() => this.hintEl.classList.remove('on'), s * 1000); }
   count(t, at) { this.countEl.classList.toggle('on', !!t); if (t) { this.countEl.textContent = t; this.countAt = at; this.countEl.classList.remove('pop'); void this.countEl.offsetWidth; this.countEl.classList.add('pop'); } }
-  boss(v) { this.bossEl.classList.toggle('on', v !== null); if (v !== null) this.bossFill.style.width = v * 100 + '%'; }
+  boss(v) { this.bossEl.classList.toggle('on', v !== null); this.root.classList.toggle('duel', v !== null); if (v !== null) this.bossFill.style.width = v * 100 + '%'; }
   stick() { const s = Input.stick; this.stickEl.classList.toggle('on', !!s); if (s) { this.stickEl.style.transform = `translate(${s.ox}px, ${s.oy}px)`; this.stickEl.firstChild.style.transform = `translate(${s.x * 34}px, ${-s.y * 34}px)`; } }
   // speech: say() opens a box and types it out, step() runs with the game
   say(line) { this.hintEl.classList.remove('on'); this.hud.classList.add('talking'); this.box.classList.add('on'); this.box.classList.toggle('plain', !line.who); this.face.replaceChildren(...(line.who ? [this.faces[line.who]] : [])); this.whoEl.textContent = line.who ? NAMES[line.who] : line.title || ''; this.line = line; this.shown = 0; this.full = line.t; this.textEl.textContent = ''; this.nextEl.textContent = ''; }
@@ -43,7 +45,7 @@ export class UI {
     if (!this.line) return false; const n = this.full.length; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = Input.take('use') || Input.take('attack') || Input.take('roll') ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.textEl.textContent = this.full.slice(0, now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
     return Input.take('use') || Input.take('attack') || Input.take('roll');
   }
-  text(t, sub) { this.card.classList.toggle('on', !!t); if (t) this.card.replaceChildren(el('p', '', t), ...(sub ? [el('small', '', sub)] : [])); }
+  text(t, sub) { const again = this.goalLater || this.goalEl.classList.contains('new'); this.card.classList.toggle('on', !!t); this.root.classList.toggle('carding', !!t); if (again) this.pop(); if (t) this.card.replaceChildren(el('p', '', t), ...(sub ? [el('small', '', sub)] : [])); }
   // a scene: black bars, no hearts or buttons, and a way to skip it
   film(skip) { this.root.classList.toggle('film', !!skip); this.show(!skip); this.skipBtn?.remove(); this.skipBtn = null; if (skip) { this.skipBtn = this.button(MENU.skip, skip, 'skip'); this.root.append(this.skipBtn); } }
   button(t, f, cls) { const b = el('button', cls, t); b.type = 'button'; b.onclick = () => { this.G.sound('ui'); f(); }; return b; }
