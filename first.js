@@ -107,7 +107,7 @@ const mine = {
   arrive() { const G = this.G; if (!G.state.lamps.length) tell(G, 'caveIn') || tell(G, G.news); else tell(G, G.news); G.news = null; },
   // whoever waits in an arena comes out when he walks in, and the big gate opens for both sparks
   step(G, A) { const h = G.hero; if (G.fightOn || G.busy) return; for (const b of G.rivals) { const a = A.arenas[b.id]; if (len((h.x - a.x) / a.r, (h.z - a.z) / a.rz) < .8) { meet(G, b); break; } } const g = A.gates.big; if (!G.state.gate && G.state.sparks.length > 1 && !G.fighting && len(g.x - h.x, g.z - h.z) < 4.6) openBig(G); },
-  goal(s) { const n = s.sparks.length, G = this.G; return G.fightOn ? GOALS[G.fightOn] : !s.lamps.includes('hall') ? GOALS.lamp : s.gate ? GOALS.boss : n < 2 ? GOALS.sparks(n) : GOALS.gate; },
+  goal(s) { const n = s.sparks.length, G = this.G, lunch = s.done ? s.quests.lunch : 0; return G.fightOn ? GOALS[G.fightOn] : lunch === 2 ? GOALS.lunchBack : !s.lamps.includes('hall') ? GOALS.lamp : lunch === 1 ? GOALS.lunch : s.gate ? GOALS.boss : n < 2 ? GOALS.sparks(n) : GOALS.gate; },
   // where to wake after a fall, with that room empty: by the big gate, by the apprentice's lamp, or by the nearest lit lamp. None lit yet: before the mine
   rest(G, A, who) { const h = G.hero, r = A.plan.rooms, g = A.gates.big; if (who === 'boss') return { x: g.x, z: g.z + 3.2, room: 'cross' }; const l = A.lamps.filter(l => l.on && (!who || l.id === who)).sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; if (!l) return { name: 'cartway', x: 30.5, z: 11, room: 'hill' }; const m = r.find(o => o.id === l.room), d = len(m.x - l.x, m.z - l.z) || 1; return { x: l.x + (m.x - l.x) / d, z: l.z + (m.z - l.z) / d, room: l.room }; },
   won() { return won(this.G); },

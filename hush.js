@@ -24,7 +24,7 @@ export function hush(state) {
   // the floor: one pale surface, brighter where people walked, darker towards the walls
   { const wall = (x, z) => { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (A.solid(x + i * .75, z + j * .75)) n++; return n / 9; }, memo = new Map(), shade = (x, z) => { const k = x * 1000 + z; if (!memo.has(k)) memo.set(k, (.72 + noise(x, z, 3.1, 1) * .3 + noise(x, z, 1.3, 2) * .14 + .16 * Math.max(0, 1 - off(x, z) / 2.4)) * (1 - .55 * wall(x, z))); return memo.get(k); };
     for (let z = 0; z < A.h; z += .5) for (let x = 0; x < A.w; x += .5) { if (A.solid(x + .25, z + .25)) continue; A.ground[Math.round(z * 2) * A.w * 2 + Math.round(x * 2)] = 'stone'; const c = [[x, z + .5], [x + .5, z + .5], [x + .5, z], [x, z]]; b.quad('worn', ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), c.map(([a, e]) => shade(a, e)), [1, .97, 1]); } }
-  b.quad('top', [A.out.x - 1.6, 0, A.out.z + 1.3], [A.out.x + 1.6, 0, A.out.z + 1.3], [A.out.x + 1.6, 2.4, A.out.z + 1.3], [A.out.x - 1.6, 2.4, A.out.z + 1.3], [[0, 0], [1, 0], [1, 1], [0, 1]], [.25, .25, .2, .2]); A.light({ x: A.out.x, y: 1.6, z: A.out.z - .4, color: '#7fc0c8', power: 5, range: 6 });
+  A.wayOut('#7fc0c8');
   // a stone pipe: a pale column with a mouth cut into it
   const pipe = (x, z, r, h, tint = PALE) => { b.shape('chalk', cyl(r, r * 1.06, h, 8), x, 0, z, { tint, low: .5 }); b.shape('top', cyl(r * .72, r * .72, .05, 8), x, h - .03, z); b.shape('chalk', cone(r * 1.1, .24, 8), x, 0, z, { tint }); };
   // ---- gates: low screens of thin stone pipes that sink into the floor

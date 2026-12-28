@@ -4,8 +4,8 @@ import { Mark } from './view.js';
 import { shardBig, shardMid, shardSmall, snuffling } from './art/works.js';
 Object.assign(TUNE, {
   snuff: { hp: 3, speed: 3.7, r: .3, dmg: 0, smells: 13, wind: .45, rest: 2.2 }, // smells: how far away a light may be. wind: seconds it takes to pinch one out
-  shardling: { hp: 15, speed: 1.9, r: .55, dmg: 1, near: 2.5, rest: 1.7, wind: .65, reach: 2.5, arc: .42, rush: 7, into: 'shardlet' },
-  shardlet: { hp: 7, speed: 2.7, r: .38, dmg: 1, near: 2, rest: 1.5, wind: .55, reach: 2, arc: .38, rush: 7, into: 'splinter' },
+  shardling: { hp: 18, speed: 1.9, r: .55, dmg: 2, near: 2.5, rest: 1.7, wind: .65, reach: 2.5, arc: .42, rush: 7, into: 'shardlet' },
+  shardlet: { hp: 8, speed: 2.7, r: .38, dmg: 1, near: 2, rest: 1.5, wind: .55, reach: 2, arc: .38, rush: 7, into: 'splinter' },
   splinter: { hp: 1, speed: 3.5, r: .24, dmg: 1, near: 1.6, rest: 1.4, wind: .5, reach: 1.6, arc: .34, rush: 6.5 },
 });
 const len = Math.hypot, GLASS = ['#7ccfd8', '#e0748a', '#f0b850', '#86cc98', '#ffffff'];

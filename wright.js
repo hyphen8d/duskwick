@@ -17,7 +17,7 @@ const tale = { tip(n) { const G = this.G; if (!G.shown.has(n) && G.playing) { G.
 export const workshops = {
   ...tale, build: works, mood: { sky: '#8f8ab4', ground: '#4a3430', hemi: .95, moon: '#ffd0a8', moonI: 1.05, lantern: 8, lanternR: 9.5, back: [.014, .008, .016] },
   enter(G, A) {
-    const S = G.state.works; this.G = G; this.later = []; quiet(); for (const l of A.lamps) if (!l.on) G.things.push({ x: l.x, z: l.z, r: l.id === 'gate' ? .5 : 1.8, do: 'lamp', tall: 2.7, use: (o) => this.wake(l, o) });
+    const S = G.state.works; this.G = G; this.later = []; this.stood = {}; quiet(); for (const l of A.lamps) if (!l.on) G.things.push({ x: l.x, z: l.z, r: l.id === 'gate' ? .5 : 1.8, do: 'lamp', tall: 2.7, use: (o) => this.wake(l, o) });
     for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.6, do: 'read', tall: 2.1, use: () => G.say(TALK[s.say]) }); for (const f of A.finds) if (!S.finds.includes(f.id)) G.secret({ x: f.x, z: f.z, r: 2, do: 'memory', tall: 1.6, use: (o) => this.find(f, o) });
     if (!S.found.includes('furnace')) G.secret({ ...A.furnace, r: 1.9, do: 'search', tall: 1.7, use: (o) => this.furnace(o) }); if (!S.heart) G.drops.push({ ...A.heartAt, big: true, of: S });
     G.things.push({ ...A.mouthAt, z: A.mouthAt.z + .5, r: 2, do: 'enter', tall: 3, use: () => G.travel('under') }, { ...A.coolAt, z: A.coolAt.z + .7, r: 1.8, do: 'enter', tall: 2.4, use: () => G.travel('cooling') }); G.fill(A);
@@ -27,8 +27,8 @@ export const workshops = {
     const h = G.hero, S = G.state.works, D = A.doors, near = (o, d) => len(o.x - h.x, o.z - h.z) < d, shut = (id) => !S.doors.includes(id), L = G.lantern; if (!G.playing || G.busy) return;
     if (shut('truth')) { const p = D.truth; if (near(p, 14)) { G.fireflies(p.x + 1, p.z, 4, 1.4); if (Math.random() < dt * 12) G.sparks.add({ x: p.x + 1, y: .2 + Math.random(), z: p.z + (Math.random() - .5) * 3, vy: 1.2, life: 1, color: COLORS[4], size: 2, bright: 1.8 }); } if (G.state.wood.truelight && L && len(L.x - p.x, L.z - p.z) < L.r + .4) { this.reveal2(); return; } }
     if (G.fighting) return; if (this.tell()) return;
-    if (shut('flare') && near(D.flare, 5) && this.once('door1')) return; if (shut('truth') && near({ x: 48, z: 34.5 }, 5)) { if (this.once('door2')) return; this.tip('door2Tip'); } if (shut('step') && near({ x: 23.8, z: 38 }, 4.5) && this.once('door3')) return;
-    if (shut('burn') && near(D.burn, 5)) { if (this.once('door4')) return; this.tip('door4Tip'); }
+    // each shut door gets a line, then a tip. Whoever still stands there after a while gets the tip again
+    for (const [n, id, by] of [[1, 'flare', near(D.flare, 5)], [2, 'truth', near({ x: 48, z: 34.5 }, 5)], [3, 'step', near({ x: 23.8, z: 38 }, 4.5)], [4, 'burn', near(D.burn, 5)]]) if (by && shut(id)) { if (this.once('door' + n)) return; if (n % 2 === 0) this.tip(`door${n}Tip`); this.stood[id] = (this.stood[id] || 0) + dt; if (this.stood[id] > 9) { this.stood[id] = -30; G.ui.hint(TALK[`door${n}Tip`]); } }
   },
   canFlare: (l) => !l.on, flared(G, l) { const o = G.things.find(o => o.do === 'lamp' && o.x === l.x && o.z === l.z); if (o && !G.busy) this.wake(l, o); },
   opened(id) { const G = this.G, S = G.state.works; if (S.doors.includes(id)) return; S.doors.push(id); G.save(true); G.aims(); },
@@ -61,7 +61,7 @@ export const tunnels = {
     const G = this.G, A = G.area, S = G.state.works, D = A.door, h = G.hero, f = G.folk.find(p => p.who === 'rafe'); G.busy++; S.rafe = true; G.save(); if (h.z < 8.6 && Math.abs(h.x - D.x) < 3) { h.x = 21.5; h.z = 9.4; } h.look(D.x - h.x, D.z - h.z); h.go('free'); G.pan = { x: D.x - .6, z: D.z + 1 }; await G.wait(.6); G.sound('secret'); D.g.visible = true; for (let i = 0; i < 5; i++) { G.sparks.burst(D.x + (Math.random() - .5) * 2.4, .3 + i * .4, D.z + .2, 14, ['#fff6dc', '#ffe08a', '#c9f0e8'], { speed: 1.6, up: 1.5, g: -.2, life: 1.1 }); await G.wait(.12); } A.fill(20, 7, 23, 8, 1); await G.wait(.4);
     f.s.face(1, -1); await G.say(TALK.rafeDoor.slice(0, 1)); G.sound('gate', { vol: .4, pitch: 1.6 }); await G.wait(.4); await G.say([...TALK.rafeDoor.slice(1), ...TALK.rafeOut]); G.shards(f.x, f.z, 6); G.sound('heart'); G.leave(f, A.out); A.round = A.round.filter(c => len(c.x - f.x, c.z - f.z) > .1); G.pan = f; await G.wait(2.4); G.pan = null; G.aims(); G.busy--;
   },
-  rest: (G, A) => ({ ...A.start, room: 'racks' }), goal: (S) => (S.works.rafe || S.works.done ? null : GOALS.rafe),
+  rest: (G, A) => ({ ...A.start, room: 'racks' }), goal: (S) => (S.works.rafe || S.works.done ? workshops.goal(S) : GOALS.rafe),
 };
 
 // ==== the mine

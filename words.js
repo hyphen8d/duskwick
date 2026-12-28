@@ -80,7 +80,7 @@ export const TALK = {
   odoAfter: [odo('Tam owes me three sacks of flour. I’ve never been so happy to remember it.')],
   tamAfter: [tam('Why does everyone keep hugging me? I only went to work this morning.'), colson('It’s been a bit longer than that, Tam.'), tam('Well, Ada and Joss are back too. They’re in the square, talking about lunch.')],
   caveIn: [carved('A miners’ safety sign: “No light, no entry. Light the lamp to open its gate.”')],
-  boot: [colson('It fell apart, and there was a boot inside. The Dim makes them out of lost things.')],
+  boot: [colson('That Gloam fell apart, and there was a boot inside! The Dim makes them out of lost things.')],
   lamp1: [colson('The lamp opened its gate. The sign was right.')],
   lampGate: [colson('Both sparks are burning. The big gate is open.'), boss('Who lit my lamps?')],
   moved: [colson('These tunnels were different last time. The Dimkeeper must be moving them.')],
@@ -434,6 +434,7 @@ export const TALK = {
   beesHome: [colson('They’re going into their hive! Sorrel will be happy.')],
   beesThanks: [sorrel('All home, and not one of them cross! You have a kind way with bees.'), sorrel('The honey stall is open again. Have some whenever you pass, and it’ll fill up your hearts.')],
   beesAfter: [sorrel('Help yourself to the honey. The bees made it for you.')],
+  fightDark: [colson('I keep fighting in the dark. This time I’ll plant my lantern, and stay in its light!')],
   fall: 'Far away, Leona is calling your name. You wake up.',
   // after any later win in Penny Cut
   bettQuiet: [bett('You chased him out again! Penny Cut is quiet, and so am I. Thank you, Colson.')],
@@ -534,7 +535,7 @@ export const UPGRADES = {
   ],
   lantern: [
     { name: 'Ember Lantern', t: 'The copy of your lantern burns creatures in its light.', odo: 'This one runs hot. Plant the copy, and let the creatures come to you.' },
-    { name: 'Homing Lantern', t: 'Press the lantern button again, and the copy flies to you.', odo: 'A good lantern should always know its way home.' },
+    { name: 'Homing Lantern', t: 'Hold the lantern button, and the copy flies to you.', odo: 'A good lantern should always know its way home.' },
   ],
 };
 // The townspeople's quests, for the pause menu. back: the line at the top of the screen once it is done out there. call: what they call after him in town. t: what to do and where. tell: who to tell. done: how it ended
@@ -602,9 +603,12 @@ export const GOALS = {
   back: { name: 'Take the flame to Leona', t: 'It will light his tower lantern and push back the Dim.' },
   far: { name: 'Look at the iron gate', t: 'It is at the far end of Mill Row, past the mill.' },
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
+  lunch: { name: 'Beat the Grumble', t: 'It is in the middle of the mine, where the tunnels cross.' },
+  lunchBack: { name: 'Take the lunch to Ada and Joss', t: 'They are waiting in the town square.' },
+  still: { name: 'Find what is still hidden', t: 'Look under Found in the pause menu to see what you’re missing.' },
 };
 // The pause menu keeps these: the first three from the start, the rest once they have come up
-export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'leapTip', 'gapTip', 'leapHold', 'mislaidTip', 'marchTip', 'wrong', 'dead', 'way', 'wallTip', 'loaf', 'grumble', 'doughTip', 'beesTip'];
+export const TIPS = ['roll', 'bash', 'moth', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'leapTip', 'gapTip', 'leapHold', 'mislaidTip', 'marchTip', 'wrong', 'dead', 'way', 'wallTip', 'loaf', 'grumble', 'doughTip', 'beesTip'];
 export const HINTS = {
   noSave: 'Your progress can’t be saved on this device right now.',
   quests: 'The pause menu shows who you’re helping and where to go.',
@@ -641,6 +645,7 @@ export const HINTS = {
   stream: 'Face the lamp across the water and send a flare.',
   flare: 'Flare stuns creatures and lights lamps that are far away.',
   cart: 'Old carts may still have wickstone in them.', fireflies: 'Gold fireflies gather wherever something is hidden.', sign: 'Signs tell you what is down each path.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo, the blacksmith in town, trades wickstone for better gear.',
+  moth: 'Gutterwings stay back and shoot. Bash with your shield to send a shot back.',
   roll: 'A red patch shows where a blow will land. Roll away before it fills up.',
   shroud: 'The dark protects them. Plant a copy of your lantern and fight in its light.',
   bash: 'Bash with your shield when one is about to strike.',
@@ -689,6 +694,7 @@ export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 
     signMere: [carved('“To the harbour. Mind the wet boards.”'), colson('Someone has painted over it. Now it says “NO HARBOUR HERE”.')],
     signBoats: [carved('“Boats for hire. Ask at the inn.”')],
     roots: [colson('Black roots, as thick as my arm. My sword can’t cut them.')],
+    rootsBurn: [colson('Black roots. If I plant my lantern on the other side and jump through, my light will burn them!')],
     rootsGone: [colson('The light burned right through those roots!')],
     stepsSeen: [colson('Those steps go down under the shore. Is that a light?')],
     nellFound: [nell('Shh! You’ll scare the fish.'), colson('How long have you been down here?'), nell('One night, I think. It has been a very long night.'), colson('Everyone in town says this lake was always empty.'), nell('Empty? My whole street is out there!')],
@@ -785,10 +791,12 @@ Object.assign(TALK, {
   signUnder: [carved('“THE UNDERWICK. Lamp store. Master Lampwright only.”')],
   door1: [colson('An iron door, with a dark lamp behind the bars. I’ve seen this trick before.'), colson('A flare could reach it.')],
   door1Lit: [colson('That’s one door. He must have built these to keep everyone out.')],
+  door1Tip: 'Face the lamp behind the bars and send a flare.',
   door2: [colson('The cart tracks go straight into this wall. That can’t be right.')],
   door2Tip: 'Plant your lantern by the wall where the tracks end.',
   door2Open: [colson('There was a door here all along. He made people forget it.')],
   door3: [colson('The bridge over the canal is gone. My light could get across.')],
+  door3Tip: 'Stand on the landing stone, face across the canal and plant your lantern. Then jump to it.',
   door3Over: [colson('Lightstep, and I didn’t even get my boots wet.')],
   canalBridge: [colson('This lamp let the bridge down. Now I can walk back whenever I like.')],
   door4: [colson('Something dark has grown all over the way in. My sword won’t cut it.'), colson('It needs burning.')],
@@ -920,4 +928,4 @@ Object.assign(TALK, {
 });
 Object.assign(DO, { relight: 'Light', ready: 'Light It', night: 'Lantern Night' });
 Object.assign(MENU, { yes: 'Put His Name On It', no: 'Leave It Blank', now: 'Light the Lantern', later: 'Look Around First' });
-Object.assign(DEV, { last: 'The Old Works', worksHook: 'The Lantern Flickers', worksIn: 'Into the Old Works', works2: 'The Glass Yard', works3: 'The Canal', works4: 'The Last Door', cooling: 'The Cooling Tunnels', under: 'The Underwick', shade: 'Shade', prism: 'Prism', wright: 'The Lampwright', wrightDark: 'The Lampwright, Part Two', lastFlame: 'The Last Flame', night: 'Lantern Night', after: 'After the Ending' });
+Object.assign(DEV, { wright3: 'The Last Fight, Second Half', last: 'The Old Works', worksHook: 'The Lantern Flickers', worksIn: 'Into the Old Works', works2: 'The Glass Yard', works3: 'The Canal', works4: 'The Last Door', cooling: 'The Cooling Tunnels', under: 'The Underwick', shade: 'Shade', prism: 'Prism', wright: 'The Lampwright', wrightDark: 'The Lampwright, Part Two', lastFlame: 'The Last Flame', night: 'Lantern Night', after: 'After the Ending' });

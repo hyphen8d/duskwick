@@ -6,8 +6,8 @@ import { Mark, U } from './view.js';
 import { clanger, oarlock, undertow } from './art/mere.js';
 import { HINTS } from './words.js';
 Object.assign(TUNE, {
-  undertow: { hp: 15, speed: 1.9, r: .5, dmg: 1, near: 4.8, rest: 1.7, wind: .85, reach: 5.2, arc: .13, pull: 13, dry: 1.6 }, // it only moves in water. pull: how hard the line pulls. dry: how much a blow does once the water is gone
-  oarlock: { hp: 17, speed: 1.8, r: .58, dmg: 1, near: 6.4, rest: 1.7, wind: .8, rush: 9.5, runs: .68, shut: .25, open: 4.6, wide: 1.5, crash: 2.4 }, // shut: how much of a blow gets through the hull. open: seconds on its back after a bash, crash: after it ran into a wall
+  undertow: { hp: 18, speed: 1.9, r: .5, dmg: 1, near: 4.8, rest: 1.7, wind: .85, reach: 5.2, arc: .13, pull: 13, dry: 1.6 }, // it only moves in water. pull: how hard the line pulls. dry: how much a blow does once the water is gone
+  oarlock: { hp: 19, speed: 1.8, r: .58, dmg: 2, near: 6.4, rest: 1.7, wind: .8, rush: 9.5, runs: .68, shut: .25, open: 4.6, wide: 1.5, crash: 2.4 }, // shut: how much of a blow gets through the hull. open: seconds on its back after a bash, crash: after it ran into a wall
   clanger: { hp: 9, speed: 2.7, r: .4, dmg: 0, rest: 1.9, wind: 1.5, again: 6.5, calls: 3, brings: 2, most: 6 }, // it never hits. calls: how often it rings at most, brings: how many come each time, most: none more than this many awake
 });
 const len = Math.hypot;

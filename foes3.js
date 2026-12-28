@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { Foe, TUNE } from './actors.js';
 import { boots1, boots2, boots3, kitetail, mislaid } from './art/moor.js';
 Object.assign(TUNE, {
-  mislaid: { hp: 9, speed: 3.5, r: .4, dmg: 1, near: 1.7, rest: 1, wind: .4, reach: 1.9, look: .3 }, // look: how far round he has to turn to catch it. Smaller is wider
+  mislaid: { hp: 10, speed: 3.5, r: .4, dmg: 1, near: 1.7, rest: 1, wind: .4, reach: 1.9, look: .3 }, // look: how far round he has to turn to catch it. Smaller is wider
   march: { hp: 5, speed: 2.2, r: .3, dmg: 1, near: 5, rest: 1.5, wind: .8, charge: 5.4, far: 7.5, pairs: 4, gap: .85, trip: 2.4 }, // charge: how fast they march at him, far: how far. trip: seconds on the floor after a bash
-  kite: { hp: 6, speed: 2.7, r: .4, dmg: 1, near: 6, rest: 1.6, wind: .75, swoop: 11, far: 6.4, stuck: 1.9, high: 1.5 }, // stuck: seconds in the ground after a swoop
+  kite: { hp: 8, speed: 2.7, r: .4, dmg: 1, near: 6, rest: 1.6, wind: .75, swoop: 11, far: 6.4, stuck: 1.9, high: 1.5 }, // stuck: seconds in the ground after a swoop
 });
 const len = Math.hypot, turn = (a, b) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return d; };
 

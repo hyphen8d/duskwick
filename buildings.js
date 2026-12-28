@@ -38,6 +38,8 @@ export class Village {
   roof(m, end, x, y, z, w, rise, d, { over = .35, axis = 'x', tint, endTint } = {}) {
     const turn = axis === 'z', L = (turn ? d : w) / 2, W = (turn ? w : d) / 2, X = L + over, Z = W + over, l = Math.hypot(rise, Z), b = this.b, P = (u, v, k) => (turn ? [x + k, y + v, z - u] : [x + u, y + v, z + k]), kl = MAP ? (turn ? MAP.z : MAP.x) : 1, l2 = MAP ? Math.hypot(MAP.h(y, y + rise), Z * (turn ? MAP.x : MAP.z)) : l, uv = [[0, 0], [X * kl, 0], [X * kl, l2 / 2], [0, l2 / 2]], s = [.8, .8, 1.05, 1.05];
     b.quad(m, P(-X, 0, Z), P(X, 0, Z), P(X, rise, 0), P(-X, rise, 0), uv, s, tint); b.quad(m, P(X, 0, -Z), P(-X, 0, -Z), P(-X, rise, 0), P(X, rise, 0), uv, s, tint);
+    // the underside: without it light falls through the roof, and only its rim casts a shadow
+    for (const e of [1, -1]) b.quad(m, P(-e * X, -.08, e * Z), P(-e * X, rise - .08, 0), P(e * X, rise - .08, 0), P(e * X, -.08, e * Z), uv, [.4, .4, .4, .4], tint);
     for (const e of [1, -1]) b.tri(end, P(e * L, -.1, e * W), P(e * L, -.1, -e * W), P(e * L, rise * .98, 0), [e * W / 2, y / 2], [-e * W / 2, y / 2], [0, (y + rise) / 2], .9, .9, .9, endTint);
   }
   // a house. front is the wall towards high z, side the one towards high x: those are the two the camera sees

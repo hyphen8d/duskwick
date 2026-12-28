@@ -34,6 +34,6 @@ export const Beam = {
   tangle(G, A, { id, x, z, r = 1.6, prize, n }) {
     if (G.state.mere.burnt.includes(id)) return null; const cells = []; for (let j = Math.floor(z - r); j <= z + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (len(i + .5 - x, j + .5 - z) < r && !A.solid(i, j)) cells.push([i, j]);
     const g = new THREE.Group(), b = new Build(); b.whole(() => { for (let i = 0; i < r * 11; i++) { const a = hash(i, 1, x) * 6.283, d = Math.sqrt(hash(i, 2, z)) * r, h = .7 + hash(i, 3, x) * 1.1; b.shape('bark', cone(.13 + hash(i, 4, z) * .12, h, 5), x + Math.cos(a) * d, -.05, z + Math.sin(a) * d, { tilt: (hash(i, 5) - .5) * 1.5, turn: i, tint: [.34, .26, .42], low: .5 }); } for (let i = 0; i < 5; i++) b.shape('bark', new THREE.TorusGeometry(r * (.35 + i * .1), .1, 5, 10, 3.4), x + (hash(i, 7) - .5) * r, .05, z + (hash(i, 8) - .5) * r, { turn: i * 1.3, tint: [.3, .22, .4], low: .5 }); }); b.mesh(g); A.group.add(g); for (const [i, j] of cells) A.set(i, j, 1);
-    const T = { id, x, z, r, prize, n, burnt: false, open: () => { g.visible = false; for (const [i, j] of cells) A.set(i, j, 0); } }; (A.tangles ||= []).push(T); G.things.push({ x, z, r: r + 1.2, do: 'memory', tall: 1.8, root: T, use: () => G.say(TALK.roots) }); return T;
+    const T = { id, x, z, r, prize, n, burnt: false, open: () => { g.visible = false; for (const [i, j] of cells) A.set(i, j, 0); } }; (A.tangles ||= []).push(T); G.things.push({ x, z, r: r + 1.2, do: 'memory', tall: 1.8, root: T, use: () => G.say(this.has(G) ? TALK.rootsBurn : TALK.roots) }); return T;
   },
 };
