@@ -7,6 +7,7 @@ import { patch } from './view.js';
 import { hash, rnd } from './tex.js';
 import { TUFTS } from './places.js';
 import { CREAM, DYES, RED, Village, logs, milestone, sacks, stall, stump, tollHouse } from './buildings.js';
+import { sunstone } from './sunstones.js';
 const W = 62, H = 80, BAND = 16, COLS = [20, 41]; // one set of meshes for every BAND units from north to south, in three columns, so what is out of view costs nothing
 export const BRIDGE = 3; // how much wickstone its lamp needs
 const river = (x) => 33.5 + Math.sin(x * .21) * 1.6 * Math.min(1, Math.abs(x - 30) / 14);
@@ -17,7 +18,7 @@ export function cartway(state) {
   // ---- the ways through the woods: [from, to, half width]
   const main = [[31, 79], [31, 66], [27, 57], [29, 49], [30, 41], [30, 27], [34, 20], [30.5, 9]], sides = [[[28, 52], [19, 49], [11, 47]], [[28.5, 51], [38, 54], [47, 53]], [[49, 49], [53, 42]], [[33, 22], [23, 21], [13, 19]], [[34, 20], [42, 23], [50, 20]]], lines = [];
   for (const [l, r] of [[main, 2.3], ...sides.map(s => [s, 1.5])]) for (let i = 1; i < l.length; i++) { A.passage(l[i - 1], l[i], r); lines.push([...l[i - 1], ...l[i], r]); }
-  A.hollow(28, 51, 5, 4.4); A.hollow(11, 47, 6, 5); A.hollow(48, 53, 7, 5.4); A.hollow(54, 40.5, 3.4, 2.8); A.hollow(30, 39, 6.5, 3.4); A.hollow(13, 18.5, 6.4, 5.2); A.hollow(51, 20, 4.6, 4); A.hollow(31, 13, 5, 3.4);
+  A.hollow(28, 51, 5, 4.4); A.hollow(11, 47, 6, 5); A.hollow(48, 53, 7, 5.4); A.hollow(54, 40.5, 3.4, 2.8); A.hollow(30, 39, 6.5, 3.4); A.hollow(13, 18.5, 6.4, 5.2); A.hollow(51, 20, 4.6, 4); A.hollow(31, 13, 5, 3.4); A.passage([10, 50], [8.4, 56], .8); A.hollow(8, 57.4, 2.9, 2.5); /* a clearing behind the camp */
   const off = (x, z) => { let d = 99; for (const [x0, z0, x1, z1] of lines) { const i = x1 - x0, j = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * i + (z - z0) * j) / (i * i + j * j))); d = Math.min(d, Math.hypot(x - x0 - i * t, z - z0 - j * t)); } return d; }, wet = (x, z) => Math.abs(z - river(x)) < 1.75;
   for (let z = 28; z < 40; z++) for (let x = 0; x < W; x++) if (wet(x + .5, z + .5)) A.set(x, z, 1);
   A.start = { x: 31, z: 67.5 }; A.exits = [{ test: (h) => h.z > 70, to: 'town', at: { x: 22.5, z: 9.4 } }];
@@ -54,6 +55,7 @@ export function cartway(state) {
   by(12, 46, (V) => { V.washing(6.8, 9.3, 49.9, 1.45); logs(V, 15.6, 49.4); stump(V, 14.6, 50.3, true); });
   by(13, 18, (V, b) => { for (const [x, z] of [[12.3, 19.4], [15, 19]]) { stump(V, x, z); } const cloth = (u, v) => [13.6 + u * .955 + v * .296, .715, 18 - u * .296 + v * .955], e = (u, v) => { const c = cloth(u, v); return [c[0], .42, c[2]]; }; V.cloth(cloth(-.9, .52), cloth(.9, .52), cloth(.9, -.52), cloth(-.9, -.52), RED); V.cloth(e(-.9, .54), e(.9, .54), cloth(.9, .54), cloth(-.9, .54), [.8, .26, .22], [1, 1, 0, 0]); for (const [u, v, t] of [[-.5, .1, CREAM], [.1, -.15, CREAM], [.55, .15, DYES[1]]]) { const c = cloth(u, v); V.swing(c[0], .72, c[2], .24, .1, .24, t); } });
   by(35, 24, (V) => { logs(V, 35.2, 21.9); stump(V, 34.5, 23.1, true); milestone(V, 27.6, 25.2); });
+  at(57, () => sunstone(A, 'woods', 7.4, 57, root), 8);
   // ---- the woods themselves: a thick edge along every way, and little plants
   const trees = [], props = [...A.round, { x: 8.9, z: 48.6, r: .9 }, { x: 12, z: 50, r: .9 }, { x: 14.2, z: 47.6, r: .9 }, { x: 11, z: 20.6, r: 1 }, { x: 23, z: 60, r: 3 }, { x: 25.5, z: 62, r: 2.4 }]; for (let i = 0; i < 9000; i++) { const x = 1 + R() * (W - 2), z = 9 + R() * (H - 9), k = R(), s = .9 + R() * .55; if (!A.solid(x, z) || !near[Math.floor(z) * W + Math.floor(x)] || Math.abs(z - river(x)) < 2.6 || (z < 11 && x > 20 && x < 44)) continue; let edge = 9; for (let a = 0; a < 8; a++) for (let d = .4; d < 3.4; d += .5) if (!A.solid(x + Math.cos(a * .785) * d, z + Math.sin(a * .785) * d)) edge = Math.min(edge, d); if (edge > 3.2 || [...A.signs, ...A.nodes].some(o => Math.hypot(o.x + .8 - x, o.z + .8 - z) < 2.6) || props.some(o => Math.hypot(o.x - x, o.z - z) < o.r + .9 * s) || trees.some(t => Math.hypot(t[0] - x, t[1] - z) < 1.55)) continue; trees.push([x, z]); at(z, () => { A.tree(x, z, s, k < .22 ? 'pale' : 'leaf'); A.round.pop(); }, x); } // the grid is solid there already
   const clear = (x, z, r) => !A.solid(x, z) && !A.solid(x + r, z) && !A.solid(x - r, z) && !A.solid(x, z + r) && !A.solid(x, z - r) && !A.round.some(c => Math.hypot(c.x - x, c.z - z) < c.r + r); for (let i = 0; i < 160; i++) { const x = 2 + R() * (W - 4), z = 10 + R() * 66, s = R(); if (off(x, z) > 2 && clear(x, z, s > .4 ? 1.1 : .5)) at(z, () => A.boulder(x, z, .18 + s * .28), x); }
