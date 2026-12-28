@@ -1,7 +1,7 @@
 // Keyboard and mouse, gamepad and touch, all turned into the same few things:
-//   move { x, y } on the screen (y up), aim { x, y } page position of the mouse or null, and presses: attack roll lantern bash use menu
-export const KEYS = { attack: ['KeyJ'], roll: ['Space', 'ShiftLeft', 'ShiftRight', 'KeyK'], lantern: ['KeyQ', 'KeyL'], bash: ['KeyF', 'Semicolon'], use: ['KeyE', 'Enter'], menu: ['Escape', 'KeyP'] };
-const PAD = { attack: [2], roll: [1], lantern: [3], bash: [5, 7], use: [0], menu: [9] };
+//   move { x, y } on the screen (y up), aim { x, y } page position of the mouse or null, and presses: attack roll lantern bash flare use menu
+export const KEYS = { attack: ['KeyJ'], roll: ['Space', 'ShiftLeft', 'ShiftRight', 'KeyK'], lantern: ['KeyQ', 'KeyL'], bash: ['KeyF', 'Semicolon'], flare: ['KeyR', 'KeyH'], use: ['KeyE', 'Enter'], menu: ['Escape', 'KeyP'] };
+const PAD = { attack: [2], roll: [1], lantern: [3], bash: [5, 7], flare: [4, 6], use: [0], menu: [9] };
 const down = new Set(), hit = {}, held = {}, padWas = {};
 export const Input = {
   mode: matchMedia('(hover: none) and (pointer: coarse)').matches ? 'touch' : 'keys', stick: null, aim: null, onMode: null, onGesture: null,

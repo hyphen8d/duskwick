@@ -19,7 +19,7 @@ export function cartway(state) {
   A.hollow(28, 51, 5, 4.4); A.hollow(11, 47, 6, 5); A.hollow(48, 53, 7, 5.4); A.hollow(54, 40.5, 3.4, 2.8); A.hollow(30, 39, 6.5, 3.4); A.hollow(13, 18.5, 6.4, 5.2); A.hollow(51, 20, 4.6, 4); A.hollow(31, 13, 5, 3.4);
   const off = (x, z) => { let d = 99; for (const [x0, z0, x1, z1] of lines) { const i = x1 - x0, j = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * i + (z - z0) * j) / (i * i + j * j))); d = Math.min(d, Math.hypot(x - x0 - i * t, z - z0 - j * t)); } return d; }, wet = (x, z) => Math.abs(z - river(x)) < 1.75;
   for (let z = 28; z < 40; z++) for (let x = 0; x < W; x++) if (wet(x + .5, z + .5)) A.set(x, z, 1);
-  A.start = { x: 31, z: 70.5 }; A.exits = [{ test: (h) => h.z > 73, to: 'town', at: { x: 22.5, z: 9.4 } }];
+  A.start = { x: 31, z: 67.5 }; A.exits = [{ test: (h) => h.z > 70, to: 'town', at: { x: 22.5, z: 9.4 } }];
   // ---- the hill with the mine in it
   A.fill(0, 0, W, 8); A.fill(22, 8, 28, 9); A.fill(29, 6, 32, 8, 0); at(4, () => A.rock({ tall: 2.8, only: (x, z) => z < 10 && x > 12 && x < 52 })); A.fill(29, 6, 32, 7, 1);
   at(4, (b) => { b.quad('top', [29, 0, 6.3], [32, 0, 6.3], [32, 2.4, 6.3], [29, 2.4, 6.3], [[0, 0], [1, 0], [1, 1], [0, 1]], [.25, .25, .2, .2]); for (const x of [28.9, 32.1]) b.box('beam', x, 0, 8.2, .34, 2.3, .34); b.box('beam', 30.5, 2.2, 8.2, 4, .36, .4); b.box('plank', 30.5, 2.62, 8.35, 1.9, .55, .1); }); A.round.push({ x: 28.9, z: 8.2, r: .3 }, { x: 32.1, z: 8.2, r: .3 }); A.mouthAt = { x: 30.5, z: 8.6 }; A.light({ x: 30.5, y: 1.3, z: 9.2, color: '#9fc4ff', power: 5, range: 5 });

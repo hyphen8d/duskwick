@@ -2,10 +2,11 @@
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
 export const TITLE = 'Duskwick';
-export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman' };
-export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cave: 'Penny Cut', road: 'The Old Road' };
+export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman' };
+export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road' };
 
 const bett = (t) => ({ who: 'keeper', t }), colson = (t) => ({ who: 'warden', t }), wren = (t) => ({ who: 'child', t }), odo = (t) => ({ who: 'smith', t }), tam = (t) => ({ who: 'brother', t }), mathias = (t) => ({ who: 'trainer', t }), carved = (t) => ({ who: null, t }), boss = (t) => ({ who: 'boss', t });
+const perrin = (t) => ({ who: 'perrin', t });
 const hattie = (t) => ({ who: 'hattie', t });
 // The Foreman's two apprentices, and the people they turn back into.
 const nip = (t) => ({ who: 'west', t }), ada = (t) => ({ who: 'ada', t }), tally = (t) => ({ who: 'east', t }), joss = (t) => ({ who: 'joss', t });
@@ -73,6 +74,16 @@ export const TALK = {
   allMemories: [colson('Real people worked here, and the whole town forgot them. I’m going to get them back.')],
   bossIn: [colson('You’re the Dimkeeper. Give back the flame you stole.'), boss('You took my apprentices. You won’t take my flame.'), boss('I put out my own lamps. Yours is next.')],
   bossOut: [boss('So bright. I had forgotten how warm it was.'), colson('He’s gone, but his flame is still burning. I need to get it to Leona.')],
+  // ---- Flare, the first thing his lantern learns
+  flareGet: [colson('My lantern is learning something from his flame.'), { who: null, title: 'Flare', t: 'Miners once used this light to call each other home.' }],
+  // ---- Mill Row and the lost carter
+  tamAsk: [tam('My carter, Perrin, isn’t back yet. He went to fetch flour from the cellar, past the mill.'), colson('Is the Dim still in there?'), tam('It must be. Please, can you bring him home?')],
+  tamWait: [tam('The Flour Cellar is past the mill, where the cart tracks end. Please find Perrin.')],
+  cellarCart: [colson('A cart with a broken wheel, and wickstone under the sacks. It’s safer with me.')],
+  perrinFound: [perrin('Hello? My lamp went out, and I can’t see the way back.'), colson('Stay there, Perrin. I’ll send you some light.')],
+  perrinOut: [perrin('I only stopped to fix a wheel! How long was I down here?'), colson('Long enough. Tam is waiting for you.')],
+  tamThanks: [tam('Perrin is back! You had us both worried.'), tam('Thank you, Colson. Take this wickstone, we were saving it to sell.')],
+  perrinAfter: [perrin('We used to cart wickstone to every town in the land. One day we will again.')],
   farGate: [carved('An iron gate, locked from the other side. A sign says “CANDLEWOOD”, but the road beyond is all Dim.')],
   // ---- the Cartway
   cartwayIn: [colson('So this is the road the wickstone carts used. It’s so quiet now.')],
@@ -139,6 +150,9 @@ export const UPGRADES = {
   lantern: { name: 'Brighter Lantern', t: 'The copy of your lantern lights a wider circle.' },
 };
 export const GOALS = {
+  perrin: { name: 'Find Perrin', t: 'He is lost in the Flour Cellar, past the mill.' },
+  perrinLight: { name: 'Light the far lamp', t: 'Send a flare across, so Perrin can see the way out.' },
+  tam: { name: 'Talk to Tam', t: 'Tell him that Perrin is safe. He is by the mill.' },
   goOn: { name: 'Go to Penny Cut', t: 'The mine is at the end of the Cartway, past the bridge.' },
   bridge: (n) => ({ name: `Find wickstone: ${n} of 3`, t: 'Search the old carts. The bridge lamp needs it to burn.' }),
   bridgeLamp: { name: 'Light the bridge lamp', t: 'You have enough wickstone to make it burn.' },
@@ -155,6 +169,7 @@ export const GOALS = {
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
 };
 export const HINTS = {
+  flare: 'Flare stuns creatures and lights lamps that are far away.',
   cart: 'Old carts may still have wickstone in them.', vein: 'Wickstone grows here. Hit it to break some off.', finds: 'You found everything on the Cartway. Go and tell Wren.', stone: 'Odo trades wickstone for better gear.',
   shroud: 'The dark protects them. Plant a copy of your lantern and fight in its light.',
   bash: 'Bash with your shield when one is about to strike.',
@@ -164,4 +179,4 @@ export const HINTS = {
   dim: 'Your light can’t find a path here. Turn back.', heart: 'You feel stronger.', memory: 'You found something the Dim made everyone forget.', stars: 'You found all three things in Penny Cut.',
 };
 export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search' };
-export const MENU = { done: 'Done', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', move: 'Move', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', sure: 'Erase and Start Over?' };
+export const MENU = { done: 'Done', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', sure: 'Erase and Start Over?' };

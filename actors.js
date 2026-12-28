@@ -5,7 +5,7 @@ import { warden } from './art/warden.js';
 import { gloam, moth, snuffer, nip, tally, bolt } from './art/creatures.js';
 import { COUNT, EAST_COUNT } from './words.js';
 export const TUNE = {
-  hero: { speed: 4.3, hp: 10, roll: 8.2, rollRest: .3, safe: 1, atk: [{ n: 'atk1', at: .12, end: .27, dmg: 2, reach: 1.75, arc: 1.25 }, { n: 'atk2', at: .12, end: .27, dmg: 2, reach: 1.75, arc: 1.25 }, { n: 'atk3', at: .21, end: .42, dmg: 4, reach: 1.95, arc: 1.05 }], bash: { rest: 4, dmg: 1, reach: 1.9, arc: 1, stun: 1.6 }, lantern: { rest: 11, last: 9, r: 3.7 } },
+  hero: { speed: 4.3, hp: 10, roll: 8.2, rollRest: .3, safe: 1, atk: [{ n: 'atk1', at: .12, end: .27, dmg: 2, reach: 1.75, arc: 1.25 }, { n: 'atk2', at: .12, end: .27, dmg: 2, reach: 1.75, arc: 1.25 }, { n: 'atk3', at: .21, end: .42, dmg: 4, reach: 1.95, arc: 1.05 }], bash: { rest: 4, dmg: 1, reach: 1.9, arc: 1, stun: 1.6 }, lantern: { rest: 11, last: 9, r: 3.7 }, flare: { rest: 7, speed: 17, far: 8, r: 3.4, stun: 2.4, glow: 1.6, seek: 13 } }, // seek: how far away a dark lamp can still draw it in
   gear: { cost: [8, 16], sword: .25, shield: .5, lantern: .6 }, // Odo's work: wickstone for each step, and what a step adds (blow, seconds of stun, reach of the light)
   stray: { hp: 7, speed: 3.1, r: .38, dmg: 1, near: 2.2, rest: 1.1 }, moth: { hp: 5, speed: 2.4, r: .34, dmg: 1, near: 5.2, rest: 2.1 },
   // the ones who put out lamps. wind and fast: seconds of warning, fast below half health. reach: how far a sweep goes, slam: how wide a slam is (0: doesn't do it), far: how far off it lands, stop: how close they come
@@ -28,7 +28,7 @@ class Actor {
 }
 
 export class Hero extends Actor {
-  constructor(G, x, z) { super(G, warden, x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
+  constructor(G, x, z) { super(G, warden, x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0, flare: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
   go(st, anim) { this.st = st; this.t = 0; this.did = false; if (anim) this.s.play(anim, true); }
   dir() { const m = Input.move; return m.x || m.y ? { x: RIGHT.x * m.x + UP.x * m.y, z: RIGHT.z * m.x + UP.z * m.y } : null; }
   // the mouse decides where a blow goes. Without one: the way you push, bent towards the nearest creature
@@ -42,6 +42,7 @@ export class Hero extends Actor {
     if (this.st === 'free' || (this.st === 'atk' && this.did)) {
       if (take('roll') && !this.rest.roll) { if (d) this.look(d.x, d.z); this.go('roll', 'roll'); this.safe = .3; G.sound('roll'); }
       else if (take('bash') && !this.rest.bash) { this.aim(); this.go('bash', 'bash'); this.rest.bash = H.bash.rest; this.safe = .25; G.sound('swing', { pitch: .7 }); }
+      else if (G.state.flare && take('flare') && !this.rest.flare) { this.aim(); this.go('flare', 'plant'); this.rest.flare = H.flare.rest; }
       else if (take('lantern') && !this.rest.lantern) { this.go('plant', 'plant'); }
     }
     if (this.st === 'free') {
@@ -53,6 +54,7 @@ export class Hero extends Actor {
       if (this.t > a.end - .06 && this.combo < 2 && take('attack')) this.swing(this.combo + 1); else if (this.t > a.end + (this.combo === 2 ? .06 : .1) || (this.t > a.end && d)) this.go('free');
     } else if (this.st === 'roll') { G.area.move(this, Math.cos(this.angle) * H.roll * dt * (1.15 - this.t * 1.3), Math.sin(this.angle) * H.roll * dt * (1.15 - this.t * 1.3)); if (this.t > .37) { this.go('free'); this.rest.roll = H.rollRest; } }
     else if (this.st === 'bash') { if (this.t < .24) G.area.move(this, Math.cos(this.angle) * 6.5 * dt, Math.sin(this.angle) * 6.5 * dt); if (this.t > .1 && this.t < .26) G.bash(this, H.bash); if (this.t > .36) { this.go('free'); this.hits = null; } }
+    else if (this.st === 'flare') { if (!this.did && this.t > .14) { this.did = true; G.flare(this); } if (this.t > .34) this.go('free'); }
     else if (this.st === 'plant') { if (!this.did && this.t > .4) { this.did = true; this.rest.lantern = H.lantern.rest; G.plant(this.x + Math.cos(this.angle) * .7, this.z + Math.sin(this.angle) * .7); } if (this.t > .5) this.go('free'); }
     else if (this.st === 'hurt' && this.t > .2) this.go('free');
     this.s.u.uFade.value = this.safe > 0 && this.st !== 'roll' && this.st !== 'bash' && Math.floor(this.safe * 14) % 2 ? .45 : 1; this.end(dt);
