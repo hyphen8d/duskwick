@@ -15,6 +15,10 @@
 | `candle.js`, `wood.js`, `foes2.js` | Candlewood: what happens there and the town's side of it, its map, its creatures |
 | `singing.js`, `hush.js`, `rivals2.js` | The Hush, the mine under Candlewood: what happens there, its map, its two apprentices and its Dimkeeper |
 | `home.js`, `oak.js` | The way home from the Hush, hidden spots that the planted lantern shows, lantern glass, bread, and the Hollow Oak |
+| `shore.js`, `mere.js`, `boathouse.js` | The Mere: what happens there, the town's side of it, the ferry, the lake that sinks lamp by lamp, and the cave under the boathouse |
+| `deep.js`, `sumps.js`, `foes4.js`, `rivals4.js` | The Sumps, the mine under the lake: what happens there, its map, its creatures, its two apprentices and its Dimkeeper |
+| `tide.js` | Water that rises and falls, for any place: `new Pool(A, {...})`, `wheel(A, pool, x, z)` and `Tide.step` in the zone's `step` |
+| `beam.js` | The burning line a jump leaves behind. `Beam.tangle(G, A, {...})` puts black roots across a path |
 | `works.js`, `wright.js`, `foes5.js` | The Old Works and the Cooling Tunnels: their maps, what happens there, their creatures. `A.doors` holds the four doors |
 | `under.js`, `rivals5.js`, `together.js` | The Underwick: its map (`A.lamps` burn out), its three fights, and a scene in the last one |
 | `night.js`, `lane.js`, `folk5.js` | The town's side of the last zone, and who is in town. A new person in the town needs a line in `EVERYONE` (`folk5.js`) |
