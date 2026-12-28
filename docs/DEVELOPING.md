@@ -5,6 +5,7 @@
 | `main.js` | The game loop, moving between places, things to use, story scenes, saving |
 | `actors.js` | The Warden, the creatures, the Foreman and his two apprentices. `TUNE` at the top holds every fight number |
 | `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
+| `buildings.js` | Houses with their own shape, windows, doors, signs and colours, cloth in the wind, benches and flowers. `Village` holds the parts |
 | `cartway.js` | The Cartway, the wild road between the town and the mine: bridge, carts, camp, things to find |
 | `cellar.js` | The Flour Cellar under the mill |
 | `mine.js` | Penny Cut: `plan(seed)` draws up the tunnels, `cave(state)` builds them |

@@ -31,6 +31,7 @@ const T = {
   bark: (g) => { g.rect(0, 0, N, N, '#5b4438'); for (let i = 0; i < 70; i++) g.rect(g.r() * N, g.r() * N, 1, 3 + g.r() * 4, g.pick(['#6d5345', '#47342d', '#7c6252'])); },
   brass: (g) => { speckle(g, '#a87c3a', ['#b48642', '#9c7034', '#c0924a'], 200); for (let y = 0; y < N; y += 10) { g.rect(0, y, N, 1, '#d8ac58'); g.rect(0, y + 1, N, 1, '#7a5630'); } for (let i = 0; i < 16; i++) g.set(g.r() * N, g.r() * N, '#5d7a62'); },
   iron: (g) => speckle(g, '#3c4250', ['#454c5c', '#333947', '#525a6c'], 160),
+  cloth: (g) => { speckle(g, '#d8d2c6', ['#e2dccf', '#cec8bc'], 200); for (let y = 0; y < N; y += 4) for (let x = (y % 8) / 2; x < N; x += 4) g.set(x, y, '#c4beb2'); },
 };
 const cache = {};
 // smooth noise from 0 to 1, about one hill per unit
