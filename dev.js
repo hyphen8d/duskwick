@@ -14,6 +14,8 @@ const BOSS = { ...LAMPS, sparks: ['west', 'east'], gate: true }, FLAME = { ...BO
 // the same for Candlewood: what is new in wood, hints on top of the ones above
 const trees = ['path', 'stream', 'stage'], wood = (o, ...hints) => ({ ...PERRIN, hints: [...PERRIN.hints, 'far', ...hints], wood: { met: true, gate: true, ...o } }), HUSH = { lamps: trees, tunnels: ['hall', 'west', 'east'] };
 const SPARKS = { ...HUSH, sparks: ['shush', 'copycat'], big: true }, SUNG = { lamps: trees, done: 1, truelight: true }, by = (id, x, z) => (G, A) => { const l = A.lamps.find(l => l.id === id); return { x: l.x + x, z: l.z + z }; };
+// one of the townspeople's quests under way
+const helping = (quests, o) => ({ ...PERRIN, quests, ...o });
 
 // Where the menu can go. To add a place, add a line:
 //   id: for the address. group: the heading. name: the button. area: which place to build
@@ -51,6 +53,14 @@ export const JUMPS = [
   { id: 'oakdoor', group: PLACES.wood, name: DEV.oakDoor, area: 'wood', state: wood(SUNG, 'osricFirst'), at: (G, A) => ({ x: A.oakDoor.x - 2, z: A.oakDoor.z + 3 }) },
   { id: 'oak', group: PLACES.wood, name: PLACES.oak, area: 'oak', state: wood({ ...SUNG, found: ['oak'] }, 'osricFirst') },
   { id: 'woodend', group: PLACES.wood, name: DEV.end, area: 'town', state: wood({ ...SUNG, found: ['oak'], sorrel: true }, 'osricFirst') },
+  { id: 'asks', group: DEV.quests, name: DEV.asks, area: 'town', state: PERRIN },
+  { id: 'grumble', group: DEV.quests, name: DEV.grumble, area: 'cave', state: helping({ lunch: 1 }, { lamps: ['hall'] }), at: (G) => G.wake('hall') },
+  { id: 'wheel', group: DEV.quests, name: DEV.wheel, area: 'cartway', state: helping({ wheel: 1 }), at: () => ({ x: 38, z: 53.6 }) },
+  { id: 'prints1', group: DEV.quests, name: DEV.prints1, area: 'cellar', state: helping({ flour: 1 }) },
+  { id: 'prints2', group: DEV.quests, name: DEV.prints2, area: 'town', state: helping({ flour: 1 }, { trail: 1 }), at: () => ({ x: 59.4, z: 21.8 }) },
+  { id: 'goat', group: DEV.quests, name: DEV.goat, area: 'cartway', state: helping({ flour: 1 }, { trail: 2 }) },
+  { id: 'meadow', group: DEV.quests, name: DEV.meadow, area: 'cartway', state: helping({ meadow: 1 }), at: () => ({ x: 23, z: 21.2 }) },
+  { id: 'helped', group: DEV.quests, name: DEV.helped, area: 'town', state: helping({ lunch: 3, wheel: 3, flour: 3, meadow: 3 }, { trail: 3 }), at: () => ({ x: 50.5, z: 27.2 }) },
 ];
 
 // ---- what stays switched on from one jump to the next

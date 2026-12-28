@@ -14,6 +14,7 @@
 | `candle.js`, `wood.js`, `foes2.js` | Candlewood: what happens there and the town's side of it, its map, its creatures |
 | `singing.js`, `hush.js`, `rivals2.js` | The Hush, the mine under Candlewood: what happens there, its map, its two apprentices and its Dimkeeper |
 | `home.js`, `oak.js` | The way home from the Hush, hidden spots that the planted lantern shows, lantern glass, bread, and the Hollow Oak |
+| `quests.js` | The townspeople's quests: who asks, what happens out there, the rewards. The top of the file says how to add one |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
 | `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |
@@ -26,7 +27,7 @@
 - Each lit lamp opens its own gate. The two apprentices behind the wing lamps each hold a spark, and both sparks open the big gate.
 - `U.uSafe` and `U.uPools` are the circles that the Dim stays out of: the square or the hero's own lantern, then the mill's quarter or lit lamps.
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
-- The pull request check draws up 80 mines and plays the story, the boss and the touch screen, on eleven machines.
+- The pull request check draws up 80 mines and plays the story, the boss and the touch screen, on twelve machines.
 
 - `ZONES` in `candle.js` lists the places that plug into `main.js`. Each has `build` (the map), `mood` (its light), `enter`, `arrive`, `step`, `goal` and `rest` (where to wake after a fall), and may have `strike`, `won` and `died`.
 - Progress in Candlewood lives in `state.wood` (see `save.js`). `wood.done` counts how often the flame was brought home.
