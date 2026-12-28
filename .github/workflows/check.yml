@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # four parts to a machine, played side by side. The longest go with short ones
+        # four parts to a machine, played two at a time (one for every two cores). The longest go with short ones
         part:
           - whole,mill,story,wild
           - mere,wood,moor,boss
