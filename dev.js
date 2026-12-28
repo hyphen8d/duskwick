@@ -32,9 +32,9 @@ const helping = (quests, o) => ({ ...PERRIN, quests, ...o });
 
 const LUNCH = { lunch: 3, wheel: 3 }, HOME2 = (quests, o) => ({ ...wood({ ...SUNG, found: ['oak'], sorrel: true, ...o }, 'osricFirst', 'sorrelPaid'), quests: { ...LUNCH, ...quests } });
 // the same with the later zones done as well
-const PLAYED = { ...LUNCH, play: 3, bees: 3 }, HOME3 = (quests, trail = 0) => ({ ...moor(OPEN, 'moorIn', 'stairIn', 'logbook', 'dyerThanks', 'sorrelPaid', ...home), quests: { ...PLAYED, ...quests }, trail }), HOARD = { ...PLAYED, echo: 3, flour: 3 }, HARBOUR = { lamps: LAKE, done: 1, beam: true, book: true, nell: true, seed: 7 };
-const HOME4 = (quests) => ({ ...mere(HARBOUR, ['mereIn', 'sumpsIn', 'dyerThanks', 'sorrelPaid', ...home]), quests: { ...HOARD, ...quests }, trail: 3, works: { met: true } });
-const HOME5 = (quests) => { const S = last({ ...BOTH, boss: false, done: 1, kept: 'yes', night: true }); return { ...S, mere: { ...S.mere, ...HARBOUR }, hints: [...S.hints, 'worksIn', 'moorIn', 'mereIn', 'aldousMap', 'nightBack', 'dyerThanks', 'sorrelPaid', ...home], quests: { ...HOARD, dough: 3, fish: 3, ...quests }, trail: 3 }; }, glassy = (S) => ({ wood: { ...S.wood, glass: ['berry', 'fern', 'honey', 'five'] } });
+const PLAYED = { ...LUNCH, play: 3, bees: 3 }, HOME3 = (quests, trail = 0) => ({ ...moor({ ...WAY, ...OPEN, boss: true }, 'moorIn', 'stairIn', 'logbook', 'dyerThanks', 'sorrelPaid', 'marketTalk1', ...home), quests: { ...PLAYED, ...quests }, trail }), HOARD = { ...PLAYED, echo: 3, flour: 3 }, HARBOUR = { lamps: LAKE, done: 1, beam: true, book: true, nell: true, seed: 7 };
+const HOME4 = (quests) => ({ ...mere(HARBOUR, ['mereIn', 'sumpsIn', 'dyerThanks', 'sorrelPaid', 'marketTalk1', ...home]), quests: { ...HOARD, ...quests }, trail: 3, works: { met: true } });
+const HOME5 = (quests) => { const S = last({ ...BOTH, boss: false, done: 1, kept: 'yes', night: true }); return { ...S, mere: { ...S.mere, ...HARBOUR }, hints: [...S.hints, 'worksIn', 'moorIn', 'mereIn', 'aldousMap', 'nightBack', 'dyerThanks', 'sorrelPaid', 'marketTalk1', ...home], quests: { ...HOARD, dough: 3, fish: 3, ...quests }, trail: 3 }; }, glassy = (S) => ({ wood: { ...S.wood, glass: ['berry', 'fern', 'honey', 'five'] } });
 
 // Where the menu can go. To add a place, add a line where it comes in the story. The Next button follows this order:
 //   id: for the address, each one only once. group: the tab, one for each zone. name: the button. A name from NAMES is marked as a fight. area: which place to build

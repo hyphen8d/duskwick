@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 2.1.1';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 2.2';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
@@ -11,7 +11,8 @@ const perrin = (t) => ({ who: 'perrin', t });
 const [shush, posy, copycat, bram, choir, osric, sorrel] = ['shush', 'posy', 'copycat', 'bram', 'choir', 'osric', 'sorrel'].map(who => (t) => ({ who, t }));
 // the Moor's people, and who some of them were turned into
 const [wrong, gil, dead, nan, way, saffi, marlo, hamish] = ['wrong', 'gil', 'dead', 'nan', 'way', 'saffi', 'marlo', 'hamish'].map(who => (t) => ({ who, t }));
-const [nell, dov, kit, aldous] = ['nell', 'dov', 'kit', 'aldous'].map(who => (t) => ({ who, t }));
+// the harbour's two and the last zone's two who ask for help
+const [nell1, dov1, kit1, aldous1] = ['nell', 'dov', 'kit', 'aldous'].map(who => (t) => ({ who, t }));
 const goat = (t) => ({ who: 'goat', t });
 const hattie = (t) => ({ who: 'hattie', t });
 // The Foreman's two apprentices, and the people they turn back into.
@@ -409,39 +410,39 @@ export const TALK = {
   leonaHelpMere: [bett('There’s trouble at the inn by the harbour. Dov the doorman is asking for you.'), bett('And Nell sent word from her jetty. She says it’s about a fish.')],
   leonaHelpLast: [bett('Aldous has been making something in the evenings. He’s too shy to ask you for help, so I’m asking.')],
   leonaHelpWood: [bett('Bram is looking for somebody brave to be in his play. He’s right here in the square.'), bett('And look in on Sorrel at her honey stall in Candlewood. She’s missing some bees.')],
-  doughAsk: [dov('Can you keep a secret, Colson? The Innkeeper left some dough to rise in the kitchen.'), colson('When was that?'), dov('Before the Dim came! It never stopped growing, and this morning it pushed me out of my own door.'), dov('Swords bounce off dough. Bash it with your shield to knock the air out!')],
-  doughWait: [dov('The dough is right outside the inn. Bash the air out of it!')],
+  doughAsk: [dov1('Can you keep a secret, Colson? The Innkeeper left some dough to rise in the kitchen.'), colson('When was that?'), dov1('Before the Dim came! It never stopped growing, and this morning it pushed me out of my own door.'), dov1('Swords bounce off dough. Bash it with your shield to knock the air out!')],
+  doughWait: [dov1('The dough is right outside the inn. Bash the air out of it!')],
   doughIn: [colson('That’s not a loaf. That’s a monster.')],
   doughOut: [colson('Phew. Now it’s the right size for an oven.'), colson('I’ll tell Dov that he can have his door back.')],
-  doughThanks: [dov('You did it! I’ll never forget to check the kitchen again.'), dov('I’ll send the dough to Osric. He says no dough has ever rested for so long!'), dov('It’ll make the strongest bread in the land. From now on, one loaf fills up all your hearts.')],
+  doughThanks: [dov1('You did it! I’ll never forget to check the kitchen again.'), dov1('I’ll send the dough to Osric. He says no dough has ever rested for so long!'), dov1('It’ll make the strongest bread in the land. From now on, one loaf fills up all your hearts.')],
   echoAsk: [posy('HELLO! Did you hear that? Nothing shouted back.'), posy('My echo went to see the Echo Stair. It likes it so much that it won’t come home!'), colson('Where does an echo hide?'), posy('It sits on the old guide bells down there. Hit the bell it’s on, and it has to jump!'), posy('It never goes further than the next room. Keep after it until it’s out of breath.')],
   echoWait: [posy('My echo is down in the Echo Stair, sitting on the guide bells. Hit the bell it’s on!')],
   echoRuns: [colson('It laughed just like Posy! It’s off to the next room.'), colson('If I listen, I can follow it.')],
   echoGot: [{ who: null, title: 'The Echo', t: 'Got you... got you... got you...' }, colson('No, I got you! Come on, Posy misses you.')],
   echoThanks: [posy('ECHO!'), { who: null, title: 'The Echo', t: 'Echo! Echo! Echo!' }, posy('It says it wants to explore with you. Don’t worry, it always comes home for supper.'), posy('It will call out if something is still hidden in the place you’re in.')],
   // the harbour's people
-  fishAsk: [nell('Do you want to see something? There’s a fish under this jetty that’s as big as a boat.'), nell('Fish love a warm light. Plant your lantern at the edge, and wait for a shadow.'), nell('Stand still while it nibbles. When something jumps, swing your sword!')],
-  fishWait: [nell('Plant your lantern at the edge of the jetty, and stand still. Swing your sword when something jumps.')],
-  fish0: [colson('Got it! It’s... a boot.'), nell('That’s Dov’s! He’s been hopping about on one foot since the lake went down.')],
-  fish1: [colson('Now I’ve caught a kettle.'), nell('There’s still some tea in it! I wouldn’t drink it, though.')],
-  fishGot: [colson('It’s enormous!'), nell('That’s the Big One! He’s older than the inn, and he’s never been caught.'), nell('Look at him. Now off you go, old man.'), colson('You’re letting him go?'), nell('Of course I am. Who would I fish for tomorrow?')],
-  fishThanks: [nell('You’re a real fisher now, and a fisher needs a hat. There’s one on the hook here, whenever you want it.')],
-  fishAfter: [nell('The Big One came by this morning and splashed me. I think that means hello.')],
+  fishAsk: [nell1('Do you want to see something? There’s a fish under this jetty that’s as big as a boat.'), nell1('Fish love a warm light. Plant your lantern at the edge, and wait for a shadow.'), nell1('Stand still while it nibbles. When something jumps, swing your sword!')],
+  fishWait: [nell1('Plant your lantern at the edge of the jetty, and stand still. Swing your sword when something jumps.')],
+  fish0: [colson('Got it! It’s... a boot.'), nell1('That’s Dov’s! He’s been hopping about on one foot since the lake went down.')],
+  fish1: [colson('Now I’ve caught a kettle.'), nell1('There’s still some tea in it! I wouldn’t drink it, though.')],
+  fishGot: [colson('It’s enormous!'), nell1('That’s the Big One! He’s older than the inn, and he’s never been caught.'), nell1('Look at him. Now off you go, old man.'), colson('You’re letting him go?'), nell1('Of course I am. Who would I fish for tomorrow?')],
+  fishThanks: [nell1('You’re a real fisher now, and a fisher needs a hat. There’s one on the hook here, whenever you want it.')],
+  fishAfter: [nell1('The Big One came by this morning and splashed me. I think that means hello.')],
   // and those of the last zone
-  lampsAsk: [kit('Can you help me, Colson? I put up four lanterns in the first yard of the Old Works.'), kit('Every time I light them, the Snufflings creep in and pinch them out.'), kit('Light all four, and keep them burning until the Snufflings give up!')],
-  lampsWait: [kit('The four lanterns are in the first yard of the Old Works. Light them all, and don’t let the Snufflings put them out.')],
+  lampsAsk: [kit1('Can you help me, Colson? I put up four lanterns in the first yard of the Old Works.'), kit1('Every time I light them, the Snufflings creep in and pinch them out.'), kit1('Light all four, and keep them burning until the Snufflings give up!')],
+  lampsWait: [kit1('The four lanterns are in the first yard of the Old Works. Light them all, and don’t let the Snufflings put them out.')],
   lampsLit: [colson('All four are burning. And here they come!')],
   lampsHeld: [colson('They’ve given up! The whole yard is lit.')],
-  lampsThanks: [kit('Four lanterns, and not one of them out! I couldn’t have done that alone.'), kit('Give me yours for a minute. There’s a lot of mud on this glass, you know.'), kit('There! When you plant it now, the light will reach further.')],
-  lampsAfter: [kit('I polish those four every evening. The Snufflings just sit there and sulk.')],
-  platesAsk: [aldous('I put a lot of lanterns out. I’d like to say something better than sorry.'), aldous('So I made three brass plates. One is for the great lantern here, one is for the Moor and one is for the harbour.'), colson('Don’t you want to put them up yourself?'), aldous('You’re the one who lit them again. I think it should be you.')],
-  platesWait: [aldous('One for the square, one for the crossroads on the Moor and one for the harbour. They go on the great lanterns.')],
+  lampsThanks: [kit1('Four lanterns, and not one of them out! I couldn’t have done that alone.'), kit1('Give me yours for a minute. There’s a lot of mud on this glass, you know.'), kit1('There! When you plant it now, the light will reach further.')],
+  lampsAfter: [kit1('I polish those four every evening. The Snufflings just sit there and sulk.')],
+  platesAsk: [aldous1('I put a lot of lanterns out. I’d like to say something better than sorry.'), aldous1('So I made three brass plates. One is for the great lantern here, one is for the Moor and one is for the harbour.'), colson('Don’t you want to put them up yourself?'), aldous1('You’re the one who lit them again. I think it should be you.')],
+  platesWait: [aldous1('One for the square, one for the crossroads on the Moor and one for the harbour. They go on the great lanterns.')],
   plate_town: [carved('“LOOKED AFTER BY LEONA, EVERY SINGLE NIGHT.”')],
   plate_moor: [carved('“THIS LIGHT IS FOR ANYONE WHO IS LOST.”')],
   plate_mere: [carved('“COME IN. IT DOESN’T MATTER HOW LATE IT IS.”')],
   platesUp: [colson('That was the last one. He didn’t put his own name on any of them.')],
-  platesThanks: [colson('Your name isn’t on them, Aldous.'), aldous('No. I wanted them to be about the people who look after the light.'), aldous('I made one more, and it’s a small one. It says “COLSON’S LANTERN”.'), aldous('It goes with this glass. It’s the best I ever made, and Odo can fit it for you.')],
-  platesAfter: [aldous('A girl asked me who made the plates. I said it was a friend of the lanterns.')],
+  platesThanks: [colson('Your name isn’t on them, Aldous.'), aldous1('No. I wanted them to be about the people who look after the light.'), aldous1('I made one more, and it’s a small one. It says “COLSON’S LANTERN”.'), aldous1('It goes with this glass. It’s the best I ever made, and Odo can fit it for you.')],
+  platesAfter: [aldous1('A girl asked me who made the plates. I said it was a friend of the lanterns.')],
   playAsk: [bram('I’m writing a play about the night you came. I’d like the real Colson to be in it.'), colson('Me? On a stage?'), bram('I’m going to play the Choirmaster. I was afraid of him for so long, and I want to be the one who shows how he lost.'), bram('Meet me at the Little Stage in Candlewood, past the crossroads. We’ll practise there.')],
   playWait: [bram('I’ll meet you at the Little Stage in Candlewood. Follow the sign at the crossroads.')],
   playStart: [bram('You found it! Up you go, Colson.'), bram('I’ll call out a move, and you show me. There’s no hurry in the first act.')],
