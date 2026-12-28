@@ -20,7 +20,7 @@ export function across(G, h) { if (!has(G)) return null; for (const g of G.area.
 export function planted(G, h, L) { const to = across(G, h); if (to) { L.over = to; G.sound('plant', { pitch: 1.5 }); } }
 
 export function canStep(G, h) {
-  const L = G.lantern; if (!has(G) || !L || L.fly || L.over || h.rest.leap > 0 || len(L.x - h.x, L.z - h.z) < 1.3) return false;
+  const L = G.lantern; if (!has(G) || !L || L.fly || L.over || L.held || h.rest.leap > 0 || len(L.x - h.x, L.z - h.z) < 1.3) return false;
   if (!G.fightOn) return true; const f = G.area.field, i = Math.floor(L.z) * G.area.w + Math.floor(L.x); return !f || f[i] >= 0 || G.area.sees(h, L); /* nobody leaves a fight through its closed gate */
 }
 // the lantern button, while no new copy can be planted

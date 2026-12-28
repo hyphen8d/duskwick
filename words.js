@@ -480,6 +480,7 @@ Object.assign(TALK, {
   door2Open: [colson('There was a door here all along. He made people forget it.')],
   door3: [colson('The bridge over the canal is gone. My light could get across.')],
   door3Over: [colson('Lightstep, and I didn’t even get my boots wet.')],
+  bridgeDown: [colson('This lamp let the bridge down. Now I can walk back whenever I like.')],
   door4: [colson('Something dark has grown all over the way in. My sword won’t cut it.'), colson('It needs burning.')],
   door4Tip: 'Plant your lantern on the far side of the roots, then jump to it.',
   door4Open: [colson('That’s the last door. Now there’s nothing between us.')],
@@ -579,7 +580,7 @@ Object.assign(GOALS, {
   under: { name: 'Go into the Underwick', t: 'The mine is open. It runs right under the town.' },
   underSparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Lampwright’s apprentices have them. They open the big gate.' }),
   shade: { name: 'Beat Shade', t: 'When he takes your lantern, bash him so he drops it.' },
-  prism: { name: 'Beat Prism', t: 'Hit a mirror when she is in front of it. Then she can be hurt.' },
+  prism: { name: 'Beat Prism', t: 'Hit a mirror to turn its light on her. Then she can be hurt.' },
   underGate: { name: 'Open the big gate', t: 'Take both sparks to it. The Lampwright is on the other side.' },
   wright: { name: 'Beat the Lampwright', t: 'He fights like the other four. You know how to beat them.' },
   wright3: { name: 'Finish it together', t: 'There is light everywhere now. He has nowhere left to hide.' },
@@ -594,10 +595,12 @@ Object.assign(HINTS, {
   shadeTip: 'Bash Shade while he carries your lantern. He drops it and falls over.',
   prismTip: 'Hit a mirror to turn its light on Prism. Then hit her while she glows.',
   wrightTip: 'He calls out each trick before he does it. Listen, and get ready.',
+  wallTip: 'Roll through a sliding wall, or plant your lantern in front of it.',
+  doorTip: 'Creatures come out of the glowing doors. Bash a door to shut it.',
   worksFinds: 'You found everything in the Old Works. Go and tell Wren.',
   underStars: 'You found all three things in the Underwick.',
 });
-TIPS.push('snuffTip', 'shardTip', 'shadeTip', 'prismTip', 'wrightTip');
+TIPS.push('snuffTip', 'shardTip', 'shadeTip', 'prismTip', 'wrightTip', 'wallTip', 'doorTip');
 Object.assign(TALK, {
   wrenWorksAsk: [wrenN('My map has one empty side left. Will you look around the Old Works for me?')],
   wrenWorksSome: [wrenN('I’m drawing that right now! Is there more?')],

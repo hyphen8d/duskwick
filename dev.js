@@ -16,6 +16,9 @@ const trees = ['path', 'stream', 'stage'], wood = (o, ...hints) => ({ ...PERRIN,
 const SPARKS = { ...HUSH, sparks: ['shush', 'copycat'], big: true }, SUNG = { lamps: trees, done: 1, truelight: true }, by = (id, x, z) => (G, A) => { const l = A.lamps.find(l => l.id === id); return { x: l.x + x, z: l.z + z }; };
 // what a player has made by the time he gets to Candlewood
 const ready = { sword: 1, shield: 1, lantern: 1 };
+// everything before the last zone, with all that a player has by then, and how far he is in it
+const FOUR = ['flare', 'truth', 'step', 'burn'], YARDS = ['gate', 'glass', 'stacks', 'cast', 'last'], last = (o) => ({ ...wood({ ...SUNG, heart: true, sorrel: true, found: ['oak'], finds: ['x'] }, 'osricFirst', 'endWood', 'wrenPaid'), heart: true, moor: { met: true, done: 1, lightstep: true, sparks: ['wrongway', 'deadend'] }, mere: { met: true, done: 1, sparks: ['latch', 'puddle'] }, works: o });
+const DEEP = { met: true, doors: FOUR, lamps: YARDS }, WING = { ...DEEP, tunnels: ['hall', 'west', 'east'] }, BOTH = { ...WING, sparks: ['shade', 'prism'], big: true, rafe: true }, best = { sword: 2, shield: 2, lantern: 2 };
 // one of the townspeople's quests under way
 const helping = (quests, o) => ({ ...PERRIN, quests, ...o });
 
@@ -56,6 +59,19 @@ export const JUMPS = [
   { id: 'oakdoor', group: PLACES.wood, name: DEV.oakDoor, area: 'wood', state: wood(SUNG, 'osricFirst'), at: (G, A) => ({ x: A.oakDoor.x - 2, z: A.oakDoor.z + 3 }) },
   { id: 'oak', group: PLACES.wood, name: PLACES.oak, area: 'oak', state: wood({ ...SUNG, found: ['oak'] }, 'osricFirst') },
   { id: 'woodend', group: PLACES.wood, name: DEV.end, area: 'town', state: wood({ ...SUNG, found: ['oak'], sorrel: true }, 'osricFirst') },
+  { id: 'lasthook', group: DEV.last, name: DEV.worksHook, area: 'town', state: last({}), gear: best, at: () => ({ x: 22.4, z: 31.6 }) },
+  { id: 'works', group: DEV.last, name: DEV.worksIn, area: 'works', state: last({ met: true }), gear: best, then: (G) => G.zone.arrive() },
+  { id: 'works2', group: DEV.last, name: DEV.works2, area: 'works', state: last({ met: true, doors: ['flare'], lamps: ['gate'] }), gear: best, at: () => ({ x: 56.6, z: 26 }) },
+  { id: 'works3', group: DEV.last, name: DEV.works3, area: 'works', state: last({ met: true, doors: ['flare', 'truth'], lamps: ['gate', 'glass', 'stacks'] }), gear: best, at: by('stacks', -1.5, 2.4) },
+  { id: 'works4', group: DEV.last, name: DEV.works4, area: 'works', state: last({ met: true, doors: ['flare', 'truth', 'step'], lamps: ['gate', 'glass', 'stacks', 'cast'] }), gear: best, at: by('cast', 2.4, .6) },
+  { id: 'cooling', group: DEV.last, name: DEV.cooling, area: 'cooling', state: last({ met: true, doors: ['flare', 'truth'] }), gear: best },
+  { id: 'under', group: DEV.last, name: DEV.under, area: 'under', state: last(DEEP), gear: best, then: (G) => G.zone.arrive() },
+  { id: 'shade', group: DEV.last, name: DEV.shade, area: 'under', state: last(WING), gear: best, at: (G) => G.wake('shade') },
+  { id: 'prism', group: DEV.last, name: DEV.prism, area: 'under', state: last({ ...WING, sparks: ['shade'] }), gear: best, at: (G) => G.wake('prism') },
+  { id: 'wright', group: DEV.last, name: DEV.wright, area: 'under', state: last(BOTH), gear: best, at: (G) => G.wake('wright') },
+  { id: 'lastflame', group: DEV.last, name: DEV.lastFlame, area: 'town', state: last({ ...BOTH, boss: true, flame: true }), gear: best, at: () => ({ x: 22.6, z: 32 }) },
+  { id: 'night', group: DEV.last, name: DEV.night, area: 'night', state: last({ ...BOTH, boss: true, done: 1 }), gear: best },
+  { id: 'after', group: DEV.last, name: DEV.after, area: 'town', state: last({ ...BOTH, boss: true, done: 1, kept: 'yes', night: true }), gear: best },
   { id: 'asks', group: DEV.quests, name: DEV.asks, area: 'town', state: PERRIN },
   { id: 'grumble', group: DEV.quests, name: DEV.grumble, area: 'cave', state: helping({ lunch: 1 }, { lamps: ['hall'] }), at: (G) => G.wake('hall') },
   { id: 'wheel', group: DEV.quests, name: DEV.wheel, area: 'cartway', state: helping({ wheel: 1 }), at: () => ({ x: 38, z: 53.6 }) },
@@ -92,7 +108,7 @@ export class Dev {
   // gear, sunstones and the wickstone set in the menu go along. The rest of the story is as the jump says
   jump(j) {
     const G = this.G, { gear, sun, best } = G.state; this.halt(); G.seen = true; if (j.go) { j.go(G); return; }
-    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: j.gear && !Object.values(gear).some(Boolean) ? { ...j.gear } : gear, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if ('sun' in NEW) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.seed;
+    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: j.gear && !Object.values(gear).some(Boolean) ? { ...j.gear } : gear, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if ('sun' in NEW) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.seed; if (j.group === DEV.last) S.works.seed = S.seed;
     G.state = S; G.shown = new Set(S.hints); G.playing = true; G.fade = 1; G.fadeTo = 0; G.enter(j.area); const at = j.at?.(G, G.area); if (at) { if (at.room) G.cleared.add(at.room); G.enter(j.area, at); } G.foes = G.foes.filter(f => { const near = !f.id && !f.hung && Math.hypot(f.x - G.hero.x, f.z - G.hero.z) < 6.5; if (near) f.remove(); return !near; }); /* time to look round first */ G.ui.show(true); G.save(); j.then?.(G, G.area);
   }
   // ---- the menu

@@ -26,6 +26,7 @@ export const shade = sheet({ w: 96, h: 96, foot: 12, anims: {
   throw_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => hood(p, d, { lean: -i, h1: [14, -34 - i * 7], h2: [-12, -30 - i * 7], tilt: -.04 * i, flame: 0, e: 2 + i * .3 }) },
   throw: { n: 3, fps: 12, loop: false, draw: (p, i, d) => hood(p, d, [{ lean: 6, h1: [22, -36], h2: [-8, -40], e: 2.8 }, { lean: 8, crouch: 2, h1: [22, -28], h2: [-10, -32], e: 2.6 }, { lean: 3 }][i]) },
   stun: { n: 4, fps: 6, draw: (p, i, d) => hood(p, d, { crouch: 9, lean: 4, tilt: .4 + S(i * PI / 2) * .12, h1: [14, -14], h2: [-12, -14], e: i === 2 ? 0 : 1 }) },
+  die: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { hood(p, d, { crouch: 9, lean: 4, tilt: .4, h1: [14, -14], h2: [-12, -14], e: 0 }); dissolve(p, [.05, .22, .4, .58, .76, .9][i], 18, SUIT); } },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { hood(p, d, { lean: -5, tilt: -.3, h1: [14, -36], h2: [-14, -34], e: 1 }); if (!i) flash(p); } },
 } });
 
@@ -55,6 +56,7 @@ export const prism = sheet({ w: 112, h: 108, foot: 12, anims: {
   sweep_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => lady(p, d, { ph: i, lean: -i * 1.4, h1: [17 - i * 9, -40], h2: [-18, -32], tilt: -.04 * i, e: 2 + i * .2 }) },
   sweep: { n: 4, fps: 14, loop: false, draw: (p, i, d) => lady(p, d, [{ ph: 1, h1: [-10, -40], arc: [38, 3.6, 2.6, 6, .7] }, { ph: 2, lean: 5, h1: [20, -28], arc: [44, 3, .8, 12, .62], e: 2.8, spread: 1.1 }, { ph: 3, lean: 7, h1: [25, -36], arc: [46, 1.6, -.2, 9, .62], spread: 1.12 }, { ph: 4, lean: 2 }][i]) },
   stun: { n: 4, fps: 6, draw: (p, i, d) => lady(p, d, { ph: i, kneel: 10, lean: 4, tilt: .35 + S(i * PI / 2) * .08, h1: [17, -20], h2: [-15, -20], e: i === 2 ? 0 : 1, spread: 1.25 }) },
+  die: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { lady(p, d, { ph: i, kneel: 12, lean: 3, tilt: .2, h1: [14, -22], h2: [-14, -22], e: 0 }); dissolve(p, [.05, .22, .4, .58, .76, .9][i], 20, ROSE); } },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { lady(p, d, { lean: -5, tilt: -.25, h1: [18, -46], h2: [-18, -44], e: 1 }); if (!i) flash(p); } },
 } });
 
@@ -92,5 +94,6 @@ export const lampwright = sheet({ w: 160, h: 148, foot: 20, anims: {
   point: { n: 4, fps: 10, loop: false, draw: (p, i, d) => wright(p, d, [{ ph: 1, lean: 6, h1: [27, -50], h2: [-28, -46], a: -.1, len: 26, back: 40, tip: 2, e: 3.2 }, { ph: 2, lean: 8, h1: [29, -46], h2: [-30, -44], a: 0, len: 26, back: 40, tip: 2, e: 3.2 }, { ph: 3, lean: 7, h1: [28, -46], h2: [-28, -44], a: 0, len: 26, back: 40, tip: 1 }, { ph: 4, lean: 3, h1: [22, -42], a: -.7 }][i]) },
   call: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { const u = [.25, .7, 1, 1, 1, .45][i]; wright(p, d, { ph: i, bob: -u * 3, tilt: -.1 * u, h1: [18 + u * 10, -44 - u * 26], h2: [-15 - u * 13, -36 - u * 36], a: -1.45 + u * .2, len: 40, tip: u * 2, e: 2.4 + u }); } },
   stun: { n: 4, fps: 6, draw: (p, i, d) => { const s = S(i * PI / 2); wright(p, d, { ph: i, kneel: 16, lean: 6, tilt: .35 + s * .07, bob: Math.round(s), h1: [22, -26], h2: [-10, -24], a: 1.2, len: 14, back: 44, e: i === 2 ? 0 : 1 }); } },
+  die: { n: 6, fps: 7, loop: false, draw: (p, i, d) => { wright(p, d, { ph: i, kneel: 16, lean: 6, tilt: .3 }); dissolve(p, [.05, .2, .38, .56, .74, .9][i], 26, SKY); } },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { wright(p, d, { ph: i, lean: -6 + i * 2, tilt: -.2 + i * .1, h1: [18, -48], h2: [-18, -46], e: 1 }); if (!i) flash(p); } },
 } });

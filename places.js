@@ -1,4 +1,6 @@
 // The places you can walk through: the town with the Verge, and Penny Cut.
+import { gather, party, ready } from './lane.js';
+import { home, missing } from './folk5.js';
 import * as THREE from 'three';
 import { Area } from './area.js';
 import { Build, ball, cone, cyl, glow, grow } from './geo.js';
@@ -14,7 +16,7 @@ const WHEAT = [tuft(['#a8742c', '#d8a040', '#f0c45a', '#c98a30', '#a8742c'], 9),
 // The mill's quarter, east of the square. It comes back out of the Dim when its tower lantern is lit. MILL_LIGHT: how far that light reaches
 export const MILL_LIGHT = { x: 54, z: 27.5, r: 17 }; export const SQUARE_LIGHT = 18; const MILL = { x: 54, z: 20.5 }, WAY = (x) => 27 + Math.sin(x * .3) * .7;
 
-export function town(state) {
+export function town(state, night) {
   const A = new Area(80, 48), b = A.b, far = new THREE.Group(), fb = new Build(); A.name = 'town'; A.safe = { x: 21.6, z: 22.9, r: state.done ? SQUARE_LIGHT : 15.8 }; A.safe2 = { ...MILL_LIGHT, r: state.done ? MILL_LIGHT.r : -9 }; A.start = { x: 22.5, z: 31 }; 
   // ---- the hill with the mine in it
   A.fill(0, 0, 44, 6); A.fill(0, 6, 17, 8); A.fill(27, 6, 44, 7); A.fill(9, 8, 13, 9); A.fill(30, 7, 35, 9); A.fill(20, 0, 25, 8, 0); A.rock({ tall: 2.7, only: (x, z) => z < 10 }); A.fill(44, 0, 80, 9);
@@ -66,9 +68,9 @@ export function town(state) {
   quarter(); A.b = b; A.mill = { ...MILL, on: false, set() { A.mill.on = far.visible = true; } }; far.visible = false; A.group.add(far); if (state.done) A.mill.set();
   // ---- lamps along the path, fences, trees, plants
   for (const [x, z] of [[20.4, 22.4], [24.6, 14.6], [20.2, 10.4]]) A.lampPost(x, z, { on: true, power: 3.6, range: 6 });
-  const fence = (x, z, n, dx, dz) => b.whole(() => { for (let i = 0; i <= n; i++) { b.box('beam', x + i * dx, 0, z + i * dz, .14, .75, .14); if (i < n && hash(x + i, z, 6) > .18) for (const y of [.28, .56]) b.box('plank', x + (i + .5) * dx, y, z + (i + .5) * dz, dx ? 1 : .07, .1, dz ? 1 : .07); A.round.push({ x: x + i * dx, z: z + i * dz, r: .18 }, { x: x + (i + .5) * dx, z: z + (i + .5) * dz, r: .18 }, { x: x + (i + .25) * dx, z: z + (i + .25) * dz, r: .18 }, { x: x + (i + .75) * dx, z: z + (i + .75) * dz, r: .18 }); } }); fence(25.8, 16.4, 5, 1, 0); fence(18.6, 11.2, 4, 0, 1); fence(17, 35, 9, 1, 0);
+  const fence = (x, z, n, dx, dz) => b.whole(() => { for (let i = 0; i <= n; i++) { b.box('beam', x + i * dx, 0, z + i * dz, .14, .75, .14); if (i < n && hash(x + i, z, 6) > .18) for (const y of [.28, .56]) b.box('plank', x + (i + .5) * dx, y, z + (i + .5) * dz, dx ? 1 : .07, .1, dz ? 1 : .07); A.round.push({ x: x + i * dx, z: z + i * dz, r: .18 }, { x: x + (i + .5) * dx, z: z + (i + .5) * dz, r: .18 }, { x: x + (i + .25) * dx, z: z + (i + .25) * dz, r: .18 }, { x: x + (i + .75) * dx, z: z + (i + .75) * dz, r: .18 }); } }); fence(25.8, 16.4, 5, 1, 0); fence(18.6, 11.2, 4, 0, 1); if (ready(state) && !night) { fence(17, 35, 3, 1, 0); fence(25, 35, 1, 1, 0); } else fence(17, 35, 9, 1, 0);
   const path = (x, z) => Math.abs(x - 22.4 - Math.sin(z * .45) * .9 * (z < 18 ? 1 : 0)) < 1.15 + (hash(Math.floor(x * 2), Math.floor(z * 2), 3) - .5) * .6, rough = (x, z) => (hash(Math.floor(x * 2), Math.floor(z * 2), 3) - .5) * .6, track = (x, z) => Math.hypot(x - 59.4, z - 19.4) < 1.5 + rough(x, z) || (x > 27 && x < 76 && Math.abs(z - WAY(x)) < 1.2 + rough(x, z)) || (x > 36 && Math.hypot(x - MILL.x, z - MILL.z) < 4 + rough(x, z)) || (Math.abs(x - MILL.x - 1) < 1.1 + rough(x, z) && z > 22 && z < 27), sq = (x, z) => ((x - 23) / 6.8) ** 2 + ((z - 27.8) / 5.9) ** 2 < 1 + (hash(Math.floor(x * 2), Math.floor(z * 2)) - .5) * .16;
-  const ground = (x, z) => (z < 5 && !(x > 20 && x < 25) ? null : sq(x, z) || (z > 17.6 && z < 23 && path(x, z)) ? 'cobble' : (path(x, z) && z < 34) || track(x, z) ? 'dirt' : x > FIELD[0] && x < FIELD[1] && z > FIELD[2] && z < FIELD[3] ? 'dirt' : 'grass'); A.floor((x, z) => (x < 39 ? ground(x, z) : null)); A.b = fb; A.floor((x, z) => (x > 39 && z > 9 ? ground(x, z) : null)); A.b = b;
+  const ground = (x, z) => (z < 5 && !(x > 20 && x < 25) ? null : sq(x, z) || (z > 17.6 && z < 23 && path(x, z)) ? 'cobble' : (path(x, z) && z < (ready(state) ? 43 : 34)) || track(x, z) ? 'dirt' : x > FIELD[0] && x < FIELD[1] && z > FIELD[2] && z < FIELD[3] ? 'dirt' : 'grass'); A.floor((x, z) => (x < 39 ? ground(x, z) : null)); A.b = fb; A.floor((x, z) => (x > 39 && z > 9 ? ground(x, z) : null)); A.b = b;
   const R = rnd(11), clear = (x, z, r) => !A.solid(x, z) && !(x > 27 && Math.abs(z - WAY(x)) < 1.6 + r) && !A.solid(x + r, z) && !A.solid(x - r, z) && !A.solid(x, z + r) && !A.solid(x, z - r) && !path(x, z) && !path(x - r, z) && !path(x + r, z) && !sq(x, z) && !track(x, z) && !(x > FIELD[0] - r && x < FIELD[1] + r && z > FIELD[2] - r && z < FIELD[3] + r) && !A.round.some(c => Math.hypot(c.x - x, c.z - z) < c.r + r);
   for (let i = 0; i < 470; i++) { const x = 5 + R() * 35, z = 8 + R() * 35, wild = z < 17 || z > 34 || x < 11 || x > 35; if (wild && clear(x, z, 1.5) && !(z > 25 && z < 36 && x > 15 && x < 30)) A.tree(x, z, .8 + R() * .45, R() < .22 ? 'pale' : 'leaf'); }
   for (let i = 0; i < 30; i++) { const x = 6 + R() * 33, z = 8 + R() * 28; if (clear(x, z, .6)) A.boulder(x, z, .2 + R() * .35); }
@@ -77,7 +79,8 @@ export function town(state) {
   const wild = []; for (let i = 0; i < 1700; i++) { const x = 38 + R() * 34, z = 10 + R() * 34; if (clear(x, z, .15) && Math.hypot(x - C.x, z - C.z) < 19) { const v = hash(Math.floor(x / 3), Math.floor(z / 3), 2); if (v > .25) wild.push([x, z, v > .72 && R() < .45 ? (hash(Math.floor(x / 5), Math.floor(z / 5)) < .5 ? 2 : 3) : R() < .5 ? 1 : 0]); } } { const g = A.group; A.group = far; A.plants(TUFTS, wild); A.group = g; }
   A.people = [{ who: 'keeper', x: 23.4, z: 28.2 }, { who: 'child', x: 24.3, z: 21.2 }, { who: 'smith', x: 29.2, z: 26 }]; A.brother = { who: 'brother', x: 58.6, z: 24.4 }; if (state.done) A.people.push(A.brother); if (state.perrin > 1) A.people.push({ who: 'perrin', x: 55.2, z: 25.2 }); if (state.bridge) A.people.push({ who: 'hattie', x: 20.2, z: 28.8 }); for (const [id, who, x, z] of [['west', 'ada', 19.2, 23.6], ['east', 'joss', 18.4, 25]]) if (state.done || state.sparks.includes(id)) A.people.push({ who, x, z }); { // who the Choirmaster took: his apprentices once they have their names back, and the baker
     const W = state.wood; A.baker = { who: 'osric', x: 17.5, z: 32.6 }; A.wrenHome = { x: 18.6, z: 31.2 }; A.singers = [{ who: 'posy', x: 24.6, z: 33 }, { who: 'bram', x: 26.4, z: 31.4 }]; A.rack = { x: 31.4, z: 26.9 }; const [posy, bram] = A.singers, wren = A.people.find(p => p.who === 'child'); if (W.done || W.sparks.includes('shush')) A.people.push(posy); if (W.done || W.sparks.includes('copycat')) A.people.push(bram); if (W.done) { A.people.push(A.baker); Object.assign(wren, A.wrenHome); A.shop.set(); } }
-  for (const p of A.people) A.round.push({ x: p.x, z: p.z, r: .4 });
+  { const W = state.works, got = (id) => W.done || W.sparks.includes(id); for (const [on, who, x, z] of [[got('shade'), 'kit', 27.6, 28.6], [got('prism'), 'edda', 28, 30.8], [W.rafe, 'rafe', 20.6, 34.2], [W.done, 'aldous', 27.8, 24.2]]) if (on) A.people.push({ who, x, z }); }
+  if (night) party(state, A, home(state), missing(state)); else gather(state, A); for (const p of A.people) A.round.push({ x: p.x, z: p.z, r: .4 });
   return A.finish();
 }
 

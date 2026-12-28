@@ -24,7 +24,7 @@ class Shade {
   dispose() { this.o.removeFromParent(); this.o.geometry.dispose(); this.o.material.dispose(); }
 }
 
-class Rival extends Foe {
+export class Rival extends Foe {
   // fake: a copy made by of. It is gone after one blow
   constructor(G, id, sheet, x, z, of) {
     super(G, id, sheet, x, z); this.id = id; this.home = of ? of.home : { x, z }; this.sturdy = true; this.awake = true; this.fake = !!of; this.of = of || this; this.st = of ? 'idle' : 'wait'; this.taken = 0; this.deaf = 0; this.rest = 1; this.ease = Math.min(this.T.easeMax, (G.lost[id] || 0) * this.T.ease); this.hp = this.max = this.T.hp * (1 - this.ease); this.copies = [];
