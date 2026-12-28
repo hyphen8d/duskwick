@@ -25,6 +25,7 @@
 | `market.js` | The Market Road, Marlo's stall (prices in `GOODS`) and what he can give hints about (`rumours`) |
 | `fold.js` | The Shepherd's Hole |
 | `art/moor.js`, `art/road-folk.js` | Pictures of the Moor's creatures and people |
+| `favours.js` | The quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
 | `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |
