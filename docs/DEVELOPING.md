@@ -2,7 +2,8 @@
 
 | File | What it does |
 | --- | --- |
-| `main.js` | The game loop, moving between places, things to use, story scenes, saving |
+| `main.js` | The game loop, moving between places, the town and its people, fights, the opening and the ending, saving |
+| `first.js` | The first zone: what happens on the Old Road, on the Cartway, in the Flour Cellar and in Penny Cut. Their maps are in the files below |
 | `actors.js` | The Warden, the creatures, the Foreman and his two apprentices. `TUNE` at the top holds every fight number |
 | `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
 | `buildings.js` | Houses with their own shape, windows, doors, signs and colours, cloth in the wind, benches and flowers. `Village` holds the parts |
@@ -30,12 +31,12 @@
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
 - The pull request check draws up 80 mines and plays the story, the boss and the touch screen, one machine for each part of the test.
 
-- `ZONES` in `candle.js` lists the places that plug into `main.js`. Each has `build` (the map), `mood` (its light), `enter`, `arrive`, `step`, `goal` and `rest` (where to wake after a fall), and may have `strike`, `won` and `died`.
+- `ZONES` in `candle.js` lists every place but the town. They all plug into `main.js` the same way: `FIRST` from `first.js`, then Candlewood's. Each has `build` (the map), `mood` (its light), `enter`, `step`, `goal` and `rest` (where to wake after a fall). It may have `arrive`, `strike`, `won` and `died`, and `along` (every step while the light follows him), `light` (its own edge of the Dim), `earned` (a piece of wickstone was picked up), `canFlare`, `flareInFight` and `flared` (what a flare may light there).
 - Progress in Candlewood lives in `state.wood` (see `save.js`). `wood.done` counts how often the flame was brought home.
 
 ## Adding a zone
 A new zone is its own files, plus one line in each of these places:
-1. `ZONES` in `candle.js`: its `build`, `mood`, `enter`, `arrive`, `step`, `goal` and `rest`.
+1. `ZONES` in `candle.js`: its `build`, `mood`, `enter`, `step`, `goal` and `rest`, in a file of its own like `first.js`. Don't give a hook of your own the name of one in the list below.
 2. `RESTS` in `main.js`, so that Continue can start there.
 3. `TIPS` in `words.js` for its tips, with the rest of its words.
 4. `JUMPS` in `dev.js`: one jump for each place, fight and story moment.

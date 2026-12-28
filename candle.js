@@ -1,5 +1,6 @@
 // What happens in Candlewood: its lamps, secrets and gate, and what the townspeople say about it. main.js asks here first (see ZONES),
 // so the forest needs only a line or two over there. G is the game, A the area, W the forest's part of the saved game.
+import { FIRST } from './first.js';
 import { wood } from './wood.js';
 import { singing } from './singing.js';
 import { Sound } from './audio.js';
@@ -45,11 +46,11 @@ const forest = {
   rest(G, A, who) { const h = G.hero, on = A.lamps.filter(l => l.on && l.id !== 'island' && l.id !== 'stream'), l = on.find(l => l.id === who) || on.sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; return l ? { x: l.x + (l.id === 'stage' ? .2 : -1.5), z: l.z + 1.8, room: l.id === 'stage' ? 'stage' : 'first' } : { ...A.start, room: 'first' }; },
   goal: (S) => (S.wood.done ? (S.wood.sorrel ? null : GOALS.sorrel) : lit(S.wood) > 2 ? GOALS.hush : GOALS.treeLamps(lit(S.wood))),
 };
-export const ZONES = { wood: forest, hush: singing, oak: hollow };
+export const ZONES = { ...FIRST, wood: forest, hush: singing, oak: hollow };
 
 // ---- the town's side of it: the iron gate past the mill, and what people know
 export const TOWN = {
-  leave: () => listen(-1),
+  leave: (name) => { if (!['wood', 'hush', 'oak'].includes(name)) listen(-1); }, // the forest's sounds stop outside it
   // the lamp behind the bars. A flare is the only way to it
   gate(G, A) { if (G.state.wood.gate) return; const l = A.lamps[0]; G.things.push({ x: l.x, z: l.z, r: .5, do: 'lamp', tall: 2.4, use: async (o) => { G.gone(o); G.busy++; const W = G.state.wood; W.gate = W.met = true; G.save(); G.ui.goal(null); l.set(true); G.sound('lampLit'); G.sparks.burst(l.x, 2, l.z, 40, GOLD, { speed: 3.4, up: 2.6, g: 2, life: 1.2 }); G.pan = { x: A.farAt.x, z: A.farAt.z }; await G.wait(1.1); G.sound('gate'); G.view.shake(.25); for (let k = 0; k <= 1; k += .03) { A.farGate.swing(k); await G.wait(.03); } A.farGate.open(); G.things = G.things.filter(t => t.gate !== true); G.pan = null; await G.say(TALK.gateLit); G.aims(); G.busy--; } }); },
   goal(S, shown) { const W = S.wood; return !S.done || !shown.has('tam') && !shown.has('far') ? null : W.done ? (!shown.has('osricFirst') ? GOALS.bakery : W.sorrel ? GOALS.tamAsk : GOALS.sorrel) : W.gate ? forest.goal(S) : W.met ? GOALS.ironGate : GOALS.leonaWood; },
