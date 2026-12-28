@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mat, glow } from './geo.js';
 import { View, Sprite, Sparks, Mark, U, UP, RIGHT } from './view.js';
-import { MILL_LIGHT, town, road } from './places.js';
+import { MILL_LIGHT, SQUARE_LIGHT, town, road } from './places.js';
 import { BRIDGE, cartway } from './cartway.js';
 import { cave } from './mine.js';
 import { cellar } from './cellar.js';
@@ -217,11 +217,11 @@ const S = this.state; this.things.push({ ...A.out, r: 1.7, do: 'leave', tall: 1.
   // ---- bringing the flame home
   // the flame wakes Leona's lantern, then leaps to the mill's. That one lights, and the Dim gives back the mill (the first time)
   async ending() {
-    const s = this.state, A = this.area, first = !A.mill.on, flare = (T) => { T.surge = 1; T.power = 1; this.sound('lampLit', { vol: 1.4 }); this.view.shake(.25); this.sparks.burst(T.x, 4.4, T.z, 90, ['#ffe7a8', '#ffc25e', '#fff6dc'], { speed: 7, up: 3, g: 1.5, life: 1.8, drag: 1 }); }, fly = async (T, t) => { this.flame.to = { x: T.x, y: 4.6, z: T.z }; this.sound('plant'); await this.wait(t); }, mid = (T, dx, dz) => { this.pan = { x: T.x + dx, z: T.z + dz }; };
+    const s = this.state, A = this.area, first = !A.mill.on, flare = (T) => { T.surge = 1; T.power = 1; this.sound('lampLit', { vol: 1.4 }); this.view.shake(.25); this.sparks.burst(T.x, T.y, T.z, 90, ['#ffe7a8', '#ffc25e', '#fff6dc'], { speed: 7, up: 3, g: 1.5, life: 1.8, drag: 1 }); }, fly = async (T, t) => { this.flame.to = { x: T.x, y: T.y + .3, z: T.z }; this.sound('plant'); await this.wait(t); }, mid = (T, dx, dz) => { this.pan = { x: T.x + dx, z: T.z + dz }; };
     this.busy++; this.ui.goal(null); await this.say(TALK.bettBell); mid(A.great, 0, 0); Sound.music(null); await fly(A.great, 1.7); flare(A.great); await this.wait(1.4); s.done++;
     const time = s.time; s.best = s.best ? Math.min(s.best, time) : time; Object.assign(s, { bell: false, boss: false, gate: false, lamps: [], sparks: [], time: 0 }); this.save();
     if (first) { // the light runs along the road to the mill's tower, and its whole quarter comes out of the Dim
-      const T = A.tower, M = A.mill, S = A.safe2; Object.assign(S, { x: T.x, z: T.z, r: -2 }); mid(T, 0, 0); await fly(T, 2.6); this.douse(); S.r = 1; T.light(); flare(T); Sound.music('ending'); await this.wait(1.2); M.set(); this.person(A.brother); this.millThings(); A.safeTo = 15.5; A.safe2To = MILL_LIGHT; S.r = 0; this.sound('secret'); await this.wait(1); mid(M, 1.5, 3); this.view.shake(.15); await this.wait(1.6); for (const y of [1, 3, 5]) this.sparks.burst(M.x + 1, y, M.z + 1, 30, ['#ffe7a8', '#ffc25e', '#b9a8ff'], { speed: 4, up: 1.6, g: .4, life: 1.8, drag: 1 }); this.ui.text(TALK.millBack); await this.wait(4); this.ui.text(null); const o = A.people.find(p => p.who === 'smith'); mid(o, -1.5, -1.2); await this.wait(1.6); await this.say(TALK.bettAfter); await this.say(TALK.bettNext); this.pan = null; await this.wait(.5); Sound.music('town'); this.aims(); this.busy--; return; }
+      const T = A.tower, M = A.mill, S = A.safe2; Object.assign(S, { x: T.x, z: T.z, r: -2 }); mid(T, 0, 0); await fly(T, 2.6); this.douse(); S.r = 1; T.light(); flare(T); Sound.music('ending'); await this.wait(1.2); M.set(); this.person(A.brother); this.millThings(); A.safeTo = SQUARE_LIGHT; A.safe2To = MILL_LIGHT; S.r = 0; this.sound('secret'); await this.wait(1); mid(M, 1.5, 3); this.view.shake(.15); await this.wait(1.6); for (const y of [1, 3, 5]) this.sparks.burst(M.x + 1, y, M.z + 1, 30, ['#ffe7a8', '#ffc25e', '#b9a8ff'], { speed: 4, up: 1.6, g: .4, life: 1.8, drag: 1 }); this.ui.text(TALK.millBack); await this.wait(4); this.ui.text(null); const o = A.people.find(p => p.who === 'smith'); mid(o, -1.5, -1.2); await this.wait(1.6); await this.say(TALK.bettAfter); await this.say(TALK.bettNext); this.pan = null; await this.wait(.5); Sound.music('town'); this.aims(); this.busy--; return; }
     this.douse(); Sound.music('ending'); await this.wait(1.6); await this.say(TALK.bettNext.slice(-2)); this.pan = null; await this.wait(.5); this.busy--; this.credits(false);
   }
   // full: with the closing words. Then the last page, and back to the town
