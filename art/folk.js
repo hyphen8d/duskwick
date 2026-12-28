@@ -1,5 +1,5 @@
 // The people of the town, facing the camera, and everyone's portrait for the dialogue box.
-import { Px, sheet } from './kit.js'; import { orb, part, cloth } from './warden.js';
+import { Px, sheet } from './kit.js'; import { orb, part, cloth } from './warden.js'; import { rear, strides } from './wood-folk.js';
 const INK = '#1a1426';
 const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], OLD = ['#86504c', '#bd8068', '#e0ae8c', '#f6d3b0'], DARK = ['#3f2230', '#6b3a34', '#96583e', '#bd7c50'];
 const WHITE = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'], MUST = ['#5e3430', '#93582c', '#c98a30', '#f0bf52'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'], WOOD = ['#36232c', '#5a3a34', '#85583e', '#b07c4e'];
@@ -82,12 +82,19 @@ function minerAt(p, i, talk, { tall, wide: w, HAIR, SHIRT, SKIN, plait, dent, st
 const pair = (at, idle, talk) => ({ idle: { n: 4, fps: idle, draw(p, i) { at(p, i, false); } }, talk: { n: 4, fps: talk, draw(p, i) { at(p, i, true); } } });
 // those who find their own way home can also walk, towards the camera and away from it
 export const walker = (at, idle, talk) => ({ ...pair((p, i, t) => at(p, i, t), idle, talk), walk: { n: 4, fps: 7, draw(p, i, dir) { at(p, i, false, true, dir === 'b'); } } });
-const base = { w: 48, h: 56, foot: 8, dirs: ['f'] };
-export const keeper = sheet({ ...base, anims: pair(keeperAt, 4, 7) });
-export const child = sheet({ ...base, anims: pair(childAt, 5, 7) });
-export const smith = sheet({ ...base, anims: { ...pair(smithAt, 4, 7), work: { n: 4, fps: 6, loop: false, draw(p, i) { smithAt(p, i, false, SMITH, true); } } } });
-export const trainer = sheet({ ...base, anims: pair(trainerAt, 3, 6) });
-export const brother = sheet({ ...base, anims: pair((p, i, t) => smithAt(p, i, t, MILLER), 3, 7) });
+const base = { w: 48, h: 56, foot: 8, dirs: ['f', 'b'] }, G = 48;
+const keeperBack = rear({ x: 22, hy: G - 22, coat: MUST, fold: 2, rows: [[-17, -6, 7], [-13, -8, 8], [-7, -8, 8], [-2, -9, 9]], arm: { skin: OLD, at: 6, out: 4, long: 5 }, hair: WHITE, head: [6, 5.8], under: (q) => { q.line(35, G - 1, 36, 15, WOOD[2]); q.line(36, G - 1, 37, 15, WOOD[1]); q.line(37, 14, 32, 12, WOOD[2]); q.rect(30, 14, 3, 1, BRASS[2]); q.rect(29, 15, 5, 4, GLASS[1]); q.rect(29, 15, 2, 3, GLASS[3]); q.rect(29, 19, 5, 1, BRASS[1]); },
+  over: (q, x) => { q.rect(x - 8, G - 8, 17, 1, WOOD[0]); cloth(q, [[G - 18, x - 7, x + 7], [G - 14, x - 7, x + 7], [G - 9, x - 1, x + 1]], BLUE); }, hat: (q, x, hy) => orb(q, x, hy - 5, 3.6, 3.4, WHITE, .15) });
+const childBack = rear({ hy: G - 15, gap: 2, coat: BLUE, rows: [[-10, -4, 4], [-6, -5, 5], [-3, -5, 5]], arm: { skin: DARK, at: 4, out: 2, long: 2 }, hair: CURL, head: [6.2, 5.8], under: (q, x) => { q.rect(x + 3, G - 8, 7, 5, PAPER[2]); q.rect(x + 3, G - 8, 7, 1, PAPER[3]); },
+  hat: (q, x, hy) => { for (const [ax, ay, bx, by, k] of [[-6, -1, -8, -4, 2], [-3, -5, -5, -8, 3], [0, -6, 0, -9, 2], [3, -6, 6, -9, 2], [5, -3, 9, -5, 1], [6, 1, 8, 1, 1], [-3, 0, -4, 3, 3], [2, 0, 3, 3, 1]]) { q.line(x + ax, hy + ay, x + (ax + bx) / 2, hy + (ay + by) / 2, CURL[k], 2); q.set(x + bx, hy + by, CURL[k]); } cloth(q, [[hy + 5, x - 5, x + 5], [hy + 7, x - 6, x + 6]], RED); q.poly([[x - 2, hy + 7], [x + 1, hy + 7], [x - 1, hy + 13], [x - 4, hy + 12]], RED[1]); q.line(x - 2, hy + 7, x - 4, hy + 12, RED[3]); } });
+const smithBack = ({ LINEN, LEATH, BEARD, cap }) => rear({ x: 24, hy: G - 24, gap: 4, legs: WOOD, coat: LINEN, rows: [[-20, -8, 8], [-16, -10, 10], [-7, -8, 8]], arm: { skin: SKIN, w: 4, out: 3, long: 7 }, hair: BEARD, head: [5.8, 5.8], over: (q, x) => { q.line(x - 5, G - 19, x + 1, G - 11, LEATH[2], 2); q.line(x + 5, G - 19, x, G - 11, LEATH[1], 2); q.rect(x - 8, G - 10, 17, 2, LEATH[1]); q.rect(x - 1, G - 10, 3, 4, LEATH[3]); },
+  hat: (q, x, hy) => { if (!cap) { orb(q, x, hy - 1.6, 4.8, 4, SKIN, .3); return; } q.ellipse(x, hy - 5.5, 6.8, 3.4, LEATH[2]); q.ellipse(x - 2, hy - 6.5, 3, 1.4, LEATH[3]); q.rect(x - 6, hy - 3, 13, 1, LEATH[1]); } });
+export const trainerBack = rear({ hy: G - 25, gap: 4, legs: WOOD, coat: CLOAK, fold: 3, rows: [[-20, -7, 7], [-14, -9, 9], [-6, -10, 10], [-3, -11, 10]], arm: { skin: SKIN, at: 7, out: 2, long: 5, ramp: CLOAK }, hair: GREY, head: [6, 5.8], over: (q, x) => { cloth(q, [[G - 20, x - 7, x + 7], [G - 16, x - 9, x + 9], [G - 3, x - 11, x + 10]], CLOAK, 3); cloth(q, [[G - 21, x - 6, x + 6], [G - 17, x - 7, x + 7], [G - 13, x - 1, x + 1]], CLOAK); q.rect(x - 9, G - 5, 3, 2, MUST[1]); } });
+export const keeper = sheet({ ...base, anims: { ...pair(keeperAt, 4, 7), walk: strides(keeperAt, keeperBack) } });
+export const child = sheet({ ...base, anims: { ...pair(childAt, 5, 7), walk: strides(childAt, childBack) } });
+export const smith = sheet({ ...base, anims: { ...pair(smithAt, 4, 7), work: { n: 4, fps: 6, loop: false, draw(p, i) { smithAt(p, i, false, SMITH, true); } }, walk: strides((p, i, t) => smithAt(p, i, t, { ...SMITH, hammer: false }), smithBack(SMITH)) } });
+export const trainer = sheet({ ...base, anims: { ...pair(trainerAt, 3, 6), walk: strides(trainerAt, trainerBack) } });
+export const brother = sheet({ ...base, anims: { ...pair((p, i, t) => smithAt(p, i, t, MILLER), 3, 7), walk: strides((p, i, t) => smithAt(p, i, t, MILLER), smithBack(MILLER)) } });
 const miner = (who) => (p, i, t, ...o) => minerAt(p, i, t, who, ...o), both = { ...base, dirs: ['f', 'b'] };
 export const hattie = sheet({ ...both, anims: walker(miner(HATTIE), 3, 6) });
 export const ada = sheet({ ...both, anims: walker(miner(ADA), 4, 7) }), joss = sheet({ ...both, anims: walker(miner(JOSS), 4, 7) });
