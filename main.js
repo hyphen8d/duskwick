@@ -28,7 +28,7 @@ import { perrin } from './art/carter.js';
 import { floury, goat } from './art/quests.js';
 import { aldous, edda, kit, rafe } from './art/works-folk.js';
 import { heart, bigHeart, stone } from './art/things.js';
-import { dev, hasGame, loadGame, NEW, saveGame, saveSettings, settings, testing } from './save.js';
+import { dev, hasGame, loadGame, NEW, onOther, saveGame, saveSettings, settings, testing } from './save.js';
 import { FOUND, GOALS, HINTS, INTRO, MENU, PLACES, SECRET, TAGLINE, TALK, TITLE, UPGRADES } from './words.js';
 document.title = TITLE; const RESTS = ['cartway', 'cave', 'cellar', 'wood', 'hush', 'moor', 'stair', 'market', 'mere', 'sumps', 'works', 'cooling', 'under']; // where Continue may start
  const len = Math.hypot, Q = new URLSearchParams(location.search);
@@ -41,7 +41,7 @@ const lanternShape = (x, z, copy) => { const [brass, flame] = copy ? [pale, shin
 
 class Game {
   constructor() {
-    this.view = new View(document.getElementById('view')); this.sparks = new Sparks(this.view.scene); this.state = loadGame(); this.ui = new UI(document.getElementById('ui'), this); this.t = 0; this.foes = []; this.bolts = []; this.waits = []; this.busy = 0; this.freeze = 0; this.redness = 0; this.fade = 1; this.fadeTo = 0; this.lost = {}; this.wisps = []; this.flares = []; this.waves = []; this.cleared = new Set(); this.playing = false; this.paused = false; this.shown = new Set(this.state.hints); if (this.state.done || this.state.lamps.length) this.shown.add('caveIn').add('lamp1'); this.pan = null;
+    this.view = new View(document.getElementById('view')); this.sparks = new Sparks(this.view.scene); this.state = loadGame(); this.ui = new UI(document.getElementById('ui'), this); this.t = 0; this.foes = []; this.bolts = []; this.waits = []; this.busy = 0; this.freeze = 0; this.redness = 0; this.fade = 1; this.fadeTo = 0; this.lost = {}; this.wisps = []; this.flares = []; this.waves = []; this.cleared = new Set(); this.playing = false; this.paused = false; this.remember(); onOther(() => this.other()); this.pan = null;
     pointers(document.getElementById('view')); Input.onMode = (m) => this.ui.mode(m); Input.onGesture = () => Sound.start(); Sound.muted = settings.muted;
     document.addEventListener('visibilitychange', () => { Sound.pause(document.hidden); if (document.hidden) { this.save(); this.pause(); } }); addEventListener('pagehide', () => this.save());
     // an iPad may take the picture away from a page that was left in the background. Then the game starts again from its save
@@ -50,7 +50,10 @@ class Game {
   }
   sound(n, o) { Sound.play(n, o); }
   // tell: the player is told that it was saved
-  save(tell) { if (this.playing) { this.state.hints = [...this.shown]; this.state.place = this.area.name; if (saveGame(this.state) && tell) this.ui.saved(); } }
+  save(tell) { if (this.playing) { this.state.hints = [...this.shown]; this.state.place = this.area.name; const ok = saveGame(this.state); if (ok && tell) this.ui.saved(); if (!ok && !this.unsaved) { this.unsaved = true; this.ui.hint(HINTS.noSave); } } }
+  // another tab has saved the game. This one goes back to the title with that progress, so it can't write its older one over it
+  other() { if (this.playing) { this.playing = false; /* so that leaving doesn't save */ location.reload(); return; } this.state = loadGame(); this.remember(); this.home(); }
+  remember() { this.shown = new Set(this.state.hints); if (this.state.done || this.state.lamps.length) this.shown.add('caveIn').add('lamp1'); }
   stop(s) { this.freeze = Math.max(this.freeze, s); }
   hint(n) { if (this.shown.has(n) || !this.playing) return; this.shown.add(n); this.ui.hint(HINTS[n]); }
   // ---- places

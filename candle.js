@@ -67,7 +67,10 @@ export const TOWN = {
   // lines for whoever is asked, or null to let main.js go on. Each new thing is told once, before the usual talk
   talk(G, who, once) {
     const here = G.zone?.chat?.(G, who, once); if (here) return here;
-    const S = G.state, W = S.wood, last = Last.talk(G, who, once); if (last) return last; const home = Roads.talk(G, who, once) || Shore.talk(G, who, once) || Home.talk(G, who, once); if (home) return home; if (!S.done || S.bell || W.done) return null; const has = W.lamps.length || W.finds.length;
+    const S = G.state, W = S.wood;
+    // a flame from an older mine that was played again goes home first, whatever else Leona has to say (bring() of each zone; the first zone's is ending() in main.js)
+    if (who === 'keeper' && G.area.name === 'town') { if (S.bell) return null; if (W.flame) return [W.done ? TALK.leonaFlameAgain : TALK.leonaFlame, () => Home.bring(G)]; if (S.moor.flame) return [S.moor.done ? TALK.leonaRoadAgain : TALK.leonaRoadFlame, () => Roads.bring(G)]; if (S.mere.flame) return [S.mere.done ? TALK.leonaMereFlameAgain : TALK.leonaMereFlame, () => Shore.bring(G)]; }
+    const last = Last.talk(G, who, once); if (last) return last; const home = Roads.talk(G, who, once) || Shore.talk(G, who, once) || Home.talk(G, who, once); if (home) return home; if (!S.done || S.bell || W.done) return null; const has = W.lamps.length || W.finds.length;
     if (who === 'keeper') { if (!W.met) { W.met = true; G.save(); return [TALK.leonaWood, () => G.aims()]; } if (G.shown.has('wrenAlone') && once('leonaWren')) return [TALK.leonaWren]; if (!W.gate) return [TALK.leonaWoodWait]; if (!S.bridge || G.shown.has('leonaHattie')) return [lit(W) > 2 ? TALK.leonaHushOn : TALK.leonaWoodOn]; }
     if (!W.met) return null; if (who === 'child') { if (once('wrenAlone')) return [TALK.wrenAlone]; if (W.gate && !W.finds.length && once('wrenWoodAsk')) return [TALK.wrenWoodAsk]; if (has && W.finds.length && once('wrenWood' + W.finds.length)) return [W.finds.length > 2 ? TALK.wrenWoodFull : TALK.wrenWoodSome]; }
     if (who === 'smith' && once('odoWood')) return [TALK.odoWood]; if (who === 'brother' && S.perrin === 3 && once('tamWood')) return [TALK.tamWood]; if (who === 'perrin' && once('perrinWood')) return [TALK.perrinWood]; return null;
