@@ -26,6 +26,20 @@ jobs:
           node-version: 22
       - name: Build the site with stamped script links
         run: node tools/stamp.cjs _site "${GITHUB_SHA::8}"
+      # The test version, at /next/. If it can't be built, or would share saves with the real game, it is left out and the real game still goes live
+      - name: Which branch is being tested
+        id: next
+        run: echo "branch=$(cat .github/next-branch)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        id: source
+        continue-on-error: true
+        with:
+          ref: ${{ steps.next.outputs.branch }}
+          path: .next
+      - name: Build the test version
+        if: steps.source.outcome == 'success'
+        run: |
+          if node tools/savecheck.mjs .next && node tools/stamp.cjs _next "$(git -C .next rev-parse --short=8 HEAD)" .next; then mv _next _site/next; else echo "::warning::The test version was left out."; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
