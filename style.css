@@ -7,7 +7,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui canvas { image-rendering: pixelated; display: block; }
 button { font: inherit; color: inherit; cursor: pointer; }
-kbd { font: 400 18px/1 Text, monospace; background: var(--paper); color: var(--ink); padding: 4px 7px 3px; box-shadow: 0 3px 0 #a08f78; display: inline-block; }
+kbd { font: 400 18px/1 Text, monospace; background: var(--paper); color: var(--ink); padding: 4px 7px 3px; box-shadow: 0 3px 0 #a08f78; display: inline-block; text-shadow: none; } .prompt kbd { font-size: 24px; padding: 3px 9px 2px; }
 .hud { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); } .hud.on { opacity: 1; }
 .hearts { display: flex; gap: 5px; } .hearts canvas { width: 27px; height: 27px; filter: drop-shadow(0 2px 0 #0008); } .hearts.low canvas:first-child { animation: beat .6s steps(2) infinite; }
 @keyframes beat { 50% { transform: scale(1.18); } }
