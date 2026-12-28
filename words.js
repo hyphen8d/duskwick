@@ -2,7 +2,7 @@
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
 export const TITLE = 'Duskwick', VERSION = 'Alpha 1.12';
-export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble' };
+export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', dough: 'The Dough' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak' };
 
 const bett = (t) => ({ who: 'keeper', t }), colson = (t) => ({ who: 'warden', t }), wren = (t) => ({ who: 'child', t }), odo = (t) => ({ who: 'smith', t }), tam = (t) => ({ who: 'brother', t }), mathias = (t) => ({ who: 'trainer', t }), carved = (t) => ({ who: null, t }), boss = (t) => ({ who: 'boss', t });
@@ -294,6 +294,31 @@ export const TALK = {
   meadowHeld: [colson('Every lantern is lit! Hattie should hear about this.')],
   meadowThanks: [hattie('I can see the glow from here! Thank you, dear.'), hattie('I’ll leave a pot of tea on the table. One cup will fill up your hearts.')],
   meadowAfter: [hattie('Stop at the meadow whenever you’re tired. The tea is always hot.')],
+  // ---- and those of Candlewood's people
+  leonaHelpWood: [bett('Osric, Posy and Bram could all use some help. They’re right here in the square.'), bett('And look in on Sorrel at her honey stall in Candlewood. She’s missing some bees.')],
+  doughAsk: [osric('Can you keep a secret, Colson? I left some dough to rise in the Flour Cellar, before the Dim came.'), colson('And you forgot about it?'), osric('Everyone did. It’s been rising ever since, and now it’s bigger than I am.'), osric('Swords bounce off dough. Bash it with your shield to knock the air out!')],
+  doughWait: [osric('The dough is in the Flour Cellar, next to the big millstones. Bash the air out of it!')],
+  doughIn: [colson('That’s not a loaf. That’s a monster.')],
+  doughOut: [colson('Phew. Now it’s the right size for an oven.'), colson('I’ll take it back to Osric.')],
+  doughThanks: [osric('Look at that, perfect! No dough has ever rested for so long.'), osric('This will make the strongest bread in the land. From now on, one loaf fills up all your hearts.')],
+  echoAsk: [posy('HELLO! Did you hear that? Nothing shouted back.'), posy('I left my echo behind in the Hush, and now it won’t come home.'), colson('Where does an echo hide?'), posy('In the stone pipes! Hit the one it’s in, and it has to jump out.'), posy('Try the first pipe, close to the way in.')],
+  echoWait: [posy('My echo is hiding in the stone pipes, down in the Hush. Hit the pipe it’s in!')],
+  echoRuns: [colson('It laughed just like Posy! It flew deeper into the mine.'), colson('I remember a side room with three pipes. An echo would love that.')],
+  echoTrio: [colson('There it is! It’s jumping from pipe to pipe.'), colson('I have to hit the pipe it’s sitting on.')],
+  echoGot: [{ who: null, title: 'The Echo', t: 'Got you... got you... got you...' }, colson('No, I got you! Come on, Posy misses you.')],
+  echoThanks: [posy('ECHO!'), { who: null, title: 'The Echo', t: 'Echo! Echo! Echo!' }, posy('It says it wants to explore with you. Don’t worry, it always comes home for supper.'), posy('It will call out if something is still hidden in the place you’re in.')],
+  playAsk: [bram('I’m writing a play about the night you came. I’d like the real Colson to be in it.'), colson('Me? On a stage?'), bram('I’m going to play the Choirmaster. I was afraid of him for so long, and I want to be the one who shows how he lost.'), bram('Meet me at the Little Stage in Candlewood, past the crossroads. We’ll practise there.')],
+  playWait: [bram('I’ll meet you at the Little Stage in Candlewood. Follow the sign at the crossroads.')],
+  playStart: [bram('You found it! Up you go, Colson.'), bram('I’ll call out a move, and you show me. There’s no hurry in the first act.')],
+  playTwo: [bram('That was wonderful. In the second act, everything happens faster.'), bram('Listen for the move, and do it straight away!')],
+  playOut: [bram('Bravo! That’s exactly how it felt that night.'), colson('Do I get to do it again with people watching?'), bram('On the day everyone is home. Until then, choose something from my costume trunk.')],
+  playAfter: [bram('The play is nearly finished. My costume trunk is open whenever you’d like another hat.')],
+  beesAsk: [sorrel('Some of my bees flew off when they woke up, and now they’re lost.'), sorrel('They crossed the stream on the big tree trunk. They’re somewhere on the path over there.'), colson('How do I bring them back?'), sorrel('Bees love a warm light. Plant your lantern close to them, and they’ll fly to it.')],
+  beesWait: [sorrel('My bees are across the stream, past the big tree trunk. Plant your lantern, and they’ll follow its light here.')],
+  beesSeen: [colson('There they are! Now I need to plant my lantern near them.')],
+  beesHome: [colson('They’re going into their hive! Sorrel will be happy.')],
+  beesThanks: [sorrel('All home, and not one of them cross! You have a kind way with bees.'), sorrel('The honey stall is open again. Have some whenever you pass, and it’ll fill up your hearts.')],
+  beesAfter: [sorrel('Help yourself to the honey. The bees made it for you.')],
   fall: 'Far away, Leona is calling your name. You wake up.',
   end: ['The mill is back, and Tam is home.', 'But four more tower lanterns are dark, and most of the township is still lost.', 'To be continued.'],
 };
@@ -354,7 +379,16 @@ export const QUESTS = {
   wheel: { name: 'Catch the runaway wheel', back: 'Take the wheel to Perrin', call: 'Colson! Can you help me with my cart?', t: 'It is in the cart yard on the Cartway. Perrin needs it for his cart.', tell: 'You have the wheel. Take it to Perrin by the mill.', done: 'Perrin’s cart takes you straight to places you know.' },
   flour: { name: 'Follow the hoofprints', back: 'Tell Tam about Pudding', call: 'Colson! Something is eating my flour!', t: ['Someone is eating Tam’s flour. The white prints start in the Flour Cellar.', 'The white prints go across Mill Row, from the cellar.', 'The white prints go out of the town gate and along the Cartway.', ''], tell: 'It was a goat called Pudding. Tell Tam, by the mill.', done: 'Pudding lives by the mill. The pots at the dye house change the colour of your cloak.' },
   meadow: { name: 'Light the meadow', back: 'Tell Hattie about the meadow', call: 'Colson, dear! Do you have a minute?', t: 'It is on the Cartway, past the bridge and to the left. Light the lantern on the table and stay close.', tell: 'Every lantern is lit. Tell Hattie, in the square.', done: 'The meadow is lit for good. Hattie’s tea there fills up your hearts.' },
+  dough: { name: 'Bash the giant dough', back: 'Take the dough to Osric', call: 'Colson! Can I tell you a secret?', t: 'It is in the Flour Cellar, next to the big millstones. Bash the air out of it with your shield.', tell: 'You have the dough. Take it to Osric, at the bakery.', done: 'Osric’s bread now fills up all your hearts.' },
+  echo: { name: 'Catch Posy’s echo', back: 'Tell Posy about her echo', call: 'COLSON! OVER HERE!', t: 'It hides in the stone pipes in the Hush. Try the one near the way in, and then the side room with three pipes.', tell: 'You caught the echo. Tell Posy, in the square.', done: 'The echo calls out when something is still hidden in a place.' },
+  play: { name: 'Practise Bram’s play', back: '', call: 'Colson, I have a part for you!', t: 'Meet Bram at the Little Stage in Candlewood. A sign at the crossroads shows the way.', tell: '', done: 'Bram’s costume trunk is in the square. You can change your hat there.' },
+  bees: { name: 'Lead the bees home', back: 'Tell Sorrel about the bees', call: 'Colson, I need your light!', t: 'They are across the stream from the honey stall in Candlewood. Plant your lantern near them, and they follow it.', tell: 'The bees are home. Tell Sorrel, at the honey stall.', done: 'The honey stall in Candlewood fills up your hearts.' },
 };
+export const DOUGH_CARD = { name: 'The Dough', t: 'It has been rising for a very long time.' };
+export const HATS = { title: 'Bram’s Costume Trunk', own: 'No Hat', brim: 'Traveller’s Hat', miner: 'Miner’s Helmet', crown: 'Paper Crown' };
+// what Bram calls out, and what he says when a move came too late
+export const CALLS = { attack: 'Swing your sword!', roll: 'Roll!', bash: 'Bash!', lantern: 'Plant your lantern!', flare: 'Send a flare!', late: 'Once more!', good: ['Yes!', 'Lovely!', 'Perfect!', 'Bravo!'] };
+export const ECHO = { some: 'The echo: Hidden... hidden... Something is still hidden here.', none: 'The echo is quiet. You found everything that was hidden here.' };
 export const GRUMBLE_CARD = { name: 'The Grumble', t: 'It is always hungry.' };
 export const RIDE = 'Where To?';
 export const CLOAKS = { title: 'The Dye Pots', own: 'Warden Teal', red: 'Ember Red', green: 'Forest Green', gold: 'Wheat Gold' };
@@ -392,10 +426,12 @@ export const GOALS = {
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
 };
 // The pause menu keeps these: the first three from the start, the rest once they have come up
-export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'loaf', 'grumble'];
+export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'loaf', 'grumble', 'doughTip', 'beesTip'];
 export const HINTS = {
   quests: 'The pause menu shows who you’re helping and where to go.',
   grumble: 'When the Grumble rolls, get out of the way and let it hit a wall.',
+  doughTip: 'Bash the dough, then hit the lumps before they roll back to it.',
+  beesTip: 'Plant your lantern near the bees. They fly to its light.',
   meadowOut: 'The lanterns went out. Stay close to them next time.',
   teaFull: 'Your hearts are already full.',
   pipeTip: 'Hit a stone pipe to stun creatures near it.',
@@ -425,7 +461,7 @@ export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all}
 // Mill Row's street lamps (street.js)
 export const STREET = { name: 'A Street Lamp Burns Again', count: (n, all) => (n < all ? `Lit ${n} of ${all} in Mill Row` : 'Every lamp in Mill Row is lit!'), heart: 'You feel stronger.' };
 export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
-export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass', ride: 'Ride', drink: 'Drink Tea', dye: 'Change Cloak' };
+export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass', ride: 'Ride', drink: 'Drink Tea', dye: 'Change Cloak', hat: 'Change Hat', honey: 'Eat Honey' };
 export const GLASS = {
   title: 'Lantern Glass', plain: 'Clear Glass',
   berry: { name: 'Berry Glass', t: 'Turns your lantern light pink.' },
@@ -436,4 +472,4 @@ export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Help
 // the menu for testing (dev.js)
 export const DEV = { street: 'A Dark Street Lamp', button: 'Dev', title: 'Dev Mode', speed: (fps, worst, every) => `${fps} fps, slowest ${worst} ms${every > 1 ? `, shadows 1 in ${every}` : ''}`, line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers', truelight: 'Truelight', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
   iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door',
-  quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done' };
+  quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done', asks2: 'Candlewood’s People Need Help', dough: 'The Giant Dough', echo: 'Posy’s Echo', echo2: 'Three Pipes', play: 'Bram’s Rehearsal', bees: 'Sorrel’s Bees', helped2: 'All Eight Done' };

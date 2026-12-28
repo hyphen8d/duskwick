@@ -5,11 +5,13 @@
 //   wheel    Perrin: catch the runaway wheel in the cart yard    -> his cart, to ride
 //   flour    Tam: follow the hoofprints from place to place      -> colours for the cloak, and a goat by the mill
 //   meadow   Hattie: light the meadow and hold it                -> it stays lit, with tea that fills the hearts
+// The four of Candlewood's people are in favours.js. They use the same list, menu and saved numbers.
 // To add one: a key here and in NEW (save.js), its words in QUESTS (words.js), a giver in ASKS, and what happens out there in enter and step.
 import * as THREE from 'three';
 import { Build, cyl, glow } from './geo.js';
 import { patch, Mark } from './view.js';
 import { Foe, TUNE } from './actors.js';
+import { Favours, GIVERS } from './favours.js';
 import { grumble, wheel } from './art/quests.js';
 import { CLOAKS, HINTS, MENU, NAMES, PLACES, QUESTS, GRUMBLE_CARD, RIDE, TALK } from './words.js';
 Object.assign(TUNE, {
@@ -18,9 +20,9 @@ Object.assign(TUNE, {
   wheel: { hp: 3, speed: 4.75, r: .4, dmg: 0, sees: 5.5, runs: 3.6, tired: 1.5, down: 1 }, // hp: how often it has to be hit, whatever with. runs: seconds until it is out of breath, tired: until it goes on, down: after a blow
 });
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], DUST = ['#8a7a88', '#b5a6b8', '#6a5a78'];
-const ASKS = { hattie: 'meadow', ada: 'lunch', joss: 'lunch', perrin: 'wheel', brother: 'flour' }, ORDER = ['meadow', 'lunch', 'flour', 'wheel'];
+const ASKS = { hattie: 'meadow', ada: 'lunch', joss: 'lunch', perrin: 'wheel', brother: 'flour', ...GIVERS }, FIRST = ['meadow', 'lunch', 'flour', 'wheel'], ORDER = [...FIRST, ...Object.values(GIVERS)];
 // Perrin and Tam only have time for anything else once Perrin is back
-const ready = (S) => S.done > 0 && !S.bell && !S.wood.flame, open = (S, q) => ready(S) && S.quests[q] === 0 && (q === 'meadow' || q === 'lunch' || S.perrin > 2);
+const ready = (S) => S.done > 0 && !S.bell && !S.wood.flame, open = (S, q, shown) => ready(S) && S.quests[q] === 0 && (!FIRST.includes(q) ? Favours.open(S, q, shown) : q === 'meadow' || q === 'lunch' || S.perrin > 2);
 // the nearest free floor to a spot
 function free(A, o, gap = .7) { for (let r = 0; r < 6; r += .4) for (let i = 0; i < 16; i++) { const x = o.x + Math.cos(i * .393) * r, z = o.z + Math.sin(i * .393) * r; if ([[0, 0], [gap, 0], [-gap, 0], [0, gap], [0, -gap]].every(([a, b]) => !A.solid(x + a, z + b)) && !A.round.some(c => len(c.x - x, c.z - z) < c.r + gap)) return { x, z }; } return { x: o.x, z: o.z }; }
 
@@ -111,10 +113,10 @@ export const Quests = {
   list(S) { return ORDER.filter(q => S.quests[q] > 0).sort((a, b) => (S.quests[a] > 2) - (S.quests[b] > 2)).map(q => ({ ...this.words(S, q), done: S.quests[q] > 2 })); },
   // the one he took on last, or any other that isn't finished
   now(S) { const on = (q) => S.quests[q] === 1 || S.quests[q] === 2, q = on(S.quests.last) ? S.quests.last : ORDER.find(on); return q && !S.bell && !S.wood.flame ? this.words(S, q) : null; },
-  set(G, q, n) { const S = G.state; S.quests[q] = n; S.quests.last = q; G.save(n > 1); G.aims(); },
+  set: Favours.set,
   // ---- every place, each time it is entered
   enter(G, A) {
-    const S = G.state, Q = S.quests; this.spot = this.party = this.wayTo = null;
+    const S = G.state, Q = S.quests; this.spot = this.party = this.wayTo = null; Favours.enter(G, A);
     if (A.name === 'cave' && Q.lunch === 1) { const c = A.plan.rooms.find(r => r.id === 'cross'); G.foes = G.foes.filter(f => f.room !== 'cross' || f.remove()); const B = new Grumble(G, c.x, c.z); A.move(B, .01, .01); G.foes.push(B); this.beast = { B, x: c.x, z: c.z }; } else this.beast = null;
     const R = RIDES[A.name]; if (R && (A.name === 'town' ? S.done && S.perrin > 2 : Q.wheel > 2)) { cart(A, R.at, R.turn, Q.wheel < 3); if (Q.wheel > 2) G.things.push({ ...R.at, r: 2.1, do: 'ride', tall: 2.2, use: () => this.ride(G) }); }
     if (A.name === 'cartway') { if (Q.wheel === 1) { const p = free(A, { x: 49.5, z: 53.6 }); G.foes.push(new Runaway(G, p.x, p.z)); } this.meadow(G, A); }
@@ -175,16 +177,17 @@ export const Quests = {
   },
   // ---- once a step
   step(G, A, dt) {
+    Favours.step(G, A, dt);
     const S = G.state, h = G.hero; if (this.goat && this.goat.f.path === undefined && Math.random() < dt * 6) G.sparks.add({ x: this.goat.x + Math.random() - .5, y: .9, z: this.goat.z + Math.random() - .5, vy: .3, life: 1, color: '#ffffff', size: 2 }); if (A.pot2 && Math.random() < dt * 5) G.sparks.add({ x: A.pot2.x, y: 1.1, z: A.pot2.z, vy: .8, vx: .1, life: 1.4, color: '#e8e4f0', size: 2, bright: .8 }); if (!G.playing || G.busy) return;
     if (this.beast) { const b = this.beast, B = b.B, d = len(h.x - b.x, h.z - b.z); if (!b.met && d < 5.6 && A.sees(h, B)) this.meet(G); else if (b.met) { const on = d < TUNE.grumble.leash; if (on !== b.on) { b.on = on; G.ui.boss(on ? B.hp / B.max : null, 'grumble'); } } }
     if (A.name === 'cartway') this.defend(G, A, dt);
     if (this.goat && !G.fighting) { const g = this.goat, d = len(h.x - g.x, h.z - g.z), foes = G.foes.some(f => f.room === 'goat' && !f.gone); if (foes && d < 7.5) this.once(G, 'goatHelp'); else if (!foes && d < 3.2) this.found(G); }
-    if (A.name === 'town') for (const f of G.folk) { const q = ASKS[f.who]; if (q && !G.fighting && open(S, q) && !G.shown.has('call' + q) && len(f.x - h.x, f.z - h.z) < 6.5) { G.shown.add('call' + q); G.ui.hint(`${NAMES[f.who]}: ${QUESTS[q].call}`, 4); } }
+    if (A.name === 'town' || A.name === 'wood') for (const f of G.folk) { const q = ASKS[f.who]; if (q && !G.fighting && open(S, q, G.shown) && !G.shown.has('call' + q) && len(f.x - h.x, f.z - h.z) < 6.5) { G.shown.add('call' + q); G.ui.hint(`${NAMES[f.who]}: ${QUESTS[q].call}`, 4); } }
   },
   // ---- in town. first: only what can't wait, such as good news. Otherwise new requests, and how things stand
   talk(G, who, once, first) {
-    const S = G.state, q = ASKS[who], Q = S.quests; if (who === 'goat') return [TALK.goat]; if (!ready(S)) return null;
-    if (who === 'keeper') return !first && ORDER.filter(k => open(S, k)).length > 1 && S.perrin > 2 && once('leonaHelp') ? [TALK.leonaHelp] : null; if (!q) return null;
+    const S = G.state, q = ASKS[who], Q = S.quests; if (who === 'goat') return [TALK.goat]; if (!ready(S)) return null; if (GIVERS[who]) return first ? Favours.talk(G, who, open(S, q, G.shown)) : null;
+    if (who === 'keeper') return first ? null : FIRST.filter(k => open(S, k)).length > 1 && S.perrin > 2 && once('leonaHelp') ? [TALK.leonaHelp] : Object.values(GIVERS).every(k => open(S, k, G.shown)) && once('leonaHelpWood') ? [TALK.leonaHelpWood] : null; if (!q) return null;
     if (Q[q] === 2) return [TALK[q + 'Thanks'], () => this.reward(G, q, who)]; if (first) return null;
     if (open(S, q)) return [TALK[q + 'Ask'], () => { this.set(G, q, 1); G.hint('quests'); if (q === 'flour') this.trail(G, G.area); }];
     if (Q[q] === 1) return [TALK[q + 'Wait']]; if (who === 'ada' || who === 'joss') return [TALK[who + 'After']]; return Q[q] > 2 && once(q + 'After') ? [TALK[q + 'After']] : null;
