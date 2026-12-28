@@ -51,7 +51,7 @@ export class Dev {
   // whatever is going on stops where it is: scenes wait on G.waits and G.onSaid, and those never come now
   halt() {
     const G = this.G; G.waits.length = 0; G.onSaid = G.saying = G.speaker = G.pan = null; G.busy = G.freeze = G.redness = 0; G.falling = G.arriving = G.paused = G.sure = false; G.boot = 0; G.lost = {}; G.cleared.clear(); G.news = null; G.asked = undefined; G.near = null; G.view.base = undefined;
-    G.ui.hush(); G.ui.text(null); G.ui.count(null); G.ui.use(null); G.ui.film(null); G.ui.goal(null); G.ui.close(); Input.clear();
+    G.ui.hush(); G.ui.clearTips(); G.ui.text(null); G.ui.count(null); G.ui.use(null); G.ui.film(null); G.ui.goal(null); G.ui.close(); Input.clear();
   }
   // gear, sunstones and the wickstone set in the menu go along. The rest of the story is as the jump says
   jump(j) {

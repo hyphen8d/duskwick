@@ -15,11 +15,12 @@ const KEY = { game: `${APP}:game`, settings: `${APP}:settings` };
 // lamps, sparks and memories: ids. gate: the big gate is open. seed: which tunnels the mine has now, 0 = none yet. bell: the Foreman's flame is carried (the name is from an older story). done: how often it was brought home. best: seconds. heart: the extra heart was found.
 // stone: wickstone in the purse. gear: how often Odo improved each. carts, mined, finds: ids searched, broken and found on the Cartway. bridge: its lamp burns.
 // suns: ids of the sunstones found, sun: how many he still carries. regear: Odo has news about upgrades from before
+// place: where he is, so that Continue starts at the last lamp he lit there
 // flare: his lantern has learned it. perrin: 1 Tam asked for help, 2 he is home, 3 Tam said thank you
-export const NEW = { schema: SCHEMA, met: false, lamps: [], sparks: [], gate: false, seed: 0, memories: [], hints: [], boss: false, bell: false, done: 0, best: 0, time: 0, heart: false, stone: 0, gear: { sword: 0, shield: 0, lantern: 0 }, carts: [], mined: [], finds: [], bridge: false, flare: false, perrin: 0, suns: [], sun: 0, regear: false };
+export const NEW = { schema: SCHEMA, met: false, lamps: [], sparks: [], gate: false, seed: 0, memories: [], hints: [], boss: false, bell: false, done: 0, best: 0, time: 0, heart: false, stone: 0, gear: { sword: 0, shield: 0, lantern: 0 }, carts: [], mined: [], finds: [], bridge: false, flare: false, perrin: 0, suns: [], sun: 0, regear: false, place: 'town' };
 const read = (k) => { if (!ls || testing) return null; const t = ls.getItem(KEY[k]); if (t === null) return null; try { const o = JSON.parse(t); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) { /* put aside below */ } aside(t); return null; };
 const aside = (t) => { try { ls.setItem(`${APP}:backup`, t); } catch (e) { /* full */ } };
-const write = (k, o) => { if (!ls || testing) return; try { ls.setItem(KEY[k], JSON.stringify(o)); } catch (e) { console.warn('save.js: could not save', e); } };
+const write = (k, o) => { if (!ls || testing) return testing; try { ls.setItem(KEY[k], JSON.stringify(o)); return true; } catch (e) { console.warn('save.js: could not save', e); return false; } }; // was it saved?
 export function loadGame() {
   let o = read('game'); if (!o) return { ...structuredClone(NEW) };
   if ((o.schema || 0) < SCHEMA) { aside(JSON.stringify(o)); for (let n = (o.schema || 0) + 1; n <= SCHEMA; n++) o = MIGRATE[n]?.(o) || o; }
