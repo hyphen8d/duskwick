@@ -48,11 +48,24 @@ function smithAt(p, i, talk, { LINEN, LEATH, BEARD, hammer } = SMITH) {
   part(p, INK, (q) => { orb(q, x + 1, hy, 5.6, 5.6, SKIN, 0.22); q.rect(x - 4, hy - 1, 2, 4, BEARD[1]); face(q, x + 1, hy - 2, !talk && i === 2, 0); q.rect(x, hy - 4, 2, 1, BEARD[1]); q.rect(x + 4, hy - 4, 2, 1, BEARD[1]); q.rect(x + 2, hy + 1, 2, 1, SKIN[1]); q.set(x + 2, hy + 1, SKIN[3]); });
   part(p, BEARD[0], (q) => { const o = talk ? [1, 0, 1, 0][i] : 0; cloth(q, [[hy + 3, x - 4, x + 6], [hy + 6, x - 4, x + 6], [hy + 10 + o, x - 1, x + 3]], BEARD); q.rect(x, hy + 5, 4, 1, talk && o ? '#3a1024' : BEARD[0]); if (talk && o) q.rect(x, hy + 6, 4, 1, '#c0545a'); q.set(x - 1, hy + 7, BEARD[3]); });
 }
+const CLOAK = ['#1c2c34', '#2c4a4e', '#46706a', '#7a9c88'], GREY = ['#4a4658', '#77748a', '#a8a8b8', '#dcdce0'];
+// the trainer: an old Warden in a worn travelling cloak
+function trainerAt(p, i, talk) {
+  const G = 48, x = 23, d = [0, 0, 1, 1][i], hy = G - 25 + d, t = talk ? [0, -2, -1, -2][i] : 0, sway = [0, 1, 1, 0][i];
+  feet(p, x, G, 4);
+  part(p, INK, (q) => { q.rect(x - 5, G - 8, 11, 5, WOOD[1]); q.rect(x - 5, G - 8, 4, 5, WOOD[2]); q.line(x, G - 6, x, G - 3, WOOD[0]); });
+  part(p, INK, (q) => { cloth(q, [[G - 20 + d, x - 7, x + 7], [G - 14 + d, x - 9, x + 8], [G - 6, x - 10 - sway, x + 8], [G - 3, x - 11 - sway, x + 7]], CLOAK, 3); q.rect(x - 9 - sway, G - 5, 3, 2, MUST[1]); q.set(x + 4, G - 2, CLOAK[1]); });
+  part(p, INK, (q) => { q.line(x + 7, G - 17 + d, x + 12, G - 13 + d + t, CLOAK[2], 4); orb(q, x + 13, G - 12 + d + t, 2, 2, SKIN, 0.2); });
+  part(p, INK, (q) => { orb(q, x, hy, 6, 5.8, GREY, 0.05); orb(q, x + 1.4, hy + .8, 4.8, 4.8, SKIN, 0.3); q.rect(x - 4, hy - 4, 8, 2, GREY[2]); q.rect(x - 4, hy - 4, 4, 1, GREY[3]); face(q, x + 1, hy - 1, !talk && i === 2, 0); q.rect(x, hy - 3, 2, 1, GREY[3]); q.rect(x + 4, hy - 3, 2, 1, GREY[2]); });
+  part(p, GREY[0], (q) => { const o = talk ? [1, 0, 1, 0][i] : 0; cloth(q, [[hy + 3, x - 3, x + 6], [hy + 5, x - 2, x + 5], [hy + 7 + o, x + 1, x + 3]], GREY); if (o) q.rect(x + 1, hy + 4, 3, 1, '#3a1024'); });
+  part(p, INK, (q) => { cloth(q, [[G - 20 + d, x - 7, x + 7], [G - 17 + d, x - 9, x + 9], [G - 15 + d, x - 6, x + 6]], CLOAK); q.rect(x + 1, G - 18 + d, 2, 2, BRASS[3]); });
+}
 const pair = (at, idle, talk) => ({ idle: { n: 4, fps: idle, draw(p, i) { at(p, i, false); } }, talk: { n: 4, fps: talk, draw(p, i) { at(p, i, true); } } });
 const base = { w: 48, h: 56, foot: 8, dirs: ['f'] };
 export const keeper = sheet({ ...base, anims: pair(keeperAt, 4, 7) });
 export const child = sheet({ ...base, anims: pair(childAt, 5, 7) });
 export const smith = sheet({ ...base, anims: pair(smithAt, 4, 7) });
+export const trainer = sheet({ ...base, anims: pair(trainerAt, 3, 6) });
 export const brother = sheet({ ...base, anims: pair((p, i, t) => smithAt(p, i, t, MILLER), 3, 7) });
 
 // ---- portraits, 48 x 48, head and shoulders
@@ -90,6 +103,13 @@ export const portraits = {
     part(p, INK, (q) => { cloth(q, [[34, 11, 37], [38, 7, 41], [43, 8, 40], [45, 13, 35]], RED, 0); q.line(9, 38, 28, 42, RED[3]); q.line(28, 42, 39, 38, RED[1]); q.line(10, 42, 24, 45, RED[1]); q.poly([[9, 41], [16, 43], [15, 48], [6, 48]], RED[2]); q.line(9, 41, 7, 47, RED[3]); });
   }),
   smith: smithFace(), brother: smithFace(MILLER),
+  trainer: pic((p) => {
+    part(p, INK, (q) => orb(q, 24, 16, 14, 13, GREY, 0.05)); part(p, SKIN[0], (q) => orb(q, 25, 20, 11.5, 13.5, SKIN, 0.28));
+    lock(p, [[12, 18], [15, 7], [26, 4], [36, 9], [38, 18], [32, 11], [22, 11], [16, 15]], GREY, 2); p.line(16, 9, 25, 6, GREY[3], 2); p.rect(12, 16, 2, 10, GREY[1]); p.rect(36, 16, 2, 9, GREY[0]);
+    p.line(16, 17, 21, 16, GREY[3], 2); p.line(28, 16, 33, 17, GREY[2], 2); eye(p, 17, 20, '#5a7a62', SKIN[1]); eye(p, 28, 20, '#5a7a62', SKIN[1]); nose(p, 24, 21, SKIN); p.line(33, 14, 35, 22, '#e8a88a');
+    part(p, GREY[0], (q) => { q.poly([[14, 26], [20, 29], [30, 29], [36, 25], [34, 34], [28, 40], [22, 39], [16, 33]], GREY[1]); q.poly([[15, 28], [20, 30], [27, 30], [26, 37], [21, 37], [17, 32]], GREY[2]); q.line(18, 31, 21, 36, GREY[3]); q.line(23, 32, 24, 38, GREY[3]); q.line(31, 30, 29, 37, GREY[0]); }); p.line(22, 31, 28, 31, '#4a1a2a'); p.line(24, 28, 17, 30, GREY[3], 2); p.line(26, 28, 33, 29, GREY[2], 2);
+    part(p, INK, (q) => { cloth(q, [[36, 9, 39], [41, 3, 45], [47, 1, 47]], CLOAK, 2); q.line(8, 40, 20, 45, CLOAK[3]); q.line(40, 40, 28, 46, CLOAK[0]); q.rect(6, 43, 5, 4, MUST[1]); q.line(6, 43, 10, 46, MUST[3]); }); part(p, INK, (q) => orb(q, 24, 43, 3, 3, BRASS, 0.2));
+  }),
   warden: pic((p) => {
     const C = ['#123040', '#1a4a56', '#257070', '#3d9688'], P = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], H = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'];
     part(p, INK, (q) => { cloth(q, [[34, 10, 37], [38, 4, 43], [47, 2, 45]], P); q.line(8, 41, 20, 44, P[3]); q.line(5, 45, 14, 47, BRASS[2]); q.line(42, 43, 34, 47, BRASS[1]); });

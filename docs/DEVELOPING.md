@@ -4,7 +4,7 @@
 | --- | --- |
 | `main.js` | The game loop, moving between places, things to use, story scenes, saving |
 | `actors.js` | The Warden, the creatures and the boss. `TUNE` at the top holds every fight number |
-| `places.js` | The town and Penny Cut: layout, props, what is hidden where |
+| `places.js` | The Old Road, the town and Penny Cut: layout, props, what is hidden where |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
 | `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit) |
