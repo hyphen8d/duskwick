@@ -16,7 +16,8 @@ import { Last } from './night.js';
 import { Home } from './home.js';
 import { Roads } from './roads.js';
 import { gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller } from './art/road-folk.js';
-import { Quests } from './quests.js'; import { Stroll } from './stroll.js'; import { fresh } from './chat.js';
+import { Quests } from './quests.js';
+import { Journal } from './journal.js'; import { Stroll } from './stroll.js'; import { fresh } from './chat.js';
 import { Street } from './street.js';
 import { TOWN, ZONES } from './candle.js';
 import { Input, pointers } from './input.js';
@@ -255,13 +256,14 @@ class Game {
     const c = U.uSafe.value, k = 1 - Math.exp(-dt * 6); if (len(c.x - h.x, c.y - h.z) > 12) c.set(h.x, h.z, A.follow, 4); c.set(c.x + (h.x - c.x) * k, c.y + (h.z - c.y) * k, A.follow + Math.sin(this.t * .9) * .25, 4); this.pools([...(this.spot ? [this.spot] : []), ...this.lampPools(dt), ...this.folk.filter(f => f.path).map(f => ({ x: f.x, z: f.z, r: 2.4 }))]); this.zone?.along?.(this, A);
   }
   mute() { settings.muted = !settings.muted; Sound.muted = settings.muted; saveSettings(); }
-  pause() { if (!this.playing || this.paused || this.falling) return; this.paused = true; Input.clear(); const U1 = this.ui, h = document.createElement('h2'); h.textContent = MENU.paused; const g = document.createElement('div'); g.className = 'btns'; const back = () => { this.paused = false; Input.clear(); U1.close(); }; g.append(U1.button(MENU.resume, back)); if (this.area.name === 'road' && !this.busy) g.append(U1.button(MENU.skip, () => { back(); this.arrive(); }, 'quiet')); if (this.area.wild && !this.busy && !this.fightOn) g.append(U1.button(MENU.home, () => { back(); this.travel('town', { x: 22.5, z: 9.4 }); }, 'quiet')); g.append(U1.button(`${MENU.sound}: ${settings.muted ? MENU.off : MENU.on}`, () => { this.mute(); this.paused = false; this.pause(); }, 'quiet')); const kept = document.createElement('p'); kept.textContent = MENU.resumes; kept.className = 'kept'; const tabs = document.createElement('div'), pick = (k) => { U1.panel.dataset.tab = k; for (const b of tabs.children) b.classList.toggle('now', b.dataset.tab === k); U1.panel.scrollTop = 0; }; tabs.className = 'tabs2'; for (const [k, t] of [['game', MENU.game], ['tips', MENU.tips], ['found', MENU.found]]) { const b = U1.button(t, () => pick(k)); b.dataset.tab = k; tabs.append(b); }
-    U1.open('pause', h, g, tabs, ...(this.state.met ? [kept] : []), U1.quests(Quests.list(this.state)), U1.help(), U1.tipList(this.shown), U1.found(this.state), document.createElement('i')); pick('game'); }
+  // the journal (journal.js). Its strip has the ways on that are open just now
+  pause() { if (!this.playing || this.paused || this.falling) return; this.paused = true; Input.clear(); const back = () => { this.paused = false; Input.clear(); this.ui.close(); };
+    Journal.open(this, { resume: back, skip: this.area.name === 'road' && !this.busy && (() => { back(); this.arrive(); }), home: this.area.wild && !this.busy && !this.fightOn && (() => { back(); this.travel('town', { x: 22.5, z: 9.4 }); }) }); }
   // on the Old Road, before anything else: how to walk, in the words of what he plays on. It stays until he has walked
   howTo() { if (this.walked === true || !this.playing || this.busy || this.area.name !== 'road' || this.state.met) return; const h = this.hero, U1 = this.ui, t = HOW[Input.mode], w = this.walked ||= { x: h.x, z: h.z }; if (Math.hypot(h.x - w.x, h.z - w.z) > 1.5) { this.walked = true; if (U1.hintEl.textContent === t) U1.hintT = Math.min(U1.hintT, .8); } else if (!U1.hinting && !U1.line && !U1.tips.length) U1.tip(t, 600); else if (U1.hinting && U1.hintT > 500 && U1.hintEl.textContent !== t) U1.tip(t, 600); /* the keys were swapped for a controller */ }
   // ---- one step of time
   step(dt) {
-    Input.step(dt); if (this.ui.menu) this.ui.nav(Input.nav?.x || 0, Input.nav?.y || 0, Input.padUse); /* a question has to be answered: the menu key doesn't close it */ if (Input.take('menu')) { if (!this.paused) this.pause(); else if (!this.ui.panel.classList.contains('ask')) { this.paused = false; this.ui.close(); Input.clear(); } } if (this.paused) return;
+    Input.step(dt); if (this.ui.menu) this.ui.nav(Input.nav?.x || 0, Input.nav?.y || 0, Input.padUse); Journal.step(); /* a question has to be answered: the menu key doesn't close it */ if (Input.take('menu')) { if (!this.paused) this.pause(); else if (!this.ui.panel.classList.contains('ask')) { this.paused = false; this.ui.close(); Input.clear(); } } if (this.paused) return;
     this.t += dt; for (const w of [...this.waits]) if ((w.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(w), 1); w.r(); } this.ui.hintStep(dt); this.howTo(); if (this.ui.step(dt)) { const r = this.onSaid; this.onSaid = null; r?.(); }
     this.fade += Math.sign(this.fadeTo - this.fade) * Math.min(Math.abs(this.fadeTo - this.fade), dt * 1.7); this.redness = Math.max(0, this.redness - dt * 2.2); if (this.freeze > 0) { this.freeze -= dt; return; }
     const A = this.area, h = this.hero; if (this.playing && this.state.met) this.state.time += dt; if (!this.playing) { h.s.play('idle'); h.end(dt); } else h.update(dt); for (const k of A.ticks) k(dt, this.t); this.zone?.step(this, A, dt); Home.step(this, A, dt); Roads.step(this, A, dt); Last.step(this, A, dt); Street.step(this, A); Quests.step(this, A, dt);

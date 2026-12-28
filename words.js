@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 2.6';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 2.7';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
@@ -574,7 +574,7 @@ export const UPGRADES = {
     { name: 'Starburst Lantern', t: 'When the copy goes out, it bursts and dazes creatures close to it.', odo: 'Even when they put this one out, they’ll be sorry.' },
   ],
 };
-// The townspeople's quests, for the pause menu. back: the line at the top of the screen once it is done out there. call: what they call after him in town. t: what to do and where. tell: who to tell. done: how it ended
+// The townspeople's quests, for the journal. back: the line at the top of the screen once it is done out there. call: what they call after him in town. t: what to do and where. tell: who to tell. done: how it ended
 export const QUESTS = {
   lunch: { name: 'Beat the Grumble', back: 'Take the lunch to Ada and Joss', call: 'Colson! Something stole our lunch!', t: 'It is in Penny Cut, where the tunnels cross, past the first lamp. Ada and Joss want their lunch back.', tell: 'You have the lunch. Take it to Ada and Joss in the square.', done: 'Ada and Joss shared their lunch, and you got one more heart.' },
   wheel: { name: 'Catch the runaway wheel', back: 'Take the wheel to Perrin', call: 'Colson! Can you help me with my cart?', t: 'It is in the cart yard on the Cartway. Perrin needs it for his cart.', tell: 'You have the wheel. Take it to Perrin by the mill.', done: 'Perrin’s cart takes you straight to places you know.' },
@@ -644,13 +644,13 @@ export const GOALS = {
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
   lunch: { name: 'Beat the Grumble', t: 'It is in the middle of the mine, where the tunnels cross.' },
   lunchBack: { name: 'Take the lunch to Ada and Joss', t: 'They are waiting in the town square.' },
-  still: { name: 'Find what is still hidden', t: 'Look under Found in the pause menu to see what you’re missing.' },
+  still: { name: 'Find what is still hidden', t: 'The map in your journal shows how much is left in each place.' },
 };
-// The pause menu keeps these: the first three from the start, the rest once they have come up
+// The journal keeps these: the first three from the start, the rest once they have come up
 export const TIPS = ['roll', 'bash', 'moth', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'leapTip', 'gapTip', 'leapHold', 'mislaidTip', 'marchTip', 'wrong', 'dead', 'way', 'wallTip', 'loaf', 'grumble', 'doughTip', 'beesTip'];
 export const HINTS = {
   noSave: 'Your progress can’t be saved on this device right now.',
-  quests: 'The pause menu shows who you’re helping and where to go.',
+  quests: 'Your journal shows who you’re helping and where to go.',
   grumble: 'When the Grumble rolls, get out of the way and let it hit a wall.',
   doughTip: 'Bash the dough, then hit the lumps before they roll back to it.',
   beesTip: 'Plant your lantern near the bees. They fly to its light.',
@@ -711,7 +711,26 @@ export const GLASS = {
   five: { name: 'Lampwright’s Glass', t: 'Your lantern light goes through five colors.' },
   star: { name: 'Starlight Glass', t: 'Little stars follow you wherever you go.' },
 };
-export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Helping Out', full: 'Fully Upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sureQ: 'Start the whole story over? Everything you found will be gone.', keep: 'Keep My Game', erase: 'Erase Everything', game: 'Game' };
+export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Helping Out', full: 'Fully Upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Open the Journal', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sureQ: 'Start the whole story over? Everything you found will be gone.', keep: 'Keep My Game', erase: 'Erase Everything' };
+// the journal: the map, people, quests and gear. Everything here is about what he has already seen
+export const JOURNAL = {
+  tabs: { map: 'Map', people: 'People', quests: 'Quests', gear: 'Gear' }, how: 'Controls and Tips', here: 'Colson is here', mapAlt: 'Wren’s map of the township. The Dim hides what he hasn’t freed.', blank: 'The Dim hides everything from here.', noGoal: 'Look around',
+  count: (n) => `Found: ${n} of 3`, folk: 'People here', asks: 'Someone needs help', know: 'People you know', nobody: 'You haven’t met anyone yet.', where: 'Where to find them', toMap: 'See on the map', quest: 'Quest', state: { 1: 'To do', 2: 'Tell them', 3: 'Done' },
+  main: 'The lanterns', help: 'Helping out', over: 'Finished', noQuests: 'Nobody has asked for help yet.', allDone: 'You have helped everyone who asked.', lit: (n) => `${n} of 5 towers lit`, burns: (name) => `${name}: lit`, dark: 'Still dark', pair: 'Ada and Joss', whoIs: 'Who is this?',
+  gear: 'Your gear', next: (name) => `Next: ${name}`, cost: (n, sun) => `${n} wickstone${sun ? ' and 1 sunstone' : ''}`, can: 'You can afford this', power: 'Lantern powers', noPower: 'Your lantern hasn’t learned anything new yet.', bag: 'In your bag', noBag: 'Your bag is empty.', pieces: (n) => (n === 1 ? '1 piece' : `${n} pieces`), carried: (n) => (n ? `${n} to use at Odo’s` : 'All used at Odo’s'),
+  loaf: ['Osric’s Loaf', 'It gets you back on your feet.'], cloak: (name) => `${name} Cloak`, dyed: 'From the dye pots.', worn: 'You are wearing it.', controls: 'Controls', turn: 'LB and RB turn the pages.', menu: 'The menu button opens this journal, and closes it.',
+  first: { sword: { name: 'Warden’s Sword', t: 'The sword you came with.' }, shield: { name: 'Warden’s Shield', t: 'The shield you came with.' }, lantern: { name: 'Mathias’s Lantern', t: 'Plant it, and it makes a copy of itself out of light.' } },
+  powers: { flare: ['Flare', 'Sends a light far ahead. It can light lamps you can’t reach.'], truelight: ['Truelight', 'Your planted lantern shows hidden things.'], lightstep: ['Lightstep', 'Press the lantern button again to jump to the copy.'], beam: ['Beam', 'Your jump leaves a line of light. It burns creatures and black roots.'] },
+  places: { town: 'The town square, around Leona’s tower lantern.', mill: 'The street by the mill. It came back with the first lantern.', cartway: 'The old trade road. Wickstone carts used to cross the bridge here.', cave: 'The old wickstone mine at the end of the Cartway.', wood: 'The singing forest past Mill Row.', hush: 'The Singing Mine, under Candlewood.', moor: 'Foggy hills south of the town.', stair: 'A mine full of stairs and walls that move.', market: 'Travelers rest here, and Marlo has his stall.', mere: 'The lake, and the harbor beside it.', sumps: 'The mine under the lake.', works: 'The workshops where every lantern was made.', under: 'The deepest mine. It runs right under the town.' },
+  // what they do, and something to know them by
+  people: {
+    keeper: ['Lamp keeper', 'She wrote the letter that brought you here. She knows where the next tower lantern is.'], child: ['Map maker', 'She draws everything you find. Tell her about the things you discover.'], smith: ['Blacksmith', 'He makes your gear stronger if you bring him wickstone.'], hattie: ['Bridge keeper', 'You found her on the Cartway when you lit the bridge lamp.'], ada: ['Miner', 'The Foreman made her forget her name and called her Nip.'], joss: ['Miner', 'Ada’s best friend. The Foreman called him Tally.'], brother: ['Miller', 'Odo’s brother. He came back with the mill.'], perrin: ['Cart driver', 'He was lost in the Flour Cellar until you sent him some light.'],
+    osric: ['Baker', 'Wren’s dad. He always has a loaf of bread for you.'], posy: ['Singer', 'The loudest singer in Duskwick. The Choirmaster called her Shush.'], bram: ['Actor', 'He does all the voices. The Choirmaster called him Copycat.'], sorrel: ['Beekeeper', 'She lives inside the big oak tree and sells honey at her stall.'],
+    trainer: ['Warden', 'He trained you, and he gave you his lantern.'], saffi: ['Dyer', 'You found her fast asleep on the Moor. She dyes cloth in every color.'], gil: ['Cart driver', 'Perrin’s partner. The Waymaster called him Wrongway.'], nan: ['Bridge builder', 'She built Hattie’s bridge. The Waymaster called her Dead End.'], hamish: ['Shepherd', 'You found him in the Shepherd’s Hole. He counts his sheep twice.'], marlo: ['Peddler', 'He sells useful things, and hints about what you’ve missed.'],
+    ilse: ['Ferry captain', 'Her ferry is ready when you are.'], dov: ['Doorman', 'He looks after the inn. The Innkeeper called him Latch.'], bea: ['Traveler', 'She helps on the ferry. The Innkeeper called her Puddle.'], nell: ['Fisher', 'You found her under the boathouse. She fishes from her jetty.'],
+    kit: ['Lamp lighter', 'Kit looks after a hundred lamps. The Lampwright called him Shade.'], edda: ['Glass maker', 'She makes colored windows. The Lampwright called her Prism.'], rafe: ['Watchman', 'You found him in the Cooling Tunnels. He checks every door in town.'], aldous: ['Lamp mender', 'People bring him their lamps and stay to talk.'],
+  },
+};
 export const KILN_CARD = 'The Furnace Burns Again';
 // how to walk, said once at the very start, for what he plays on
 export const HOW = { touch: 'Drag on the left side of the screen to walk.', keys: 'Walk with W, A, S and D.', pad: 'Walk with the left stick.' };
