@@ -86,7 +86,7 @@ export class View {
     // the point on the plane through the origin that the camera looks at
     this.cam.position.copy(R3).multiplyScalar(A).addScaledVector(U3, B).addScaledVector(F3, f.dot(F3) - DIST); this.cam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R3, U3, F3.clone().negate())); this.cam.updateMatrixWorld();
     const mx = Math.round(f.x), mz = Math.round(f.z); this.moon.target.position.set(mx, 0, mz); this.moon.position.set(mx + 11, 24, mz - 6);
-    const near = [...this.lights].map(l => [l, (l.x - f.x) ** 2 + (l.z - f.z) ** 2 - l.range * 6]).sort((p, q) => p[1] - q[1]);
+    const near = [...this.lights].map(l => [l, (l.x - f.x) ** 2 + (l.z - f.z) ** 2 - l.range ** 2]).sort((p, q) => p[1] - q[1]);
     this.pool.forEach((p, i) => { const l = near[i]?.[0]; if (!l) { p.intensity = 0; return; } p.position.set(l.x, l.y, l.z); p.color.copy(l.color3); p.distance = l.range; p.intensity = l.power * (1 - l.flicker + l.flicker * (Math.sin(t * 9 + l.seed) * .5 + Math.sin(t * 23 + l.seed * 3) * .5)); });
     this.lantern.position.set(hero.x + .45, 1.7, hero.z + .45); if (this.every > 1) { this.lantern.shadow.autoUpdate = false; this.lantern.shadow.needsUpdate = (this.n = (this.n || 0) + 1) % this.every === 0; } this.lantern.intensity = this.base * (hero.glow ?? 1) * (.94 + Math.sin(t * 11) * .03 + Math.sin(t * 27) * .03);
     const r = this.r; r.info.reset(); r.setRenderTarget(this.rt); r.render(this.scene, this.cam); this.stats = { calls: r.info.render.calls, tris: r.info.render.triangles };

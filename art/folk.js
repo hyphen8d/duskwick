@@ -34,13 +34,15 @@ function childAt(p, i, talk) {
   part(p, INK, (q) => { cloth(q, [[hy + 6, x - 5, x + 7], [hy + 8, x - 6, x + 7], [hy + 9, x - 4, x + 6]], RED); q.line(x - 3, hy + 7, x + 4, hy + 8, RED[3]); });
   part(p, INK, (q) => { const my = G - 8 + d; q.rect(x + 1, my, 10, 6, PAPER[2]); q.rect(x + 1, my, 5, 6, PAPER[3]); q.line(x + 6, my, x + 6, my + 5, PAPER[1]); q.line(x + 2, my + 4, x + 5, my + 2, RED[2]); q.set(x + 8, my + 2, BLUE[2]); q.rect(x + 7, my + 4, 3, 1, PAPER[1]); orb(q, x, my + 3, 1.6, 1.6, DARK, 0.4); q.rect(x + 10, my + 2, 2, 2, DARK[2]); });
 }
-function smithAt(p, i, talk) {
+// two brothers, one drawing: the smith, and the miller in flour white without a hammer
+const SMITH = { LINEN, LEATH, BEARD, hammer: true }, MILLER = { LINEN: ['#4a3a5c', '#6a5a8c', '#8f86b8', '#bdb8dc'], LEATH: ['#8a7a68', '#c2b49c', '#e6dcc4', '#fff8e4'], BEARD: ['#4a2418', '#8a4a26', '#c0763a', '#e8a85a'] };
+function smithAt(p, i, talk, { LINEN, LEATH, BEARD, hammer } = SMITH) {
   const G = 48, x = 24, d = [0, 0, 1, 1][i], hy = G - 24 + d, t = talk ? [0, -2, 0, -1][i] : 0;
   feet(p, x, G, 4);
   part(p, INK, (q) => { q.rect(x - 6, G - 8, 13, 5, WOOD[1]); q.rect(x - 6, G - 8, 4, 5, WOOD[2]); q.line(x, G - 6, x, G - 3, WOOD[0]); });
   part(p, INK, (q) => cloth(q, [[G - 20 + d, x - 8, x + 8], [G - 16 + d, x - 10, x + 10], [G - 9, x - 8, x + 8]], LINEN));
   part(p, INK, (q) => { cloth(q, [[G - 17 + d, x - 4, x + 5], [G - 13 + d, x - 5, x + 6], [G - 4, x - 7, x + 7]], LEATH); q.rect(x - 7, G - 10, 15, 1, WOOD[0]); q.rect(x, G - 10, 2, 1, BRASS[2]); q.rect(x + 2, G - 8, 4, 3, LEATH[1]); q.rect(x + 2, G - 8, 4, 1, LEATH[3]); });
-  part(p, INK, (q) => { q.line(x + 13, G - 13 + d, x + 13, G - 1, WOOD[2], 2); q.rect(x + 9, G - 4, 9, 4, '#5f6a88'); q.rect(x + 9, G - 4, 9, 1, '#c2d2da'); q.rect(x + 9, G - 1, 9, 1, '#3a3f5c'); }); // hammer, head down
+  if (hammer) part(p, INK, (q) => { q.line(x + 13, G - 13 + d, x + 13, G - 1, WOOD[2], 2); q.rect(x + 9, G - 4, 9, 4, '#5f6a88'); q.rect(x + 9, G - 4, 9, 1, '#c2d2da'); q.rect(x + 9, G - 1, 9, 1, '#3a3f5c'); }); // hammer, head down
   part(p, INK, (q) => { q.line(x + 9, G - 17 + d, x + 13, G - 12 + d, LINEN[1], 4); q.line(x + 12, G - 13 + d, x + 13, G - 10 + d, SKIN[1], 4); q.set(x + 12, G - 12 + d, SKIN[2]); });
   part(p, INK, (q) => { q.line(x - 10, G - 17 + d, x - 13, G - 12 + d, LINEN[2], 4); q.rect(x - 14, G - 12 + d, 2, 2, LINEN[3]); if (talk) q.line(x - 13, G - 10 + d, x - 11, G - 12 + d + t, SKIN[2], 4); else q.line(x - 12, G - 10 + d, x - 10, G - 8 + d, SKIN[2], 4); });
   part(p, INK, (q) => { orb(q, x + 1, hy, 5.6, 5.6, SKIN, 0.22); q.rect(x - 4, hy - 1, 2, 4, BEARD[1]); face(q, x + 1, hy - 2, !talk && i === 2, 0); q.rect(x, hy - 4, 2, 1, BEARD[1]); q.rect(x + 4, hy - 4, 2, 1, BEARD[1]); q.rect(x + 2, hy + 1, 2, 1, SKIN[1]); q.set(x + 2, hy + 1, SKIN[3]); });
@@ -51,12 +53,23 @@ const base = { w: 48, h: 56, foot: 8, dirs: ['f'] };
 export const keeper = sheet({ ...base, anims: pair(keeperAt, 4, 7) });
 export const child = sheet({ ...base, anims: pair(childAt, 5, 7) });
 export const smith = sheet({ ...base, anims: pair(smithAt, 4, 7) });
+export const brother = sheet({ ...base, anims: pair((p, i, t) => smithAt(p, i, t, MILLER), 3, 7) });
 
 // ---- portraits, 48 x 48, head and shoulders
 const pic = (draw) => { const p = new Px(48, 48); draw(p); return p; };
 function eye(q, x, y, iris, lid, w = 5) { q.rect(x, y, w, 4, '#fff4e4'); q.rect(x, y - 1, w, 1, INK); q.set(x + w, y, INK); q.rect(x + 2, y, 3, 4, iris); q.rect(x + 3, y + 1, 1, 2, INK); q.set(x + 2, y, '#ffffff'); q.rect(x, y + 4, w, 1, lid); }
 const nose = (q, x, y, s) => { q.line(x, y, x + 1, y + 4, s[1]); q.rect(x - 1, y + 4, 4, 2, s[2]); q.rect(x - 1, y + 4, 2, 1, s[3]); q.rect(x - 1, y + 6, 4, 1, s[1]); };
 const lock = (q, pts, ramp, k) => { q.poly(pts, ramp[k]); q.line(pts[0][0], pts[0][1], pts[1][0], pts[1][1], ramp[Math.min(3, k + 1)]); };
+const smithFace = ({ LINEN, LEATH, BEARD } = SMITH) => pic((p) => {
+    part(p, INK, (q) => { cloth(q, [[32, 7, 40], [37, 1, 46], [47, 0, 47]], LINEN, 3); });
+    part(p, INK, (q) => { cloth(q, [[36, 14, 34], [47, 11, 37]], LEATH); q.line(13, 34, 15, 47, LEATH[3], 2); q.line(35, 34, 34, 47, LEATH[1], 2); });
+    part(p, INK, (q) => { orb(q, 11, 20, 3, 4, SKIN); orb(q, 24, 17, 13.5, 14.5, SKIN, 0.15); });
+    p.line(17, 6, 22, 4, '#fff0cc'); p.rect(12, 14, 2, 10, BEARD[1]); p.rect(35, 14, 2, 10, BEARD[0]);
+    p.line(15, 14, 21, 15, BEARD[1], 2); p.line(27, 15, 33, 14, BEARD[1], 2); p.line(15, 13, 20, 14, BEARD[3]); eye(p, 16, 18, '#4e6a48', SKIN[1]); eye(p, 27, 18, '#4e6a48', SKIN[1]);
+    part(p, BEARD[0], (q) => { q.poly([[11, 23], [18, 26], [31, 26], [38, 22], [37, 35], [31, 43], [24, 47], [17, 43], [12, 35]], BEARD[1]); q.poly([[12, 25], [18, 27], [28, 27], [27, 36], [22, 45], [15, 38]], BEARD[2]); for (const [a, b, c, d, k] of [[14, 28, 17, 39, 3], [19, 32, 21, 42, 3], [25, 34, 25, 44, 0], [30, 31, 29, 41, 0], [35, 27, 33, 37, 0], [17, 30, 19, 37, 1], [22, 33, 23, 40, 1]]) q.line(a, b, c, d, BEARD[k]); });
+    nose(p, 24, 19, SKIN); p.rect(22, 23, 6, 2, SKIN[2]); p.rect(22, 23, 2, 1, SKIN[3]); p.rect(23, 25, 5, 1, SKIN[1]);
+    p.line(24, 27, 15, 30, BEARD[3], 2); p.line(26, 27, 34, 30, BEARD[2], 2); p.line(22, 31, 28, 31, '#4a1a2a'); p.line(29, 10, 32, 13, SKIN[1]); p.rect(15, 24, 2, 1, '#e8906e');
+  });
 export const portraits = {
   keeper: pic((p) => {
     part(p, INK, (q) => { cloth(q, [[34, 9, 38], [40, 4, 43], [47, 2, 45]], MUST, 3); q.line(27, 40, 28, 47, MUST[0]); q.rect(25, 43, 2, 2, BRASS[3]); });
@@ -76,16 +89,7 @@ export const portraits = {
     p.line(16, 18, 20, 17, WOOD[0]); p.line(28, 17, 32, 18, WOOD[0]); eye(p, 16, 22, '#7a4a28', DARK[1], 6); eye(p, 27, 22, '#7a4a28', DARK[1], 6); p.rect(24, 27, 3, 1, DARK[1]); p.set(24, 26, DARK[3]); p.rect(22, 30, 7, 1, '#4a1a2a'); p.rect(23, 31, 5, 1, '#fff4e4'); p.rect(24, 32, 3, 1, '#4a1a2a'); p.rect(14, 28, 3, 2, '#c2694c'); p.rect(33, 28, 2, 2, '#a8543f');
     part(p, INK, (q) => { cloth(q, [[34, 11, 37], [38, 7, 41], [43, 8, 40], [45, 13, 35]], RED, 0); q.line(9, 38, 28, 42, RED[3]); q.line(28, 42, 39, 38, RED[1]); q.line(10, 42, 24, 45, RED[1]); q.poly([[9, 41], [16, 43], [15, 48], [6, 48]], RED[2]); q.line(9, 41, 7, 47, RED[3]); });
   }),
-  smith: pic((p) => {
-    part(p, INK, (q) => { cloth(q, [[32, 7, 40], [37, 1, 46], [47, 0, 47]], LINEN, 3); });
-    part(p, INK, (q) => { cloth(q, [[36, 14, 34], [47, 11, 37]], LEATH); q.line(13, 34, 15, 47, LEATH[3], 2); q.line(35, 34, 34, 47, LEATH[1], 2); });
-    part(p, INK, (q) => { orb(q, 11, 20, 3, 4, SKIN); orb(q, 24, 17, 13.5, 14.5, SKIN, 0.15); });
-    p.line(17, 6, 22, 4, '#fff0cc'); p.rect(12, 14, 2, 10, BEARD[1]); p.rect(35, 14, 2, 10, BEARD[0]);
-    p.line(15, 14, 21, 15, BEARD[1], 2); p.line(27, 15, 33, 14, BEARD[1], 2); p.line(15, 13, 20, 14, BEARD[3]); eye(p, 16, 18, '#4e6a48', SKIN[1]); eye(p, 27, 18, '#4e6a48', SKIN[1]);
-    part(p, BEARD[0], (q) => { q.poly([[11, 23], [18, 26], [31, 26], [38, 22], [37, 35], [31, 43], [24, 47], [17, 43], [12, 35]], BEARD[1]); q.poly([[12, 25], [18, 27], [28, 27], [27, 36], [22, 45], [15, 38]], BEARD[2]); for (const [a, b, c, d, k] of [[14, 28, 17, 39, 3], [19, 32, 21, 42, 3], [25, 34, 25, 44, 0], [30, 31, 29, 41, 0], [35, 27, 33, 37, 0], [17, 30, 19, 37, 1], [22, 33, 23, 40, 1]]) q.line(a, b, c, d, BEARD[k]); });
-    nose(p, 24, 19, SKIN); p.rect(22, 23, 6, 2, SKIN[2]); p.rect(22, 23, 2, 1, SKIN[3]); p.rect(23, 25, 5, 1, SKIN[1]);
-    p.line(24, 27, 15, 30, BEARD[3], 2); p.line(26, 27, 34, 30, BEARD[2], 2); p.line(22, 31, 28, 31, '#4a1a2a'); p.line(29, 10, 32, 13, SKIN[1]); p.rect(15, 24, 2, 1, '#e8906e');
-  }),
+  smith: smithFace(), brother: smithFace(MILLER),
   warden: pic((p) => {
     const C = ['#123040', '#1a4a56', '#257070', '#3d9688'], P = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], H = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'];
     part(p, INK, (q) => { cloth(q, [[34, 10, 37], [38, 4, 43], [47, 2, 45]], P); q.line(8, 41, 20, 44, P[3]); q.line(5, 45, 14, 47, BRASS[2]); q.line(42, 43, 34, 47, BRASS[1]); });

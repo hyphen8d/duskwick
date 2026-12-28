@@ -6,7 +6,7 @@ const APP = 'duskwick', SCHEMA = 1, MIGRATE = {};
 export const testing = new URLSearchParams(location.search).has('test');
 const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
 const KEY = { game: `${APP}:game`, settings: `${APP}:settings` };
-// lamps and memories: ids. bell: carried. done: how often the bell was brought home. best: seconds. heart: the extra heart was found
+// lamps and memories: ids. bell: the Foreman's flame is carried (the name is from an older story). done: how often it was brought home. best: seconds. heart: the extra heart was found
 export const NEW = { schema: SCHEMA, met: false, lamps: [], memories: [], hints: [], boss: false, bell: false, done: 0, best: 0, time: 0, heart: false };
 const read = (k) => { if (!ls || testing) return null; const t = ls.getItem(KEY[k]); if (t === null) return null; try { const o = JSON.parse(t); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) { /* put aside below */ } aside(t); return null; };
 const aside = (t) => { try { ls.setItem(`${APP}:backup`, t); } catch (e) { /* full */ } };
