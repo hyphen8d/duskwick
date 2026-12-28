@@ -18,8 +18,15 @@ export class Area {
   spot(R, r, { edge = .72, gap = 1.7, room = 1.35, off, skip }) {
     for (const more of [room, Math.max(.75, room * .6), .75]) { let best = null, score = -1e9; for (let i = 0; i < 40; i++) {
       const a = R() * 6.283, e = more === room ? edge : .2 + R() * .7, x = r.x + Math.cos(a) * r.rx * e, z = r.z + Math.sin(a) * r.rz * e; if (skip?.(x, z) || [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].some(([i, j]) => this.solid(x + i, z + j)) || [...this.round, ...this.laid].some(c => Math.hypot(c.x - x, c.z - z) < c.r + more)) continue;
-      const d = Math.min(gap, off(x, z)) - (r.kind === 'arena' ? 0 : (x - r.x + z - r.z) * .06) - (this.shows(x, z) ? 0 : 3); if (d > score) { score = d; best = { x, z }; } } if (best) return best; }
+      let d = Math.min(gap, off(x, z)) - (r.kind === 'arena' ? 0 : (x - r.x + z - r.z) * .06) - (this.shows(x, z) ? 0 : 3) - (off(x, z) < 1.1 ? 6 : 0); /* never in the way: that counts most */ if (d > score && this.cuts(x, z)) d -= 9; if (d > score) { score = d; best = { x, z }; } } if (best) return best; }
     return { x: r.x - 1, z: r.z - 1, full: true };
+  }
+  // would something standing there cut the floor round it in two?
+  cuts(x, z, r = .5) {
+    const N = 9, X = Math.floor(x) - 4, Z = Math.floor(z) - 4, near = this.round.filter(c => Math.hypot(c.x - x, c.z - z) < 8), parts = (own) => {
+      const at = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = X + i + .5, v = Z + j + .5; at.push(!this.solid(u, v) && !near.some(c => Math.hypot(c.x - u, c.z - v) < c.r + .4) && !(own && Math.hypot(x - u, z - v) < r + .4)); }
+      let n = 0; for (let k = 0; k < at.length; k++) if (at[k]) { let size = 0; const todo = [k]; at[k] = false; while (todo.length) { const c = todo.pop(), i = c % N; size++; for (const o of [i > 0 ? c - 1 : -1, i < N - 1 ? c + 1 : -1, c - N, c + N]) if (at[o]) { at[o] = false; todo.push(o); } } if (size > 1) n++; } return n; };
+    return parts(true) > parts(false);
   }
   // the posts of a gate, so that nothing is put into them. side: it stands across a passage from left to right
   posts(x, z, side) { for (const u of [-2.6, -2.1, -1, 0, 1, 2.1, 2.6]) this.laid.push(side ? { x, z: z + u, r: .5 } : { x: x + u, z, r: .5 }); }
