@@ -5,9 +5,9 @@ import { GLASS, MENU, PLACES, SECRET, TALK } from './words.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], TINT = { berry: ['#ff86ac', '#ff7aa6'], fern: ['#a4e07c', '#8fdc6a'], honey: ['#ff9d30', '#ff8a1c'] }; // the hero's own light, the planted one's
 const SHOW = { wood: 'oak', hush: 'shimmerHush', cave: 'shimmerCut', cartway: 'shimmerWay' }; // one hidden spot in each area
 
-// the nearest free floor to a spot that can be walked to
+// the nearest free floor to a spot. It may be behind a gate that is still shut
 function free(A, o) {
-  const f = A.field; A.flow(A.start.x, A.start.z, 9999); const got = A.field; A.field = f; for (let r = 0; r < 9; r += .5) for (let i = 0; i < 16; i++) { const x = o.x + Math.cos(i * .393) * r, z = o.z + Math.sin(i * .393) * r; if (A.solid(x, z) || got[Math.floor(z) * A.w + Math.floor(x)] < 0 || A.round.some(c => len(c.x - x, c.z - z) < c.r + 1)) continue; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].every(([i, j]) => !A.solid(x + i, z + j))) return { x, z }; } return { ...o };
+  for (let r = 0; r < 9; r += .5) for (let i = 0; i < 16; i++) { const x = o.x + Math.cos(i * .393) * r, z = o.z + Math.sin(i * .393) * r; if (A.solid(x, z) || A.round.some(c => len(c.x - x, c.z - z) < c.r + 1)) continue; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].every(([i, j]) => !A.solid(x + i, z + j))) return { x, z }; } return { x: o.x, z: o.z };
 }
 
 export const Home = {
@@ -17,7 +17,7 @@ export const Home = {
     const S = G.state, W = S.wood; this.spot = null; G.view.lantern.color.set(this.tint(S)[0]); if (W.found.includes('trio') && !W.glass.includes('fern')) W.glass.push('fern');
     if (A.name === 'town') { if (W.glass.length) G.things.push({ x: A.rack.x, z: A.rack.z, r: 1.4, do: 'glass', tall: 1.9, use: () => this.pick(G) }); return; }
     const id = SHOW[A.name]; if (A.name === 'wood') { if (W.found.includes('oak')) this.door(G, A); if (W.sorrel) G.person({ who: 'sorrel', x: 73.6, z: 30.6 }); }
-    if (!id || W.found.includes(id) || !W.met) return; const at = id === 'oak' ? A.oakDoor : A.name === 'cartway' ? { x: A.mouthAt.x - 5, z: A.mouthAt.z + 7 } : A.plan.rooms.find(r => r.id === (A.name === 'hush' ? 'west1' : 'east1')) || A.start; this.spot = { id, ...(id === 'oak' ? at : free(A, at)) };
+    if (!id || W.found.includes(id) || !W.met) return; const at = id === 'oak' ? A.oakDoor : A.name === 'cartway' ? { x: A.mouthAt.x - 5, z: A.mouthAt.z + 7 } : A.plan.rooms.find(r => r.id === (A.name === 'hush' ? 'west1' : 'east1')) || A.start; this.spot = { ...(id === 'oak' ? at : free(A, at)), id };
   },
   // a shimmer that only the planted lantern can turn into something
   step(G, A, dt) {
@@ -58,7 +58,7 @@ export const Home = {
     W.done++; Object.assign(W, { flame: false, boss: false, big: false, tunnels: [], sparks: [], seed: again ? W.seed : 0 }); G.save(); await G.wait(1.5); if (again) { Sound.music('town'); await G.say(TALK.leonaAfter.slice(2)); G.pan = null; G.aims(); G.busy--; return; }
     // the forest: the chapel's lantern lights, and the Dim draws back from the trees
     G.fadeTo = 1; await G.wait(1); G.enter('wood', { x: 46.8, z: 12.6 }); Sound.music(null); G.ui.goal(null); A = G.area; const C = A.chapel, h = G.hero; C.set(false); h.s.obj.visible = h.blob.o.visible = false; for (const f of G.foes.splice(0)) f.remove(); G.kindle(47, 2.4, 14); G.flame.to = { x: 47.2, y: 3, z: 14 }; G.spot = { x: C.x, z: C.z + 1, r: 4 }; G.pan = { x: C.x - .5, z: C.z + 2 }; G.view.focus.set(C.x - .5, .6, C.z + 2); G.fadeTo = 0; await G.wait(1.4);
-    G.flame.to = { x: C.x + C.at[0], y: C.at[1], z: C.z + C.at[2] }; G.sound('plant'); await G.wait(1.9); G.douse(); C.set(true); flare({ x: C.x + C.at[0], z: C.z + C.at[2] }, C.at[1]); Sound.music('ending'); for (let k = 0; k < 1; k += .025) { G.spot.r = 4 + k * 13; await G.wait(.05); } for (let i = 0; i < 40; i++) G.sparks.add({ x: C.x + (Math.random() - .5) * 16, y: .4 + Math.random() * 3, z: C.z + 3 + (Math.random() - .5) * 12, vy: .5, life: 2 + Math.random() * 2, color: GOLD[i % 3], size: 2, bright: 1.7 }); G.ui.text(TALK.woodBack); await G.wait(3.6); G.ui.text(null);
+    G.flame.to = { x: C.x + C.at[0], y: C.at[1], z: C.z + C.at[2] }; G.sound('plant'); await G.wait(1.9); G.douse(); C.set(true); flare({ x: C.x + C.at[0], z: C.z + C.at[2] }, C.at[1]); Sound.music('ending'); for (let k = 0; k < 1; k += .025) { G.spot.r = 4 + k * 7.5; await G.wait(.05); } for (let i = 0; i < 40; i++) G.sparks.add({ x: C.x + (Math.random() - .5) * 16, y: .4 + Math.random() * 3, z: C.z + 3 + (Math.random() - .5) * 12, vy: .5, life: 2 + Math.random() * 2, color: GOLD[i % 3], size: 2, bright: 1.7 }); G.ui.text(TALK.woodBack); await G.wait(3.6); G.ui.text(null);
     // the square: the bakery opens
     G.fadeTo = 1; await G.wait(1.1); G.spot = null; const n = W.done; W.done = 0; G.enter('town', { x: 21.4, z: 30.2 }); W.done = n; Sound.music('ending'); G.ui.goal(null); A = G.area; const B = A.shop, O = A.baker, K = A.wrenHome; G.pan = { x: B.x + 1.4, z: B.z + .6 }; G.view.focus.set(B.x + 1.4, .6, B.z + .6); G.fadeTo = 0; await G.wait(1.5);
     B.set(); G.sound('gate', { vol: .7 }); G.view.shake(.2); G.sparks.burst(B.x, 1.3, B.z, 40, GOLD, { speed: 3, up: 2.4, life: 1.2 }); await G.wait(.9); const o = G.person(O); o.s.u.uFade.value = 0; for (let k = 0; k <= 1; k += .06) { o.s.u.uFade.value = k; await G.wait(.05); } o.s.u.uFade.value = 1; await G.wait(.4); const w = G.folk.find(p => p.who === 'child'); G.things = G.things.filter(t => t.do !== 'talk' || t.x !== w.x || t.z !== w.z); A.round = A.round.filter(c => len(c.x - w.x, c.z - w.z) > .1);

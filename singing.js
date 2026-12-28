@@ -6,7 +6,7 @@ import { RIVALS2 } from './rivals2.js';
 import { Sound } from './audio.js';
 import { FOUND, GOALS, HINTS, HUSH_MEMORIES, SECRET, TALK, WOOD_CARDS } from './words.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'];
-const DOOR = { x: 44.5, z: 10.8 }; // outside, in the forest
+const DOOR = { x: 44.5, z: 11.7 }; // outside, in the forest
 const PIPE = { r: 5.6, speed: 10, rest: 13, arena: 22, stun: 2.4 }; // rest: seconds until a pipe can sound again, arena: the same in the Choirmaster's hall
 const CAST = { shush: { before: 'shushIn', after: 'shushOut', who: 'posy', roar: 1.9 }, copycat: { before: 'copyIn', after: 'copyOut', who: 'bram', roar: 1.3 }, choir: { before: 'choirIn', after: 'choirOut', roar: .8 } };
 
