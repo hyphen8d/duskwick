@@ -53,7 +53,7 @@ export const JUMPS = [
   { id: 'foreman', group: PLACES.town, name: NAMES.boss, area: 'cave', state: BOSS, at: (G) => G.wake('boss') },
   { id: 'flame', group: PLACES.town, name: DEV.flame, area: 'town', state: FLAME },
   { id: 'mill', group: PLACES.town, name: DEV.mill, area: 'town', state: MILL },
-  { id: 'row', group: PLACES.town, name: PLACES.mill, area: 'town', state: MILL, at: (G, A) => A.back || { x: 59.4, z: 21.8 } },
+  { id: 'row', group: PLACES.town, name: PLACES.mill, area: 'town', state: MILL, at: (G, A) => A.back || { x: 55.4, z: 16.4 } },
   { id: 'street', group: PLACES.town, name: DEV.street, area: 'town', state: { ...MILL, stone: 30 }, at: () => ({ x: 40.6, z: 26.6 }) },
   { id: 'cellar', group: PLACES.town, name: PLACES.cellar, area: 'cellar', state: { ...MILL, perrin: 1, hints: [...seen, 'tam'] } },
   { id: 'end', group: PLACES.town, name: DEV.end, area: 'town', state: PERRIN, then: (G) => G.credits(true) },

@@ -13,7 +13,7 @@ export function cellar(state) {
   const A = new Area(W, H, false), b = A.b, R = rnd(31); A.name = 'cellar'; A.wild = true;
   // ---- the rooms: store, nook, millstones, far room, and the passages between them
   for (const r of [[5, 17, 15, 25], [5, 11, 10, 15], [6, 15, 8, 17], [15, 19, 19, 22], [19, 14, 31, 25], [19, 2, 31, 8], [PIT.x0, PIT.z0, PIT.x1, PIT.z1], [1, 22, 5, 25], [15, 3, 18, 7], [18, 4, 19, 6]]) A.fill(...r, 0);
-  A.back = { x: 59.4, z: 21.8 }; /* where the stairs come out in Mill Row */ A.open = (x, z) => x > PIT.x0 && x < PIT.x1 && z > PIT.z0 - .5 && z < PIT.z1 + .5; /* a flare flies over the hole */ A.start = { x: 7.4, z: 23.4 }; A.out = { x: 4.5, z: 23.5 };
+  A.back = { x: 55.4, z: 16.4 }; /* where the stairs come out in Mill Row */ A.open = (x, z) => x > PIT.x0 && x < PIT.x1 && z > PIT.z0 - .5 && z < PIT.z1 + .5; /* a flare flies over the hole */ A.start = { x: 7.4, z: 23.4 }; A.out = { x: 4.5, z: 23.5 };
   // ---- brick walls. Tall behind a room, low in front of it, so they never hide the hero. Only the nook is walled in on every side
   const free = (x, z) => x >= 0 && z >= 0 && x < W && z < H && !A.solid(x, z), some = (x0, x1, z0, z1) => { for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (free(x, z)) return true; return false; };
   const top = (x, z) => free(x, z) ? 0 : x > 3 && x < 11 && z > 14 && z < 17 ? TALL : some(x - 1, x, z - 1, z) ? LOW : some(x, x + 2, z, z + 2) ? TALL : LOW, bend = (x, z, k) => (hash(x, z, k) - .5) * .1, at = (x, y, z) => [x + bend(x, z, 1), y, z + bend(x, z, 2)];
@@ -73,7 +73,7 @@ export function cellar(state) {
     q.whole(() => { for (let r = 0; r < 6; r++) for (let i = 0; i < 4; i++) q.box('cobble', 18.6 + (hash(r, i, 3) - .5) * .12, r * .32, 4.25 + i * .5 + (r % 2 ? .12 : -.12), .5, .3, .47, { tint: BRICK, turn: (hash(r, i) - .5) * .14 }); }); G.finish(); for (const [y, z, h, t] of [[.35, 4.7, .5, .5], [.75, 4.85, .5, -.4], [1.2, 4.75, .4, .5], [.5, 5.5, .5, -.5], [.95, 5.35, .45, .4]]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.06, h, .06), m); e.position.set(18.9, y + h / 2, z); e.rotation.x = t; G.group.add(e); } A.group.add(G.group);
     A.crack = { side: true, gone, l: [], open() { for (const [x, z] of cells) A.set(x, z, 0); G.group.visible = false; } }; A.crackAt = { x: 18.6, z: 5 }; if (gone) A.crack.open(); else { for (const [x, z] of cells) A.set(x, z, 1); A.crack.l.push(A.light({ x: 19.8, y: 1, z: 5, color: '#ffb45e', power: 2.4, range: 3.6 })); } sunstone(A, 'cellar', 16.3, 5); }
   // ---- wickstone: one vein among the millstones, one in the nook behind the barrels
-  A.nodes = [{ id: 'c1', x: 30.1, z: 19.6, n: 3 }, { id: 'c2', x: 8.9, z: 14.2, n: 3 }].filter(o => !(state.mined || []).includes(o.id)).map(o => ({ ...o, keep: true, g: vein(A.group, o), l: A.light({ x: o.x + .3, y: 1, z: o.z + .4, color: '#ffb04a', power: 2.6, range: 4 }) }));
+  A.nodes = [{ id: 'c1', x: 30.1, z: 19.6, n: 3 }, { id: 'c2', x: 8.5, z: 12.8, n: 3 }].filter(o => !(state.mined || []).includes(o.id)).map(o => ({ ...o, keep: true, g: vein(A.group, o), l: A.light({ x: o.x + .3, y: 1, z: o.z + .4, color: '#ffb04a', power: 2.6, range: 4 }) }));
   A.rooms = [{ id: 'store', x: 12.3, z: 21.4, r: 2.4, mix: ['ss', 'sm'] }, { id: 'stones', x: 25.5, z: 20.6, r: 3.8, mix: ['sss', 'ssm', 'mms'] }];
   return A.finish();
 }

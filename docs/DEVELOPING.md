@@ -82,6 +82,10 @@ A new zone is its own files, plus one line in each of these places:
 ## Menus
 Every menu opens through `open` in `ui.js`, and that gives it the arrow keys and the controller for free (`nav`). A menu ignores Enter, Space and A for its first half second, so a press meant for the speech before it can't buy or answer anything. A menu of the kind `ask` is a question: the menu key doesn't close it. A tip that names a move makes that button beat (`TELLS`).
 
+## Placing things
+- The camera looks from the corner where `x` and `z` are largest. Whatever has larger `x` and `z` than a thing stands in front of it, so nothing worth finding goes right behind a tower, a house or a tall prop.
+- In a mine, ask `A.spot` for a place. It keeps clear of everything in `A.round` (stands in the way) and `A.laid` (lies there, but can be walked over), prefers what the camera can see, and never closes a way. Add whatever you put down to one of the two lists.
+
 ## Trying numbers
 Every fight number is in `TUNE` (`actors.js`). To try one without a reload, open the console and set it, such as `__dusk.TUNE.hero.speed = 5`. Most are read on every step. With `?dev`, the menu sets hearts, gear and wickstone, and the line under the Dev button shows how fast this device draws: frames each second, the slowest frame, and how often the lantern's shadows are redrawn.
 
@@ -93,6 +97,8 @@ Every fight number is in `TUNE` (`actors.js`). To try one without a reload, open
 - Sheets draw late (`art/kit.js`): a `draw` may not read anything that is set only while the sheet is made.
 - The player draws a frame every second and a half. `BUDGET` is the limit for a place at rest, `LIMIT` the one while playing.
 - `tools/oldsaves.json` holds saves that the `save.js` of each release wrote itself. After a release that changes `NEW`, add one.
+- `tools/hidden.cjs` goes to every place in `JUMPS` and measures how much of each lamp, sign, person, wickstone vein and thing to use can be seen from the game's camera, and what stands in front. Run it before a release and after moving anything: about two minutes, or name the places with `--jumps=a,b`. Ways out of a mine, cracked walls and iron gates are always on the list: their light shows, or the rock opens when the hero comes near.
+- `tools/overlap.js` finds props that cut into each other. The part `mines` uses it on 200 mines.
 - `tools/sitecheck.cjs` opens the finished site in a browser. The deploy runs it too: a game that doesn't start doesn't go live.
 
 ## Publishing
