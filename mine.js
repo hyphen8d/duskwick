@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Area } from './area.js';
 import { vein } from './cartway.js';
 import { ball, cone, cyl, glow } from './geo.js';
+import { Dress } from './nooks.js';
 import { drift, hash, rnd } from './tex.js';
 const W = 13, D = 12.5, COLS = 7, ROWS = 4, MID = 3; // the map is a board of 7 x 4 squares with at most one room in each
 const X = (c) => 8 + c * W, Z = (r) => 10 + r * D;
@@ -28,6 +29,8 @@ function draft(seed) {
   if (!nook('tin', -1) || !nook('beam', 1)) return null; const side = R() < .5 ? -1 : 1; if (!nook('drawing', side, true) && !nook('drawing', -side, true)) return null;
   return { rooms, links, seed };
 }
+// what a nook in the wall (nooks.js) must stay clear of: the gates, and the two bowls beside the big one
+export const keep = (P) => P.links.filter(l => l.gate).flatMap(l => l.gate === 'big' ? [l, ...[-3.2, 3.2].map(u => ({ x: l.x + u, z: l.z + 2, r: 1.7 }))] : [l]);
 
 export function cave(state) {
   const P = plan(state.seed), A = new Area(X(COLS - 1) + 9, Math.ceil(Z(ROWS - 1)) + 9, false), b = A.b, by = Object.fromEntries(P.rooms.map(r => [r.id, r])), R = rnd(P.seed + 5); A.name = 'cave'; A.wild = true; A.plan = P;
@@ -36,9 +39,10 @@ export function cave(state) {
   const lines = []; for (const l of P.links) { const { a, b: e } = l, side = a.r === e.r; l.side = side; l.x = side ? Math.round((X(a.c) + X(e.c)) / 2) : Math.round(X(a.c)); l.z = side ? Math.round(Z(a.r)) : Math.round((Z(a.r) + Z(e.r)) / 2); const m = [l.x, l.z]; if (!l.gate) m[side ? 1 : 0] += Math.round((R() - .5) * 3); l.m = m; A.passage([a.x, a.z], m); A.passage(m, [e.x, e.z]); lines.push([a.x, a.z, ...m], [...m, e.x, e.z]); if (l.gate) for (let i = -2; i <= 1; i++) for (let j = -5; j <= 4; j++) A.set(l.x + (side ? i : j), l.z + (side ? j : i), j < -2 || j > 1 ? 1 : 0); }
   const off = (x, z) => { let d = 99; for (const [x0, z0, x1, z1] of lines) { const i = x1 - x0, j = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * i + (z - z0) * j) / (i * i + j * j || 1))); d = Math.min(d, Math.hypot(x - x0 - i * t, z - z0 - j * t)); } return d; }; // how far from the middle of a tunnel
   const S = by.start; A.start = { x: S.x, z: S.z + 1 }; A.out = { x: S.x, z: S.z + 4.4 }; A.round.push({ x: S.x, z: S.z + 6.3, r: 1 }); /* the night outside: nobody walks past the way out */ A.fill(Math.round(S.x) - 1, Math.round(S.z) + 1, Math.round(S.x) + 1, Math.round(S.z) + 6, 0); lines.push([S.x, S.z, S.x, S.z + 5]);
-  { const g = P.links.find(l => l.gate === 'big'); A.fill(g.x - 5, g.z + 2, g.x + 5, g.z + 5, 0); } A.rock({ tall: 2.2, smooth: true }); A.floor((x, z) => A.solid(x, z) ? null : 'stone');
+  { const g = P.links.find(l => l.gate === 'big'); A.fill(g.x - 5, g.z + 2, g.x + 5, g.z + 5, 0); }
+  const D = new Dress(A, 'cut', P.seed, P.rooms, off, [...keep(P)]); A.rock({ tall: 2.2, smooth: true, flat: D.flat }); A.floor((x, z) => A.solid(x, z) ? null : 'stone');
   // earth on the bare rock: worn into the middle of the tunnels, drifted into some corners, in no regular shape
-  A.patches('dirt', (x, z) => { const n = drift(x * .42, z * .42, P.seed) * .68 + drift(x * 1.3, z * 1.3, P.seed + 1) * .32; return .5 + (n - .6 + Math.max(0, .17 - off(x + (n - .5) * 2, z) * .13)) * 3.2; }, { tint: [.56, .6, .74], sound: 'dirt' });
+  A.patches('dirt', (x, z) => { const n = drift(x * .42, z * .42, P.seed) * .68 + drift(x * 1.3, z * 1.3, P.seed + 1) * .32; return .5 + (n - .6 + Math.max(0, .17 - off(x + (n - .5) * 2, z) * .13)) * 3.2; }, { tint: [.56, .6, .74], sound: 'dirt' }); D.fill();
   A.wayOut('#7f8fd0');
   // ---- lamps and the gates they open
   const slab = (cells, build) => { for (const [x, z] of cells) A.set(x, z, 1); const G = new Area(1, 1); build(G.b); G.finish(); A.group.add(G.group); return { g: G.group, open(now) { for (const [x, z] of cells) A.set(x, z, 0); if (now) G.group.visible = false; }, shut() { for (const [x, z] of cells) A.set(x, z, 1); G.group.visible = true; } }; };
@@ -70,10 +74,9 @@ export function cave(state) {
   b.whole(() => { const t = at('tin'), m = at('beam'), d = A.memories[2]; b.box('iron', t.x, 0, t.z - .2, .4, .24, .26, { turn: .5, tint: [1.4, 1.4, 1.5] }); b.box('beam', m.x, 0, m.z - .6, 2.2, .3, .4, { turn: .25 }); b.box('beam', m.x + .8, 0, m.z - .5, .3, 1.4, .3, { turn: .25 }); b.box('plaster', d.x, .02, d.z - .2, .5, .04, .4, { turn: .3 }); });
   A.nodes = ['tin', 'beam', 'west1', 'east1', 'cross'].map((id, i) => { const p = spot(by[id], .72); A.round.push({ ...p, r: .45 }); return { id: 'm' + i, ...p, n: 2, g: vein(A.group, p), l: A.light({ x: p.x + .3, y: 1, z: p.z + .4, color: '#ffb04a', power: 4.5, range: 4.6 }) }; });
   // pale crystals: a little cold light, so the way can be seen. They don't count as lantern light
-  const points = [], P0 = new THREE.Object3D(), crystals = ({ x, z }) => { for (let i = 0; i < 4; i++) { P0.position.set(x + Math.cos(i * 2) * .22, .2, z + Math.sin(i * 2) * .22); P0.rotation.set(Math.sin(i * 2) * .5, i, -Math.cos(i * 2) * .5); P0.scale.set(.09 + .05 * (i % 2), .4 + .22 * ((i * 7) % 3), .09 + .05 * (i % 2)); P0.updateMatrix(); points.push(P0.matrix.clone()); } A.light({ x, y: .9, z, color: '#7f9dff', power: 3, range: 6, flicker: .03 }); A.round.push({ x, z, r: .25 }); };
-  for (const r of P.rooms) { const arena = r.kind === 'arena', n = arena ? (r.id === 'boss' ? 5 : 3) : r.kind === 'nook' ? 1 : 2; for (let i = 0; i < n; i++) crystals(spot(r, .88, arena ? .1 : 1.6)); if (arena || r.kind === 'nook') continue; if (R() < .35 && r.kind === 'room') { const p = spot(r, .55); if (!p.full && off(p.x, p.z) > 1.8) cart(p.x, p.z, R() * 1.5); } for (let i = Math.floor(R() * 3); i >= 0; i--) { const p = spot(r, .82); const box = R() < .5; if (p.full || A.solid(p.x + .6, p.z + .6) || A.solid(p.x + .8, p.z) || A.solid(p.x, p.z + .8) /* not over the edge of the floor */ || off(p.x, p.z) < 1.5 || (r.id === 'cross' && p.z < r.z)) continue; box ? A.crate(p.x, p.z, .55 + R() * .2, R()) : A.barrel(p.x, p.z); } }
+  D.crystals((r) => spot(r, .88, r.kind === 'arena' ? .1 : 1.6), (r) => r.kind === 'arena' ? (r.id === 'boss' ? 5 : 3) : r.kind === 'nook' ? 1 : 2, '#7f9dff');
+  for (const r of P.rooms) { if (r.kind === 'arena' || r.kind === 'nook') continue; if (R() < .35 && r.kind === 'room') { const p = spot(r, .55); if (!p.full && off(p.x, p.z) > 1.8) cart(p.x, p.z, R() * 1.5); } for (let i = Math.floor(R() * 3); i >= 0; i--) { const p = spot(r, .82); const box = R() < .5; if (p.full || A.solid(p.x + .6, p.z + .6) || A.solid(p.x + .8, p.z) || A.solid(p.x, p.z + .8) /* not over the edge of the floor */ || off(p.x, p.z) < 1.5 || (r.id === 'cross' && p.z < r.z)) continue; if (D.bit(r, p.x, p.z, R)) continue; box ? A.crate(p.x, p.z, .55 + R() * .2, R()) : A.barrel(p.x, p.z); } }
   for (let i = 0; i < 520; i++) { const x = 2 + R() * (A.w - 4), z = 2 + R() * (A.h - 4), kind = R(), size = R(); if (A.solid(x, z) || !A.bare(x, z, .45) || off(x, z) < 2 || A.round.some(c => Math.hypot(c.x - x, c.z - z) < c.r + .8) || A.memories.some(m => Math.hypot(m.x - x, m.z - z) < 1.6) || Math.hypot(A.heartAt.x - x, A.heartAt.z - z) < 1) continue; let wall = 9; for (let a = 0; a < 8; a++) for (let d = .4; d < 2; d += .4) if (A.solid(x + Math.cos(a * .785) * d, z + Math.sin(a * .785) * d)) wall = Math.min(wall, d); if (wall > 1) continue; if (kind < .45) { const s = .5 + size * .8; b.whole(() => { b.shape('rock', cone(.2 + s * .16, s, 6), x, 0, z, { wob: .1, turn: x, low: .55 }); }); A.round.push({ x, z, r: .22 + s * .1 }); } else A.boulder(x, z, .2 + size * .3); }
-  const all = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 5), glow('#a8c4ff', 1.05), points.length); points.forEach((m, i) => all.setMatrixAt(i, m)); A.group.add(all);
   A.rooms = P.rooms.filter(r => ['room', 'hall', 'cross'].includes(r.kind)).map(r => ({ id: r.id, x: r.x, z: r.z, r: Math.min(r.rx, r.rz) }));
   return A.finish();
 }

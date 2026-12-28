@@ -1,10 +1,11 @@
 // The Sumps, the tunnels under the inn. The map is drawn up by plan() in mine.js, so it changes like the other mines. Here it is an old cellar cut into dark rock,
-// with barrels, shelves and washing, and with water that rises and falls in most of its rooms (tide.js). Every room keeps a dry rim and a few high stones.
+// with casks, tubs and pumps, and with water that rises and falls in most of its rooms (tide.js). Every room keeps a dry rim and a few high stones.
 import * as THREE from 'three';
 import { Area } from './area.js';
 import { vein } from './cartway.js';
 import { ball, cone, cyl, glow } from './geo.js';
-import { plan } from './mine.js';
+import { keep as clear, plan } from './mine.js';
+import { Dress } from './nooks.js';
 import { Pool, wheel } from './tide.js';
 import { hash, rnd } from './tex.js';
 const lerp = (a, b, k) => a + (b - a) * k, soft = (k) => k * k * (3 - 2 * k), len = Math.hypot;
@@ -26,7 +27,8 @@ export function sumps(state) {
     // only walls that face the camera get doors. With the gate in the back wall, there are two on the left
     for (const v of spots[id].length ? sides : [-2, 2]) { const z = Math.round(r.z) + v; let x = Math.round(r.x); while (r.x - x < r.rx + 2 && ![-2, -1, 0, 1].every(i => A.solid(x - 1, z + i))) x--; if (busy(x, z)) continue; A.fill(x, z - 2, Math.round(r.x), z + 2, 0); A.fill(x - 2, z - 2, x, z + 2, 1); spots[id].push({ x, z, dx: 1, dz: 0 }); }
   }
-  A.rock({ tall: 2.3, wall: 'stone', flat: Object.values(spots).flat().map(({ x, z, dx }) => (dx ? [x, z - 2, x, z + 2] : [x - 2, z, x + 2, z])) });
+  const D = new Dress(A, 'sumps', P.seed, P.rooms, (x, z) => Math.min(off(x, z), ...Object.values(spots).flat().map(d => len(d.x - x, d.z - z) - .9)), [...clear(P)]);
+  A.rock({ tall: 2.3, wall: 'stone', flat: Object.values(spots).flat().map(({ x, z, dx }) => (dx ? [x, z - 2, x, z + 2] : [x - 2, z, x + 2, z])).concat(D.flat) });
   // the floor: old flagstones, darker towards the walls, green where it stays wet
   { const wall = (x, z) => { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (A.solid(x + i * .75, z + j * .75)) n++; return n / 9; }, memo = new Map(), shade = (x, z) => { const k = x * 1000 + z; if (!memo.has(k)) memo.set(k, (.74 + noise(x, z, 3.1, 4) * .3 + noise(x, z, 1.3, 5) * .14) * (1 - .5 * wall(x, z))); return memo.get(k); };
     for (let z = 0; z < A.h; z += .5) for (let x = 0; x < A.w; x += .5) { if (A.solid(x + .25, z + .25)) continue; A.ground[Math.round(z * 2) * A.w * 2 + Math.round(x * 2)] = 'stone'; const c = [[x, z + .5], [x + .5, z + .5], [x + .5, z], [x, z]]; b.quad('worn', ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), c.map(([a, e]) => shade(a, e)), [.86, .98, 1]); } }
@@ -53,6 +55,7 @@ export function sumps(state) {
     return { x: fx, z: fz, dx, dz, hot(k) { g.visible = k > .02; l.power = 11 * k; } };
   };
   A.arenas.latch.doors = spots.west.map(door); A.arenas.innkeeper.doors = spots.boss.map(door);
+  D.fill();
   // ---- places for things: near the wall of a room, off its paths
   const dry = {}, keep = (id, p, r = .95) => { (dry[id] ||= []).push({ x: p.x, z: p.z, r }); return p; };
   const spot = (r, edge, gap) => A.spot(R, r, { edge, gap, off });
@@ -71,18 +74,14 @@ export function sumps(state) {
   { const r = by.east, stones = [[-2.3, -.9], [2, -1.3], [.1, 1.7]].map(([u, v]) => ({ x: r.x + u, z: r.z + v, r: 1.3 })); A.arenas.puddle.pool = new Pool(A, { id: 'puddle', x: r.x, z: r.z, rx: r.rx * .96, rz: r.rz * .96, stones, moves: false, seed: 5 }); A.arenas.puddle.stones = stones; }
   { const r = by.boss, stones = [[-4.6, .4], [0, 1.6], [4.6, .4]].map(([u, v]) => ({ x: r.x + u, z: r.z + v, r: 1.45, m: 'plank', tint: [1.25, 1, .8] })); A.arenas.innkeeper.pool = new Pool(A, { id: 'innkeeper', x: r.x, z: r.z, rx: r.rx * .96, rz: r.rz * .98, stones, moves: false, seed: 6 }); b.whole(() => { for (const s of stones) { b.shape('beam', cyl(s.r + .06, s.r + .1, .07, 11), s.x, 0, s.z, { tint: [1.1, .9, .8] }); } }); // round table tops, set into the floor
     const B = A.book = { x: r.x + 2.5, z: r.z - r.rz + 1.7 }; while (A.solid(B.x, B.z - .6)) B.z += .3; b.whole(() => { b.box('beam', B.x, 0, B.z, .3, .95, .3); b.box('plank', B.x, .95, B.z, .9, .09, .62, { tint: [1.2, .9, .75] }); b.box('plaster', B.x - .19, 1.04, B.z, .36, .07, .46, { tint: [1.35, 1.3, 1.15] }); b.box('plaster', B.x + .19, 1.04, B.z, .36, .07, .46, { tint: [1.3, 1.22, 1.05] }); b.box('brass', B.x, 1.04, B.z, .05, .09, .48); }); A.round.push({ ...B, r: .45 }); }
-  // ---- barrels, crates, shelves of bottles, and washing that never dries
+  // ---- barrels, crates, shelves of bottles
   const free = (x, z, r) => !A.solid(x, z) && A.bare(x, z, r) && off(x, z) > 1.5 + r && !A.round.some(c => len(c.x - x, c.z - z) < c.r + r + .85) && ![...A.memories, ...Object.values(dry).flat(), ...A.arenas.latch.doors, ...A.arenas.innkeeper.doors, ...A.tangleAt].some(m => len(m.x - x, m.z - z) < 1.5 + r);
   const shelf = (x, z) => { b.whole(() => { for (const u of [-1, 1]) b.box('beam', x + u, 0, z, .12, 1.9, .42); for (const y of [.35, .95, 1.55]) { b.box('plank', x, y, z, 2, .08, .42, { tint: [1.05, .9, .8] }); for (let i = 0; i < 6; i++) { const k = hash(i, y * 9, x); if (k < .3) continue; const u = x - .8 + i * .32; b.shape('teal', cyl(.08, .1, .3, 6), u, y + .08, z + .05, { tint: [[1.2, 1.3, 1], [1.6, 1, .6], [.9, 1.3, 1.5]][Math.floor(k * 10) % 3] }); b.shape('teal', cyl(.035, .05, .14, 5), u, y + .38, z + .05, { tint: [1.2, 1.2, 1] }); } } }); A.round.push({ x: x - .6, z, r: .45 }, { x: x + .6, z, r: .45 }, { x, z, r: .4 }); };
-  for (const r of P.rooms) { if (r.kind === 'nook' || r.id === 'west' || r.id === 'boss') continue; for (const u of [-1.6, 1.4]) { const x = r.x + u; let z = r.z; while (!A.solid(x, z - .3) && z > r.z - r.rz - 2) z -= .1; if (R() < .75 && !A.solid(x - 1, z) && !A.solid(x + 1, z) && free(x, z + .05, .8)) shelf(x, z + .05); } }
-  for (const r of P.rooms) if (r.kind !== 'arena' && r.id !== 'tin') for (let i = 0; i < 6; i++) { const p = spot(r, .8 + R() * .1); if (!free(p.x, p.z, .4)) continue; if (R() < .6) { A.barrel(p.x, p.z); if (r.kind !== 'nook' && free(p.x + .7, p.z + .3, -.2)) A.barrel(p.x + .68, p.z + .25); } else A.crate(p.x, p.z, .6 + R() * .2, R()); }
-  // washing between two posts, high on the far wall
-  for (const id of ['cross', 'west0', 'east2']) { const r = by[id], x = r.x + (R() - .5) * 1.4; let z = r.z; while (!A.solid(x, z - .3) && z > r.z - r.rz - 2) z -= .1; if (A.round.some(c => Math.abs(c.x - x) < 2.4 && Math.abs(c.z - z) < .9)) continue; /* a shelf stands there */ b.whole(() => { for (let i = 0; i <= 16; i++) { const t = i / 16; b.box('plaster', x - 1.8 + 3.6 * t, 2.05 - Math.sin(t * 3.14) * .22, z + .12, .24, .04, .04, { tint: [.9, .85, .7] }); } for (const [u, w, h, tint] of [[-1.2, .5, .7, [1.2, 1.15, 1]], [-.4, .7, .55, [.7, .95, 1.1]], [.45, .4, .8, [1.2, .7, .6]], [1.15, .55, .6, [1.1, 1, .75]]]) b.box('plaster', x + u, 1.85 - h - .02, z + .14, w, h, .05, { tint }); }); }
+  for (const r of P.rooms) { if (r.id !== 'start' && r.look !== 'kitchen') continue; for (const u of [-1.6, 1.4]) { const x = r.x + u; let z = r.z; while (!A.solid(x, z - .3) && z > r.z - r.rz - 2) z -= .1; if (R() < .75 && !A.solid(x - 1, z) && !A.solid(x + 1, z) && free(x, z + .05, .8)) shelf(x, z + .05); } }
+  for (const r of P.rooms) if (r.kind !== 'arena' && r.id !== 'tin') for (let i = 0; i < 6; i++) { const p = spot(r, .8 + R() * .1); if (!free(p.x, p.z, .4) || D.bit(r, p.x, p.z, R)) continue; if (R() < .6) { A.barrel(p.x, p.z); if (r.kind !== 'nook' && free(p.x + .7, p.z + .3, -.2)) A.barrel(p.x + .68, p.z + .25); } else A.crate(p.x, p.z, .6 + R() * .2, R()); }
   // pale crystals: cold light to see the way by. They don't count as lantern light
-  const points = [], P0 = new THREE.Object3D(), crystals = ({ x, z }) => { for (let i = 0; i < 4; i++) { P0.position.set(x + Math.cos(i * 2) * .22, .2, z + Math.sin(i * 2) * .22); P0.rotation.set(Math.sin(i * 2) * .5, i, -Math.cos(i * 2) * .5); P0.scale.set(.09 + .05 * (i % 2), .4 + .22 * ((i * 7) % 3), .09 + .05 * (i % 2)); P0.updateMatrix(); points.push(P0.matrix.clone()); } A.light({ x, y: .9, z, color: '#7fd4d8', power: 3, range: 6, flicker: .03 }); A.round.push({ x, z, r: .25 }); };
-  for (const r of P.rooms) for (let i = r.id === 'boss' ? 5 : r.kind === 'arena' ? 3 : r.kind === 'nook' ? 1 : 2; i > 0; i--) { const p = spot(r, .9, r.kind === 'arena' ? .1 : 1.6); if (off(p.x, p.z) < 1.3 && r.kind !== 'arena') continue; if (![...A.arenas.latch.doors, ...A.arenas.innkeeper.doors].some(d => len(d.x - p.x, d.z - p.z) < 1.9)) crystals(p); }
+  D.crystals((r) => { const p = spot(r, .9, r.kind === 'arena' ? .1 : 1.6); return off(p.x, p.z) < 1.3 && r.kind !== 'arena' ? null : p; }, (r) => r.id === 'boss' ? 5 : r.kind === 'arena' ? 3 : r.kind === 'nook' ? 1 : 2, '#7fd4d8', { ok: (p) => ![...A.arenas.latch.doors, ...A.arenas.innkeeper.doors].some(d => len(d.x - p.x, d.z - p.z) < 1.9) });
   for (let i = 0; i < 420; i++) { const x = 2 + R() * (A.w - 4), z = 2 + R() * (A.h - 4), kind = R(), size = R(); if (!free(x, z, .4)) continue; let wall = 9; for (let a = 0; a < 8; a++) for (let d = .4; d < 2; d += .4) if (A.solid(x + Math.cos(a * .785) * d, z + Math.sin(a * .785) * d)) wall = Math.min(wall, d); if (wall > 1) continue; const s = .4 + size * .7; if (kind < .4) { b.whole(() => b.shape('stone', cone(.18 + s * .16, s, 6), x, 0, z, { wob: .1, turn: x, low: .5, tint: DAMP })); A.round.push({ x, z, r: .22 + s * .1 }); } else { const r = .2 + size * .25; b.whole(() => b.shape('stone', ball(r, 1), x, r * .4, z, { wob: r * .5, turn: x, scale: [1, .75, 1], low: .5, tint: DAMP })); (r > .3 ? A.round : A.laid).push({ x, z, r: r * .85 }); } }
-  const all = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 5), glow('#b4f0ec', 1.05), points.length); points.forEach((m, i) => all.setMatrixAt(i, m)); A.group.add(all);
   // who waits where. u: an Undertow, o: an Oarlock, c: a Clanger, b: a Smudge, s: a stray, m: a moth
   const MIX = { hall: ['bbbb', 'ubb'], cross: ['ob', 'cs', 'mm'], 0: ['ubb', 'uss', 'obb'], 1: ['uu', 'cbb', 'om', 'ubs'], 2: ['uob', 'cus', 'oo'] };
   A.rooms = P.rooms.filter(r => ['room', 'hall', 'cross'].includes(r.kind)).map(r => ({ id: r.id, x: r.x, z: r.z, r: Math.min(r.rx, r.rz), mix: MIX[r.id] || MIX[r.id.slice(-1)] }));

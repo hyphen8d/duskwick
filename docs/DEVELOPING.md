@@ -12,6 +12,7 @@
 | `cartway.js` | The Cartway, the wild road between the town and the mine: bridge, carts, camp, things to find |
 | `cellar.js` | The Flour Cellar under the mill |
 | `mine.js` | Penny Cut: `plan(seed)` draws up the tunnels, `cave(state)` builds them |
+| `nooks.js`, `looks.js` | What makes the rooms of a mine differ: `Dress` deals a look to each room and cuts a nook into its back wall for the big piece, `LOOKS` holds the looks of all five mines. To add one, write it under `rooms` of its mine: the ground, the crystals' color, `build` for the nook, `bits` for what lies about |
 | `candle.js`, `wood.js`, `foes2.js` | Candlewood: what happens there and the town's side of it, its map, its creatures |
 | `singing.js`, `hush.js`, `rivals2.js` | The Hush, the mine under Candlewood: what happens there, its map, its two apprentices and its Dimkeeper |
 | `home.js`, `oak.js` | The way home from the Hush, hidden spots that the planted lantern shows, lantern glass, bread, and the Hollow Oak |
