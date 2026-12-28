@@ -31,7 +31,7 @@ export const singing = {
     if (p.room === 'trio' && !G.state.wood.found.includes('trio') && A.trio.every(o => o.rest > 0)) this.trio(); else if (!G.fighting && !G.fightOn && !G.shown.has('pipe')) this.once('pipe');
   },
   // all three at once: something opens
-  async trio() { const G = this.G, W = G.state.wood, at = G.area.trioAt; G.busy++; W.found.push('trio'); G.save(); await G.wait(.8); for (const p of G.area.trio) G.sparks.burst(p.x, 2, p.z, 20, GOLD, { speed: 2, up: 3, life: 1 }); await G.reveal(at, SECRET.name, ''); G.shards(at.x, at.z, 8); await G.say(TALK.pipesDone.slice(0, 1)); await Home.glass(G, 'fern'); G.busy--; },
+  async trio() { const G = this.G, W = G.state.wood, at = G.area.trioAt; G.busy++; W.found.push('trio'); G.save(); await G.wait(.8); for (const p of G.area.trio) G.sparks.burst(p.x, 2, p.z, 20, GOLD, { speed: 2, up: 3, life: 1 }); await G.reveal(at, SECRET.found, ''); G.shards(at.x, at.z, 8); await G.say(TALK.pipesDone.slice(0, 1)); await Home.glass(G, 'fern'); G.busy--; },
   // ---- lamps and gates
   async relight(l, o) { const G = this.G, W = G.state.wood, h = G.hero, g = G.area.gates[l.id]; if (G.fighting) return; G.gone(o); G.busy++; h.look(l.x - h.x, l.z - h.z); h.go('free'); l.set(true); G.sound('lampLit'); G.sparks.burst(l.x, 1.9, l.z, 26, GOLD, { speed: 2.6, up: 2.4, g: 2, life: 1 }); h.heal(4); W.tunnels.push(l.id); G.save(true); await G.wait(.7); G.pan = { x: g.x, z: g.z }; await G.wait(.8); await G.raise(g); G.pan = null; await G.wait(.3); G.aims(); G.busy--; },
   async openBig() {

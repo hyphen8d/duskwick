@@ -14,13 +14,15 @@ const BOSS = { ...LAMPS, sparks: ['west', 'east'], gate: true }, FLAME = { ...BO
 // the same for Candlewood: what is new in wood, hints on top of the ones above
 const trees = ['path', 'stream', 'stage'], wood = (o, ...hints) => ({ ...PERRIN, hints: [...PERRIN.hints, 'far', ...hints], wood: { met: true, gate: true, ...o } }), HUSH = { lamps: trees, tunnels: ['hall', 'west', 'east'] };
 const SPARKS = { ...HUSH, sparks: ['shush', 'copycat'], big: true }, SUNG = { lamps: trees, done: 1, truelight: true }, by = (id, x, z) => (G, A) => { const l = A.lamps.find(l => l.id === id); return { x: l.x + x, z: l.z + z }; };
+// what a player has made by the time he gets to Candlewood
+const ready = { sword: 1, shield: 1, lantern: 1 };
 // one of the townspeople's quests under way
 const helping = (quests, o) => ({ ...PERRIN, quests, ...o });
 
 // Where the menu can go. To add a place, add a line:
 //   id: for the address. group: the heading. name: the button. area: which place to build
 //   state: what differs from a new game. at(G, A): where to stand, { x, z }; without it, the area's own start. room: this room is empty
-//   then(G, A): anything else, once he stands there
+//   gear: what he wears if the menu hasn't set anything. then(G, A): anything else, once he stands there
 export const JUMPS = [
   { id: 'new', group: DEV.story, name: DEV.opening, go: (G) => G.fresh() },
   { id: 'road', group: DEV.story, name: PLACES.road, area: 'road', then: (G, A) => { A.road.lit = true; } },
@@ -38,8 +40,8 @@ export const JUMPS = [
   { id: 'nip', group: DEV.fights, name: NAMES.west, area: 'cave', state: { ...LAMPS, lamps: ['hall', 'west'] }, at: (G) => G.wake('west') },
   { id: 'tally', group: DEV.fights, name: NAMES.east, area: 'cave', state: { ...LAMPS, sparks: ['west'] }, at: (G) => G.wake('east') },
   { id: 'foreman', group: DEV.fights, name: NAMES.boss, area: 'cave', state: BOSS, at: (G) => G.wake('boss') },
-  { id: 'iron', group: PLACES.wood, name: DEV.iron, area: 'town', state: wood({ gate: false }), at: () => ({ x: 67.4, z: 27 }) },
-  { id: 'wood', group: PLACES.wood, name: DEV.woodIn, area: 'wood', state: wood({}) },
+  { id: 'iron', group: PLACES.wood, name: DEV.iron, area: 'town', state: { ...wood({ gate: false }), heart: true }, gear: ready, at: () => ({ x: 67.4, z: 27 }) },
+  { id: 'wood', group: PLACES.wood, name: DEV.woodIn, area: 'wood', state: { ...wood({}), heart: true }, gear: ready, then: (G) => { G.zone.arrive(); G.hint('flare'); } }, // a fair start for someone who hasn't played the first zone in this save
   { id: 'lamp1', group: PLACES.wood, name: DEV.lamp1, area: 'wood', state: wood({}), at: by('path', -1.5, 1.8) },
   { id: 'lamp2', group: PLACES.wood, name: DEV.lamp2, area: 'wood', state: wood({ lamps: ['path'] }), at: (G, A) => A.bank },
   { id: 'lamp3', group: PLACES.wood, name: DEV.lamp3, area: 'wood', state: wood({ lamps: ['path', 'stream'] }), at: () => ({ x: 16, z: 43 }) },
@@ -76,7 +78,7 @@ export class Dev {
     const sp = document.createElement('p'); sp.className = 'devspeed'; G.ui.root.append(sp); let n = 0, worst = 0, last = performance.now(), since = last;
     const frame = (now) => { requestAnimationFrame(frame); n++; worst = Math.max(worst, now - last); last = now; if (now - since >= 1000) { sp.textContent = DEV.speed(Math.round(n * 1000 / (now - since)), Math.round(worst), G.view.every || 1); n = 0; worst = 0; since = now; } }; requestAnimationFrame(frame);
     addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat) { e.preventDefault(); this.toggle(); } });
-    const id = new URLSearchParams(location.search).get('dev'), j = JUMPS.find(j => j.id === id); if (j) this.jump(j);
+    const id = new URLSearchParams(location.search).get('dev'), j = JUMPS.find(j => j.id === id); if (j) { this.jump(j); const u = new URL(location); u.searchParams.set('dev', ''); history.replaceState(null, '', u); } // from here on a reload, which an iPad may do by itself, goes on from the save instead of jumping again
   }
   get open() { return this.G.ui.panel.classList.contains('dev'); }
   toggle() { if (this.open) this.close(); else this.show(); }
@@ -89,7 +91,7 @@ export class Dev {
   // gear, sunstones and the wickstone set in the menu go along. The rest of the story is as the jump says
   jump(j) {
     const G = this.G, { gear, sun, best } = G.state; this.halt(); G.seen = true; if (j.go) { j.go(G); return; }
-    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if ('sun' in NEW) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.seed;
+    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: j.gear && !Object.values(gear).some(Boolean) ? { ...j.gear } : gear, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if ('sun' in NEW) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.seed;
     G.state = S; G.shown = new Set(S.hints); G.playing = true; G.fade = 1; G.fadeTo = 0; G.enter(j.area); const at = j.at?.(G, G.area); if (at) { if (at.room) G.cleared.add(at.room); G.enter(j.area, at); } G.foes = G.foes.filter(f => { const near = !f.id && !f.hung && Math.hypot(f.x - G.hero.x, f.z - G.hero.z) < 6.5; if (near) f.remove(); return !near; }); /* time to look round first */ G.ui.show(true); G.save(); j.then?.(G, G.area);
   }
   // ---- the menu
