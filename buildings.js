@@ -5,7 +5,7 @@
 //   panes  lit glass and fire, which flickers a little.   cloth  whatever hangs and moves in the wind.
 import * as THREE from 'three';
 import { tex, hash } from './tex.js';
-import { Build, ball, cone, cyl, glow } from './geo.js';
+import { Build, MAP, ball, cone, cyl, glow } from './geo.js';
 import { patch } from './view.js';
 
 // ---- materials that move. They add to the shared shader, so the Dim covers them like everything else
@@ -22,9 +22,10 @@ export class Village {
   // group: where the meshes go. b: the Build with shadows
   constructor(area, group, b) { Object.assign(this, { A: area, group, b, fine: new Build(), P: { p: [], c: [], seed: [] }, C: { p: [], n: [], u: [], c: [], sway: [] } }); }
   // four corners, anticlockwise as seen from outside
-  pane(a, b, c, d, color = '#ffb95a', k = 1.5, flicker = hash(a[0] * 9, a[2] * 9) * .5) { const q = new THREE.Color(color).multiplyScalar(k); for (const v of [a, b, c, a, c, d]) { this.P.p.push(...v); this.P.c.push(q.r, q.g, q.b); this.P.seed.push(flicker); } }
+  pane(a, b, c, d, color = '#ffb95a', k = 1.5, flicker = hash(a[0] * 9, a[2] * 9) * .5) { if (MAP) [a, b, c, d] = [a, b, c, d].map(MAP.p); const q = new THREE.Color(color).multiplyScalar(k); for (const v of [a, b, c, a, c, d]) { this.P.p.push(...v); this.P.c.push(q.r, q.g, q.b); this.P.seed.push(flicker); } }
   // sway: how far each corner moves, 0 to 1. The normals lean up, so that cloth catches the light from above
   cloth(a, b, c, d, tint, sway = [0, 0, 0, 0]) {
+    if (MAP) [a, b, c, d] = [a, b, c, d].map(MAP.p);
     const x = [0, 1, 2].map(i => b[i] - a[i]), y = [0, 1, 2].map(i => d[i] - a[i]), e = [0, 1, 2].map(i => c[i] - a[i]), f = [0, 1, 2].map(i => d[i] - b[i]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n) || 1, W = Math.hypot(...x) / 2, H = Math.hypot(...y) / 2, V = [a, b, c, d], u = [[0, 0], [W, 0], [W, H], [0, H]];
     for (const i of [0, 1, 2, 0, 2, 3]) { this.C.p.push(...V[i]); this.C.n.push(n[0] / l, n[1] / l + .8, n[2] / l); this.C.u.push(...u[i]); this.C.c.push(...tint); this.C.sway.push(sway[i]); }
   }
@@ -35,7 +36,7 @@ export class Village {
   }
   // a ridge roof. axis: the way the ridge runs, 'x' or 'z'
   roof(m, end, x, y, z, w, rise, d, { over = .35, axis = 'x', tint, endTint } = {}) {
-    const turn = axis === 'z', L = (turn ? d : w) / 2, W = (turn ? w : d) / 2, X = L + over, Z = W + over, l = Math.hypot(rise, Z), b = this.b, P = (u, v, k) => (turn ? [x + k, y + v, z - u] : [x + u, y + v, z + k]), uv = [[0, 0], [X, 0], [X, l / 2], [0, l / 2]], s = [.8, .8, 1.05, 1.05];
+    const turn = axis === 'z', L = (turn ? d : w) / 2, W = (turn ? w : d) / 2, X = L + over, Z = W + over, l = Math.hypot(rise, Z), b = this.b, P = (u, v, k) => (turn ? [x + k, y + v, z - u] : [x + u, y + v, z + k]), kl = MAP ? (turn ? MAP.z : MAP.x) : 1, l2 = MAP ? Math.hypot(MAP.h(y, y + rise), Z * (turn ? MAP.x : MAP.z)) : l, uv = [[0, 0], [X * kl, 0], [X * kl, l2 / 2], [0, l2 / 2]], s = [.8, .8, 1.05, 1.05];
     b.quad(m, P(-X, 0, Z), P(X, 0, Z), P(X, rise, 0), P(-X, rise, 0), uv, s, tint); b.quad(m, P(X, 0, -Z), P(-X, 0, -Z), P(-X, rise, 0), P(X, rise, 0), uv, s, tint);
     for (const e of [1, -1]) b.tri(end, P(e * L, -.1, e * W), P(e * L, -.1, -e * W), P(e * L, rise * .98, 0), [e * W / 2, y / 2], [-e * W / 2, y / 2], [0, (y + rise) / 2], .9, .9, .9, endTint);
   }
