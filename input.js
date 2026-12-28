@@ -8,6 +8,8 @@ export const Input = {
   press(n) { hit[n] = .18; }, hold(n, v) { held[n] = v; },
   // true once for a press, also if it came a moment too early
   take(n) { if (hit[n] > 0) { hit[n] = 0; return true; } return false; },
+  // is this button down right now?
+  down(n) { return !!held[n] || padWas[n] === true || !!KEYS[n]?.some(k => down.has(k)); },
   clear() { for (const n in hit) hit[n] = 0; for (const n in held) held[n] = false; down.clear(); this.stick = null; },
   setMode(m) { if (this.mode !== m) { this.mode = m; if (m !== 'keys') this.aim = null; this.onMode?.(m); } },
   step(dt) {
