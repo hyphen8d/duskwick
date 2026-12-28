@@ -87,5 +87,5 @@ export function mere(state) {
   // a stage comes up: its cells open, and the ground rises out of the water
   parts.forEach((k, n) => { k.b.mesh(k.g); for (const m of k.g.children) if (m.isMesh && !m.isInstancedMesh && m.geometry.attributes.position.count < 400) m.castShadow = false; if (n > 0 && n < 5 && !stage(n)) { k.g.position.y = -SUNK[n]; k.g.visible = n < 4; } root.add(k.g); }); A.b.b = {};
   A.stages = parts.slice(0, 5).map((p, n) => ({ n, g: p.g, up: stage(n), at: [0, { x: 27, z: 41 }, { x: 48, z: 38 }, { x: 52, z: 17 }, { x: 64, z: 28 }][n], rise(k) { p.g.visible = true; p.g.position.y = -SUNK[n] * (1 - k); }, open() { this.up = true; p.g.position.y = 0; for (const i of cells[n]) A.grid[i] = 0; for (const s of A.shut) A.fill(...s); A.nav = null; } }));
-  return A.finish();
+  A.mist({ also: (x, z) => x > shore(z) }); return A.finish();
 }

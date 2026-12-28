@@ -45,6 +45,9 @@
 - The mine gets a new `seed`, so new tunnels and creatures, on every trip from the town. It keeps its last shape once the tower lantern is lit. Falling keeps the shape too, and rooms that were cleared stay empty until the next trip.
 - Each lit lamp opens its own gate. The two apprentices behind the wing lamps each hold a spark, and both sparks open the big gate.
 - `U.uSafe` and `U.uPools` are the circles that the Dim stays out of: the square or the hero's own lantern, then the mill's quarter or lit lamps.
+- An open place calls `A.mist()` last. It measures how far every spot is from where the ground ends (`A.edge`), and the Dim lies over that edge, so no straight line shows. Name water and gaps in `also`, or the Dim lies over them too. Call it again when more of the place comes back, as the mill's quarter does.
+- Under the open sky, give `A.rock` a `cap` (grass, moss, slag), so that its top catches the light, and `low` for how high it stands where it would hide the ground behind it. In mines the tops stay black.
+- Paths and squares are laid over the grass with `A.worn`, so that their edges crumble. `A.patches` with `over` lets a bank hang over water.
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
 - The pull request check draws up 80 mines and plays the story, the boss and the touch screen, one machine for each part of the test.
 
