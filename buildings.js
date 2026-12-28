@@ -75,7 +75,7 @@ export class Village {
   door(W, u, w, h, { tint, leaves = 1, arch, half, step = true, frame, knob = true } = {}) {
     if (arch) { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) W.box('stone', u + s * (w / 2 + .1), h * i / 4, .04, i % 2 ? .24 : .32, h / 4 - .02, .14, { tint: [1.35, 1.3, 1.25], low: .9 }); for (let i = -2; i <= 2; i++) W.box('stone', u + i * (w + .3) / 5, h + .02 + (2 - Math.abs(i)) * .06, .04, (w + .3) / 5 - .03, .24, .15, { tint: [1.35, 1.3, 1.25], low: .9 }); }
     else W.box('beam', u, 0, 0, w + .2, h + .12, .1, { tint: frame });
-    if (half) { W.pane(u, h * .5, w, h * .5, '#ffa850', 1.1); W.box('plank', u, 0, .05, w, h * .5, .06, { tint }); W.box('beam', u, h * .48, .08, w, .07, .12); }
+    if (half) { W.pane(u, h * .5, w, h * .5, '#ffa850', 1.1, undefined, .065); W.box('plank', u, 0, .05, w, h * .5, .06, { tint }); W.box('beam', u, h * .48, .08, w, .07, .12); }
     else { W.box('plank', u, 0, .05, w, h, .06, { tint, low: .8 }); for (const e of [.16, .72]) W.box('iron', u, h * e, .085, w * .92, .07, .02); if (leaves > 1) W.box('beam', u, 0, .09, .06, h, .02, { tint: [.6, .6, .6] }); if (knob) for (const s of leaves > 1 ? [-1, 1] : [1]) W.box('brass', u + s * (leaves > 1 ? .12 : w * .32), h * .46, .11, .07, .07, .06, { tint: [1.4, 1.4, 1.4] }); }
     if (step) W.box('stone', u, 0, .3, w + .3, .12, .5);
   }
@@ -197,8 +197,8 @@ export const DYES = [[.95, .3, .35], [1.2, .75, .25], [.35, .7, .55], [.3, .5, 1
 export const dyersHouse = house([[1.4, 2.45], [2.35, 3.6], [4.05, 5.3]], (V, x, z) => {
   const { A, fine } = V, H = V.house({ x, z, w: 5, d: 4, h: 2.35, up: { y: 1.4, out: .16 }, wallTint: [1.15, .86, .88], roof: 'tile', roofTint: [.95, .85, 1.35], rise: 1.7, over: .34, beam: [.95, .85, .95] }), F = H.front(), U = H.front(.16), S = H.side(), T = H.side(.16), plum = [1.1, .6, 1.25];
   V.door(F, -1.1, .8, 1.25, { tint: plum, arch: true }); V.window(F, .75, .55, 1.5, .55, { bars: [4, 0] }); for (const u of [-1.5, 0, 1.5]) V.round(U, u, 1.95, .25); V.window(S, 0, .55, 1.2, .55, { bars: [3, 0] }); V.window(T, -.9, 1.68, .5, .5, { shutters: plum }); V.window(T, .9, 1.68, .5, .5, { shutters: plum }); V.round(T, 0, 3.05, .24);
-  V.sign(S, -1.6, 1.4, WOOD, (put) => DYES.forEach((t, i) => put(.14 + i * .18, .5, .15, .62, t)), .58);
-  [[5.75, 1], [6.35, 1.75], [5.65, 2.3]].forEach(([a, b], i) => { fine.whole(() => { fine.shape('plank', cyl(.42, .36, .55, 10), x + a, 0, z + b); fine.shape('iron', cyl(.44, .43, .07, 10), x + a, .38, z + b); fine.shape('cloth', cyl(.37, .37, .02, 10), x + a, .53, z + b, { tint: DYES[[3, 0, 1][i]].map(v => v * .6), low: 1 }); }); A.round.push({ x: x + a, z: z + b, r: .44 }); });
+  V.sign(F, -.29, 1.4, WOOD, (put) => DYES.forEach((t, i) => put(.14 + i * .18, .5, .15, .62, t)), .58);
+  [[5.75, 1], [6.35, 1.75], [5.65, 2.3]].forEach(([a, b], i) => { fine.whole(() => { fine.shape('plank', cyl(.42, .36, .55, 10), x + a, 0, z + b); fine.shape('iron', cyl(.44, .43, .07, 10), x + a, .38, z + b); fine.shape('cloth', cyl(.37, .37, .02, 10), x + a, .54, z + b, { tint: DYES[[3, 0, 1][i]].map(v => v * .6), low: 1 }); }); A.round.push({ x: x + a, z: z + b, r: .44 }); });
   const hang = V.line(x + 5.7, x + 9.3, z + 4.4, 1.75); DYES.forEach((t, i) => hang(.12 + i * .19, .54, i % 2 ? 1.05 : 1.25, t)); V.chimney(H.cx + 1.5, H.h + .4, H.cz - .7, { h: 1.7, tint: [1.1, .9, 1] }); A.light({ x: H.cx + 2.6, y: 1.2, z: z + 5, color: '#ffa94e', power: 2.6, range: 4.6, flicker: .06 });
 });
 // The toll house on the trade road, left when the traders stopped coming. The striped bar still points at the sky. bar: where its post stands
