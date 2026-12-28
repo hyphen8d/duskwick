@@ -47,7 +47,7 @@ const lake = {
   // ---- Ilse's ferry goes to every place he has been
   ride(G) {
     if (G.fighting) return; const S = G.state, here = G.area.name, close = () => { G.paused = false; G.ui.close(); }, d = document.createElement('div'), h = document.createElement('h2'); d.className = 'btns glass'; h.textContent = RIDE; G.paused = true;
-    for (const [to, name, ok] of [['town', PLACES.mill, true], ['cartway', PLACES.cartway, true], ['wood', PLACES.wood, S.wood.gate], ['moor', PLACES.moor, S.moor.met && PLACES.moor], ['mere', PLACES.harbour, true]]) if (to !== here && ok) d.append(G.ui.button(name, () => { close(); G.sound('splash'); if (here !== 'town') G.cleared.clear(); G.travel(to, LAND[to] && { ...LAND[to] }); })); G.ui.open('ride', h, d, G.ui.button(MENU.back, close, 'quiet'));
+    for (const [to, name, ok] of [['town', PLACES.mill, true], ['cartway', PLACES.cartway, true], ['wood', PLACES.wood, S.wood.gate], ['moor', PLACES.moor, S.moor.found.includes('gate')], ['mere', PLACES.harbour, true]]) if (to !== here && ok) d.append(G.ui.button(name, () => { close(); G.sound('splash'); if (here !== 'town') G.cleared.clear(); G.travel(to, LAND[to] && { ...LAND[to] }); })); G.ui.open('ride', h, d, G.ui.button(MENU.back, close, 'quiet'));
   },
 };
 
