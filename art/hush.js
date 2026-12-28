@@ -209,3 +209,6 @@ export const coffer = sheet({ w: 48, h: 44, foot: 8, anims: {
   die: { n: 6, fps: 11, loop: false, draw: (p, i, d) => { chest(p, d, { ph: i, sx: 1.12 + i * .05, sy: 1 - i * .08, gape: 5, e: 0 }); dissolve(p, FADE[i], 10); // the coins fly out and go dark last
     if (i < 5) for (let k = 0; k < 11 - i; k++) { const a = -PI * (k + .5) / 11, t = (i + 1) / 5, r = (5 + t * 17) * (.7 + noise(k, 5) * .6), X = 24 + C(a) * r, Y = Math.min(34, 24 + S(a) * r * 1.1 + t * t * 7); coin(p, X, Y, i < 3 ? 2 : i < 4 ? 1.5 : .8, (k + i) % 3 ? 1 : .45); } } },
 } });
+
+// for other pictures drawn the same way (art/quests.js)
+export { ball, dissolve, flash, limb, part, INK, BRASS, CLOTH, CREAM, RED, STEEL, FADE };
