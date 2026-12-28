@@ -156,5 +156,8 @@ const anims = {
 };
 const made = new Map();
 // the hero with his gear as good as it is by now: { sword, shield, lantern }. Drawn the first time it is needed
-export function wardenOf(gear, dye = '', hat = '') { const k = `${gear.sword}${gear.shield}${gear.lantern}${dye}/${hat}`; if (!made.has(k)) { const was = LOOK; LOOK = { ...gear }; CLOAK = CLOAKS[dye] || CLOAKS['']; HAT = hat; made.set(k, sheet({ w: 72, h: 64, foot: 12, anims })); LOOK = was; CLOAK = CLOAKS['']; HAT = ''; } return made.get(k); }
+export function wardenOf(gear, dye = '', hat = '') { const k = `${gear.sword}${gear.shield}${gear.lantern}${dye}/${hat}`; if (!made.has(k)) {
+  const look = { ...gear }, cloak = CLOAKS[dye] || CLOAKS[''], dressed = (draw) => (...a) => { const was = [LOOK, CLOAK, HAT]; [LOOK, CLOAK, HAT] = [look, cloak, hat]; try { draw(...a); } finally { [LOOK, CLOAK, HAT] = was; } }; // a sheet is drawn long after it is made, so each picture puts his things on for itself
+  made.set(k, sheet({ w: 72, h: 64, foot: 12, anims: Object.fromEntries(Object.entries(anims).map(([n, an]) => [n, { ...an, draw: dressed(an.draw) }])) }));
+} return made.get(k); }
 export const warden = wardenOf(LOOK), wardenBest = import.meta.url.startsWith('file:') ? wardenOf({ sword: 2, shield: 2, lantern: 2 }) : null, wardenBetter = wardenBest && wardenOf({ sword: 1, shield: 1, lantern: 1 }), wardenHats = wardenBest && ['brim', 'miner', 'crown'].map(h => wardenOf(LOOK, '', h)); export const [wardenBrim, wardenMiner, wardenCrown] = wardenHats || []; // these only for tools/sheet.mjs

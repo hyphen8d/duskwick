@@ -84,6 +84,7 @@ Every fight number is in `TUNE` (`actors.js`). To try one without a reload, open
 - Chance comes from a seed, in the game and in the player. A part that fails prints its seed. A part with fights is then played once more with another; `mines`, `paths`, `saves` and the jumps are not (`SURE`), because what fails there is a real trap. If the second try passes, the first was chance or a trap that is rarely met: `--part=<name> --seed=<n>` plays it again to find out which.
 - The player steps the clock by itself and draws nothing, so a minute of play takes a few seconds.
 
+- Sheets draw late (`art/kit.js`): a `draw` may not read anything that is set only while the sheet is made.
 - The player draws a frame every second and a half. `BUDGET` is the limit for a place at rest, `LIMIT` the one while playing.
 - `tools/oldsaves.json` holds saves that the `save.js` of each release wrote itself. After a release that changes `NEW`, add one.
 - `tools/sitecheck.cjs` opens the finished site in a browser. The deploy runs it too: a game that doesn't start doesn't go live.
