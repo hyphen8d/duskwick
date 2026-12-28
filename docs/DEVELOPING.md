@@ -5,7 +5,7 @@
 | `main.js` | The game loop, moving between places, things to use, story scenes, saving |
 | `actors.js` | The Warden, the creatures, the Foreman and his two apprentices. `TUNE` at the top holds every fight number |
 | `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
-| `buildings.js` | Houses with their own shape, windows, doors, signs and colours, chimney smoke, cloth in the wind, benches and flowers. `Village` holds the parts |
+| `buildings.js` | Houses with their own shape, windows, doors, signs and colours, cloth in the wind, benches and flowers. `Village` holds the parts |
 | `gear.js` | What Odo's work on the sword, the shield and the lantern does in play, and the scene at his forge. Numbers are in `TUNE.gear` (`actors.js`), pictures in `art/gear.js`, the hero's look in `art/warden.js` |
 | `sunstones.js` | The stones the best upgrades need, one call to place each. When a zone adds some, give them new ids and raise `SUNS` |
 | `cartway.js` | The Cartway, the wild road between the town and the mine: bridge, carts, camp, things to find |
