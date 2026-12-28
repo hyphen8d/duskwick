@@ -1,7 +1,8 @@
 // Every sound in the game, made on the spot with WebAudio. No sound files.
 //   Sound.start()            call it from a tap, click or key press: browsers only allow sound after one
 //   Sound.play('hit', { vol, pan, pitch })      the names are the keys of FX below
-//   Sound.music('town' | 'cave' | 'boss' | 'ending' | null)      fades from one to the next
+//   Sound.music(name | null)      fades from one to the next. The names are the keys of MUSIC below: areas use their own name, 'rival' is
+//                                 the apprentices' fight and 'boss' the Dimkeeper's. A name with no music is silence
 //   Sound.danger(0..1)       a heartbeat and thin high strings over the music
 //   Sound.dark(0..1)         muffles the music and lets the dark breathe
 // Nothing here throws when there is no sound: every call is simply remembered or skipped.
@@ -126,10 +127,20 @@ const FX = {
 // The town's tune, one bar per line in eighths. The ending plays the same tune in D major
 const TUNE = ['A5 . . F5 . D5 E5 .', 'G5 . . E5 . . . .', 'D5 . E5 . B4 . . D5', 'A4 . . . . . . .', 'A5 . . C6 . A5 G5 .', 'E5 . . G5 . . . .', 'B5 . A5 . G5 . D5 .', 'E5 . . D5 . . . .',
   'C6 . . B5 . A5 . E5', 'B5 . . G5 . . D5 .', 'A5 . G5 . F5 . C5 .', 'G5 . . E5 . . . .', 'F5 . G5 . A5 . . D6', 'B5 . . . A5 . G5 .', 'A5 . E5 . C5 . . .', 'D5 . . . . . . .'].map(b => b.split(' '));
-const CHORD = { Dm: ['D3', 'A3', 'F4'], C: ['C3', 'G3', 'E4'], G: ['G2', 'D3', 'B3'], F: ['F2', 'C3', 'A3'], Am: ['A2', 'E3', 'C4'], D: ['D3', 'A3', 'F#4'], A: ['A2', 'E3', 'C#4'], Fsm: ['F#2', 'C#3', 'A3'], Bm: ['B2', 'F#3', 'D4'] };
+const CHORD = { Dm: ['D3', 'A3', 'F4'], C: ['C3', 'G3', 'E4'], G: ['G2', 'D3', 'B3'], F: ['F2', 'C3', 'A3'], Am: ['A2', 'E3', 'C4'], D: ['D3', 'A3', 'F#4'], A: ['A2', 'E3', 'C#4'], Fsm: ['F#2', 'C#3', 'A3'], Bm: ['B2', 'F#3', 'D4'],
+  Gm: ['G2', 'D3', 'Bb3'], Eb: ['Eb2', 'Bb2', 'G3'], Cm: ['C3', 'G3', 'Eb4'], Em: ['E2', 'B2', 'G3'], B: ['B2', 'F#3', 'D#4'] };
 const TOWN = 'Dm C G Dm F C G Dm Am G F C Dm G Am Dm'.split(' '), HOME = 'D A G D Fsm A G D A G Fsm A Bm G A D'.split(' ');
 const major = (n) => n.replace('F', 'F#').replace('C', 'C#');
 const pad = (M, T, t, ch, dur, v, bright) => ch.forEach((n, i) => { const o = { t, type: 'sawtooth', lp: bright, a: dur * 0.35, h: dur * 0.3, d: dur * 0.65, vol: v }; M.tone({ ...o, to: i % 2 ? T.L : T.R, f: hz(n) * (i % 2 ? 1.003 : 0.997) }); });
+// One line per phrase of four bars, '|' between bars. The Cartway walks in six, the cellar turns in three, the apprentices hop in four
+const bars = (...l) => l.join('|').split('|').map(b => b.trim().split(/\s+/)), chords = (s) => s.split(' ').map(c => CHORD[c]);
+const WALK = bars('A4 . . D5 . E5 | E5 . . G5 . E5 | D5 . . . . B4 | A4 . . . . .', 'D5 . . F5 . G5 | A5 . . G5 . F5 | E5 . G5 E5 . C5 | D5 . . . . .',
+  'C6 . . A5 . F5 | G5 . . E5 . C5 | B4 . D5 G5 . F5 | E5 . . D5 . .', 'A5 . . C6 . A5 | G5 . . E5 . . | E5 . D5 C5 . B4 | D5 . . . . .'), WALKS = chords('Dm C G Dm Dm F C G F C G Dm F C Am Dm');
+const MILL = bars('G5 . D5 . Bb5 . | A5 . F#5 . . . | G5 . Bb5 . D6 . | C6 . Bb5 . . .', 'Eb6 . D6 . C6 . | Bb5 . G5 . . . | A5 . C6 Bb5 A5 . | F#5 . . . . .',
+  'G5 . D5 . Bb5 . | A5 . F5 . . . | G5 . Eb5 . Bb5 . | G5 . . . C6 .', 'Eb6 . C6 . G5 . | Bb5 . . G5 . . | A5 . F#5 . C6 . | G5 . . . . .'), MILLS = chords('Gm D Gm Eb Cm Gm D D Gm F Eb Cm Cm Gm D Gm');
+const HOP = bars('E5 . G5 F#5 E5 . B4 . | E5 . G5 F#5 E5 . . . | A5 . C6 B5 A5 . E5 . | B5 . A5 F#5 D#5 . . .', 'E5 . G5 F#5 E5 . B4 . | C5 . E5 G5 C6 . . . | C6 B5 A5 . E5 . A5 . | B5 . D#5 F#5 B5 . . .',
+  'D6 . B5 . G5 . B5 . | A5 . F#5 . D5 . . . | C6 . A5 . E5 . A5 . | B5 . G5 . E5 . . .', 'E5 G5 C6 . G5 . E5 . | A5 . C6 . E6 . . . | D#6 . B5 . F#5 . D#5 . | B4 . D#5 . F#5 . . .'), HOPS = chords('Em Em Am B Em C Am B G D Am Em C Am B B');
+const pluck = (M, t, to, f, vol, d = 0.7) => M.tone({ t, to, type: 'triangle', f, lp: 2400, lp2: 350, a: 0.003, d, vol });
 const MUSIC = {
   town: { vol: 0.78, len: 60 / 70 / 2, at(M, T, s, t) {
     const n = Math.floor(s / 8), bar = n % 18, k = s % 8, round = Math.floor(n / 18); if (bar > 15) { if (k === 0) pad(M, T, t, CHORD.Dm, 3.4, 0.05, 500); return; } // two bars to breathe between rounds
@@ -144,6 +155,28 @@ const MUSIC = {
     if (bar % 2 === 0 && k === 0) T.phrase = pick([['D4', '', 'F4', 'E4', '', '', 'A3'], ['A4', '', '', 'G4', 'F4', '', ''], ['D4', 'A4', '', '', 'Eb4', '', 'D4'], ['F4', '', 'C4', '', '', 'D4'], ['', '', 'A3', 'C4', '', 'E4']]);
     const n = bar % 2 === 0 && T.phrase?.[k]; if (n) { const f = hz(n) * rnd(0.998, 1.002); M.tone({ t, to: pick([T.L, T.C, T.R]), type: 'triangle', f, lp: 2200, lp2: 400, a: 0.003, d: 1.5, vol: 0.25, must: true }); M.tone({ t: t + 0.37, to: T.R, type: 'triangle', f, lp: 900, d: 1, vol: 0.07 }); }
     if (Math.random() < 0.09) { const f = rnd(900, 1900), b = pick([T.L, T.R]), t1 = t + rnd(0, 0.4); [1, 0.45, 0.2].forEach((v, i) => M.tone({ t: t1 + i * 0.29, to: b, f, f2: f * 1.5, st: 0.05, a: 0.002, d: 0.09, vol: 0.13 * v })); }
+  } },
+  cartway: { vol: 0.62, len: 60 / 58 / 3, at(M, T, s, t) { // a plucked string that keeps walking, and a wooden flute over it. The second time round the flute sits low
+    const n = Math.floor(s / 6), bar = n % 20, k = s % 6, low = Math.floor(n / 20) % 2 && bar < 8, ch = bar < 16 ? WALKS[bar] : CHORD[bar % 2 ? 'C' : 'Dm'], note = n < 2 || bar > 15 ? '.' : WALK[bar][k];
+    pluck(M, t + rnd(0, 0.012), [T.C, T.L, T.R][k % 3], hz(ch[[0, 1, 2, 1, 2, 1][k]]) * (k === 3 ? 2 : 1), k ? 0.13 : 0.26, k ? 0.8 : 1.3);
+    if (k % 3 === 0) M.noise({ t, to: k ? T.R : T.L, f: k ? 1500 : 900, q: 0.8, a: 0.01, d: 0.07, vol: 0.05 }); // boots on the road
+    if (k === 0 && bar % 2 === 0) M.tone({ t, to: T.L, type: 'sawtooth', f: hz(ch[1]), lp: 420, a: 1.2, h: 0.7, d: 1.6, vol: 0.05 });
+    if (note !== '.') { let l = 1; while (k + l < 6 && WALK[bar][k + l] === '.') l++; const f = hz(note) / (low ? 2 : 1), h = l * this.len * 0.7; M.tone({ t, to: T.C, type: 'triangle', f, vib: [4.8, 0.005], lp: 2600, a: 0.05, h, d: 0.4, vol: 0.2, must: true }); M.noise({ t, to: T.C, f: f * 2, q: 4, a: 0.03, d: 0.14, vol: 0.06 }); }
+    if (bar > 15 && k === 1 && Math.random() < 0.4) { const b = pick([T.L, T.R]); for (const [i, d] of [[0, 0.16], [0.42, 0.5]]) M.tone({ t: t + i, to: b, f: 392, f2: 350, a: 0.05, h: d * 0.4, d, vol: 0.09 }); } // something in the trees
+  } },
+  cellar: { vol: 1.15, len: 0.31, at(M, T, s, t) { // a wound-down music box in three, over a millstone that grinds round once a bar
+    const n = Math.floor(s / 6), bar = n % 20, k = s % 6, ch = bar < 16 ? MILLS[bar] : CHORD[bar % 2 ? 'D' : 'Gm'], note = n < 2 || bar > 15 ? '.' : MILL[bar][k];
+    if (k === 0) { M.noise({ t, to: T.C, type: 'lowpass', f: 230, f2: 520, a: 0.55, d: 0.9, vol: 0.2 }); M.tone({ t, to: T.L, type: 'triangle', f: 190, f2: 150, a: 0.002, d: 0.08, vol: 0.12 }); pluck(M, t, T.C, hz(ch[0]), 0.34, 0.6); }
+    else if (k % 2 === 0) for (const c of [1, 2]) pluck(M, t, c === 1 ? T.L : T.R, hz(ch[c]), 0.13, 0.28);
+    if (note !== '.') { const f = hz(note) * rnd(0.996, 1.004); M.bell({ t: t + rnd(0, 0.025), to: T.C, f, r: 5.4, i: 0.35, d: 0.55, vol: 0.24, must: true }); if (Math.floor(n / 20) % 2) M.bell({ t: t + 0.16, to: T.R, f: f / 2, r: 5.4, i: 0.3, d: 0.4, vol: 0.09 }); }
+    if (bar > 15 && k === 3 && Math.random() < 0.5) M.tone({ t, to: pick([T.L, T.R]), type: 'sawtooth', f: rnd(170, 230), f2: rnd(250, 330), vib: [19, 0.05], lp: 900, a: 0.12, d: 0.35, vol: 0.06 }); // old wood creaks
+  } },
+  rival: { vol: 0.72, len: 60 / 134 / 2, at(M, T, s, t) { // quick and cheeky: a hopping bass, clacking wood and a reedy little tune
+    const n = Math.floor(s / 8), bar = (n - 2 + 16) % 16, k = s % 8, ch = HOPS[n < 2 ? 0 : bar], note = n < 2 ? '.' : HOP[bar][k], again = n > 17 && Math.floor((n - 2) / 16) % 2;
+    if (k % 4 === 0) { M.tone({ t, to: T.C, type: 'sawtooth', f: hz(ch[k ? 1 : 0]), lp: 900, lp2: 160, d: 0.2, vol: 0.4, must: true }); M.tone({ t, to: T.C, f: 125, f2: 45, d: 0.14, vol: 0.45, must: true }); }
+    else if (k % 2 === 0) { for (const c of [1, 2]) M.tone({ t, to: c === 1 ? T.L : T.R, type: 'square', f: hz(ch[c]) * 2, lp: 1100, d: 0.1, vol: 0.075 }); M.noise({ t, to: T.R, f: 1900, q: 0.8, a: 0.001, d: 0.07, vol: 0.16 }); }
+    if ([1, 3, 6, 7].includes(k)) M.tone({ t, to: k % 2 ? T.L : T.R, type: 'triangle', f: k === 6 ? 620 : 830, a: 0.001, d: 0.05, vol: 0.12 });
+    if (note !== '.') { const f = hz(note); M.tone({ t, to: T.C, type: 'square', f: f * 0.97, f2: f, st: 0.03, lp: 2300, lp2: 900, a: 0.006, h: 0.05, d: 0.16, vol: 0.14, must: true }); if (again) M.bell({ t, to: T.R, f: f * 2, r: 3, i: 0.3, d: 0.25, vol: 0.06 }); }
   } },
   boss: { vol: 0.72, len: 60 / 118 / 2, at(M, T, s, t) { // 7/8, felt as 2 + 2 + 3
     const bar = Math.floor(s / 7), k = s % 7, root = hz(['D2', 'D2', 'Bb1', 'C2', 'D2', 'D2', 'Eb2', 'A1'][Math.floor(bar / 2) % 8]), big = k === 0 || k === 2 || k === 4, part = bar % 32;
