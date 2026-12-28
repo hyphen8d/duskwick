@@ -55,12 +55,12 @@ function osricAt(p, i, talk) {
 function sorrelAt(p, i, talk) {
   const x = 23, d = [0, 0, 1, 1][i], hy = G - 23 + d, t = talk ? [0, -2, -1, -2][i] : 0;
   feet(p, x, 3);
-  sleeve(p, x + 7, G - 15 + d, x + 8, G - 10 + d, HONEY, OLIVE, 3, 1);
-  part(p, INK, (q) => { cloth(q, [[G - 18 + d, x - 5, x + 6], [G - 14 + d, x - 7, x + 8], [G - 8, x - 7, x + 8], [G - 2, x - 9, x + 10]], HONEY, 2); q.line(x + 2, G - 15 + d, x + 2, G - 3, HONEY[0]); for (const k of [-13, -10, -7]) q.set(x + 1, G + k, WHITE[3]); q.rect(x - 6, G - 7, 4, 3, HONEY[1]); q.rect(x - 6, G - 7, 4, 1, HONEY[3]); q.rect(x + 5, G - 7, 3, 1, HONEY[0]); q.rect(x - 9, G - 2, 20, 1, HONEY[1]); });
-  if (talk) part(p, INK, (q) => { q.line(x - 7, G - 15 + d, x - 11, G - 12 + d + t, HONEY[3], 3); orb(q, x - 12, G - 14 + d + t, 2, 2, OLIVE, .3); }); else sleeve(p, x - 7, G - 15 + d, x - 6, G - 10 + d, HONEY, OLIVE);
-  part(p, INK, (q) => { q.line(x - 6, hy + 1, x - 7, hy + 9, SILVER[2], 3); q.line(x - 7, hy + 1, x - 8, hy + 8, SILVER[3]); q.rect(x - 8, hy + 8, 3, 1, GREEN[2]); }); // a grey plait
+  sleeve(p, x + 7, G - 15 + d, x + 8, G - 10 + d, TEAL, OLIVE, 3, 1);
+  part(p, INK, (q) => { cloth(q, [[G - 18 + d, x - 5, x + 6], [G - 14 + d, x - 7, x + 8], [G - 8, x - 7, x + 8], [G - 2, x - 9, x + 10]], TEAL, 2); q.line(x + 2, G - 15 + d, x + 2, G - 3, TEAL[0]); for (const k of [-13, -10, -7]) q.set(x + 1, G + k, WHITE[3]); q.rect(x - 6, G - 7, 4, 3, TEAL[1]); q.rect(x - 6, G - 7, 4, 1, TEAL[3]); q.rect(x + 5, G - 7, 3, 1, TEAL[0]); q.rect(x - 9, G - 2, 20, 1, TEAL[1]); });
+  if (talk) part(p, INK, (q) => { q.line(x - 7, G - 15 + d, x - 11, G - 12 + d + t, TEAL[3], 3); orb(q, x - 12, G - 14 + d + t, 2, 2, OLIVE, .3); }); else sleeve(p, x - 7, G - 15 + d, x - 6, G - 10 + d, TEAL, OLIVE);
+  part(p, INK, (q) => { q.line(x - 6, hy + 1, x - 7, hy + 9, CURL[2], 3); q.line(x - 7, hy + 1, x - 8, hy + 8, CURL[3]); q.rect(x - 8, hy + 8, 3, 1, GREEN[2]); }); // a dark plait
   part(p, INK, (q) => { cloth(q, [[G - 18 + d, x - 5, x + 6], [G - 16 + d, x - 4, x + 6]], GREEN); });
-  part(p, INK, (q) => { orb(q, x, hy, 6, 5.8, SILVER, .05); orb(q, x + 1.4, hy + 1, 5, 4.9, OLIVE, .34); q.rect(x - 4, hy - 2, 2, 4, SILVER[2]); eyes(q, x + 1, hy - 1, !talk && i === 2); q.set(x - 1, hy + 2, OLIVE[1]); q.set(x + 6, hy + 2, OLIVE[1]); q.rect(x + 2, hy + 2, 2, 1, OLIVE[3]);
+  part(p, INK, (q) => { orb(q, x, hy, 6, 5.8, CURL, .05); orb(q, x + 1.4, hy + 1, 5, 4.9, OLIVE, .34); q.rect(x - 4, hy - 2, 2, 4, CURL[2]); eyes(q, x + 1, hy - 1, !talk && i === 2); q.set(x - 1, hy + 2, OLIVE[1]); q.set(x + 6, hy + 2, OLIVE[1]); q.rect(x + 2, hy + 2, 2, 1, OLIVE[3]);
     if (talk && i % 2 === 0) sing(q, x + 1, hy + 4, 3, 2); else { q.rect(x + 1, hy + 4, 4, 1, '#8a3c44'); q.set(x, hy + 3, '#8a3c44'); } });
   part(p, INK, (q) => { orb(q, x + .5, hy - 8, 5.6, 4.2, STRAW, .15); q.ellipse(x + .5, hy - 5, 13.4, 2.6, STRAW[2]); q.ellipse(x - 3, hy - 5.5, 9, 1.4, STRAW[3]); q.rect(x - 9, hy - 3, 20, 1, STRAW[0]); q.rect(x - 7, hy - 8, 16, 3, NET[1]); for (let k = 0; k < 16; k++) q.set(x - 7 + k, hy - 8 + (k % 3), NET[k < 9 ? 3 : 2]); }); // the net is rolled up over the brim
   if (!talk) { const a = [[-13, -10], [12, -13], [16, -4], [-15, 1]][i]; bee(p, x + a[0], hy + a[1], i % 2); }
@@ -107,10 +107,10 @@ export const osricFace = pic((p) => {
   part(p, INK, (q) => { orb(q, 14, 5, 8, 6, WHITE, .2); orb(q, 35, 5, 8, 6, WHITE, -.1); orb(q, 24, 4, 9, 6.5, WHITE, .2); q.rect(10, 7, 29, 5, WHITE[2]); q.rect(10, 7, 11, 4, WHITE[3]); q.rect(32, 7, 7, 5, WHITE[1]); q.rect(10, 11, 29, 1, WHITE[1]); q.line(18, 2, 19, 6, WHITE[1]); q.line(29, 2, 28, 6, WHITE[1]); });
 });
 export const sorrelFace = pic((p) => {
-  part(p, INK, (q) => { cloth(q, [[36, 11, 37], [41, 5, 43], [47, 3, 45]], HONEY, 3); q.line(26, 41, 26, 47, HONEY[0]); q.rect(23, 44, 2, 2, WHITE[3]); }); part(p, INK, (q) => { cloth(q, [[33, 15, 34], [37, 12, 37], [40, 18, 31]], GREEN); q.line(13, 36, 23, 39, GREEN[3]); });
-  part(p, INK, (q) => { orb(q, 24, 20, 14, 13, SILVER, .1); for (let k = 0; k < 5; k++) orb(q, 9 - (k > 2 ? 1 : 0), 24 + k * 4.4, 3.2, 3, SILVER, k % 2 ? .15 : -.15); q.rect(6, 44, 5, 2, GREEN[2]); });
-  part(p, OLIVE[0], (q) => orb(q, 25, 23, 11.8, 12.8, OLIVE, .34)); p.poly([[13, 17], [20, 15], [15, 22], [13, 28]], SILVER[2]); p.line(14, 17, 13, 25, SILVER[3]); p.poly([[32, 15], [37, 18], [37, 26], [35, 20]], SILVER[1]);
-  p.line(17, 19, 21, 18, SILVER[1]); p.line(28, 18, 33, 19, SILVER[1]); eye(p, 17, 22, '#7a6428', OLIVE[1]); eye(p, 28, 22, '#7a6428', OLIVE[1]); p.rect(17, 21, 5, 1, OLIVE[1]); p.rect(17, 22, 5, 1, INK); p.rect(28, 21, 5, 1, OLIVE[1]); p.rect(28, 22, 5, 1, INK); nose(p, 24, 22, OLIVE);
+  part(p, INK, (q) => { cloth(q, [[36, 11, 37], [41, 5, 43], [47, 3, 45]], TEAL, 3); q.line(26, 41, 26, 47, TEAL[0]); q.rect(23, 44, 2, 2, WHITE[3]); }); part(p, INK, (q) => { cloth(q, [[33, 15, 34], [37, 12, 37], [40, 18, 31]], GREEN); q.line(13, 36, 23, 39, GREEN[3]); });
+  part(p, INK, (q) => { orb(q, 24, 20, 14, 13, CURL, .1); for (let k = 0; k < 5; k++) orb(q, 9 - (k > 2 ? 1 : 0), 24 + k * 4.4, 3.2, 3, CURL, k % 2 ? .15 : -.15); q.rect(6, 44, 5, 2, GREEN[2]); });
+  part(p, OLIVE[0], (q) => orb(q, 25, 23, 11.8, 12.8, OLIVE, .34)); p.poly([[13, 17], [20, 15], [15, 22], [13, 28]], CURL[2]); p.line(14, 17, 13, 25, CURL[3]); p.poly([[32, 15], [37, 18], [37, 26], [35, 20]], CURL[1]);
+  p.line(17, 19, 21, 18, CURL[1]); p.line(28, 18, 33, 19, CURL[1]); eye(p, 17, 22, '#7a6428', OLIVE[1]); eye(p, 28, 22, '#7a6428', OLIVE[1]); p.rect(17, 21, 5, 1, OLIVE[1]); p.rect(17, 22, 5, 1, INK); p.rect(28, 21, 5, 1, OLIVE[1]); p.rect(28, 22, 5, 1, INK); nose(p, 24, 22, OLIVE);
   p.line(14, 25, 15, 27, OLIVE[1]); p.line(35, 25, 34, 27, OLIVE[1]); p.line(18, 29, 18, 31, OLIVE[1]); p.line(32, 29, 32, 31, OLIVE[1]); p.rect(21, 32, 8, 1, '#8a3c44'); p.set(20, 31, '#8a3c44'); p.set(29, 31, '#8a3c44'); p.rect(23, 33, 4, 1, OLIVE[1]); p.rect(15, 28, 3, 1, '#d98a68'); p.rect(33, 28, 2, 1, '#c87a5a');
   part(p, INK, (q) => { orb(q, 24, 8, 11, 7, STRAW, .15); q.poly([[0, 16], [8, 11], [40, 11], [47, 16], [40, 19], [8, 19]], STRAW[2]); q.line(2, 15, 20, 12, STRAW[3], 2); for (let x = 5; x < 44; x += 4) q.line(x, 16, x + 1, 18, STRAW[1]); q.line(8, 19, 40, 19, STRAW[0]); });
   part(p, INK, (q) => { q.rect(10, 8, 29, 5, NET[1]); q.rect(10, 8, 29, 1, NET[2]); for (let x = 10; x < 39; x++) { q.set(x, 8 + (x % 5), NET[x < 26 ? 3 : 2]); q.set(x, 12 - (x % 5), NET[x < 26 ? 3 : 2]); } });
