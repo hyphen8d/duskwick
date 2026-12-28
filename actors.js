@@ -20,6 +20,7 @@ export const TUNE = {
   boss: { hp: 120, speed: 2.1, r: .75, dmg: 2, sweep: 1, wind: 1, fast: .82, rest: 1.05, dark: .3, stunAfter: 14, stun: 3.5, chain: .3, more: .55, most: 1, shock: .7, relight: 2.5, ease: .1, easeMax: .4, reach: 3.5, slam: 1.75, far: 3.2, stop: 2.6, hunts: 'angry', gloat: 0, call: { below: .85, chance: .45, beat: .8, stun: 2.4 } },
   west: { hp: 47, speed: 3.6, r: .45, dmg: 1, sweep: 0, wind: .85, fast: .7, rest: .6, dark: .5, stunAfter: 10, stun: 2.1, chain: .4, more: .7, most: 2, shock: 0, relight: 1.5, ease: .15, easeMax: .45, reach: 0, slam: 1.2, far: 2.2, stop: 1.8, hunts: 'always', gloat: 1.8, call: null },
   east: { hp: 70, speed: 1.75, r: .65, dmg: 1, sweep: 1, wind: 1.1, fast: .88, rest: 1.05, dark: .4, stunAfter: 16, stun: 2.6, chain: .4, more: .65, most: 1, shock: 0, relight: 2.5, ease: .15, easeMax: .45, reach: 3.1, slam: 0, far: 0, stop: 2.2, hunts: '', gloat: 0, call: { below: 1.1, chance: .8, beat: .88, stun: 3 } },
+  stroll: { on: true, wait: [4, 11], rest: [2, 5], far: [1.6, 2.8], speed: 1.5, near: 2.6 }, // the townspeople's short walks (stroll.js): seconds between and at the turn, how far they go, how close the hero is when they stop
   dark: .5, // how much of a blow gets through outside the light
 };
 const STEP = { dirt: 'stepDirt', grass: 'stepGrass', moss: 'stepGrass', plank: 'stepWood' }; // every other ground: stepStone
