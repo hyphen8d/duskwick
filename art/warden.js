@@ -4,7 +4,8 @@ import { Px, sheet } from './kit.js';
 const INK = '#1a1426';
 // what Odo has made of his gear so far, 0 to 2 each. Only wardenOf() at the end changes it
 let LOOK = { sword: 0, shield: 0, lantern: 0 };
-const CLOAK = ['#123040', '#1a4a56', '#257070', '#3d9688'], PLATE = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'];
+const CLOAKS = { '': ['#123040', '#1a4a56', '#257070', '#3d9688'], red: ['#3c1420', '#6e2230', '#a8383a', '#d8694e'], green: ['#14301f', '#24522c', '#3f7d3a', '#74ac55'], gold: ['#4a2c1c', '#85521f', '#c08a2c', '#ecc257'] }; let CLOAK = CLOAKS['']; // dyed at Mill Row (quests.js)
+const PLATE = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'];
 const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], HAIR = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'], BOOT = ['#241a2c', '#3d2b38', '#5e4244', '#85604e'], STEEL = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], RUST = ['#4a1c26', '#7c2f2c', '#ae4c32', '#d97a44'], MIRROR = ['#6d7a80', '#a3b1b2', '#d5dfdb', '#fbfff8'];
 // a round thing lit from the upper left, in four tones
 export function orb(p, cx, cy, rx, ry, ramp, lift = 0) {
@@ -141,5 +142,5 @@ const anims = {
 };
 const made = new Map();
 // the hero with his gear as good as it is by now: { sword, shield, lantern }. Drawn the first time it is needed
-export function wardenOf(gear) { const k = `${gear.sword}${gear.shield}${gear.lantern}`; if (!made.has(k)) { const was = LOOK; LOOK = { ...gear }; made.set(k, sheet({ w: 72, h: 64, foot: 12, anims })); LOOK = was; } return made.get(k); }
+export function wardenOf(gear, dye = '') { const k = `${gear.sword}${gear.shield}${gear.lantern}${dye}`; if (!made.has(k)) { const was = LOOK; LOOK = { ...gear }; CLOAK = CLOAKS[dye] || CLOAKS['']; made.set(k, sheet({ w: 72, h: 64, foot: 12, anims })); LOOK = was; CLOAK = CLOAKS['']; } return made.get(k); }
 export const warden = wardenOf(LOOK), wardenBest = import.meta.url.startsWith('file:') ? wardenOf({ sword: 2, shield: 2, lantern: 2 }) : null, wardenBetter = wardenBest && wardenOf({ sword: 1, shield: 1, lantern: 1 }); // the last two only for tools/sheet.mjs

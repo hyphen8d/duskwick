@@ -32,11 +32,11 @@ class Actor {
 }
 
 export class Hero extends Actor {
-  constructor(G, x, z) { super(G, wardenOf(G.state.gear), x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0) + (G.state.wood.heart ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0, flare: 0, mirror: 0, call: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
+  constructor(G, x, z) { super(G, wardenOf(G.state.gear, G.state.cloak), x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0) + (G.state.wood.heart ? 2 : 0) + (G.state.quests.lunch > 2 ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0, flare: 0, mirror: 0, call: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
   go(st, anim) { this.st = st; this.t = 0; this.did = false; if (anim) this.s.play(anim, true); }
   dir() { const m = Input.move; return m.x || m.y ? { x: RIGHT.x * m.x + UP.x * m.y, z: RIGHT.z * m.x + UP.z * m.y } : null; }
   // Odo has made something better: he shows it from now on
-  dress() { const was = this.s, s = this.s = new Sprite(wardenOf(this.G.state.gear)); s.dir = was.dir; s.flip = was.flip; s.obj.castShadow = false; s.obj.visible = was.obj.visible; s.at(this.x, this.z); this.G.view.scene.add(s.obj); was.dispose(); }
+  dress() { const was = this.s, s = this.s = new Sprite(wardenOf(this.G.state.gear, this.G.state.cloak)); s.dir = was.dir; s.flip = was.flip; s.obj.castShadow = false; s.obj.visible = was.obj.visible; s.at(this.x, this.z); this.G.view.scene.add(s.obj); was.dispose(); }
   // the mouse decides where a blow goes. Without one: the way you push, bent towards the nearest creature
   aim() {
     const G = this.G; if (Input.mode === 'keys' && Input.aim) { const g = G.view.toGround(Input.aim.x, Input.aim.y); if (len(g.x - this.x, g.z - this.z) > .3) this.look(g.x - this.x, g.z - this.z); return; }

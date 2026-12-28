@@ -1,14 +1,15 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 1.8.2';
-export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel' };
+export const TITLE = 'Duskwick', VERSION = 'Alpha 1.9.1';
+export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak' };
 
 const bett = (t) => ({ who: 'keeper', t }), colson = (t) => ({ who: 'warden', t }), wren = (t) => ({ who: 'child', t }), odo = (t) => ({ who: 'smith', t }), tam = (t) => ({ who: 'brother', t }), mathias = (t) => ({ who: 'trainer', t }), carved = (t) => ({ who: null, t }), boss = (t) => ({ who: 'boss', t });
 const perrin = (t) => ({ who: 'perrin', t });
 // Candlewood's people, and who some of them were turned into.
 const [shush, posy, copycat, bram, choir, osric, sorrel] = ['shush', 'posy', 'copycat', 'bram', 'choir', 'osric', 'sorrel'].map(who => (t) => ({ who, t }));
+const goat = (t) => ({ who: 'goat', t });
 const hattie = (t) => ({ who: 'hattie', t });
 // The Foreman's two apprentices, and the people they turn back into.
 const nip = (t) => ({ who: 'west', t }), ada = (t) => ({ who: 'ada', t }), tally = (t) => ({ who: 'east', t }), joss = (t) => ({ who: 'joss', t });
@@ -77,7 +78,7 @@ export const TALK = {
   odoAdvice: [colson('I’ve got enough wickstone for better gear. Maybe I should see Odo in town before I go in.')],
   odoAdviceNew: [colson('That’s a lot of wickstone. There’s a blacksmith in town called Odo.'), colson('Maybe he could make my gear stronger before I go in.')],
   odoAfter: [odo('Tam owes me three sacks of flour. I’ve never been so happy to remember it.')],
-  tamAfter: [tam('Why does everyone keep hugging me? I only went to work this morning.'), colson('It’s been a bit longer than that, Tam.'), tam('Well, Ada and Joss are back too. They’re inside, sharing a lunch.')],
+  tamAfter: [tam('Why does everyone keep hugging me? I only went to work this morning.'), colson('It’s been a bit longer than that, Tam.'), tam('Well, Ada and Joss are back too. They’re in the square, talking about lunch.')],
   caveIn: [carved('A miners’ safety sign: “No light, no entry. Light the lamp to open its gate.”')],
   boot: [colson('It fell apart, and there was a boot inside. The Dim makes them out of lost things.')],
   lamp1: [colson('The lamp opened its gate. The sign was right.')],
@@ -253,6 +254,38 @@ export const TALK = {
   hiddenFound: [colson('It was here the whole time. I walked right past it.')],
   odoGlass: [odo('That’s proper lantern glass. Pick a colour, and I’ll fit it for you.')],
   endWood: ['Candlewood is singing, and Wren has her dad back.', 'But three more tower lanterns are dark, and people are still lost.', 'To be continued.'],
+  // ---- the townspeople's quests
+  leonaHelp: [bett('Everyone is asking for you, Colson! Hattie, Ada, Tam and Perrin could all use some help.')],
+  lunchAsk: [joss('Somebody stole our lunch! We only put the sack down for a minute.'), ada('It was the Grumble, a huge hungry creature. It took everyone’s lunches!'), colson('Where is it now?'), ada('In Penny Cut, where the tunnels cross, past the first lamp.'), ada('It rolls into a ball to squash you. Get it to hit a wall, and it’ll be too dizzy to fight.')],
+  lunchWait: [ada('The Grumble is in Penny Cut, where the tunnels cross. Light the first lamp to get there.')],
+  grumbleIn: [colson('That rumbling noise is its tummy!')],
+  grumbleOut: [colson('It was full of lunches! This sack says “ADA AND JOSS”.'), colson('It’s only been chewed a little bit.')],
+  lunchThanks: [joss('Our lunch! And only one bite is missing.'), ada('You have some too, Colson. A miner’s lunch makes you stronger.')],
+  adaAfter: [ada('It’s so quiet in the mine without that tummy rumbling.')],
+  jossAfter: [joss('I’m never putting my lunch down again.')],
+  wheelAsk: [perrin('I want to drive my cart again, but it’s missing a wheel.'), perrin('There’s a good one in the cart yard on the Cartway. But the Dim got into it, and it rolls away from me!'), colson('A runaway wheel?'), perrin('Chase it and give it a few good hits. It has to stop when it gets tired.')],
+  wheelWait: [perrin('The wheel is in the cart yard, on the Cartway. The sign shows you the way.')],
+  wheelRuns: [colson('There it goes! Come back here, wheel!')],
+  wheelGot: [colson('Got you! Now you can help Perrin.')],
+  wheelThanks: [perrin('You caught it! Give me a minute to put it on.')],
+  wheelDone: [perrin('Good as new! Hop on whenever you like, and I’ll take you straight to Penny Cut.'), perrin('I’ll wait for you there, too.')],
+  wheelDoneWood: [perrin('Good as new! Hop on, and I’ll take you to Penny Cut or Candlewood.'), perrin('I’ll wait for you there, too.')],
+  wheelAfter: [perrin('It’s good to be driving again. The old road missed me.')],
+  flourAsk: [tam('Something is eating my flour! It comes at night and leaves white hoofprints.'), colson('Hoofprints?'), tam('They go down into the Flour Cellar. Can you follow them and find out who it is?')],
+  flourWait: [tam('Follow the white hoofprints. I need to know who’s eating my flour!')],
+  flourSack: [colson('Somebody has chewed this flour sack open.'), colson('The prints go back up the stairs, to Mill Row.')],
+  flourCrow: [colson('It even tried to eat the scarecrow!'), colson('Now the prints go to the town gate, and out onto the Cartway.')],
+  goatHelp: [colson('It’s a goat! Leave her alone!')],
+  goatFound: [goat('Meh-eh-eh!'), colson('You’re covered in flour! So it was you.'), colson('The bell on your collar says “PUDDING”. And you’ve been sleeping on a pile of coloured cloth.'), colson('Come on, Pudding. I’ll see you at the mill.')],
+  flourThanks: [tam('Pudding! She’s my goat! I knew I was missing somebody.'), tam('The Dim still had her out there, so I couldn’t remember who.'), tam('That cloth is from the dye house, here in Mill Row. Go to the pots outside, and dye your cloak any colour you like.')],
+  flourAfter: [tam('Pudding has eaten my hat. I’m still glad she’s back.')],
+  goat: [goat('Meh-eh-eh!')],
+  meadowAsk: [hattie('There’s a meadow on the Cartway, past the bridge and to the left. We hung it with lanterns for Lantern Night.'), colson('What’s Lantern Night?'), hattie('It was our big party. One day we’ll have it again, so let’s call this practice!'), hattie('Light the lantern on the table there, and stay close. Creatures will try to put it out.')],
+  meadowWait: [hattie('The meadow is past the bridge, on the left. Light the lantern on the table and keep it safe.')],
+  meadowLit: [colson('It’s burning! And here come the creatures.')],
+  meadowHeld: [colson('Every lantern is lit! Hattie should hear about this.')],
+  meadowThanks: [hattie('I can see the glow from here! Thank you, dear.'), hattie('I’ll leave a pot of tea on the table. One cup will fill up your hearts.')],
+  meadowAfter: [hattie('Stop at the meadow whenever you’re tired. The tea is always hot.')],
   fall: 'Far away, Leona is calling your name. You wake up.',
   end: ['The mill is back, and Tam is home.', 'But four more tower lanterns are dark, and most of the township is still lost.', 'To be continued.'],
 };
@@ -307,6 +340,16 @@ export const UPGRADES = {
     { name: 'Homing Lantern', t: 'Press the lantern button again, and the copy flies to you.', odo: 'A good lantern should always know its way home.' },
   ],
 };
+// The townspeople's quests, for the pause menu. call: what they call after him in town. t: what to do and where. tell: who to tell. done: how it ended
+export const QUESTS = {
+  lunch: { name: 'Beat the Grumble', call: 'Colson! Something stole our lunch!', t: 'It is in Penny Cut, where the tunnels cross, past the first lamp. Ada and Joss want their lunch back.', tell: 'You have the lunch. Take it to Ada and Joss in the square.', done: 'Ada and Joss shared their lunch, and you got one more heart.' },
+  wheel: { name: 'Catch the runaway wheel', call: 'Colson! Can you help me with my cart?', t: 'It is in the cart yard on the Cartway. Perrin needs it for his cart.', tell: 'You have the wheel. Take it to Perrin by the mill.', done: 'Perrin’s cart takes you straight to places you know.' },
+  flour: { name: 'Follow the hoofprints', call: 'Colson! Something is eating my flour!', t: ['Someone is eating Tam’s flour. The white prints start in the Flour Cellar.', 'The white prints go across Mill Row, from the cellar.', 'The white prints go out of the town gate and along the Cartway.', ''], tell: 'It was a goat called Pudding. Tell Tam, by the mill.', done: 'Pudding lives by the mill. The pots at the dye house change the colour of your cloak.' },
+  meadow: { name: 'Light the meadow', call: 'Colson, dear! Do you have a minute?', t: 'It is on the Cartway, past the bridge and to the left. Light the lantern on the table and stay close.', tell: 'Every lantern is lit. Tell Hattie, in the square.', done: 'The meadow is lit for good. Hattie’s tea there fills up your hearts.' },
+};
+export const GRUMBLE_CARD = { name: 'The Grumble', t: 'It is always hungry.' };
+export const RIDE = 'Where To?';
+export const CLOAKS = { title: 'The Dye Pots', own: 'Warden Teal', red: 'Ember Red', green: 'Forest Green', gold: 'Wheat Gold' };
 export const GOALS = {
   hushSparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Choirmaster’s apprentices have them. They open the big gate.' }),
   shush: { name: 'Beat Shush', t: 'Plant your lantern. She can’t hide in its light.' },
@@ -341,8 +384,12 @@ export const GOALS = {
   look: { name: 'See what came back', t: 'Follow the road out of the square to the mill.' },
 };
 // The pause menu keeps these: the first three from the start, the rest once they have come up
-export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'loaf'];
+export const TIPS = ['roll', 'bash', 'shroud', 'flare', 'west', 'east', 'fireflies', 'cart', 'stone', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'loaf', 'grumble'];
 export const HINTS = {
+  quests: 'The pause menu shows who you’re helping and where to go.',
+  grumble: 'When the Grumble rolls, get out of the way and let it hit a wall.',
+  meadowOut: 'The lanterns went out. Stay close to them next time.',
+  teaFull: 'Your hearts are already full.',
   pipeTip: 'Hit a stone pipe to stun creatures near it.',
   shush: 'Shush can’t hide in lantern light. Plant a copy and wait.',
   copycat: 'Look at the floor. Only the real Copycat has a shadow.',
@@ -367,14 +414,15 @@ export const HINTS = {
 // when something hidden turns up
 export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all} sunstones` : `Found ${n} of ${all} in ${where === 'cartway' ? 'the Cartway' : PLACES[where]}`;
 export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
-export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass' };
+export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass', ride: 'Ride', drink: 'Drink Tea', dye: 'Change Cloak' };
 export const GLASS = {
   title: 'Lantern Glass', plain: 'Clear Glass',
   berry: { name: 'Berry Glass', t: 'Turns your lantern light pink.' },
   fern: { name: 'Fern Glass', t: 'Turns your lantern light green.' },
   honey: { name: 'Plum Glass', t: 'Turns your lantern light purple.' },
 };
-export const MENU = { done: 'Done', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sure: 'Erase and Start Over?' };
+export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Helping Out', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sure: 'Erase and Start Over?' };
 // the menu for testing (dev.js)
 export const DEV = { button: 'Dev', title: 'Dev Mode', line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers', truelight: 'Truelight', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
-  iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door' };
+  iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door',
+  quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done' };
