@@ -1,7 +1,7 @@
 // Who turns up in the townspeople's quests (quests.js). Drawn by code.
 //   grumble   a great heap of lost things with a hungry mouth in its belly
 //   wheel     a cart wheel that the Dim has got into
-//   goat      Pudding, the mill's goat. floury: with flour all over her
+//   goat      Pudding, the mill's goat. dyed: with dye all over her
 //   node tools/sheet.mjs art/quests.js grumble out.png 4      to look at them
 import { Px, sheet } from './kit.js';
 import { ball, BRASS, CLOTH, CREAM, dissolve, FADE, flash, INK, limb, part, RED, STEEL } from './hush.js';
@@ -62,9 +62,10 @@ export const wheel = sheet({ w: 48, h: 48, foot: 10, dirs: ['f'], anims: {
 } });
 
 // ---- goat
-const FUR = ['#6a4a3c', '#96704e', '#c49c6c', '#e4c494', '#f8e6c0'], FLOUR = ['#8e8a96', '#b8b4b8', '#dcd8d2', '#f4f0e8', '#ffffff'], HORN = ['#4a3a44', '#78646a', '#a8948c', '#d4c4b0', '#f4ead8'];
-function nanny(p, dir, { step = 0, go = 0, nod = 0, chew = 0, hop = 0, coat = FUR } = {}) {
-  const f = dir === 'f', G = 34 - hop, x = 22, body = G - 13, hx = x + 11, hy = body - (f ? 6 : 8) + nod;
+const FUR = ['#6a4a3c', '#96704e', '#c49c6c', '#e4c494', '#f8e6c0'], HORN = ['#4a3a44', '#78646a', '#a8948c', '#d4c4b0', '#f4ead8'];
+const DYE = [['#e0507c', '#ff80a8'], ['#4080c8', '#6ab4ff'], ['#dcb820', '#ffe860'], ['#58a848', '#8ae07a']];
+function nanny(p, dir, { step = 0, go = 0, nod = 0, chew = 0, hop = 0, dye = false } = {}) {
+  const coat = FUR, f = dir === 'f', G = 34 - hop, x = 22, body = G - 13, hx = x + 11, hy = body - (f ? 6 : 8) + nod;
   for (const [k, far] of [[-5, 1], [7, 1], [-7, 0], [5, 0]]) part(p, q => { const a = step + k * .9 + (far ? PI : 0), fx = x + k + C(a) * 3 * go, fy = G - (far ? 1 : 0) - Math.max(0, S(a)) * 2 * go; limb(q, x + k, body + 4, fx, fy - 1, 1.8, 1.2, coat, far ? -.4 : 0); q.rect(fx - 1, fy - 1, 3, 2, HORN[0]); });
   const head = () => {
     part(p, q => limb(q, x + 7, body - 1, hx, hy + 2, 4, 3.2, coat));
@@ -73,13 +74,14 @@ function nanny(p, dir, { step = 0, go = 0, nod = 0, chew = 0, hop = 0, coat = FU
     if (f) { p.rect(hx - 1, hy - 1, 2, 2, LINE); p.rect(hx + 3, hy - 1, 2, 2, LINE); p.set(hx - 1, hy - 1, '#ffffff'); p.set(hx + 3, hy - 1, '#ffffff'); part(p, q => limb(q, hx + 2, hy + 6, hx + 2, hy + 9, 1.2, .5, HORN, .2)); }
   };
   if (!f) head(); part(p, q => { limb(q, x - 6, body, x + 6, body - 1, 6, 5.6, coat); }); part(p, q => limb(q, x - 11, body - 3, x - 14, body - 7, 1.6, .8, coat, .3)); if (f) head();
-  if (coat === FUR) part(p, q => { q.ellipse(x - 3, body - 1, 3, 2.6, FUR[1]); q.ellipse(x + 3, body + 1, 2, 1.8, FUR[1]); }, null);
+  if (dye) part(p, q => { for (const [u, v, r, c] of [[-6, -1, 3.4, 0], [0, 2, 3.6, 1], [5, -2, 3.4, 2], [-1, -4, 2.6, 3], [9, -5, 2.4, 1]]) { q.ellipse(x + u, body + v, r, r * .85, DYE[c][0]); q.ellipse(x + u - .6, body + v - .7, r * .6, r * .5, DYE[c][1]); } }, null);
+  else part(p, q => { q.ellipse(x - 3, body - 1, 3, 2.6, FUR[1]); q.ellipse(x + 3, body + 1, 2, 1.8, FUR[1]); }, null);
   p.outline('#1a1426');
 }
-const goatSheet = (coat) => sheet({ w: 48, h: 44, foot: 8, anims: {
-  idle: { n: 4, fps: 4, draw: (p, i, d) => nanny(p, d, { nod: [0, 0, 1, 1][i], chew: i % 2, coat }) },
-  talk: { n: 4, fps: 8, draw: (p, i, d) => nanny(p, d, { nod: [-1, -2, -1, 0][i], chew: i % 2, coat }) },
-  walk: { n: 6, fps: 11, draw: (p, i, d) => nanny(p, d, { step: i * PI / 3, go: 1, hop: [0, 1, 0, 0, 1, 0][i], nod: [0, 1, 0, 0, 1, 0][i], coat }) },
+const goatSheet = (dye) => sheet({ w: 48, h: 44, foot: 8, anims: {
+  idle: { n: 4, fps: 4, draw: (p, i, d) => nanny(p, d, { nod: [0, 0, 1, 1][i], chew: i % 2, dye }) },
+  talk: { n: 4, fps: 8, draw: (p, i, d) => nanny(p, d, { nod: [-1, -2, -1, 0][i], chew: i % 2, dye }) },
+  walk: { n: 6, fps: 11, draw: (p, i, d) => nanny(p, d, { step: i * PI / 3, go: 1, hop: [0, 1, 0, 0, 1, 0][i], nod: [0, 1, 0, 0, 1, 0][i], dye }) },
 } });
-export const goat = goatSheet(FUR), floury = goatSheet(FLOUR);
+export const goat = goatSheet(false), dyed = goatSheet(true);
 export const goatFace = (() => { const big = new Px(48, 48), sh = goat; for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const i = ((y + 5) * sh.tw + x + 21) * 4; if (sh.c[i + 3]) big.rect(x * 2, y * 2, 2, 2, '#' + [0, 1, 2].map(k => sh.c[i + k].toString(16).padStart(2, '0')).join('')); } return big; })();

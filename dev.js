@@ -30,7 +30,11 @@ const DEEP = { met: true, doors: FOUR, lamps: YARDS }, WING = { ...DEEP, tunnels
 // one of the townspeople's quests under way
 const helping = (quests, o) => ({ ...PERRIN, quests, ...o });
 
-const HOME2 = (quests, o) => ({ ...wood({ ...SUNG, found: ['oak'], sorrel: true, ...o }, 'osricFirst', 'sorrelPaid'), quests: { lunch: 3, wheel: 3, flour: 3, meadow: 3, ...quests }, trail: 3 });
+const LUNCH = { lunch: 3, wheel: 3 }, HOME2 = (quests, o) => ({ ...wood({ ...SUNG, found: ['oak'], sorrel: true, ...o }, 'osricFirst', 'sorrelPaid'), quests: { ...LUNCH, ...quests } });
+// the same with the later zones done as well
+const PLAYED = { ...LUNCH, play: 3, bees: 3 }, HOME3 = (quests, trail = 0) => ({ ...moor(OPEN, 'moorIn', 'stairIn', 'logbook', 'dyerThanks', 'sorrelPaid', ...home), quests: { ...PLAYED, ...quests }, trail }), HOARD = { ...PLAYED, echo: 3, flour: 3 }, HARBOUR = { lamps: LAKE, done: 1, beam: true, book: true, nell: true, seed: 7 };
+const HOME4 = (quests) => ({ ...mere(HARBOUR, ['mereIn', 'sumpsIn', 'dyerThanks', 'sorrelPaid', ...home]), quests: { ...HOARD, ...quests }, trail: 3, works: { met: true } });
+const HOME5 = (quests) => { const S = last({ ...BOTH, boss: false, done: 1, kept: 'yes', night: true }); return { ...S, mere: { ...S.mere, ...HARBOUR }, hints: [...S.hints, 'worksIn', 'moorIn', 'mereIn', 'aldousMap', 'nightBack', 'dyerThanks', 'sorrelPaid', ...home], quests: { ...HOARD, dough: 3, fish: 3, ...quests }, trail: 3 }; }, glassy = (S) => ({ wood: { ...S.wood, glass: ['berry', 'fern', 'honey', 'five'] } });
 
 // Where the menu can go. To add a place, add a line where it comes in the story. The Next button follows this order:
 //   id: for the address, each one only once. group: the tab, one for each zone. name: the button. A name from NAMES is marked as a fight. area: which place to build
@@ -114,18 +118,22 @@ export const JUMPS = [
   { id: 'asks', group: DEV.quests, name: DEV.asks, area: 'town', state: PERRIN },
   { id: 'grumble', group: DEV.quests, name: DEV.grumble, area: 'cave', state: helping({ lunch: 1 }, { lamps: ['hall'] }), at: (G) => G.wake('hall') },
   { id: 'wheel', group: DEV.quests, name: DEV.wheel, area: 'cartway', state: helping({ wheel: 1 }), at: () => ({ x: 38, z: 53.6 }) },
-  { id: 'prints1', group: DEV.quests, name: DEV.prints1, area: 'cellar', state: helping({ flour: 1 }) },
-  { id: 'prints2', group: DEV.quests, name: DEV.prints2, area: 'town', state: helping({ flour: 1 }, { trail: 1 }), at: () => ({ x: 59.4, z: 21.8 }) },
-  { id: 'goat', group: DEV.quests, name: DEV.goat, area: 'cartway', state: helping({ flour: 1 }, { trail: 2 }) },
-  { id: 'meadow', group: DEV.quests, name: DEV.meadow, area: 'cartway', state: helping({ meadow: 1 }), at: () => ({ x: 23, z: 21.2 }) },
-  { id: 'helped', group: DEV.quests, name: DEV.helped, area: 'town', state: helping({ lunch: 3, wheel: 3, flour: 3, meadow: 3 }, { trail: 3 }), at: () => ({ x: 50.5, z: 27.2 }) },
-  { id: 'asks2', group: DEV.quests, name: DEV.asks2, area: 'town', state: HOME2({}), at: (G, A) => ({ x: A.baker.x + 3, z: A.baker.z + 1.2 }) },
-  { id: 'dough', group: DEV.quests, name: DEV.dough, area: 'cellar', state: HOME2({ dough: 1 }) },
-  { id: 'echo', group: DEV.quests, name: DEV.echo, area: 'hush', state: HOME2({ echo: 1 }) },
-  { id: 'echo2', group: DEV.quests, name: DEV.echo2, area: 'hush', state: { ...HOME2({ echo: 1 }, { tunnels: ['hall'] }), hints: [...HOME2({}).hints, 'echoRuns'] }, at: (G, A) => ({ x: A.trioAt.x, z: A.trioAt.z }) },
-  { id: 'play', group: DEV.quests, name: DEV.play, area: 'wood', state: HOME2({ play: 1 }), at: () => ({ x: 21, z: 38.6 }) },
+  { id: 'asks2', group: DEV.quests, name: DEV.asks2, area: 'town', state: HOME2({ play: 0, bees: 0 }), at: (G, A) => ({ x: A.baker.x + 3, z: A.baker.z + 1.2 }) },
+  { id: 'play', group: DEV.quests, name: DEV.play, area: 'wood', state: HOME2({ play: 1, bees: 0 }), at: () => ({ x: 21, z: 38.6 }) },
   { id: 'bees', group: DEV.quests, name: DEV.bees, area: 'wood', state: HOME2({ bees: 1 }), at: (G, A) => ({ x: 66.6, z: 31.4 }) },
-  { id: 'helped2', group: DEV.quests, name: DEV.helped2, area: 'town', state: HOME2({ dough: 3, echo: 3, play: 3, bees: 3 }), at: (G, A) => ({ x: A.baker.x + 3, z: A.baker.z + 1.2 }) },
+  { id: 'asks3', group: DEV.quests, name: DEV.asks3, area: 'town', state: HOME3({}), gear: ready, at: () => ({ x: 26, z: 31.6 }) },
+  { id: 'echo', group: DEV.quests, name: DEV.echo, area: 'stair', state: HOME3({ echo: 1 }), gear: ready },
+  { id: 'prints1', group: DEV.quests, name: DEV.prints1, area: 'town', state: HOME3({ flour: 1 }), gear: ready, at: () => ({ x: 47.6, z: 32 }) },
+  { id: 'prints2', group: DEV.quests, name: DEV.prints2, area: 'moor', state: HOME3({ flour: 1 }), gear: ready },
+  { id: 'goat', group: DEV.quests, name: DEV.goat, area: 'fold', state: HOME3({ flour: 1 }, 1), gear: ready },
+  { id: 'asks4', group: DEV.quests, name: DEV.asks4, area: 'mere', state: HOME4({}), gear: ready, at: () => ({ x: 52, z: 18 }) },
+  { id: 'dough', group: DEV.quests, name: DEV.dough, area: 'mere', state: HOME4({ dough: 1 }), gear: ready, at: () => ({ x: 52, z: 24 }) },
+  { id: 'fish', group: DEV.quests, name: DEV.fish, area: 'mere', state: HOME4({ fish: 1 }), gear: ready, at: () => ({ x: 17, z: 26.6 }) },
+  { id: 'asks5', group: DEV.quests, name: DEV.asks5, area: 'town', state: HOME5({}), gear: best, at: () => ({ x: 28, z: 26.6 }) },
+  { id: 'lamps', group: DEV.quests, name: DEV.lamps, area: 'works', state: HOME5({ lamps: 1 }), gear: best },
+  { id: 'plates', group: DEV.quests, name: DEV.plates, area: 'town', state: HOME5({ plates: 1 }), gear: best, at: () => ({ x: 28, z: 29.6 }) },
+  { id: 'meadow', group: DEV.quests, name: DEV.meadow, area: 'cartway', state: HOME5({}), gear: best, at: () => ({ x: 23, z: 21.2 }) },
+  { id: 'helped2', group: DEV.quests, name: DEV.helped2, area: 'town', state: { ...HOME5({ lamps: 3, plates: 3 }), plates: ['town', 'moor', 'mere'], ...glassy(HOME5({})) }, gear: best, at: (G, A) => ({ x: A.baker.x + 3, z: A.baker.z + 1.2 }) },
   { id: 'walls', group: DEV.tests, name: PLACES.walls, area: 'walls', state: PERRIN },
 ];
 
@@ -135,7 +143,7 @@ const POWERS = [
   { name: DEV.truelight, get: (S) => S.wood.truelight, set: (S, v) => { S.wood.truelight = v; } },
   { name: DEV.lightstep, get: (S) => S.moor.lightstep, set: (S, v) => { S.moor.lightstep = v; } },
   { name: DEV.beam, get: (S) => S.mere.beam, set: (S, v) => { S.mere.beam = v; } },
-  { name: DEV.glass, get: (S) => S.wood.glass.length > 2, set: (S, v) => { S.wood.glass = v ? ['berry', 'fern', 'honey'] : []; if (!v) S.wood.tint = ''; } },
+  { name: DEV.glass, get: (S) => S.wood.glass.length > 3, set: (S, v) => { S.wood.glass = v ? ['berry', 'fern', 'honey', 'five'] : []; if (!v) S.wood.tint = ''; } },
   { name: DEV.loaf, get: (S) => S.wood.loaf, set: (S, v) => { S.wood.loaf = v; } },
 ];
 
