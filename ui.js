@@ -50,13 +50,13 @@ export class UI {
   stones(n, seen, bump) { this.tally(this.stoneEl, UPGRADES.stone, n, seen, bump); this.suns(); }
   suns(bump) { const S = this.G.state; this.tally(this.sunEl, UPGRADES.suns, S.sun, S.sun > 0 || S.suns.length > 0, bump); }
   tally(e, name, n, seen, bump) { e.classList.toggle('on', seen); e.lastChild.textContent = n; e.setAttribute('aria-label', `${name}: ${n}`); if (bump) { e.classList.remove('gain'); void e.offsetWidth; e.classList.add('gain'); } }
-  // Odo's workshop: three pieces, each with its next step beside what he has now. The second step also takes a sunstone
+  // Odo's workshop: three pieces, each with its next step beside what he has now. From the second step on it also takes a sunstone
   shop(state, costs, buy, close) {
     const list = el('div', 'shop'), kinds = ['sword', 'shield', 'lantern']; for (const k of kinds) {
       const n = state.gear[k], cost = costs[n], u = UPGRADES[k][Math.min(n, costs.length - 1)], c = el('div', 'ware'), b = this.button(cost ? UPGRADES.cost(cost, n > 0) : MENU.full, () => buy(k, cost)), pics = el('div', 'pics'); b.disabled = !cost || state.stone < cost || (n > 0 && !state.sun); b.dataset.of = k;
       if (cost) pics.append(canvas(gear(k, n)), el('i', '', '▶')); pics.append(canvas(gear(k, Math.min(n + 1, costs.length)))); c.append(pics, el('strong', '', u.name), el('p', '', u.t), el('div', 'steps', costs.map((_, i) => (i < n ? '◆' : '◇')).join(' ')), b); list.append(c);
     }
-    const purse = el('div', 'purse'), sun = state.suns.length || kinds.some(k => state.gear[k] === 1), odo = el('div', 'odo'); purse.append(canvas(art(STONE, AMBER)), `${UPGRADES.stone}: ${state.stone}`); if (sun) purse.append(canvas(art(SUN, GOLD)), `${UPGRADES.suns}: ${state.sun}`); const face = canvas(portraits.smith); odo.append(face, el('span', '', TALK.odoPick)); this.open('store', el('h2', '', UPGRADES.title), odo, purse, list, this.button(MENU.done, close, 'quiet'));
+    const purse = el('div', 'purse'), sun = state.suns.length || kinds.some(k => state.gear[k] > 0), odo = el('div', 'odo'); purse.append(canvas(art(STONE, AMBER)), `${UPGRADES.stone}: ${state.stone}`); if (sun) purse.append(canvas(art(SUN, GOLD)), `${UPGRADES.suns}: ${state.sun}`); const face = canvas(portraits.smith); odo.append(face, el('span', '', TALK.odoPick)); this.open('store', el('h2', '', UPGRADES.title), odo, purse, list, this.button(MENU.done, close, 'quiet'));
   }
   // the buttons show his gear as it is now
   geared(g) { for (const [n, k] of [['attack', 'sword'], ['bash', 'shield'], ['lantern', 'lantern']]) if (this.sk[n].gear !== g[k]) { this.sk[n].gear = g[k]; const c = canvas(g[k] ? gear(k, g[k]) : ICONS[n]); c.classList.toggle('made', g[k] > 0); this.sk[n].b.firstChild.replaceWith(c); } }

@@ -5,8 +5,9 @@ import { Sound } from './audio.js';
 import { cooling, works } from './works.js';
 import { under } from './under.js';
 import { together } from './together.js';
-import { FOUND, GOALS, HINTS, LAST_CARDS, SECRET, TALK, UNDER_MEMORIES, WORKS_FINDS } from './words.js';
+import { FOUND, GOALS, HINTS, KILN_CARD, LAST_CARDS, SECRET, TALK, UNDER_MEMORIES, WORKS_FINDS } from './words.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], COLORS = ['#7ccfd8', '#e0748a', '#f0b850', '#86cc98', '#ffffff'], DOORS = ['flare', 'truth', 'step', 'burn'];
+export const KILN = 50; // what the furnace in the first yard burns, in wickstone
 const CAST = { shade: { before: 'shadeIn', after: 'shadeOut', who: 'kit', roar: 1.7 }, prism: { before: 'prismIn', after: 'prismOut', who: 'edda', roar: 1.4 }, wright: { before: 'wrightIn', after: 'wrightOut', who: 'aldous', roar: .7 } };
 const quiet = () => { Sound.hush?.(0); };
 // said once in the whole game. after: as soon as nobody is fighting
@@ -19,7 +20,7 @@ export const workshops = {
   enter(G, A) {
     const S = G.state.works; this.G = G; this.later = []; this.stood = {}; quiet(); for (const l of A.lamps) if (!l.on) G.things.push({ x: l.x, z: l.z, r: l.id === 'gate' ? .5 : 1.8, do: 'lamp', tall: 2.7, use: (o) => this.wake(l, o) });
     for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.6, do: 'read', tall: 2.1, use: () => G.say(TALK[s.say]) }); for (const f of A.finds) if (!S.finds.includes(f.id)) G.secret({ x: f.x, z: f.z, r: 2, do: 'memory', tall: 1.6, use: (o) => this.find(f, o) });
-    if (!S.found.includes('furnace')) G.secret({ ...A.furnace, r: 1.9, do: 'search', tall: 1.7, use: (o) => this.furnace(o) }); if (!S.heart) G.drops.push({ ...A.heartAt, big: true, of: S });
+    if (!S.found.includes('furnace')) G.secret({ ...A.furnace, r: 1.9, do: 'search', tall: 1.7, use: (o) => this.furnace(o) }); else this.cold(G, A); if (!S.heart) G.drops.push({ ...A.heartAt, big: true, of: S });
     G.things.push({ ...A.mouthAt, z: A.mouthAt.z + .5, r: 2, do: 'enter', tall: 3, use: () => G.travel('under') }, { ...A.coolAt, z: A.coolAt.z + .7, r: 1.8, do: 'enter', tall: 2.4, use: () => G.travel('cooling') }); G.fill(A);
   },
   arrive() { this.once('worksIn'); },
@@ -42,7 +43,15 @@ export const workshops = {
   async burnt() { const G = this.G, D = G.area.doors.burn; if (D.gone) return; D.gone = D.burnt = true; G.busy++; G.pan = { x: D.x, z: D.z }; G.sound('beam'); G.sound('furnace', { vol: .6 }); const l = G.view.light({ x: D.x, y: 1.4, z: D.z + .6, color: '#ffa040', power: 16, range: 9, flicker: .3 }); for (let i = 0; i < 14; i++) { G.sparks.burst(D.x + (Math.random() - .5) * 3, .3 + Math.random(), D.z + (Math.random() - .5) * 1.8, 9, ['#ffc25e', '#ff8a3c', '#a070ff'], { speed: 1.2, up: 3, g: -.8, life: .9 }); D.g.scale.y = 1 - i / 14; await G.wait(.09); } D.open(true); G.view.lights.delete(l); if (D.l) D.l.power = 0; G.pan = null; this.opened('burn'); await G.say(TALK.door4Open); G.busy--; },
   beamed(G, t) { if (t !== G.area.doors.burn) return; G.shown.add('rootsGone'); this.burnt(); },
   stepped(G, a, b) { const S = G.state.works, D = G.area.doors, over = (c0, c1) => (a.x - c0) * (b.x - c1) < 0; if (a.z > 30 && over(20, 20) && !S.doors.includes('step')) { this.opened('step'); G.wait(.4).then(() => G.say(TALK.door3Over)); } if (!D.burn.gone && !S.doors.includes('burn') && Math.abs(a.x - 10.5) < 3 && Math.abs(b.x - 10.5) < 3 && (a.z - 27) * (b.z - 27) < 0) this.burnt(); },
-  async furnace(o) { const G = this.G, S = G.state.works; G.gone(o); G.busy++; S.found.push('furnace'); G.state.stone += 4; G.hero.look(-1, -1); G.sound('furnace', { vol: .5 }); await G.reveal(o, SECRET.found, ''); G.earn(4, true); await G.say(TALK.furnace); G.busy--; },
+  async furnace(o) { const G = this.G, S = G.state.works; G.gone(o); G.busy++; S.found.push('furnace'); G.state.stone += 4; G.hero.look(-1, -1); G.sound('furnace', { vol: .5 }); await G.reveal(o, SECRET.found, ''); G.earn(4, true); await G.say(TALK.furnace); this.cold(G, G.area); G.busy--; },
+  // once the last tower burns, the furnace can too. It takes a lot of wickstone, and then Edda has a new glass for him (night.js)
+  cold(G, A) { const S = G.state.works; if (S.done && !S.kiln) G.things.push({ ...A.furnace, r: 1.9, do: 'lamp', tall: 1.7, use: (o) => this.kindle(o) }); },
+  async kindle(o) {
+    const G = this.G, S = G.state.works, K = G.area.kiln, h = G.hero; if (G.fighting) return; if (G.state.stone < KILN) return G.say(TALK.kilnCold(KILN));
+    G.gone(o); G.busy++; h.look(K.x - h.x, K.z - h.z); h.go('free'); G.state.stone -= KILN; S.kiln = true; G.save(true); G.ui.stones(G.state.stone, true, true); G.pan = { x: K.x, z: K.z + 1 };
+    for (let i = 0; i < 14; i++) { const k = i / 14; G.sparks.add({ x: h.x + (K.x - h.x) * k, y: 1 + Math.sin(k * 3.14) * .8, z: h.z + (K.z - h.z) * k, life: .5, color: GOLD[i % 3], size: 3, bright: 1.8 }); await G.wait(.04); } G.sound('furnace'); await G.wait(.7); K.set(true); G.sound('lampLit'); G.view.shake(.3); for (let i = 0; i < 4; i++) { G.sparks.burst(K.x + .3, .7 + i * .2, K.z + .4, 26, ['#ffd27a', '#ff9a3c', '#ff6a2a'], { speed: 3.4, up: 3, g: 3, life: 1.1 }); await G.wait(.2); }
+    await G.reveal(K, KILN_CARD, ''); await G.say(TALK.kilnLit); G.pan = null; G.aims(); G.busy--;
+  },
   async find(f, o) { const G = this.G, S = G.state.works, F = WORKS_FINDS[f.id]; G.gone(o); G.busy++; G.sound('memory'); S.finds.push(f.id); G.save(); await G.wait(.3); await G.reveal(f, F.name, FOUND(S.finds.length, 3, 'works')); await G.say([{ who: null, title: F.name, t: F.t }, { who: 'warden', t: F.say }]); if (S.finds.length > 2) G.ui.hint(HINTS.worksFinds, 4); G.busy--; },
   rest(G, A, who) { const h = G.hero, on = A.lamps.filter(l => l.on && !/^post/.test(l.id)) /* Kit's */, l = on.find(l => l.id === who) || on.sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; if (!l) return { ...A.start, room: 'first' }; const m = A.rooms.find(r => r.id === (l.id === 'gate' ? 'glass' : l.id)), d = len(m.x - l.x, m.z - l.z) || 1; return { x: l.x + (m.x - l.x) / d * 1.4, z: l.z + (m.z - l.z) / d * 1.4, room: l.id === 'gate' ? 'first' : l.id }; },
   goal: (S) => { const W = S.works, n = DOORS.findIndex(d => !W.doors.includes(d)); return W.boss || W.done ? null : n < 0 ? GOALS.under : GOALS.worksDoors(n); },

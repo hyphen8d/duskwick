@@ -5,6 +5,7 @@ import { Area } from './area.js';
 import { vein } from './cartway.js';
 import { Build, ball, cone, cyl, glow } from './geo.js';
 import { gap } from './lightstep.js';
+import { sunstone } from './sunstones.js';
 import { Pool } from './tide.js';
 import { patch } from './view.js';
 import { drift, hash, rnd } from './tex.js';
@@ -76,6 +77,9 @@ export function mere(state) {
   at(1, (b) => b.whole(() => { b.shape('brass', cyl(.24, .5, .62, 10), 27.4, .02, 52.4, { tilt: .5, tint: [.8, 1.1, 1] }); })); at(3, (b) => b.whole(() => { b.box('plank', 63.6, 0, 18.8, 1.2, .7, .5); for (let i = 0; i < 4; i++) b.box('brass', 63.2 + i * .28, .7, 18.8, .07, .05, .3); })); A.round.push({ x: 27.4, z: 52.2, r: .5 }, { x: 63.6, z: 18.7, r: .6 });
   at(2, (b) => b.whole(() => { b.box('stone', 50.6, 0, 34.6, 1.3, 1.5, .35, { tint: [1, 1.1, 1.1] }); for (let r = 0; r < 4; r++) b.box('top', 50.6 + (r % 2) * .08, .45 + r * .23, 34.79, .9 - r * .1, .08, .02); })); A.round.push({ x: 50.2, z: 34.6, r: .4 }, { x: 51, z: 34.6, r: .4 });
   A.heartAt = { x: 41, z: 15 }; A.nodes = [{ id: 'r0', stage: 0, x: 5.4, z: 30.4, n: 2 }, { id: 'r1', stage: 1, x: 25.6, z: 50.4, n: 2 }, { id: 'r2', stage: 2, x: 48, z: 35.4, n: 2 }, { id: 'r3', stage: 3, x: 50, z: 22.4, n: 3 }].filter(o => !S.mined.includes(o.id)).map(o => ({ ...o, keep: S.mined, g: at(o.stage, (b, g) => vein(g, o)), l: A.light({ x: o.x + .4, y: 1.2, z: o.z + .5, color: '#ffb04a', power: 5, range: 5 }) })); A.tangleAt = [{ id: 'mere', stage: 2, x: 43.6, z: 47.6, r: 1.9, prize: { x: 44, z: 52.4 } }];
+  if (done) at(2, () => sunstone(A, 'mere', 41.6, 51.2)); // behind the black roots
+  // ---- the harbor's lamps. They came up out of the lake dry, and burn wickstone (street.js)
+  if (done) A.street = [['row', 3, 49.7, 26.2], ['inn', 3, 45.6, 12.4], ['quay', 4, 59.4, 26.2], ['tower', 4, 71.6, 22.4]].map(([id, n, x, z]) => at(n, () => Object.assign(A.lampPost(x, z, { on: S.lights.includes(id), tall: 1.7, power: 8, range: 8 }), { id })));
   // ---- pools that stay on the lake bed, up to his boots
   at(1, () => { new Pool(A, { id: 'flats', x: 28.6, z: 41, rx: 3.6, rz: 2.8, level: .62, moves: false, seed: 4 }); }); at(2, () => new Pool(A, { id: 'street', x: 51.6, z: 31.4, rx: 2.8, rz: 2.6, level: .6, moves: false, seed: 9 })); if (done) for (const p of A.pools) { p.level = p.to = 0; p.draw(); }
   // ---- bare trees on the land, and reeds along the water
