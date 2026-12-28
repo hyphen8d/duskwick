@@ -1,14 +1,15 @@
 // Everything flat on top of the world: hearts, buttons, speech, menus. The words come from words.js.
 import { Px } from './art/kit.js';
 import { portraits } from './art/folk.js';
+import { HEART, RED } from './art/things.js';
 import { snuffer } from './art/creatures.js';
 import { DO, MEMORIES, MENU, NAMES, TITLE } from './words.js';
 import { Input } from './input.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const canvas = (p) => { const c = el('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.c), p.w, p.h), 0, 0); return c; };
 const art = (rows, pal) => { const p = new Px(rows[0].length, rows.length); rows.forEach((r, y) => [...r].forEach((k, x) => { if (pal[k]) p.set(x, y, pal[k]); })); return p; };
-const HEART = ['.aa...aa.', 'abba.abba', 'abwbabbba', 'abbbbbbba', 'abbbbbbca', '.abbbbca.', '..abbca..', '...aca...', '....a....'], half = (r) => r.map(s => [...s].map((k, i) => (i > 4 && 'bcw'.includes(k) ? 'd' : k)).join(''));
-const H = { a: '#2a1420', b: '#e0475a', c: '#a8304e', w: '#ffd0c8', d: '#3c2a3c' }, E = { ...H, b: H.d, c: H.d, w: H.d };
+const half = (r) => r.map(s => [...s].map((k, i) => (i > 4 && 'bcw'.includes(k) ? 'd' : k)).join(''));
+const H = RED, E = { ...H, b: H.d, c: H.d, w: H.d };
 const icon = (f) => { const p = new Px(16, 16); f(p); p.outline('#1a1426'); return p; };
 const ICONS = {
   attack: icon(p => { p.line(4, 11, 12, 3, '#cfd8e6', 2); p.line(5, 11, 12, 4, '#8fa0b8'); p.line(3, 8, 7, 12, '#d8a848', 2); p.line(2, 13, 4, 11, '#6e4a34', 2); }), roll: icon(p => { p.ellipse(8.5, 8, 4.2, 4.2, '#2f7f78'); p.ellipse(8, 7.5, 2.4, 2.4, '#4aa79a'); p.line(1, 12, 4, 12, '#b5a68e'); p.line(1, 9, 2, 9, '#b5a68e'); p.line(9, 7, 11, 9, '#ffe7a8'); }),
@@ -33,16 +34,21 @@ export class UI {
   pop() { this.goalEl.classList.remove('new'); if (this.goalLater = this.root.classList.contains('carding')) return; void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.goalEl.onanimationend = () => this.goalEl.classList.remove('new'); }
   rest(rest, all) { for (const n of ['bash', 'lantern']) { const v = Math.ceil(rest[n] / all[n] * 20) / 20; if (this.sk[n].v !== v) { this.sk[n].v = v; this.sk[n].cd.style.height = v * 100 + '%'; this.sk[n].b.classList.toggle('ready', !v); } } }
   use(o) { if (this.near === o) return; this.near = o; this.prompt.classList.toggle('on', !!o); if (o) { this.prompt.replaceChildren(...(this.key ? [el('kbd', '', this.key)] : []), DO[o.do]); } this.sk.attack.b.classList.toggle('use', !!o && !this.G.fighting); this.sk.attack.b.lastChild.textContent = o ? DO[o.do] : MENU.attack; }
+  // hearts came back: one flies from the hero (at, a point on the page) to its place at the top, which jumps as it fills
+  gain(was, hero, at) { const list = this.heartsEl.children, first = Math.floor(was / 2), fill = () => { this.hearts(hero.hp, hero.max); for (let i = first; i < Math.ceil(hero.hp / 2); i++) list[i]?.classList.add('gain'); }, to = list[Math.min(first, list.length - 1)]?.getBoundingClientRect(); if (!to?.width) return fill();
+    const f = canvas(art(HEART, H)); f.className = 'fly'; this.root.append(f); const px = (x, y, k) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${k})`, a = f.animate([{ transform: px(at.x, at.y, .6) }, { transform: px(at.x, at.y - 46, 1.7), offset: .35 }, { transform: px(at.x, at.y - 46, 1.7), offset: .5 }, { transform: px(to.x + to.width / 2, to.y + to.height / 2, 1) }], { duration: 950, easing: 'ease-in-out' }); a.onfinish = a.oncancel = () => { f.remove(); fill(); }; }
   place(e, p) { e.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`; }
   hint(t, s = 4.5) { this.hintEl.textContent = t; this.hintEl.classList.add('on'); clearTimeout(this.ht); this.ht = setTimeout(() => this.hintEl.classList.remove('on'), s * 1000); }
   count(t, at) { this.countEl.classList.toggle('on', !!t); if (t) { this.countEl.textContent = t; this.countAt = at; this.countEl.classList.remove('pop'); void this.countEl.offsetWidth; this.countEl.classList.add('pop'); } }
   boss(v) { this.bossEl.classList.toggle('on', v !== null); this.root.classList.toggle('duel', v !== null); if (v !== null) this.bossFill.style.width = v * 100 + '%'; }
   stick() { const s = Input.stick; this.stickEl.classList.toggle('on', !!s); if (s) { this.stickEl.style.transform = `translate(${s.ox}px, ${s.oy}px)`; this.stickEl.firstChild.style.transform = `translate(${s.x * 34}px, ${-s.y * 34}px)`; } }
   // speech: say() opens a box and types it out, step() runs with the game
-  say(line) { this.hintEl.classList.remove('on'); this.hud.classList.add('talking'); this.box.classList.add('on'); this.box.classList.toggle('plain', !line.who); this.face.replaceChildren(...(line.who ? [this.faces[line.who]] : [])); this.whoEl.textContent = line.who ? NAMES[line.who] : line.title || ''; this.line = line; this.shown = 0; this.full = line.t; this.textEl.textContent = ''; this.nextEl.textContent = ''; }
+  say(line) { this.hintEl.classList.remove('on'); this.hud.classList.add('talking'); this.box.classList.add('on'); this.box.classList.toggle('plain', !line.who); this.face.replaceChildren(...(line.who ? [this.faces[line.who]] : [])); this.whoEl.textContent = line.who ? NAMES[line.who] : line.title || ''; this.line = line; this.shown = 0; this.full = line.t; this.type(0); this.nextEl.textContent = ''; }
+  // the unwritten rest is there but unseen, so the box has its final size from the start
+  type(n) { this.textEl.replaceChildren(this.full.slice(0, n), el('i', '', this.full.slice(n))); }
   hush() { this.hud.classList.remove('talking'); this.box.classList.remove('on'); this.line = null; }
   step(dt) {
-    if (!this.line) return false; const n = this.full.length; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = Input.take('use') || Input.take('attack') || Input.take('roll') ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.textEl.textContent = this.full.slice(0, now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
+    if (!this.line) return false; const n = this.full.length; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = Input.take('use') || Input.take('attack') || Input.take('roll') ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.type(now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
     return Input.take('use') || Input.take('attack') || Input.take('roll');
   }
   text(t, sub) { const again = this.goalLater || this.goalEl.classList.contains('new'); this.card.classList.toggle('on', !!t); this.root.classList.toggle('carding', !!t); if (again) this.pop(); if (t) this.card.replaceChildren(el('p', '', t), ...(sub ? [el('small', '', sub)] : [])); }

@@ -7,7 +7,7 @@
 | `places.js` | The Old Road, the town and Penny Cut: layout, props, what is hidden where |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
-| `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit) |
+| `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |
 | `audio.js` | All sounds and music, made by code |
 | `input.js`, `ui.js`, `style.css` | Controls, hearts, speech, menus |
 | `words.js`, `save.js` | All text, and saved progress |
