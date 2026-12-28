@@ -297,6 +297,7 @@ export const GOALS = {
   hush: { name: 'Go into the Hush', t: 'The mine is open. It is at the end of the lamp path.' },
   perrin: { name: 'Find Perrin', t: 'He is lost in the Flour Cellar, past the mill.' },
   perrinLight: { name: 'Light the far lamp', t: 'Send a flare across, so Perrin can see the way out.' },
+  tamAsk: { name: 'Talk to Tam', t: 'He is by the mill, and he needs your help.' },
   tam: { name: 'Talk to Tam', t: 'Tell him that Perrin is safe. He is by the mill.' },
   goOn: { name: 'Go to Penny Cut', t: 'The mine is at the end of the Cartway, past the bridge.' },
   bridge: (n) => ({ name: `Find wickstone: ${n} of 3`, t: 'Search the old carts. The bridge lamp needs it to burn.' }),
