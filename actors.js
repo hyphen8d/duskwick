@@ -3,6 +3,7 @@ import { Sprite, Mark, UP, RIGHT } from './view.js';
 import { Input } from './input.js';
 import { wardenOf } from './art/warden.js';
 import * as Gear from './gear.js';
+import * as Light from './lightstep.js';
 import { Street } from './street.js';
 import { gloam, moth, snuffer, nip, tally, bolt } from './art/creatures.js';
 import { COUNT, EAST_COUNT } from './words.js';
@@ -33,7 +34,7 @@ class Actor {
 }
 
 export class Hero extends Actor {
-  constructor(G, x, z) { super(G, wardenOf(G.state.gear, G.state.cloak), x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0) + (G.state.wood.heart ? 2 : 0) + (G.state.quests.lunch > 2 ? 2 : 0) + (Street.all(G.state) ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0, flare: 0, mirror: 0, call: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
+  constructor(G, x, z) { super(G, wardenOf(G.state.gear, G.state.cloak), x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0) + (G.state.wood.heart ? 2 : 0) + (G.state.quests.lunch > 2 ? 2 : 0) + (Street.all(G.state) ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0, flare: 0, mirror: 0, call: 0, leap: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
   go(st, anim) { this.st = st; this.t = 0; this.did = false; if (anim) this.s.play(anim, true); }
   dir() { const m = Input.move; return m.x || m.y ? { x: RIGHT.x * m.x + UP.x * m.y, z: RIGHT.z * m.x + UP.z * m.y } : null; }
   // Odo has made something better: he shows it from now on
@@ -46,11 +47,11 @@ export class Hero extends Actor {
   update(dt) {
     const G = this.G, H = TUNE.hero, d = this.led || (G.busy ? null : this.dir()); this.t += dt; this.safe -= dt; for (const k in this.rest) this.rest[k] = Math.max(0, this.rest[k] - dt); const take = (n) => !G.busy && Input.take(n);
     if (this.st === 'fall') { this.end(dt); return; }
-    if (this.st === 'free' || (this.st === 'atk' && this.did)) {
+    Light.step(G, this, dt, Input.down('lantern')); if (this.st === 'free' || (this.st === 'atk' && this.did)) {
       if (take('roll') && !this.rest.roll) { if (d) this.look(d.x, d.z); this.go('roll', 'roll'); this.safe = .3; G.sound('roll'); }
       else if (take('bash') && !this.rest.bash) { this.aim(); this.hits = null; this.go('bash', 'bash'); this.rest.bash = H.bash.rest; this.safe = .25; G.sound('swing', { pitch: .7 }); }
       else if (G.state.flare && take('flare') && !this.rest.flare) { this.aim(); this.go('flare', 'plant'); this.rest.flare = H.flare.rest; }
-      else if (take('lantern')) { if (!this.rest.lantern) this.go('plant', 'plant'); else Gear.call(G, this); }
+      else if (take('lantern')) { if (!this.rest.lantern) this.go('plant', 'plant'); else Light.press(G, this); }
     }
     if (this.st === 'free') {
       if (take('attack')) this.swing(0);
