@@ -143,7 +143,7 @@ export class Area {
     this.light({ x, y: 1.5, z: z + .2, color, power: 13, range: 6.5 });
   }
   signPost(x, z, boards = [[1.3, 1]], lamp = true) {
-    boards = boards.map(([y, s]) => [y + .35, s]); const b = this.b, T = Math.PI / 4, K = .58, tall = Math.max(...boards.map(o => o[0])) + .75, at = (u, v = 0) => [x + (u + v) * S * K, z + (v - u) * S * K], put = (m, u, y, v, w, h, d, tint) => { const [a, c] = at(u, v); b.box(m, a, y * K, c, w * K, h * K, d * K, { turn: T, tint, low: .9 }); }, PAINT = [.62, .53, .4];
+    boards = boards.map(([y, s]) => [y + .35, s]); const b = this.b, T = Math.PI / 4, K = .58, tall = Math.max(...boards.map(o => o[0])) + .75, at = (u, v = 0) => [x + (u + v) * S * K, z + (v - u) * S * K], put = (m, u, y, v, w, h, d, tint) => { const [a, c] = at(u, v); b.box(m, a, y * K, c, w * K, h * K, d * K, { turn: T, tint, low: .9 }); }, PAINT = lamp ? [.62, .53, .4] : [.95, .82, .62];
     b.whole(() => { b.shape('stone', cyl(.22, .3, .17, 6), x, 0, z); put('beam', 0, 0, 0, .2, tall, .2, [1.3, 1.2, 1.1]);
       for (const [y, s] of boards) { put('beam', s * .12, y - .05, .13, 1.9, .6, .06); put('plaster', s * .12, y, .17, 1.8, .5, .06, PAINT); for (let i = 0; i < 4; i++) { const h = .5 - i * .12; put('plaster', s * (1.06 + i * .1), y + .25 - h / 2, .17, .11, h, .06, PAINT); } for (const [row, words] of [[.3, [.34, .2, .42, .16]], [.12, [.18, .44, .26]]]) { let u = -.62; for (const w of words) { put('top', s * .12 + u + w / 2, y + row, .21, w, .09, .02); u += w + .1; } } }
       if (lamp) { put('iron', .28, tall - .1, 0, .6, .06, .06); put('brass', .5, tall - .22, 0, .2, .06, .2); put('brass', .5, tall - .52, 0, .2, .05, .2); } });
