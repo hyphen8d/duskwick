@@ -9,7 +9,7 @@ import { patch } from './view.js';
 const len = Math.hypot, FOAM = ['#bfe6e4', '#7fc4c8', '#e8fbf6'];
 // low, high: seconds the water stays down and up. rate: how fast it moves, in levels a second. drained: seconds a wheel keeps it down. warn: how long it bubbles before it rises. wade: how much of his speed is left
 export const TIDE = { low: 6, high: 8, rate: .4, drained: 15, warn: 1.4, wade: .58 };
-const WATER = patch(new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: .5, emissive: '#0b2630', emissiveIntensity: .8 }), 'soft');
+const WATER = patch(new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: .5, emissive: '#0a222c', emissiveIntensity: .7 }), 'soft');
 
 export class Pool {
   // stones: high places that stay dry, { x, z, r }. moves: does it rise and fall by itself? level: 0 is dry, 1 is as high as it gets
@@ -22,7 +22,7 @@ export class Pool {
   // how high the water has to be before it covers this spot
   depth(x, z) { const e = ((x - this.x) / this.rx) ** 2 + ((z - this.z) / this.rz) ** 2; let d = .1 + drift(x * .5, z * .5, this.seed) * .5 + Math.max(0, e - .6) * 2.4; for (const s of this.stones) d = Math.max(d, 1.05 + (s.r - len(x - s.x, z - s.z)) * 1.6); return d; }
   wet(x, z) { return this.level > .12 && Math.abs(x - this.x) < this.rx * 1.3 && Math.abs(z - this.z) < this.rz * 1.3 && this.depth(x, z) < this.level; }
-  draw() { const a = this.col.array; this.at.forEach((d, i) => { const k = this.level - d, foam = k < .07, deep = Math.min(1, k * 1.6); a.set(foam ? [.42, .62, .64] : [.12 - deep * .05, .29 - deep * .1, .34 - deep * .09], i * 4); a[i * 4 + 3] = this.level < .1 ? 0 : Math.max(0, Math.min(1, .5 + k * 5)); }); this.col.needsUpdate = true; this.mesh.visible = this.level > .1; this.drawn = this.level; }
+  draw() { const a = this.col.array; this.at.forEach((d, i) => { const k = this.level - d, foam = k < .07, deep = Math.min(1, k * 1.6); a.set(foam ? [.3, .46, .48] : [.075 - deep * .03, .18 - deep * .06, .22 - deep * .06], i * 4); a[i * 4 + 3] = this.level < .1 ? 0 : Math.max(0, Math.min(1, .5 + k * 5)); }); this.col.needsUpdate = true; this.mesh.visible = this.level > .1; this.drawn = this.level; }
   drain(s = TIDE.drained) { this.hold = s; }
   step(G, dt) {
     const h = G.hero, near = len(h.x - this.x, h.z - this.z) < this.rx + 9, T = TIDE; this.hold = Math.max(0, this.hold - dt);
@@ -41,7 +41,7 @@ export function wheel(A, pool, x, z) {
 export const Tide = {
   step(G, A, dt) {
     for (const p of A.pools || []) p.step(G, dt); const h = G.hero, L = G.lantern; if (L && !L.over && !L.fly && A.wet?.(L.x, L.z)) { G.sparks.burst(L.x, .2, L.z, 26, FOAM, { speed: 2.6, up: 3, life: .6, bright: 1 }); G.sound('splash'); G.snuff(); G.hint('lampWet'); }
-    if (G.playing && !G.busy && A.wet?.(h.x, h.z)) { G.hint(A.wheels?.length ? 'wheelTip' : 'wade'); if (h.st === 'roll' && Math.random() < dt * 40) G.sparks.burst(h.x, .1, h.z, 3, FOAM, { speed: 1.6, up: 2.4, life: .4, bright: .9 }); }
+    if (G.playing && !G.busy && A.wet?.(h.x, h.z)) { const at = A.pools.find(p => p.wet(h.x, h.z)); G.hint(A.wheels?.some(w => w.pool === at) ? 'wheelTip' : 'wade'); if (h.st === 'roll' && Math.random() < dt * 40) G.sparks.burst(h.x, .1, h.z, 3, FOAM, { speed: 1.6, up: 2.4, life: .4, bright: .9 }); }
   },
   // a blow, or the shield, sets a wheel going
   strike(G, h, reach) { let n = 0; for (const w of G.area.wheels || []) { const x = w.x - h.x, z = w.z - h.z, l = len(x, z); if (l > reach + .6 || l > 1.1 && Math.cos(Math.atan2(z, x) - h.angle) < .2) continue; n++; if (w.v > 3) continue; w.v = 9; w.pool.drain(); G.sound('wheel'); G.sound('drain'); G.view.shake(.12); G.sparks.burst(w.x + .3, 1.2, w.z + .3, 12, ['#ffe39a', '#dba650', '#bfe6e4'], { speed: 2.6, up: 2, life: .5 }); G.zone?.drained?.(G, w); } return n; },

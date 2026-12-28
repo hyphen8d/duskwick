@@ -56,7 +56,7 @@ class Game {
     if (name === 'town') { for (const f of A.people) this.person(f); if (this.state.done) this.millThings(); }
     else this.zone.enter(this, A);
     for (const n of A.nodes || []) if (this.cleared.has(n.id)) { n.gone = true; n.g.visible = false; n.l.power = 0; } this.ui.stones(this.state.stone, this.hasStone); this.ui.learned(this.state.flare); this.ui.geared(this.state.gear); if (name !== 'town') this.sunstones();
-    for (const d of this.drops) this.dress(d); if (this.state.bell || this.state.wood.flame || this.state.mere.flame) this.kindle(p.x - .5, 1.6, p.z + .5); Home.enter(this, A); Quests.enter(this, A); Sound.music(name); this.aims();
+    for (const d of this.drops) this.dress(d); if (this.state.bell || this.state.wood.flame || this.state.mere.flame) this.kindle(p.x - .5, 1.6, p.z + .5); Home.enter(this, A); Shore.roots(this, A); Quests.enter(this, A); Sound.music(A.music || name); this.aims();
   }
   person(f) { const s = new Sprite({ keeper, child, brother, smith, trainer, ada, joss, hattie, perrin, posy, bram, osric, sorrel, goat, floury, dov, bea, ilse, nell }[f.who]); s.at(f.x, f.z); s.obj.castShadow = false; this.view.scene.add(s.obj); const p = { ...f, s }; this.folk.push(p); this.things.push({ x: f.x, z: f.z, r: 1.5, do: 'talk', tall: 2, use: () => this.talk(f.who) }); return p; }
   // gold fireflies gather wherever something is hidden. Call it every step
@@ -191,7 +191,7 @@ class Game {
   // the whole story from the beginning. Only the best time is kept
   fresh() { this.state = { ...structuredClone(NEW), best: this.state.best }; this.shown = new Set(); this.seen = false; this.asked = undefined; this.lost = {}; this.ui.goalText = null; this.ui.clearTips(); this.enter('town'); this.playing = true; this.save(); this.ui.close(); this.begin(); }
   // on: with Continue, from where he was
-  begin(on) { this.sure = false; this.fadeTo = 0; Sound.start(); const back = on && this.resume(); if (!testing) navigator.storage?.persist?.().catch(() => {}); Sound.music(this.area.name); this.playing = true; this.ui.show(true); this.aims(); Input.clear(); if (back) { this.ui.text(PLACES[this.area.name]); this.wait(1.7).then(() => this.ui.text(null)); } if (!this.state.met && !this.seen) this.intro(); }
+  begin(on) { this.sure = false; this.fadeTo = 0; Sound.start(); const back = on && this.resume(); if (!testing) navigator.storage?.persist?.().catch(() => {}); Sound.music(this.area.music || this.area.name); this.playing = true; this.ui.show(true); this.aims(); Input.clear(); if (back) { this.ui.text(PLACES[this.area.name]); this.wait(1.7).then(() => this.ui.text(null)); } if (!this.state.met && !this.seen) this.intro(); }
   // beside the last lamp he lit in the place he was in, with nothing waiting there. No lamp lit yet: in the town, or before the mine
   resume() {
     const S = this.state, n = S.place; if (!S.met || !RESTS.includes(n)) return false; this.enter(n); const at = this.wake({ cave: S.lamps, wood: S.wood.lamps, hush: S.wood.tunnels, mere: S.mere.lamps, sumps: S.mere.tunnels }[n]?.at(-1)); if (!at) { this.enter('town'); return false; }

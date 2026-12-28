@@ -79,36 +79,36 @@ export class Puddle extends Host {
 
 // The Innkeeper has doors all round her hall. When they glow, somebody is coming
 export class Innkeeper extends Host {
-  constructor(G, x, z, a) { super(G, 'innkeeper', innkeeper, x, z, a); this.great = true; this.guests = 4; this.round = 9; this.floods = 1; this.hot = []; }
+  constructor(G, x, z, a) { super(G, 'innkeeper', innkeeper, x, z, a); this.great = true; this.guests = 4; this.round = 9; this.floods = 1; this.glowing = []; }
   shout(n) { const G = this.G; G.ui.count(INN_SAY[n], this); G.sound('talk', { pitch: .5, vol: 1.6 }); this.quietIn = 1.3; }
   remove() { super.remove(); this.G.ui.count(null); }
   look2(dt) {
     if (this.quietIn > 0 && (this.quietIn -= dt) <= 0) this.G.ui.count(null); if (this.G.busy || this.gone || this.st === 'wait') return; const P = this.a.pool, T = this.T;
-    if (P.to && (this.wetFor -= dt) < 0) { P.to = 0; this.G.sound('drain'); } if (this.st === 'stun') return; this.guests -= dt; this.round -= dt; if (this.half) this.floods -= dt; for (const o of this.hot) { o.t += dt; o.d.hot(Math.min(1, o.t / T.hot)); if (o.t > T.hot) { o.done = true; o.d.hot(0); this.burst(o); } } this.hot = this.hot.filter(o => !o.done);
+    if (P.to && (this.wetFor -= dt) < 0) { P.to = 0; this.G.sound('drain'); } if (this.st === 'stun') return; this.guests -= dt; this.round -= dt; if (this.half) this.floods -= dt; for (const o of this.glowing) { o.t += dt; o.d.hot(Math.min(1, o.t / T.hot)); if (o.t > T.hot) { o.done = true; o.d.hot(0); this.burst(o); } } this.glowing = this.glowing.filter(o => !o.done);
   }
   // water comes out of a door in a ring, or two guests do
   burst({ d, who }) {
     const G = this.G, T = this.T; G.sound('doorSlam'); if (who) { for (const s of [-.5, .5]) { const f = G.spawn('smudge', d.x + d.dz * s, d.z + d.dx * s, true); f.rest = .8; f.push(d.dx, d.dz, 6); } return; }
     G.sound('splash'); G.view.shake(.15); G.sparks.burst(d.x, .8, d.z, 26, WET, { speed: 4, up: 2.4, life: .7 }); G.bolts.push(new Ring(G, d.x, d.z, { r: T.wave, speed: T.waveSpeed, dmg: T.waveDmg, color: '#62d8e4' }));
   }
-  stun(s) { super.stun(s); if (this.st === 'stun') { this.hidden = false; for (const o of this.hot) o.d.hot(0); this.hot = []; this.mine?.hot(0); } }
+  stun(s) { super.stun(s); if (this.st === 'stun') { this.hidden = false; for (const o of this.glowing) o.d.hot(0); this.glowing = []; this.mine?.hot(0); } }
   // she only feels the shield while she stands behind her door
   bashed() { if (this.st !== 'door') { if (!this.hidden) this.G.sound('hitShroud'); return; } const d = this.mine, G = this.G; this.hidden = false; G.sound('doorSlam', { pitch: .8 }); G.sparks.burst(d.x, 1.2, d.z, 34, GOLD, { speed: 4, up: 2.6, life: .8 }); G.view.shake(.4); this.stun(this.T.bashed); this.round = this.T.through; }
   think(dt, h) {
     const T = this.T, G = this.G, P = this.a.pool;
     if (this.half && this.floods < 0 && !P.to) { this.floods = T.floods; this.go('call', 'call'); this.what = 'flood'; this.shout('flood'); return; }
     if (this.round < 0) { this.go('leave', 'walk'); this.to = this.door(); this.shout('through'); return; }
-    if (this.guests < 0 && !this.hot.length) { this.guests = T.guests * (this.half ? .85 : 1); this.go('call', 'call'); this.what = 'doors'; this.shout('doors'); return; }
+    if (this.guests < 0 && !this.glowing.length) { this.guests = T.guests * (this.half ? .85 : 1); this.go('call', 'call'); this.what = 'doors'; this.shout('doors'); return; }
     if (this.rest <= 0 && h.l < T.reach - .2) { this.sweep(h); return; } if (h.l > (this.rest > .5 ? T.stop + .8 : T.stop)) this.chase(dt, T.speed * (this.half ? 1.2 : 1)); else { this.s.play('idle'); this.s.face(h.x, h.z); }
   }
   act(dt, h) {
     const G = this.G, T = this.T;
     if (this.st === 'sweep') { this.swung(h); return; }
     if (this.st === 'call') {
-      if (!this.did && this.t > .5) { this.did = true; if (this.what === 'flood') { this.a.pool.to = 1; this.wetFor = T.flood; G.sound('flood'); G.view.shake(.25); } else { const l = [...this.a.doors].sort(() => Math.random() - .5).slice(0, this.half ? 3 : 2), few = G.foes.filter(f => !f.gone && f !== this && f.awake && f.st !== 'wait').length < 3; G.sound('keys'); this.hot = l.map((d, i) => ({ d, t: -i * .35, who: few && i === 0 && Math.random() < .55 })); } } if (this.t > 1) this.idle(.8); return;
+      if (!this.did && this.t > .5) { this.did = true; if (this.what === 'flood') { this.a.pool.to = 1; this.wetFor = T.flood; G.sound('flood'); G.view.shake(.25); } else { const l = [...this.a.doors].sort(() => Math.random() - .5).slice(0, this.half ? 3 : 2), few = G.foes.filter(f => !f.gone && f !== this && f.awake && f.st !== 'wait').length < 3; G.sound('keys'); this.glowing = l.map((d, i) => ({ d, t: -i * .35, who: few && i === 0 && Math.random() < .55 })); } } if (this.t > 1) this.idle(.8); return;
     }
     if (this.st === 'leave') { this.chase(dt, T.speed * 1.9, this.to); if (len(this.to.x - this.x, this.to.z - this.z) < 1 || this.t > 5) { this.vanish(this.to); this.go('away'); } return; }
-    if (this.st === 'away') { if (this.t > T.away) { const l = this.a.doors.filter(d => d !== this.to && !this.hot.some(o => o.d === d)).sort((p, q) => len(p.x - G.hero.x, p.z - G.hero.z) - len(q.x - G.hero.x, q.z - G.hero.z)), d = this.mine = l[Math.random() < .7 ? 0 : Math.min(1, l.length - 1)] || this.door(); this.x = d.x; this.z = d.z; this.go('door'); G.sound('keys'); this.wait = this.half ? T.doorFast : T.door; this.mark = new Mark(G.view.scene, { r: T.land }).at(d.x, d.z); } return; }
+    if (this.st === 'away') { if (this.t > T.away) { const l = this.a.doors.filter(d => d !== this.to && !this.glowing.some(o => o.d === d)).sort((p, q) => len(p.x - G.hero.x, p.z - G.hero.z) - len(q.x - G.hero.x, q.z - G.hero.z)), d = this.mine = l[Math.random() < .7 ? 0 : Math.min(1, l.length - 1)] || this.door(); this.x = d.x; this.z = d.z; this.go('door'); G.sound('keys'); this.wait = this.half ? T.doorFast : T.door; this.mark = new Mark(G.view.scene, { r: T.land }).at(d.x, d.z); } return; }
     if (this.st === 'door') { const k = this.t / this.wait; this.x = this.mine.x; this.z = this.mine.z; this.kx = this.kz = 0; this.mine.hot(Math.min(1, .25 + k)); this.mark.fill = Math.min(1, k); if (Math.random() < dt * 14) G.sparks.burst(this.mine.x, 1, this.mine.z, 1, GOLD, { speed: 1.4, up: 1.4, life: .5 }); if (k > 1) { this.unmark(); this.mine.hot(0); this.hidden = false; this.round = T.through + 3; this.look(h.x || .1, h.z || .1); this.go('out', 'out'); G.sound('doorSlam', { pitch: .7 }); } return; }
     if (!this.did && this.t > .1) { this.did = true; G.sound('bossSlam'); G.view.shake(.35); G.sparks.burst(this.x, .1, this.z, 26, DUST, { speed: 4, up: 2.6, life: .6, bright: .8 }); if (h.l < T.land + .2) G.hero.hurt(T.dmg, this.x, this.z); } if (this.t > .8) this.idle();
   }

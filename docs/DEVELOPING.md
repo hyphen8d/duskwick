@@ -15,6 +15,10 @@
 | `candle.js`, `wood.js`, `foes2.js` | Candlewood: what happens there and the town's side of it, its map, its creatures |
 | `singing.js`, `hush.js`, `rivals2.js` | The Hush, the mine under Candlewood: what happens there, its map, its two apprentices and its Dimkeeper |
 | `home.js`, `oak.js` | The way home from the Hush, hidden spots that the planted lantern shows, lantern glass, bread, and the Hollow Oak |
+| `shore.js`, `mere.js`, `boathouse.js` | The Mere: what happens there, the town's side of it, the ferry, the lake that sinks lamp by lamp, and the cave under the boathouse |
+| `deep.js`, `sumps.js`, `foes4.js`, `rivals4.js` | The Sumps, the mine under the lake: what happens there, its map, its creatures, its two apprentices and its Dimkeeper |
+| `tide.js` | Water that rises and falls, for any place: `new Pool(A, {...})`, `wheel(A, pool, x, z)` and `Tide.step` in the zone's `step` |
+| `beam.js` | The burning line a jump leaves behind. `Beam.tangle(G, A, {...})` puts black roots across a path |
 | `lightstep.js` | The jump to the planted lantern, and the gaps its copy floats across. `gap(A, a, b)` puts a pair of landing stones into any place |
 | `street.js` | Mill Row's street lamps, which burn wickstone. `COST` holds the prices |
 | `quests.js` | The townspeople's quests: who asks, what happens out there, the rewards. The top of the file says how to add one |

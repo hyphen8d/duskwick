@@ -9,7 +9,8 @@ import { mere } from './mere.js';
 import { Tide } from './tide.js';
 import { FOUND, GOALS, HINTS, MENU, MERE_FINDS, PLACES, RIDE, TALK } from './words.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], FOAM = ['#bfe6e4', '#7fc4c8', '#e8fbf6'], LAMPS = ['jetty', 'boats', 'pier'], lit = (M) => LAMPS.filter(id => M.lamps.includes(id)).length;
-const LAND = { town: { x: 52, z: 27.4 }, cartway: { x: 31, z: 13 }, wood: { x: 53.4, z: 74.6 }, mere: { x: 66.6, z: 29.2 } }; // where the ferry lets him off
+const LAND = { town: { x: 52, z: 27.4 }, cartway: { x: 31, z: 13 }, wood: { x: 53.4, z: 74.6 }, mere: { x: 66.4, z: 29 } }; // where the ferry lets him off
+const ROOTS = { cartway: { id: 'cartway', x: 25.6, z: 38.4, r: 1.6, prize: { x: 27.6, z: 39 }, n: 8 }, wood: { id: 'wood', x: 61.2, z: 13.2, r: 1.7, prize: { x: 60.4, z: 15 }, n: 8 } };
 
 const lake = {
   build: mere, mood: { sky: '#7f9cc0', ground: '#2c3c46', hemi: 1.05, moon: '#b4d4f4', moonI: 1.2, lantern: 8, lanternR: 9.5 },
@@ -17,7 +18,7 @@ const lake = {
     const M = G.state.mere; this.G = G; this.later = []; this.stood = 0; Sound.layers?.(lit(M)); for (const l of A.lights) l.was = l.power; this.nodes = A.nodes; A.nodes = []; for (const s of A.stages) if (s.up) this.stock(s.n);
     for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.4, do: 'read', tall: 2.1, use: () => G.say(TALK[s.say]) }); if (M.done) { for (const p of this.people(M)) { G.person(p); A.round.push({ x: p.x, z: p.z, r: .4 }); } G.things.push({ ...A.ferryAt, z: A.ferryAt.z - .6, r: 1.9, do: 'ride', tall: 2.2, use: () => this.ride(G) }); } else if (M.nell) { const p = { who: 'nell', x: 21.4, z: 27.2 }; G.person(p); A.round.push({ x: p.x, z: p.z, r: .4 }); }
   },
-  people: (M) => [{ who: 'ilse', x: 65.6, z: 28.4 }, { who: 'dov', x: 54.2, z: 11.4 }, { who: 'bea', x: 70.4, z: 29.2 }, ...(M.nell ? [{ who: 'nell', x: 21.4, z: 27.2 }] : [])],
+  people: (M) => [{ who: 'ilse', x: 64.8, z: 28 }, { who: 'dov', x: 54.2, z: 11.4 }, { who: 'bea', x: 70.8, z: 27 }, ...(M.nell ? [{ who: 'nell', x: 21.4, z: 27.2 }] : [])],
   // what can be used, found and fought on a stage, once it is out of the water
   stock(n) {
     const G = this.G, A = G.area, M = G.state.mere, on = (o) => (o.stage || 0) === n; for (const l of A.lamps) if (on(l) && !l.on) G.things.push({ x: l.x, z: l.z, r: 1.9, do: 'lamp', tall: 2.9, use: (o) => this.wake(l, o) });
@@ -41,7 +42,7 @@ const lake = {
     Tide.step(G, A, dt); const h = G.hero, M = G.state.mere, near = (o, d) => len(o.x - h.x, o.z - h.z) < d; if (!M.nell && A.stages[1].up) G.fireflies(A.steps.x, A.steps.z + .3, 6, 1); if (!G.playing || G.busy || G.fighting) return;
     if (A.stages[1].up && !M.nell && near(A.steps, 5)) this.once('stepsSeen'); if (A.stages[2].up && lit(M) < 3 && near(A.landing, 4)) this.once('pier');
   },
-  rest(G, A, who) { const h = G.hero, on = A.lamps.filter(l => l.on), l = on.find(l => l.id === who) || on.sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; return l ? { x: l.x - 1.4, z: l.z + (l.id === 'boats' ? 1.8 : .9), room: { jetty: 'first', boats: 'flats', pier: 'corner' }[l.id] } : { ...A.start, room: 'first' }; },
+  rest(G, A, who) { const h = G.hero, on = A.lamps.filter(l => l.on), l = on.find(l => l.id === who) || on.sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; if (l?.id === 'pier') return { x: A.landing.x - 1.6, z: A.landing.z, room: 'corner' }; /* on this side of the gap */ return l ? { x: l.x - 1.4, z: l.z + (l.id === 'boats' ? 1.8 : .9), room: { jetty: 'first', boats: 'flats' }[l.id] } : { ...A.start, room: 'first' }; },
   goal: (S) => (S.mere.done ? null : lit(S.mere) > 2 ? GOALS.sumps : GOALS.lakeLamps(lit(S.mere))),
   // ---- Ilse's ferry goes to every place he has been
   ride(G) {
@@ -62,6 +63,8 @@ export const MERE = { mere: lake, boathouse: under, sumps: deep };
 export const Shore = {
   // a new set of tunnels for every trip, until the tower burns
   seed(S, name, from) { if (name === 'mere' && from !== 'sumps' && from !== 'boathouse' && !(S.mere.done && S.mere.seed)) S.mere.seed = 1 + Math.floor(Math.random() * 1e6); },
+  // black roots in the older places, from the day he hears of the Mere. Each holds wickstone
+  roots(G, A) { const T = G.state.mere.met && ROOTS[A.name]; if (T) Beam.tangle(G, A, T); },
   goal(S) { const M = S.mere; return M.flame ? GOALS.mereFlame : S.moor.done && !M.done ? (M.met ? GOALS.mereRoad : GOALS.leonaMere) : null; },
   talk(G, who, once) {
     const S = G.state, M = S.mere; if (who === 'ilse') return [TALK.ilseAfter, () => lake.ride(G)]; if (who === 'dov') return [TALK.dovAfter]; if (who === 'bea') return [TALK.beaAfter]; if (who === 'nell') return G.area.name === 'boathouse' ? [TALK.nellFound, () => this.wakeNell(G)] : [TALK.nellAfter];
