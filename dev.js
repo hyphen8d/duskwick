@@ -89,7 +89,8 @@ const hurt = Hero.prototype.hurt; Hero.prototype.hurt = function (...a) { return
 
 export class Dev {
   constructor(G) {
-    this.G = G; this.memo = { tab: '', last: '', seen: [], ...settings.dev }; // which tab was open, the last jump, and the jumps tried so far const strike = G.strike; G.strike = (h, reach, arc, dmg, kick) => strike.call(G, h, reach, arc, on.strong ? dmg * STRONG : dmg, kick);
+    this.G = G; this.memo = { tab: '', last: '', seen: [], ...settings.dev }; // which tab was open, the last jump, and the jumps tried so far
+    const strike = G.strike; G.strike = (h, reach, arc, dmg, kick) => strike.call(G, h, reach, arc, on.strong ? dmg * STRONG : dmg, kick);
     const b = this.tab = document.createElement('button'); b.type = 'button'; b.className = 'devbtn'; b.textContent = DEV.button; b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onclick = () => { b.blur(); this.toggle(); }; G.ui.root.append(b);
     // how fast it draws on this device: frames in the last second, the slowest of them, and how often the lantern's shadows are redrawn
     const sp = document.createElement('p'); sp.className = 'devspeed'; G.ui.root.append(sp); let n = 0, worst = 0, last = performance.now(), since = last;
