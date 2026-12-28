@@ -38,7 +38,7 @@ if (!PART) { const { spawn } = require('child_process'), extra = SHOTS ? ['--sho
   const budget = async (n) => { await G(() => __dusk.G.draw(1 / 60)); const s = await G(() => __dusk.G.view.stats); check(s.tris < BUDGET.tris && s.calls < BUDGET.calls, `${n}: ${s.tris} triangles, ${s.calls} draws`); };
   if (PART === 'story') {
   await p.evaluate(PLAYER); await p.evaluate(() => tick(90)); await shot(p, '01-title'); await p.click('.panel button'); await p.evaluate(() => tick(60)); await shot(p, '02-town');
-  r = await run({ until: 'met', to: { x: 23.4, z: 28.2 } }); check(r.ok, `talked to Old Bett ${JSON.stringify(r)}`); await goCave(); await shot(p, '03-cave');
+  r = await run({ until: 'met', to: { x: 23.4, z: 28.2 } }); check(r.ok, `talked to Old Bett ${JSON.stringify(r)}`); const ground = (at) => p.evaluate((l) => l.map(([x, z]) => __dusk.G.area.under(x, z)).join(), at); check(await ground([[23, 27], [22.4, 21], [22.4, 30], [12, 36]]) === 'cobble,cobble,cobble,grass' && (await ground([[21.8, 13], [22, 14], [22.4, 15]])).includes('dirt'), 'the town knows its ground, for footsteps'); await goCave(); check(await ground([[10, 30], [22, 27.5]]) === 'plank,plank', 'the mine rails too'); await shot(p, '03-cave');
   await goal('found the tin', { until: 'memory', id: 'tin', to: { x: 2.8, z: 32.2 } }); await goal('west lamp', { until: 'lamps', n: 0, to: { x: 7.6, z: 13.6 } }); await goal('found the beam', { until: 'memory', id: 'beam', to: { x: 9.6, z: 10.9 } }); await goal('hall lamp', { until: 'lamps', n: 1, to: { x: 26, z: 23 } }); await shot(p, '04-lamp');
   await budget('cave');
   // a save has to survive closing the game in the middle

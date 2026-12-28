@@ -89,7 +89,10 @@ export function engine(ctx) {
 
 // ---- effects. V has tone, noise and bell; g is where the sound goes, t when it starts, p its pitch
 const FX = {
-  step: { vol: 3.5, vary: 0.18, go(V, g, t, p) { V.noise({ t, to: g, f: 420 * p, q: 0.8, d: rnd(0.05, 0.08), vol: 0.24 }); V.tone({ t, to: g, f: 95 * p, f2: 55, d: 0.05, vol: 0.14 }); } },
+  // footsteps: loose dirt crunches, grass brushes past, planks knock hollow, stone clicks
+  stepDirt: { vol: 3.5, vary: 0.12, go(V, g, t, p) { V.tone({ t, to: g, f: 92 * p, f2: 50, d: 0.07, vol: 0.2 }); V.noise({ t, to: g, f: 380 * p, q: 0.8, d: 0.07, vol: 0.2 }); for (let i = 0; i < 3; i++) V.noise({ t: t + 0.012 + i * 0.022 + rnd(0, 0.012), to: g, f: rnd(900, 1700) * p, q: 2.2, a: 0.001, d: 0.02, vol: rnd(0.1, 0.2) }); } },
+  stepGrass: { vol: 3.5, vary: 0.14, go(V, g, t, p) { V.noise({ t, to: g, f: 2600 * p, f2: 4200 * p, q: 0.7, a: 0.035, d: 0.09, vol: 0.085 }); V.noise({ t: t + 0.05, to: g, f: 3400 * p, q: 0.9, a: 0.02, d: 0.06, vol: 0.05 }); V.tone({ t, to: g, f: 78 * p, f2: 48, a: 0.008, d: 0.06, vol: 0.13 }); } },
+  stepWood: { vol: 3.5, vary: 0.1, wet: 0.1, go(V, g, t, p) { V.tone({ t, to: g, type: 'triangle', f: 185 * p, f2: 140 * p, a: 0.002, d: 0.09, vol: 0.24 }); V.tone({ t, to: g, f: 430 * p, f2: 360 * p, a: 0.001, d: 0.045, vol: 0.1 }); V.noise({ t, to: g, f: 700 * p, q: 1.2, a: 0.001, d: 0.025, vol: 0.16 }); } },
   stepStone: { vol: 4, vary: 0.14, wet: 0.12, go(V, g, t, p) { V.noise({ t, to: g, f: 1500 * p, q: 1.6, a: 0.002, d: 0.04, vol: 0.24 }); V.tone({ t, to: g, f: 210 * p, f2: 130, d: 0.035, vol: 0.14 }); } },
   swing: { vol: 3, vary: 0.1, go(V, g, t, p) { V.noise({ t, to: g, f: 700 * p, f2: 2300 * p, q: 1.6, a: 0.05, d: 0.11, vol: 0.42 }); } },
   swing3: { vol: 1.2, vary: 0.06, go(V, g, t, p) { V.noise({ t, to: g, f: 280 * p, f2: 1300 * p, q: 1.3, a: 0.1, d: 0.2, vol: 0.55 }); V.tone({ t, to: g, f: 80 * p, f2: 130 * p, a: 0.08, d: 0.18, vol: 0.25 }); } },

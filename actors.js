@@ -9,6 +9,7 @@ export const TUNE = {
   stray: { hp: 7, speed: 3.1, r: .38, dmg: 1, near: 2.2, rest: 1.1 }, moth: { hp: 5, speed: 2.4, r: .34, dmg: 1, near: 5.2, rest: 2.1 },
   boss: { hp: 110, speed: 1.9, r: .75, dmg: 2, dark: .25, stunAfter: 14, stun: 3.4 }, dark: .5, // dark: how much of a blow gets through outside the light
 };
+const STEP = { dirt: 'stepDirt', grass: 'stepGrass', plank: 'stepWood' }; // every other ground: stepStone
 const DARK = ['#8f7fe8', '#5a4bb0', '#c9c2ff'], WARM = ['#ffe7a8', '#ffc25e', '#fff6dc'], len = Math.hypot, turnTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 class Actor {
@@ -39,7 +40,7 @@ export class Hero extends Actor {
     }
     if (this.st === 'free') {
       if (take('attack')) this.swing(0);
-      else if (d) { this.look(d.x, d.z); const v = H.speed * Math.min(1, len(d.x, d.z)); G.area.move(this, d.x * H.speed * dt, d.z * H.speed * dt); this.s.play('walk'); this.stepT -= dt * v; if (this.stepT < 0) { this.stepT = 1.35; G.sound(G.area.name === 'cave' ? 'stepStone' : 'step', { vol: .8 }); if (G.area.name === 'town') G.sparks.burst(this.x, .08, this.z, 2, ['#6b5a48'], { speed: .5, up: .5, life: .3, size: 1, bright: .5 }); } }
+      else if (d) { this.look(d.x, d.z); const v = H.speed * Math.min(1, len(d.x, d.z)); G.area.move(this, d.x * H.speed * dt, d.z * H.speed * dt); this.s.play('walk'); this.stepT -= dt * v; if (this.stepT < 0) { this.stepT = 1.35; const on = G.area.under(this.x, this.z); this.foot = !this.foot; G.sound(STEP[on] || 'stepStone', { vol: .8, pitch: this.foot ? 1.05 : .95 }); if (on === 'dirt') G.sparks.burst(this.x, .08, this.z, 2, ['#6b5a48'], { speed: .5, up: .5, life: .3, size: 1, bright: .5 }); } }
       else this.s.play('idle');
     } else if (this.st === 'atk') {
       const a = H.atk[this.combo]; if (this.t < a.at) G.area.move(this, Math.cos(this.angle) * 3 * dt, Math.sin(this.angle) * 3 * dt); if (!this.did && this.t >= a.at) { this.did = true; G.sound(this.combo === 2 ? 'swing3' : 'swing'); if (G.strike(this, a.reach, a.arc, a.dmg, this.combo === 2 ? 6 : 3.4)) G.stop(this.combo === 2 ? .09 : .045); if (this.combo === 2) { G.view.shake(.16); G.sparks.burst(this.x + Math.cos(this.angle) * 1.3, .1, this.z + Math.sin(this.angle) * 1.3, 9, ['#8a7a68', '#b5a68e'], { speed: 2, up: 1.6, life: .4, bright: .8 }); } }

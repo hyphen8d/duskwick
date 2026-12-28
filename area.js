@@ -5,7 +5,7 @@ import { Build, ball, cone, cyl, glow, mat } from './geo.js';
 import { PPU, COS, SIN, S, patch } from './view.js';
 import { Px } from './art/kit.js';
 export class Area {
-  constructor(w, h, open = true) { this.w = w; this.h = h; this.grid = new Uint8Array(w * h).fill(open ? 0 : 1); this.group = new THREE.Group(); this.b = new Build(); this.round = []; this.things = []; this.lights = []; this.ticks = []; this.rooms = []; this.covers = []; }
+  constructor(w, h, open = true) { this.w = w; this.h = h; this.grid = new Uint8Array(w * h).fill(open ? 0 : 1); this.group = new THREE.Group(); this.b = new Build(); this.round = []; this.things = []; this.lights = []; this.ticks = []; this.rooms = []; this.covers = []; this.ground = []; this.planks = []; }
   // things tall enough to hide the hero: { x0, x1, z0, z1, h, ridge } with ridge = how much higher the middle is. Is he behind one?
   hides(o) {
     let n = 0; for (const y of [.35, .9, 1.4]) for (let t = .2; t < 6; t += .2) { const x = o.x + t * .743, z = o.z + t * .743, up = y + t * .946; if (this.covers.some(c => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && up < c.h + (c.ridge || 0) * (1 - Math.abs(z - (c.z0 + c.z1) / 2) / ((c.z1 - c.z0) / 2)))) { n++; break; } }
@@ -51,10 +51,12 @@ export class Area {
       }
     }
   }
-  // floor(x, z) names the texture of each half cell, or null
-  floor(kind, step = .5) {
+  // floor(x, z) names the texture of each half cell, or null. under(x, z) tells what is there: 'grass', 'dirt', 'cobble', 'stone' or 'plank'
+  under(x, z) { return this.planks.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3]) ? 'plank' : this.ground[Math.floor(z * 2) * this.w * 2 + Math.floor(x * 2)]; }
+  floor(kind) {
+    const step = .5;
     const near = (x, z) => { let n = 0; for (const [i, j] of [[-.1, -.1], [.1, -.1], [-.1, .1], [.1, .1]]) if (this.solid(x + i, z + j)) n++; return n ? .58 : 1; };
-    for (let z = 0; z < this.h; z += step) for (let x = 0; x < this.w; x += step) { const k = kind(x + step / 2, z + step / 2); if (!k) continue; const c = [[x, z + step], [x + step, z + step], [x + step, z], [x, z]], v = c.map(([a, e]) => near(a, e) * (.9 + .2 * hash(Math.round(a / 2), Math.round(e / 2), 3))); this.b.quad(k, ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), v); }
+    for (let z = 0; z < this.h; z += step) for (let x = 0; x < this.w; x += step) { const k = kind(x + step / 2, z + step / 2); if (!k) continue; this.ground[Math.round(z / step) * this.w * 2 + Math.round(x / step)] = k; const c = [[x, z + step], [x + step, z + step], [x + step, z], [x, z]], v = c.map(([a, e]) => near(a, e) * (.9 + .2 * hash(Math.round(a / 2), Math.round(e / 2), 3))); this.b.quad(k, ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), v); }
   }
   light(o) { this.lights.push(o); return o; }
   // little plants: cards that face the camera. pics: a list of Px, all the same size
