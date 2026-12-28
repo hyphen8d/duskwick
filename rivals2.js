@@ -82,7 +82,7 @@ export class Shush extends Rival {
   think(dt, h) {
     const T = this.T, v = T.speed * (this.half ? 1.12 : 1); if (Math.random() < dt * .5) this.way *= -1;
     if (this.rest > 0) { const k = (h.l - T.circle) * .8; this.walk(dt, h.x / h.l * k - h.z / h.l * this.way, h.z / h.l * k + h.x / h.l * this.way, v * .75); this.s.face(h.x, h.z); return; }
-    if (h.l > T.far + .5) { this.walk(dt, h.x, h.z, v * 1.25); return; } const d = Math.min(T.far, h.l); this.begin('slam', h.x, h.z); this.hitAt = { x: this.x + Math.cos(this.angle) * d, z: this.z + Math.sin(this.angle) * d }; this.mark = new Mark(this.G.view.scene, { r: T.slam }).at(this.hitAt.x, this.hitAt.z);
+    if (h.l > T.far + .5) { this.chase(dt, v * 1.25); return; } const d = Math.min(T.far, h.l); this.begin('slam', h.x, h.z); this.hitAt = { x: this.x + Math.cos(this.angle) * d, z: this.z + Math.sin(this.angle) * d }; this.mark = new Mark(this.G.view.scene, { r: T.slam }).at(this.hitAt.x, this.hitAt.z);
   }
   act(dt, h) {
     const G = this.G, T = this.T, p = this.hitAt; if (this.st === 'gloat') { if (this.t > T.gloat) this.vanish(); return; }
@@ -103,7 +103,7 @@ export class Copycat extends Many {
   constructor(G, x, z, of) { super(G, 'copycat', copycat, x, z, of, 1); }
   think(dt, h) {
     const T = this.T, G = this.G; if (!this.fake) { this.splitIn -= dt * (this.copies.length ? .6 : 1.4); if (this.splitIn < 0 && this.turn()) { this.splitIn = T.split; this.go('call', 'call'); G.sound('wind', { pitch: 1.6 }); return; } }
-    if (this.rest <= 0 && h.l < T.reach - .1 && this.turn()) { this.sweep(h); return; } if (h.l > (this.rest > .5 ? T.stop + 1.2 : T.stop)) this.walk(dt, h.x, h.z, T.speed * (this.half ? 1.2 : 1)); else { this.s.play('idle'); this.s.face(h.x, h.z); }
+    if (this.rest <= 0 && h.l < T.reach - .1 && this.turn()) { this.sweep(h); return; } if (h.l > (this.rest > .5 ? T.stop + 1.2 : T.stop)) this.chase(dt, T.speed * (this.half ? 1.2 : 1)); else { this.s.play('idle'); this.s.face(h.x, h.z); }
   }
   act(dt, h) { if (this.st === 'sweep') this.swung(h); else if (this.st === 'call' && this.t > .9) this.split(Copycat, 2.9); }
 }
@@ -120,7 +120,7 @@ export class Choirmaster extends Many {
   think(dt, h) {
     const T = this.T; if (!this.fake && this.of.hp < this.max * T.below) { this.splitIn -= dt * (this.copies.length ? .5 : 1); if (this.splitIn < 0 && this.turn()) { this.splitIn = T.split; this.go('call', 'call'); this.shout('split'); return; } }
     if (this.rest <= 0 && this.turn()) { const m = h.l < T.reach - .2 && (this.fake || this.last !== 'sweep' || Math.random() < .5) ? 'sweep' : this.fake ? '' : h.l < T.ring - 1 ? 'ring' : ''; if (m) { this.last = m; if (m === 'sweep') this.sweep(h); else { this.begin('ring', h.x, h.z, new Mark(this.G.view.scene, { r: 1.5 }).at(this.x, this.z)); this.shout('ring'); } return; } }
-    if (h.l > (this.rest > .5 ? T.stop + 1 : T.stop)) this.walk(dt, h.x, h.z, T.speed * (this.half ? 1.2 : 1)); else { this.s.play('idle'); this.s.face(h.x, h.z); }
+    if (h.l > (this.rest > .5 ? T.stop + 1 : T.stop)) this.chase(dt, T.speed * (this.half ? 1.2 : 1)); else { this.s.play('idle'); this.s.face(h.x, h.z); }
   }
   act(dt, h) {
     if (this.st === 'sweep') this.swung(h); else if (this.st === 'ring') { if (!this.did && this.t > .08) { this.did = true; this.ring(); if (this.half) this.rings.push({ t: .75 }); } if (this.t > .8) this.idle(1.1); }

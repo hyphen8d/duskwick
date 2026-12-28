@@ -91,7 +91,13 @@ export class Foe extends Actor {
   shade(dt) { const F = this.G.view.focus, far = len(this.x - F.x, this.z - F.z); this.s.obj.visible = this.blob.o.visible = !this.hidden && far < 21; this.s.obj.castShadow = far < 10; /* one shadow costs up to seven draws */  this.inLight = this.G.litAt(this.x, this.z); this.shine = Math.max(0, (this.shine || 0) - dt); this.hot = Math.max(0, (this.hot || 0) - dt); this.lit = this.inLight || this.shine > 0; if (this.shine > 0 && !this.gone && Math.random() < dt * 22) this.G.sparks.add({ x: this.x + (Math.random() - .5) * .9, y: .3 + Math.random() * .8, z: this.z + (Math.random() - .5) * .9, vy: .8, life: .5, color: '#ffe08a', size: 2, bright: 1.7 }); const u = this.s.u.uShroud; u.value += ((this.shine > 0 && !this.gone ? -3 : this.lit || this.gone ? 0 : .75) - u.value) * Math.min(1, dt * 8); }
   walk(dt, x, z, v) { const l = len(x, z); if (l < .01) return; const slow = this.lit ? .72 : 1; let ax = x / l, az = z / l; for (const f of this.G.foes) if (f !== this && !f.gone) { const dx = this.x - f.x, dz = this.z - f.z, q = len(dx, dz); if (q < 1.1 && q > .01) { ax += dx / q * (1.1 - q) * 1.4; az += dz / q * (1.1 - q) * 1.4; } } this.look(x, z); this.G.area.move(this, ax * v * slow * dt, az * v * slow * dt); this.s.play('walk'); }
   toHero() { const h = this.G.hero, x = h.x - this.x, z = h.z - this.z; return { x, z, l: len(x, z) }; }
-  chase(dt, v) { const h = this.toHero(); if (h.l < 7 && this.G.area.sees(this, this.G.hero)) this.walk(dt, h.x, h.z, v); else { const w = this.G.area.way(this); if (w) this.walk(dt, w[0], w[1], v); else this.s.play('idle'); } }
+  // after the hero, or another goal such as the planted lantern (kind: its name), round whatever is in the way
+  chase(dt, v, goal = this.G.hero) { const w = this.G.area.hunt(this, goal, this.G.t); if (w) this.step(dt, w[0], w[1], v); else this.s.play('idle'); }
+  // walks. When it gets nowhere for a moment, shut in between props or held up by them, it steps past what holds it
+  step(dt, x, z, v) {
+    this.walk(dt, x, z, v); if (this.loose) { this.loose = Math.max(.001, this.loose - dt); if (this.loose < .01 && !this.G.area.round.some(c => len(this.x - c.x, this.z - c.z) < this.r + c.r - .02)) { this.loose = 0; this.held = null; } return; }
+    const H = this.held ||= { x: this.x, z: this.z, t: 0 }; if ((H.t += dt) < .7) return; if (len(this.x - H.x, this.z - H.z) < v * .1) { this.loose = .5; this.next = null; } this.held = null;
+  }
   update(dt) {
     this.t += dt; this.shade(dt); const h = this.toHero(), G = this.G;
     if (this.gone) { if (this.s.done) { this.dead = true; } this.end(dt); return; }
@@ -161,7 +167,7 @@ export class Boss extends Foe {
     if (this.st === 'stun') { if (this.t > this.stunFor) { this.go('idle', 'idle'); this.rest = .3; if (T.hunts) this.angry = true; } }
     else if (this.st === 'gloat') { if (this.t > T.gloat) this.idle(); }
     else if (this.st === 'idle') {
-      this.rest -= dt; const hunt = out && this.angry, goal = hunt ? { x: out.x - this.x, z: out.z - this.z } : h, l = len(goal.x, goal.z); if (l > T.stop) this.walk(dt, goal.x, goal.z, T.speed * (half ? 1.25 : 1)); else { this.s.play('idle'); this.s.face(h.x, h.z); }
+      this.rest -= dt; const hunt = out && this.angry, goal = hunt ? { x: out.x - this.x, z: out.z - this.z } : h, l = len(goal.x, goal.z); if (l > T.stop) this.chase(dt, T.speed * (half ? 1.25 : 1), hunt ? { x: out.x, z: out.z, kind: 'lantern' } : G.hero); else { this.s.play('idle'); this.s.face(h.x, h.z); }
       if (this.rest <= 0) { const m = this.choose(h, l, hunt); if (!m) return this.end(dt); this.last = m; const at = m === 'slam' && hunt && l < T.far + .4 ? goal : h; this.look(at.x, at.z);
         if (m === 'call') { this.go('call', 'call'); this.n = -1; this.calls++; G.sound('bossRoar', { vol: .7 }); } else { this.go(m + '_w', m + '_w'); G.sound('wind', { pitch: .6 }); const s = G.view.scene, d = Math.min(T.far, Math.max(T.far * .5, len(at.x, at.z))); this.hitAt = { x: this.x + Math.cos(this.angle) * d, z: this.z + Math.sin(this.angle) * d }; this.mark = m === 'sweep' ? new Mark(s, { r: T.reach, arc: 1.35 }).at(this.x, this.z, this.angle) : new Mark(s, { r: T.slam }).at(this.hitAt.x, this.hitAt.z); } }
     } else if (this.st.endsWith('_w')) { const W = (half ? T.fast : T.wind) * (1 + this.ease * .5); this.s.t = Math.min(.66, this.t / W * .66); this.mark.fill = Math.min(1, this.t / W); if (this.t > W) { this.unmark(); const m = this.st.slice(0, -2); this.go(m, m); G.sound(m === 'sweep' ? 'bossSweep' : 'swing3'); } }

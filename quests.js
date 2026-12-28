@@ -40,7 +40,7 @@ export class Grumble extends Foe {
     if (G.busy || this.st === 'wait') { if (this.st !== 'stun') this.s.play('idle'); this.end(dt); return; }
     if (this.st === 'stun') { if (Math.random() < dt * 12) G.sparks.add({ x: this.x + (Math.random() - .5) * 1.6, y: 2.4, z: this.z + (Math.random() - .5), vy: .5, life: .5, color: '#ffe7a8', size: 2 }); if (this.t > this.stunFor) this.idle(.3); }
     else if (this.st === 'idle') {
-      const far = len(G.hero.x - this.home.x, G.hero.z - this.home.z) > T.leash; this.rest -= dt; if (far) { const x = this.home.x - this.x, z = this.home.z - this.z; if (len(x, z) > 1) this.walk(dt, x, z, T.speed * 1.5); else { this.s.play('idle'); this.hp = Math.min(this.max, this.hp + dt * 4); } return this.end(dt); }
+      const far = len(G.hero.x - this.home.x, G.hero.z - this.home.z) > T.leash; this.rest -= dt; if (far) { const x = this.home.x - this.x, z = this.home.z - this.z; if (len(x, z) > 1) this.chase(dt, T.speed * 1.5, { ...this.home, kind: 'home' }); else { this.s.play('idle'); this.hp = Math.min(this.max, this.hp + dt * 4); } return this.end(dt); }
       if (h.l > 1.7) this.chase(dt, T.speed * (half ? 1.3 : 1)); else { this.s.play('idle'); this.s.face(h.x, h.z); }
       if (this.rest <= 0 && G.area.sees(this, G.hero)) { this.look(h.x, h.z); if (h.l > 2.8 || Math.random() < .45) { this.go('roll_w', 'roll_w'); this.mark = new Mark(G.view.scene, { r: 7, arc: .2 }).at(this.x, this.z, this.angle); G.sound('bossRoar', { pitch: 1.5, vol: .5 }); } else { this.at = { x: G.hero.x, z: G.hero.z }; this.from = { x: this.x, z: this.z }; this.go('jump_w', 'jump_w'); this.mark = new Mark(G.view.scene, { r: T.leap.r }).at(this.at.x, this.at.z); G.sound('wind', { pitch: .5 }); } }
     } else if (this.st === 'roll_w') { const W = (half ? T.roll.fast : T.roll.wind) * (1 + this.ease * .5); this.mark.fill = Math.min(1, this.t / W); if (this.t > W) { this.unmark(); this.go('roll', 'roll'); this.left = T.roll.far; G.sound('swing3', { pitch: .6 }); } }
@@ -107,7 +107,7 @@ function strings(A) {
 export const Quests = {
   once(G, n) { if (G.shown.has(n) || !G.playing) return false; G.shown.add(n); G.say(TALK[n]); return true; },
   // ---- what the menu and the top of the screen say
-  words(S, q) { const Q = QUESTS[q], n = S.quests[q]; return { name: Q.name, t: n > 2 ? Q.done : n > 1 ? Q.tell : q === 'flour' ? Q.t[S.trail] : Q.t }; },
+  words(S, q) { const Q = QUESTS[q], n = S.quests[q]; return { name: Q.name, top: n === 2 ? Q.back : Q.name, t: n > 2 ? Q.done : n > 1 ? Q.tell : q === 'flour' ? Q.t[S.trail] : Q.t }; },
   list(S) { return ORDER.filter(q => S.quests[q] > 0).sort((a, b) => (S.quests[a] > 2) - (S.quests[b] > 2)).map(q => ({ ...this.words(S, q), done: S.quests[q] > 2 })); },
   // the one he took on last, or any other that isn't finished
   now(S) { const on = (q) => S.quests[q] === 1 || S.quests[q] === 2, q = on(S.quests.last) ? S.quests.last : ORDER.find(on); return q && !S.bell && !S.wood.flame ? this.words(S, q) : null; },
@@ -186,7 +186,7 @@ export const Quests = {
     const S = G.state, q = ASKS[who], Q = S.quests; if (who === 'goat') return [TALK.goat]; if (!ready(S)) return null;
     if (who === 'keeper') return !first && ORDER.filter(k => open(S, k)).length > 1 && S.perrin > 2 && once('leonaHelp') ? [TALK.leonaHelp] : null; if (!q) return null;
     if (Q[q] === 2) return [TALK[q + 'Thanks'], () => this.reward(G, q, who)]; if (first) return null;
-    if (open(S, q)) return [TALK[q + 'Ask'], () => { this.set(G, q, 1); G.ui.hint(HINTS.quests); if (q === 'flour') this.trail(G, G.area); }];
+    if (open(S, q)) return [TALK[q + 'Ask'], () => { this.set(G, q, 1); G.hint('quests'); if (q === 'flour') this.trail(G, G.area); }];
     if (Q[q] === 1) return [TALK[q + 'Wait']]; if (who === 'ada' || who === 'joss') return [TALK[who + 'After']]; return Q[q] > 2 && once(q + 'After') ? [TALK[q + 'After']] : null;
   },
   async reward(G, q, who) {

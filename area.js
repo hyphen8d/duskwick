@@ -53,6 +53,36 @@ export class Area {
     while (a < b) { const c = q[a++], d = f[c]; if (d > far) break; for (const o of [1, -1, w, -w]) { const n = c + o; if ((o === 1 && n % w === 0) || (o === -1 && c % w === 0)) continue; if (n >= 0 && n < f.length && f[n] < 0 && !grid[n]) { f[n] = d + 1; q[b++] = n; } } }
   }
   way(o) { const f = this.field, w = this.w, x = Math.floor(o.x), z = Math.floor(o.z); if (!f) return null; let best = f[z * w + x], to = null; if (best < 0) best = 1e4; const shut = (a, b) => this.solid(a, b) || f[b * w + a] < 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (i && j && (shut(x + i, z) || shut(x, z + j))) continue; const v = this.solid(x + i, z + j) ? -1 : f[(z + j) * w + x + i]; if (v >= 0 && v < best) { best = v; to = [x + i + .5 - o.x, z + j + .5 - o.z]; } } return to; }
+  // ---- creatures find their way with their own width in mind, on points half a cell apart. This is the way for the wide ones too, and out of the pockets between props
+  // may a circle go straight from a to b? It may slide along what it already touches
+  clear(a, b, r) {
+    const x = b.x - a.x, z = b.z - a.z, l = Math.hypot(x, z), R = r - .06; if (l < .01) return true;
+    for (const c of this.round) { const t = Math.max(0, Math.min(1, ((c.x - a.x) * x + (c.z - a.z) * z) / (l * l))); if (Math.hypot(a.x + x * t - c.x, a.z + z * t - c.z) < Math.min(R + c.r, Math.hypot(a.x - c.x, a.z - c.z) - .01)) return false; }
+    for (let i = 1, n = Math.ceil(l * 4); i <= n; i++) { const u = a.x + x * i / n, v = a.z + z * i / n; for (let j = Math.floor(v - R); j <= v + R; j++) for (let k = Math.floor(u - R); k <= u + R; k++) if (this.solid(k, j) && Math.hypot(u - Math.max(k, Math.min(k + 1, u)), v - Math.max(j, Math.min(j + 1, v))) < R) return false; } return true;
+  }
+  // the points where a circle has room, kept for each width until a wall opens or closes
+  room(r) {
+    const base = this.walkable(); if (this.roomOf !== base) { this.roomOf = base; this.rooms2 = new Map(); } let m = this.rooms2.get(r); if (m) return m; const W = this.w * 2 + 1, H = this.h * 2 + 1, R = r - .03; m = new Uint8Array(W * H).fill(1);
+    const shut = (x0, x1, z0, z1, d) => { for (let j = Math.max(0, Math.ceil((z0 - R) * 2)); j <= Math.min(H - 1, (z1 + R) * 2); j++) for (let i = Math.max(0, Math.ceil((x0 - R) * 2)); i <= Math.min(W - 1, (x1 + R) * 2); i++) if (d(i / 2, j / 2) < R) m[j * W + i] = 0; };
+    for (let z = 0; z < this.h; z++) for (let x = 0; x < this.w; x++) if (this.grid[z * this.w + x]) shut(x, x + 1, z, z + 1, (u, v) => Math.hypot(u - Math.max(x, Math.min(x + 1, u)), v - Math.max(z, Math.min(z + 1, v)))); for (const c of this.round) shut(c.x - c.r, c.x + c.r, c.z - c.r, c.z + c.r, (u, v) => Math.hypot(u - c.x, v - c.z) - c.r); this.rooms2.set(r, m); return m;
+  }
+  // steps to the goal from every point where a circle has room. All creatures of one width share it. t: the time, for it is only drawn up again now and then
+  trail(goal, r, t) {
+    const room = this.room(r), all = this.trails ||= new Map(), key = r + (goal.kind || ''); let T = all.get(key); if (T && T.room === room && (t - T.t < .2 && t >= T.t || Math.hypot(goal.x - T.x, goal.z - T.z) < 2 || Math.hypot(goal.x - T.x, goal.z - T.z) < .1)) return T; if (!T) all.set(key, T = { f: new Int16Array(room.length), q: new Int32Array(room.length) }); Object.assign(T, { room, t, x: goal.x, z: goal.z });
+    const W = this.w * 2 + 1, { f, q } = T; f.fill(-1); let a = 0, b = 0; for (const far of [2, 4, 6]) { for (let j = Math.ceil(goal.z * 2 - far); j <= goal.z * 2 + far; j++) for (let i = Math.ceil(goal.x * 2 - far); i <= goal.x * 2 + far; i++) if (i >= 0 && j >= 0 && i < W && j * W + i < room.length && room[j * W + i] && this.sees(goal, { x: i / 2, z: j / 2 })) q[b++] = j * W + i; if (b) break; }
+    const away = (n) => Math.abs(n % W - goal.x * 2) + Math.abs(Math.floor(n / W) - goal.z * 2); q.subarray(0, b).sort((m, n) => away(m) - away(n)); for (let i = 0; i < b; i++) f[q[i]] = Math.round(away(q[i]));
+    while (a < b) { const c = q[a++], d = f[c] + 1; if (d > 180) break; for (const o of [1, -1, W, -W]) { const n = c + o; if (n < 0 || n >= f.length || !room[n] || f[n] >= 0 || o === 1 && n % W === 0 || o === -1 && c % W === 0) continue; f[n] = d; q[b++] = n; } } return T;
+  }
+  // which way to the goal? Straight there if nothing is between them, or else to the point furthest along the way that it can go straight to. null: there is no way
+  // Where every way is too narrow for it, it takes the one a small creature would, and squeezes through (step in actors.js)
+  hunt(o, goal, t) {
+    const x0 = goal.x - o.x, z0 = goal.z - o.z, l = Math.hypot(x0, z0), away = (a) => Math.hypot(a.x - o.x, a.z - o.z); if (l < 7 && this.sees(o, goal) && this.clear(o, goal, o.r)) { o.next = null; return [x0, z0]; }
+    const p = o.next; if (p && t >= p.t && t - p.t < .15 && away(p) > .1) return [p.x - o.x, p.z - o.z]; const W = this.w * 2 + 1, H = this.h * 2 + 1, X = Math.round(o.x * 2), Z = Math.round(o.z * 2);
+    for (const r of [o.r, .26]) {
+      const { f } = this.trail(goal, r, t), near = []; for (let j = Math.max(0, Z - 5); j <= Math.min(H - 1, Z + 5); j++) for (let i = Math.max(0, X - 5); i <= Math.min(W - 1, X + 5); i++) if (f[j * W + i] >= 0) { const q = { x: i / 2, z: j / 2, t }; q.far = f[j * W + i] + away(q) * .5; near.push(q); } if (!near.length) continue;
+      near.sort((a, b) => a.far - b.far); if (l < o.r + 1.3 || away(near[0]) < .3) return [x0, z0]; const to = near.find(q => away(q) > .1 && this.clear(o, q, r)) || (r < o.r ? near.sort((a, b) => away(a) - away(b))[0] : null); if (to) { o.next = to; return [to.x - o.x, to.z - o.z]; }
+    } return null;
+  }
   // can the hero walk to this place in a few steps? The field of steps always leads to him
   near(o, n) { const f = this.field; if (!f) return false; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const v = f[Math.floor(o.z + j) * this.w + Math.floor(o.x + i)]; if (v >= 0 && v < n) return true; } return false; }
   // the way on foot from a to b, as a list of points with the corners rounded off
