@@ -85,13 +85,24 @@ function pose(p, o, dir) {
 const frames = (list, base = {}) => ({ n: list.length, draw(p, i, dir) { pose(p, { ...base, ...list[i] }, dir); p.outline(INK); } });
 const W = [[-4, 0, 4, 0], [-3, 0, 3, 3], [-1, 0, 1, 4], [4, 0, -4, 0], [3, 3, -3, 0], [1, 4, -1, 0]]; // feet over one stride
 const walk = W.map(([a, la, b, lb], i) => ({ L: [-2 + a, la], R: [2 + b, lb], y: [1, 0, -1, 1, 0, -1][i], hand: [-11 + [2, 1, 0, -1, 0, 1][i], -13 + [0, -1, 0, 0, 1, 0][i]], ang: 128 + [6, 2, -4, -8, -2, 4][i], sh: [9 + [-1, 0, 1, 1, 0, -1][i], -14], sway: [1, 2, 2, 1, 2, 2][i], flap: [0, -1, 0, 0, -1, 0][i], lean: 1 }));
-function tumble(p, i, dir) { // a ball of cloak that rolls to the right
-  const f = dir === 'b' ? -1 : 1; if (i === 0) return pose(p, { sq: 3, y: 0, lean: 4, head: [2, 2], hand: [-7, -9], ang: 150, sh: [7, -10], mood: 'fierce', L: [-5, 0], sway: 3 }, dir); if (i === 5) return pose(p, { sq: 3, lean: 1, hand: [-9, -8], ang: 40, sh: [8, -10], sway: -2 }, dir);
-  const cx = 36 + [0, 0, 1, 1, 0][i], cy = 52 - [0, 10, 11, 10, 9][i], a = (i - 1) * 95 * Math.PI / 180, at = (r, d) => [cx + Math.cos(a + d) * r, cy + Math.sin(a + d) * r * 0.92];
-  part(p, INK, (q) => orb(q, cx, cy, 9.5, 8.8, CLOAK, 0.05)); part(p, CLOAK[0], (q) => { const [x, y] = at(5, -1.4 * f); orb(q, x, y, 4.2, 4, HAIR, 0.1); }); part(p, CLOAK[0], (q) => { const [x, y] = at(6, 1.6); orb(q, x, y, 3, 2.6, BOOT, 0.2); }); part(p, INK, (q) => { const [x, y] = at(4, 0.2); orb(q, x, y, 4.2, 4.6, BRASS, 0.1); orb(q, x, y, 2.6, 3, CLOAK, 0.2); });
-  const [lx, ly] = at(8, 2.9); p.rect(lx - 1, ly - 1, 3, 3, '#ffd27a', true); for (let k = 0; k < 9; k++) { const t = a + 3.4 + k * 0.13; p.set(cx + Math.cos(t) * 8, cy + Math.sin(t) * 7.4, CLOAK[3]); }
-  for (let k = 0; k < 3; k++) p.set(cx - 13 - k * 3 - i, 50 - (k + i) % 3, '#8d8a96');
+function tumble(p, i, dir) { // a dive, over one shoulder, up again, to the right
+  if (i === 0) return pose(p, { sq: 3, y: 0, lean: 4, head: [2, 2], hand: [-7, -9], ang: 150, sh: [7, -10], mood: 'fierce', L: [-5, 0], sway: 3 }, dir); if (i === 5) return pose(p, { sq: 3, lean: 1, hand: [-9, -8], ang: 40, sh: [8, -10], sway: -2 }, dir);
+  // seen from the side. Joints: shoulder, back, hip | knee and foot of each leg | head and where it looks | hand and blade | shield | cape
+  const T = TUMBLE[i - 1], back = dir === 'b', limb = (pts, ramp, w) => part(p, INK, (q) => { for (let k = 0; k + 1 < pts.length; k++) q.line(...pts[k], ...pts[k + 1], ramp[k ? 1 : 2], w); });
+  const leg = ([knee, foot]) => { limb([T.hip, knee, foot], PLATE, 4); part(p, INK, (q) => { orb(q, ...foot, 3.4, 2.7, BOOT, 0.25); }); };
+  if (back) shield(p, ...T.sh, 0.8, true); leg(T.far);
+  part(p, INK, (q) => { q.poly(T.cape, CLOAK[1]); q.line(...T.cape[1], ...T.cape[2], BRASS[1]); q.line(...T.cape[0], ...T.cape[1], CLOAK[2]); });
+  part(p, INK, (q) => { for (let k = 0; k <= 12; k++) { const t = k / 12, m = (a) => (1 - t) ** 2 * T.top[a] + 2 * t * (1 - t) * T.mid[a] + t * t * T.hip[a]; orb(q, m(0), m(1), 5.6, 5.4, CLOAK, 0.02); } });
+  leg(T.near); limb([T.top, T.hand], PLATE, 3); sword(p, ...T.hand, T.ang, 13); orb(p, ...T.hand, 2, 2, BOOT, 0.2); if (!back) shield(p, ...T.sh, 0.7); p.rect(T.hip[0] - 1, T.hip[1] - 1, 3, 3, '#ffd27a', true);
+  part(p, INK, (q) => { const [x, y] = T.head, c = Math.cos(T.look), n = Math.sin(T.look); orb(q, x, y, 5.6, 5.4, HAIR, 0.1); if (!back) { orb(q, x + c * 2, y + n * 2, 3.7, 3.6, SKIN, 0.3); q.rect(x + c * 3 - n * 1.6, y + n * 3 + c * 1.6 - 1, 2, 1, INK); } for (const k of [2.4, 3.1, 3.8]) q.line(x + Math.cos(T.look + k) * 4, y + Math.sin(T.look + k) * 4, x + Math.cos(T.look + k) * 7, y + Math.sin(T.look + k) * 7, HAIR[2]); });
+  for (let k = 0; k < 3; k++) p.set(16 - k * 3 - i, 50 - (k + i) % 3, '#8d8a96');
 }
+const TUMBLE = [
+  { top: [41, 40], mid: [36, 32], hip: [28, 38], near: [[23, 43], [16, 45]], far: [[21, 38], [14, 37]], head: [47, 41], look: 0.7, hand: [47, 50], ang: 4, sh: [35, 43], cape: [[40, 34], [22, 26], [16, 32], [30, 40]] },
+  { top: [33, 46], mid: [26, 36], hip: [36, 33], near: [[45, 35], [46, 43]], far: [[43, 30], [51, 33]], head: [41, 46], look: -0.4, hand: [50, 48], ang: 8, sh: [31, 40], cape: [[28, 44], [20, 34], [26, 27], [37, 29]] },
+  { top: [26, 43], mid: [32, 52], hip: [39, 45], near: [[43, 37], [50, 38]], far: [[39, 35], [46, 31]], head: [27, 36], look: -0.2, hand: [36, 36], ang: -75, sh: [31, 45], cape: [[23, 42], [16, 47], [18, 51], [36, 51]] },
+  { top: [34, 36], mid: [25, 41], hip: [33, 46], near: [[42, 42], [41, 49]], far: [[39, 45], [33, 50]], head: [38, 30], look: 0.2, hand: [26, 45], ang: 165, sh: [40, 41], cape: [[31, 34], [17, 44], [18, 51], [32, 50]] },
+];
 function lying(p, dir) { // down on the ground, shield beside
   part(p, INK, (q) => { for (let x = 22; x <= 47; x++) { const u = (x - 22) / 25, h = Math.round(4 + Math.sin(u * 3) * 4); for (let k = 0; k < h; k++) q.set(x, 51 - k, CLOAK[k > h - 2 ? 3 : k > h - 4 ? 2 : k > 1 ? 1 : 0]); } });
   part(p, INK, (q) => { orb(q, 21, 49.5, 3.4, 2.4, BOOT, 0.2); }); sword(p, 40, 55, 5, 13); if (dir === 'f') { part(p, INK, (q) => { orb(q, 49, 46, 6, 5.6, HAIR); orb(q, 50.5, 47.5, 4.2, 3.6, SKIN, 0.25); q.rect(45, 42, 7, 2, HAIR[3]); q.rect(48, 48, 2, 1, INK); q.rect(52, 48, 2, 1, INK); }); } else part(p, INK, (q) => orb(q, 49, 46, 6, 5.6, HAIR)); lantern(p, 30, 50, 1); part(p, INK, (q) => { orb(q, 20, 44, 6.4, 3.4, BRASS); orb(q, 20, 44, 4.6, 2.2, CLOAK, 0.2); });
