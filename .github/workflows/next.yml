@@ -1,0 +1,20 @@
+# Keeps the test address (/next/) up to date. A push to the branch named in .github/next-branch on main
+# starts the deploy on main, which builds the real game from main and the test version from that branch.
+name: Update the test address
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Deploy, if this is the branch being tested
+        run: |
+          want=$(gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/.github/next-branch?ref=main")
+          if [ "$want" = "$GITHUB_REF_NAME" ]; then gh workflow run deploy.yml --repo "$REPO" --ref main; else echo "The test address shows $want, not this branch."; fi
