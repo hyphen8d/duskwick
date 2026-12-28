@@ -2,7 +2,8 @@
 
 | File | What it does |
 | --- | --- |
-| `main.js` | The game loop, moving between places, things to use, story scenes, saving |
+| `main.js` | The game loop, moving between places, the town and its people, fights, the opening and the ending, saving |
+| `first.js` | The first zone: what happens on the Old Road, on the Cartway, in the Flour Cellar and in Penny Cut. Their maps are in the files below |
 | `actors.js` | The Warden, the creatures, the Foreman and his two apprentices. `TUNE` at the top holds every fight number |
 | `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
 | `buildings.js` | Houses with their own shape, windows, doors, signs and colours, cloth in the wind, benches and flowers. `Village` holds the parts |
@@ -14,6 +15,7 @@
 | `candle.js`, `wood.js`, `foes2.js` | Candlewood: what happens there and the town's side of it, its map, its creatures |
 | `singing.js`, `hush.js`, `rivals2.js` | The Hush, the mine under Candlewood: what happens there, its map, its two apprentices and its Dimkeeper |
 | `home.js`, `oak.js` | The way home from the Hush, hidden spots that the planted lantern shows, lantern glass, bread, and the Hollow Oak |
+| `street.js` | Mill Row's street lamps, which burn wickstone. `COST` holds the prices |
 | `quests.js` | The townspeople's quests: who asks, what happens out there, the rewards. The top of the file says how to add one |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
@@ -27,10 +29,35 @@
 - Each lit lamp opens its own gate. The two apprentices behind the wing lamps each hold a spark, and both sparks open the big gate.
 - `U.uSafe` and `U.uPools` are the circles that the Dim stays out of: the square or the hero's own lantern, then the mill's quarter or lit lamps.
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
-- The pull request check draws up 80 mines and plays the story, the boss and the touch screen, on twelve machines.
+- The pull request check draws up 80 mines and plays the story, the boss and the touch screen, one machine for each part of the test.
 
-- `ZONES` in `candle.js` lists the places that plug into `main.js`. Each has `build` (the map), `mood` (its light), `enter`, `arrive`, `step`, `goal` and `rest` (where to wake after a fall), and may have `strike`, `won` and `died`.
+- `ZONES` in `candle.js` lists every place but the town. They all plug into `main.js` the same way: `FIRST` from `first.js`, then Candlewood's. Each has `build` (the map), `mood` (its light), `enter`, `step`, `goal` and `rest` (where to wake after a fall). It may have `arrive`, `strike`, `won` and `died`, and `along` (every step while the light follows him), `light` (its own edge of the Dim), `earned` (a piece of wickstone was picked up), `canFlare`, `flareInFight` and `flared` (what a flare may light there).
 - Progress in Candlewood lives in `state.wood` (see `save.js`). `wood.done` counts how often the flame was brought home.
+
+## Adding a zone
+A new zone is its own files, plus one line in each of these places:
+1. `ZONES` in `candle.js`: its `build`, `mood`, `enter`, `step`, `goal` and `rest`, in a file of its own like `first.js`. Don't give a hook of your own the name of one in the list below.
+2. `RESTS` in `main.js`, so that Continue can start there.
+3. `TIPS` in `words.js` for its tips, with the rest of its words.
+4. `JUMPS` in `dev.js`: one jump for each place, fight and story moment.
+5. `tools/smoke.cjs`: a part of its own in `PARTS`, and its places in the check that nothing holds the hero for good.
+6. `.github/workflows/check.yml`: the new part in the list.
+7. `SUNS` in `sunstones.js`, if it hides sunstones.
+
+`G.shown` remembers tips, talks that happen once, and steps of the story, all under one set of names. **A tip in `HINTS` and a talk in `TALK` must never share a name**, or one hides the other.
+
+## What a fight gives
+- Every creature leaves a splinter of wickstone (`died` in `main.js`). The small ones that get called into a fight only do now and then, so nobody can stand there and collect.
+- When the last creature of a room falls, `calm` plays a chime and leaves two more. Give creatures a `room` and a new place gets this for free.
+- Hearts fall more often when the hero has few left.
+
+## Trying numbers
+Every fight number is in `TUNE` (`actors.js`). To try one without a reload, open the console and set it, such as `__dusk.TUNE.hero.speed = 5`. Most are read on every step. With `?dev`, the menu sets hearts, gear and wickstone, and the line under the Dev button shows how fast this device draws: frames each second, the slowest frame, and how often the lantern's shadows are redrawn.
+
+## The test
+`tools/smoke.cjs` plays the game with a scripted player, in the parts named in `PARTS`. Without `--part` it plays them all side by side.
+- Chance comes from a seed, in the game and in the player. A part that fails prints its seed, and is played once more with another. If the second try passes, the first was chance or a trap that is rarely met: `--part=<name> --seed=<n>` plays it again to find out which.
+- The player steps the clock by itself and draws nothing, so a minute of play takes a few seconds.
 
 ## Publishing
 Merging to `main` publishes through GitHub Actions. This needs Settings > Pages > Source: "GitHub Actions".

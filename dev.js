@@ -32,6 +32,7 @@ export const JUMPS = [
   { id: 'cartway', group: DEV.places, name: PLACES.cartway, area: 'cartway', state: TOWN },
   { id: 'bridge', group: DEV.places, name: DEV.bridge, area: 'cartway', state: { ...TOWN, stone: BRIDGE, hints: ['cartwayIn', 'odoCall', 'stone', 'bridge'] }, at: (G, A) => ({ x: A.lamps[0].x, z: A.lamps[0].z + 1.6 }) },
   { id: 'cut', group: DEV.places, name: PLACES.cave, area: 'cave', state: CUT },
+  { id: 'street', group: DEV.places, name: DEV.street, area: 'town', state: { ...MILL, stone: 30 }, at: () => ({ x: 40.6, z: 26.6 }) },
   { id: 'row', group: DEV.places, name: PLACES.mill, area: 'town', state: MILL, at: (G, A) => A.back || { x: 59.4, z: 21.8 } },
   { id: 'cellar', group: DEV.places, name: PLACES.cellar, area: 'cellar', state: { ...MILL, perrin: 1, hints: [...seen, 'tam'] } },
   { id: 'nip', group: DEV.fights, name: NAMES.west, area: 'cave', state: { ...LAMPS, lamps: ['hall', 'west'] }, at: (G) => G.wake('west') },
@@ -71,6 +72,9 @@ export class Dev {
   constructor(G) {
     this.G = G; const strike = G.strike; G.strike = (h, reach, arc, dmg, kick) => strike.call(G, h, reach, arc, on.strong ? dmg * STRONG : dmg, kick);
     const b = this.tab = document.createElement('button'); b.type = 'button'; b.className = 'devbtn'; b.textContent = DEV.button; b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onclick = () => { b.blur(); this.toggle(); }; G.ui.root.append(b);
+    // how fast it draws on this device: frames in the last second, the slowest of them, and how often the lantern's shadows are redrawn
+    const sp = document.createElement('p'); sp.className = 'devspeed'; G.ui.root.append(sp); let n = 0, worst = 0, last = performance.now(), since = last;
+    const frame = (now) => { requestAnimationFrame(frame); n++; worst = Math.max(worst, now - last); last = now; if (now - since >= 1000) { sp.textContent = DEV.speed(Math.round(n * 1000 / (now - since)), Math.round(worst), G.view.every || 1); n = 0; worst = 0; since = now; } }; requestAnimationFrame(frame);
     addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat) { e.preventDefault(); this.toggle(); } });
     const id = new URLSearchParams(location.search).get('dev'), j = JUMPS.find(j => j.id === id); if (j) this.jump(j);
   }
