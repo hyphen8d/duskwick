@@ -23,6 +23,7 @@
 | `street.js` | Mill Row's street lamps, which burn wickstone. `COST` holds the prices |
 | `quests.js` | The townspeople's quests: who asks, what happens out there, the rewards. The top of the file says how to add one |
 | `stair.js` | A test room with walls that move, reached only from dev mode (`?dev=stair`). Its rules are at the top of the file, its numbers in `MOVE` |
+| `favours.js` | The quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
 | `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |

@@ -17,6 +17,7 @@ const SPARKS = { ...HUSH, sparks: ['shush', 'copycat'], big: true }, SUNG = { la
 // and for the Mere, which comes after two more powers. LAKE: its three lamps
 const LAKE = ['jetty', 'boats', 'pier'], mere = (o, hints = [], more = {}) => { const S = wood({ ...SUNG, sorrel: true, island: true, heart: true, found: ['oak'] }, 'osricFirst', 'endWood', 'woodIn', 'bash', 'flare', 'truelight', ...hints); return { ...S, moor: { met: true, done: 1, lightstep: true }, mere: { met: true, ...o }, heart: true, ...more }; }, SUMPS = { lamps: LAKE, tunnels: ['hall', 'west', 'east'], beam: false };
 const INN = { ...SUMPS, sparks: ['latch', 'puddle'], big: true };
+const HOME2 = (quests, o) => ({ ...wood({ ...SUNG, found: ['oak'], sorrel: true, ...o }, 'osricFirst', 'sorrelPaid', 'endWood'), quests: { lunch: 3, wheel: 3, flour: 3, meadow: 3, ...quests }, trail: 3 });
 // what a player has made by the time he gets to Candlewood
 const ready = { sword: 1, shield: 1, lantern: 1 };
 // one of the townspeople's quests under way
@@ -80,6 +81,13 @@ export const JUMPS = [
   { id: 'mereflame', group: PLACES.mere, name: DEV.mereFlame, area: 'town', state: mere({ ...INN, boss: true, flame: true, beam: true, book: true }, ['mereIn', 'sumpsIn']), gear: ready },
   { id: 'harbour', group: PLACES.mere, name: DEV.harbour, area: 'mere', state: mere({ lamps: LAKE, done: 1, beam: true, book: true, nell: true, seed: 7 }, ['mereIn', 'sumpsIn']), gear: ready, at: () => ({ x: 62, z: 29 }) },
   { id: 'stair', group: DEV.tests, name: PLACES.stair, area: 'stair', state: PERRIN },
+  { id: 'asks2', group: DEV.quests, name: DEV.asks2, area: 'town', state: HOME2({}), at: (G, A) => ({ x: A.baker.x + 3, z: A.baker.z + 1.2 }) },
+  { id: 'dough', group: DEV.quests, name: DEV.dough, area: 'cellar', state: HOME2({ dough: 1 }) },
+  { id: 'echo', group: DEV.quests, name: DEV.echo, area: 'hush', state: HOME2({ echo: 1 }) },
+  { id: 'echo2', group: DEV.quests, name: DEV.echo2, area: 'hush', state: { ...HOME2({ echo: 1 }, { tunnels: ['hall'] }), hints: [...HOME2({}).hints, 'echoRuns'] }, at: (G, A) => ({ x: A.trioAt.x, z: A.trioAt.z }) },
+  { id: 'play', group: DEV.quests, name: DEV.play, area: 'wood', state: HOME2({ play: 1 }), at: () => ({ x: 21, z: 38.6 }) },
+  { id: 'bees', group: DEV.quests, name: DEV.bees, area: 'wood', state: HOME2({ bees: 1 }), at: (G, A) => ({ x: 66.6, z: 31.4 }) },
+  { id: 'helped2', group: DEV.quests, name: DEV.helped2, area: 'town', state: HOME2({ dough: 3, echo: 3, play: 3, bees: 3 }), at: (G, A) => ({ x: A.baker.x + 3, z: A.baker.z + 1.2 }) },
 ];
 
 // ---- what stays switched on from one jump to the next
