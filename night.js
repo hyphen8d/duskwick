@@ -1,4 +1,4 @@
-// The town's part of the last zone: how it begins, the way home with the last flame, and the evening after it. candle.js asks here first (TOWN).
+// The town's part of the last zone: how it begins, the way home, and after. candle.js asks here first (TOWN).
 import * as THREE from 'three';
 import { Sound } from './audio.js';
 import { wrenMap } from './art/map.js';
@@ -30,10 +30,10 @@ export const Last = {
   // she has told him what is wrong. The light holds a little better now
   calm(G) { const A = G.area; A.safeTo = SQUARE_LIGHT; this.low = 0; G.aims(); },
   revisit(G) { G.travel('night'); },
-  // ---- the last flame. It wakes Leona's lantern, then the one in the Old Works
+  // ---- bringing the flame home
   async home(G) {
     const S = G.state, W = S.works; let A = G.area; const T = A.great, flare = (x, y, z) => { G.sound('lampLit', { vol: 1.4 }); G.view.shake(.25); G.sparks.burst(x, y, z, 90, GOLD, { speed: 7, up: 3, g: 1.5, life: 1.8, drag: 1 }); }; G.busy++; G.ui.goal(null); Sound.music(null); G.pan = { x: T.x, z: T.z }; G.flame.to = { x: T.x, y: T.y + .3, z: T.z }; G.sound('plant'); await G.wait(1.8); G.douse(); W.done++; W.flame = false; W.big = false; T.power = 1; T.surge = 1; flare(T.x, T.y, T.z); G.save(); await G.wait(2);
-    G.fadeTo = 1; await G.wait(1.1); const C = { x: 18.6, z: 12.2 }; W.done--; G.enter('works', { x: C.x - 4, z: C.z + 4 }); W.done++; Sound.music(null); G.ui.goal(null); A = G.area; const h = G.hero; h.s.obj.visible = h.blob.o.visible = false; for (const f of G.foes.splice(0)) f.remove(); G.kindle(C.x + 7, 4, C.z + 9); G.flame.to = { ...A.tower, y: 10 }; G.spot = { x: C.x - 2, z: C.z + 3, r: 5 }; const V = { x: C.x - 3.4, z: C.z - 1.4 }; G.pan = V; G.view.focus.set(V.x, .6, V.z); G.fadeTo = 0; await G.wait(2.6);
+    G.fadeTo = 1; await G.wait(1.1); const C = { x: 18.6, z: 12.2 }; W.done--; G.enter('works', { x: C.x - 4, z: C.z + 4 }); W.done++; Sound.music(null); G.ui.goal(null); A = G.area; const h = G.hero; h.s.obj.visible = h.blob.o.visible = false; for (const f of G.foes.splice(0)) f.remove(); G.kindle(C.x + 7, 4, C.z + 9); G.flame.to = { ...A.tower, y: 10 }; G.spot = { x: C.x - 2, z: C.z + 3, r: 5 }; const V = { x: C.x - 5.6, z: C.z - 3.6 }; G.pan = V; G.view.focus.set(V.x, .6, V.z); G.fadeTo = 0; await G.wait(2.6);
     G.douse(); A.tower.set(true); flare(C.x, 9.7, C.z); Sound.music('ending'); for (let k = 0; k < 1; k += .025) { G.spot.r = 5 + k * 13; await G.wait(.05); } G.ui.text(TALK.lastBack); await G.wait(3.6); G.ui.text(null); G.fadeTo = 1; await G.wait(1.1); G.spot = G.pan = null;
     G.enter('town', { x: 22.6, z: 30.2 }); Sound.music('ending'); G.ui.goal(null); G.fadeTo = 0; const L = G.folk.find(p => p.who === 'keeper'); G.pan = { x: L.x, z: L.z }; G.view.focus.set(L.x, .6, L.z); await G.wait(1.4); await G.say(TALK.leonaNight); G.pan = null; G.save(); G.busy--; G.travel('night');
   },
@@ -50,7 +50,7 @@ export const Last = {
   },
 };
 
-// ---- the square on that evening: tables, strings of lanterns, and a chair for everybody who hasn't been found yet
+// ---- the square on that evening: tables, strings of lanterns, and A.seats for the people in folk5.js missing()
 function evening(state) {
   const A = town(state, true), q = new Build(), g = new THREE.Group(), R = (i) => (Math.sin(i * 91.7) * 43758.5) % 1; A.name = 'night'; A.exits = [];
   const food = [[1.4, 1, .7], [1.5, .8, .45], [.8, .45, .35], [1.1, .3, .25], [.6, .9, .4]], tables = A.tables; q.whole(() => { for (const [n, [x, z]] of tables.entries()) { q.box('plank', x, .72, z, 3.2, .1, 1, { tint: [1.35, 1.15, 1] }); q.box('plaster', x, .82, z, 2.4, .02, 1.04, { tint: n % 2 ? [.75, 1.05, 1.1] : [1.25, .7, .6] }); for (const [i, k] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) q.box('beam', x + i * 1.4, 0, z + k * .36, .14, .72, .14); for (let i = 0; i < 7; i++) { const u = x - 1.3 + i * .43, v = z + (i % 2 ? .22 : -.2); if (i % 3 === 0) q.shape('plaster', cyl(.17, .1, .12, 7), u, .84, v, { tint: [1.2, 1.15, 1.1] }); q.shape('plaster', new THREE.SphereGeometry(.12, 6, 4), u, .97, v, { tint: food[(i + n) % 5] }); } } });
@@ -60,7 +60,7 @@ function evening(state) {
   const cord = new THREE.MeshBasicMaterial({ color: '#1c1624' }), segs = []; let c = 0; for (const [a, b, top] of cords) { const l = len(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 1.05); let was = null; for (let i = 0; i <= n; i++) { const t = i / n, end = top > H ? 1 - 1 / l : 1, x = a[0] + (b[0] - a[0]) * t * end, z = a[1] + (b[1] - a[1]) * t * end, y = H + (top - H) * t - Math.sin(t * Math.PI) * .7; if (was) segs.push([was, [x, y, z]]); was = [x, y, z]; if (i && i < n) lampAt.push([x, y - .24, z, COLORS[c++ % 5], .19]); } }
   const O = new THREE.Object3D(), box = new THREE.BoxGeometry(1, 1, 1), line = new THREE.InstancedMesh(box, cord, segs.length); segs.forEach(([p, r], i) => { const d = Math.hypot(r[0] - p[0], r[1] - p[1], r[2] - p[2]); O.position.set((p[0] + r[0]) / 2, (p[1] + r[1]) / 2, (p[2] + r[2]) / 2); O.scale.set(.05, .05, d + .02); O.lookAt(...r); O.updateMatrix(); line.setMatrixAt(i, O.matrix); }); line.frustumCulled = false; g.add(line);
   const mat = patch(glow('#ffffff', 1), 'flat'), all = new THREE.InstancedMesh(box, mat, lampAt.length), col = new THREE.Color(); O.rotation.set(0, 0, 0); lampAt.forEach(([x, y, z, k, s], i) => { O.position.set(x, y, z); O.scale.set(s, s * 1.4, s); O.updateMatrix(); all.setMatrixAt(i, O.matrix); all.setColorAt(i, col.set(k)); }); all.frustumCulled = false; g.add(all);
-  // the last lantern of all, on a stone in the middle of the square
+  // A.lastLamp, in the middle of the square
   const K = A.lastLamp; q.whole(() => { q.shape('stone', cyl(.6, .75, .4, 8), K.x, 0, K.z); q.shape('brass', cyl(.42, .5, .14, 8), K.x, .4, K.z); q.shape('brass', cyl(.5, .42, .12, 8), K.x, 1.36, K.z); q.shape('brass', cyl(.08, .4, .3, 8), K.x, 1.48, K.z); for (let i = 0; i < 6; i++) q.box('brass', K.x + Math.cos(i * 1.047) * .4, .5, K.z + Math.sin(i * 1.047) * .4, .07, .9, .07); }); const off = glow('#4a5270', .8), on = glow('#ffd58a', 2.3), core = new THREE.Mesh(new THREE.IcosahedronGeometry(.34, 1), off); core.position.set(K.x, .94, K.z); g.add(core); const shine = A.light({ x: K.x + .6, y: 2, z: K.z + .9, color: '#ffc06a', power: 0, range: 14, flicker: .05 }); K.set = (v) => { core.material = v ? on : off; shine.power = v ? 24 : 0; };
   let k = .8; const glows = [[19.4, 27.4, '#ffc890'], [24.6, 31.8, '#ffb0a0'], [28.6, 29.4, '#ffd8a0'], [21, 32.6, '#ffc890']].map(([x, z, color]) => A.light({ x, y: 2.6, z, color, power: 7, range: 8.5, flicker: .03 })); A.shine = (v) => { k = 1.2 * v; for (const l of glows) l.power = 10; }; A.ticks.push((dt, t) => mat.color.setScalar(k + Math.sin(t * 2) * .06)); q.mesh(g); A.group.add(g); return A;
 }
