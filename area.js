@@ -34,9 +34,9 @@ export class Area {
   // the grid with the round obstacles put in, kept until a wall opens or closes
   walkable() { if (this.nav) return this.nav; const n = this.nav = Uint8Array.from(this.grid); for (const c of this.round) for (let z = Math.floor(c.z - 1); z <= c.z + 1; z++) for (let x = Math.floor(c.x - 1); x <= c.x + 1; x++) if (x >= 0 && z >= 0 && x < this.w && z < this.h && Math.hypot(x + .5 - c.x, z + .5 - c.z) < c.r + .28) n[z * this.w + x] = 1; return n; }
   // steps to the target from every cell, so creatures find their way round corners
-  flow(x, z) {
+  flow(x, z, far = 90) {
     const { w, h } = this, grid = this.walkable(), f = this.field ||= new Int16Array(w * h), q = this.queue ||= new Int32Array(w * h); f.fill(-1); let a = 0, b = 0; const s = Math.floor(z) * w + Math.floor(x); if (s < 0 || s >= f.length) return; f[s] = 0; q[b++] = s;
-    while (a < b) { const c = q[a++], d = f[c]; if (d > 90) break; for (const o of [1, -1, w, -w]) { const n = c + o; if (n >= 0 && n < f.length && f[n] < 0 && !grid[n]) { f[n] = d + 1; q[b++] = n; } } }
+    while (a < b) { const c = q[a++], d = f[c]; if (d > far) break; for (const o of [1, -1, w, -w]) { const n = c + o; if ((o === 1 && n % w === 0) || (o === -1 && c % w === 0)) continue; if (n >= 0 && n < f.length && f[n] < 0 && !grid[n]) { f[n] = d + 1; q[b++] = n; } } }
   }
   way(o) { const f = this.field, w = this.w, x = Math.floor(o.x), z = Math.floor(o.z); if (!f) return null; let best = f[z * w + x], to = null; if (best < 0) best = 1e4; const shut = (a, b) => this.solid(a, b) || f[b * w + a] < 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (i && j && (shut(x + i, z) || shut(x, z + j))) continue; const v = this.solid(x + i, z + j) ? -1 : f[(z + j) * w + x + i]; if (v >= 0 && v < best) { best = v; to = [x + i + .5 - o.x, z + j + .5 - o.z]; } } return to; }
   // rock: walls round every open cell, dark tops behind them. only(x, z) limits it to part of the map

@@ -1,4 +1,4 @@
-# Plays the game headless on every pull request (tools/smoke.cjs), its three parts side by side.
+# Plays the game headless on every pull request (tools/smoke.cjs), its four parts side by side.
 name: Check
 on:
   pull_request:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [story, boss, screens]
+        part: [mines, story, boss, screens]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

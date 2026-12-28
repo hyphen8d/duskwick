@@ -3,8 +3,9 @@
 | File | What it does |
 | --- | --- |
 | `main.js` | The game loop, moving between places, things to use, story scenes, saving |
-| `actors.js` | The Warden, the creatures and the boss. `TUNE` at the top holds every fight number |
-| `places.js` | The Old Road, the town and Penny Cut: layout, props, what is hidden where |
+| `actors.js` | The Warden, the creatures, the Foreman and his two apprentices. `TUNE` at the top holds every fight number |
+| `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
+| `mine.js` | Penny Cut: `plan(seed)` draws up the tunnels, `cave(state)` builds them |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
 | `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |
@@ -12,9 +13,11 @@
 | `input.js`, `ui.js`, `style.css` | Controls, hearts, speech, menus |
 | `words.js`, `save.js` | All text, and saved progress |
 
-- Which creatures wait in each room is picked anew on every trip (`fill` in `main.js`). The rooms themselves are fixed for now.
+- The mine gets a new `seed`, so new tunnels and creatures, on every trip from the town. It keeps its last shape once the tower lantern is lit. Falling keeps the shape too, and rooms that were cleared stay empty until the next trip.
+- Each lit lamp opens its own gate. The two apprentices behind the wing lamps each hold a spark, and both sparks open the big gate.
+- `U.uSafe` and `U.uSafe2` are the two circles that the Dim stays out of: the square, and the mill's quarter.
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
-- The pull request check plays the story, the boss and the touch screen on three machines.
+- The pull request check draws up 80 mines and plays the story, the boss and the touch screen, on four machines.
 
 ## Publishing
 Merging to `main` publishes through GitHub Actions. This needs Settings > Pages > Source: "GitHub Actions".

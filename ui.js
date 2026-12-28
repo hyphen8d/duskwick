@@ -2,7 +2,7 @@
 import { Px } from './art/kit.js';
 import { portraits } from './art/folk.js';
 import { HEART, RED } from './art/things.js';
-import { snuffer } from './art/creatures.js';
+import { nip, snuffer, tally } from './art/creatures.js';
 import { DO, MEMORIES, MENU, NAMES, TITLE } from './words.js';
 import { Input } from './input.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -16,15 +16,16 @@ const ICONS = {
   lantern: icon(p => { p.rect(5, 5, 6, 7, '#ffd27a'); p.rect(7, 6, 2, 5, '#fff6dc'); p.rect(4, 3, 8, 2, '#c08a3c'); p.rect(4, 12, 8, 2, '#c08a3c'); p.line(6, 1, 9, 1, '#c08a3c'); p.set(5, 2, '#c08a3c'); p.set(10, 2, '#c08a3c'); }), bash: icon(p => { p.ellipse(8, 7.5, 5.6, 6, '#c08a3c'); p.ellipse(8, 7.5, 4.3, 4.7, '#27635f'); p.ellipse(7.5, 6.5, 3, 3, '#3c8f86'); p.rect(7, 5, 2, 5, '#ffd27a'); }),
 };
 const KEYNAME = { keys: { attack: 'Click', roll: 'Space', lantern: 'Q', bash: 'F', use: 'E' }, pad: { attack: 'X', roll: 'B', lantern: 'Y', bash: 'RB', use: 'A' }, touch: { attack: '', roll: '', lantern: '', bash: '', use: '' } };
-const bossFace = (() => { const p = new Px(48, 48), r = snuffer.anims.idle.row.f; for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const i = ((r * snuffer.h + y + 14) * snuffer.tw + x + 43) * 4; if (snuffer.c[i + 3]) p.set(x, y, '#' + [0, 1, 2].map(k => snuffer.c[i + k].toString(16).padStart(2, '0')).join('')); } return p; })();
+// a face cut out of a creature's own picture. x, y: the corner
+const cutOut = (sh, x0, y0) => { const p = new Px(48, 48), r = sh.anims.idle.row.f; for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const i = ((r * sh.h + y + y0) * sh.tw + x + x0) * 4; if (sh.c[i + 3]) p.set(x, y, '#' + [0, 1, 2].map(k => sh.c[i + k].toString(16).padStart(2, '0')).join('')); } return p; };
 
 export class UI {
   constructor(root, G) {
-    this.root = root; this.G = G; const mk = (cls, parent = root) => parent.appendChild(el('div', cls)); this.hud = mk('hud'); this.heartsEl = mk('hearts', this.hud); this.goalEl = mk('goal', this.hud); this.bossEl = mk('bossbar', this.hud); this.bossEl.append(el('span', '', NAMES.boss), el('i')); this.bossFill = this.bossEl.lastChild.appendChild(el('b'));
+    this.root = root; this.G = G; const mk = (cls, parent = root) => parent.appendChild(el('div', cls)); this.hud = mk('hud'); this.heartsEl = mk('hearts', this.hud); this.goalEl = mk('goal', this.hud); this.bossEl = mk('bossbar', this.hud); this.bossEl.append(el('span'), el('i')); this.bossFill = this.bossEl.lastChild.appendChild(el('b'));
     this.skills = mk('skills', this.hud); this.sk = {}; for (const n of ['attack', 'roll', 'bash', 'lantern']) { const b = el('button', 'skill ' + n); b.type = 'button'; b.setAttribute('aria-label', MENU[n]); b.tabIndex = -1; const k = el('kbd'), cd = el('i'); b.append(canvas(ICONS[n]), cd, k, el('em', '', MENU[n])); b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (e.pointerType === 'touch') Input.setMode('touch'); Input.onGesture?.(); if (n === 'attack' && G.near && !G.fighting) Input.press('use'); else { Input.press(n); if (n === 'attack') Input.hold('attack', true); } }); for (const u of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(u, () => { if (n === 'attack') Input.hold('attack', false); }); this.skills.append(b); this.sk[n] = { b, k, cd }; }
     this.menuBtn = el('button', 'menubtn', '❚❚'); this.menuBtn.type = 'button'; this.menuBtn.setAttribute('aria-label', MENU.paused); this.menuBtn.onclick = () => G.pause(); this.hud.append(this.menuBtn);
     this.prompt = mk('prompt'); this.hintEl = mk('hint'); this.countEl = mk('count'); this.stickEl = mk('stick'); this.stickEl.append(el('b')); this.box = mk('talk'); this.face = mk('face', this.box); const bd = mk('body', this.box); this.whoEl = bd.appendChild(el('strong')); this.textEl = bd.appendChild(el('p')); this.nextEl = mk('next', this.box); this.box.addEventListener('pointerdown', (e) => { e.stopPropagation(); Input.onGesture?.(); Input.press('use'); });
-    this.card = mk('card'); this.panel = mk('panel'); this.faces = Object.fromEntries(Object.entries(portraits).map(([k, p]) => [k, canvas(p)])); this.faces.boss = canvas(bossFace); this.mode(Input.mode); this.show(false);
+    this.card = mk('card'); this.panel = mk('panel'); this.faces = Object.fromEntries(Object.entries(portraits).map(([k, p]) => [k, canvas(p)])); for (const [k, ...a] of [['boss', snuffer, 43, 14], ['west', nip, 34, 20], ['east', tally, 52, 24]]) this.faces[k] = canvas(cutOut(...a)); this.mode(Input.mode); this.show(false);
   }
   mode(m) { this.root.dataset.mode = m; for (const n in this.sk) this.sk[n].k.textContent = KEYNAME[m][n]; this.key = KEYNAME[m].use; if (this.near) this.near = undefined; }
   show(on) { this.hud.classList.toggle('on', on); }
@@ -40,7 +41,7 @@ export class UI {
   place(e, p) { e.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`; }
   hint(t, s = 4.5) { this.hintEl.textContent = t; this.hintEl.classList.add('on'); clearTimeout(this.ht); this.ht = setTimeout(() => this.hintEl.classList.remove('on'), s * 1000); }
   count(t, at) { this.countEl.classList.toggle('on', !!t); if (t) { this.countEl.textContent = t; this.countAt = at; this.countEl.classList.remove('pop'); void this.countEl.offsetWidth; this.countEl.classList.add('pop'); } }
-  boss(v) { this.bossEl.classList.toggle('on', v !== null); this.root.classList.toggle('duel', v !== null); if (v !== null) this.bossFill.style.width = v * 100 + '%'; }
+  boss(v, who) { if (who) this.bossEl.firstChild.textContent = NAMES[who]; this.bossEl.classList.toggle('on', v !== null); this.root.classList.toggle('duel', v !== null); if (v !== null) this.bossFill.style.width = v * 100 + '%'; }
   stick() { const s = Input.stick; this.stickEl.classList.toggle('on', !!s); if (s) { this.stickEl.style.transform = `translate(${s.ox}px, ${s.oy}px)`; this.stickEl.firstChild.style.transform = `translate(${s.x * 34}px, ${-s.y * 34}px)`; } }
   // speech: say() opens a box and types it out, step() runs with the game
   say(line) { this.hintEl.classList.remove('on'); this.hud.classList.add('talking'); this.box.classList.add('on'); this.box.classList.toggle('plain', !line.who); this.face.replaceChildren(...(line.who ? [this.faces[line.who]] : [])); this.whoEl.textContent = line.who ? NAMES[line.who] : line.title || ''; this.line = line; this.shown = 0; this.full = line.t; this.type(0); this.nextEl.textContent = ''; }
@@ -48,7 +49,7 @@ export class UI {
   type(n) { this.textEl.replaceChildren(this.full.slice(0, n), el('i', '', this.full.slice(n))); }
   hush() { this.hud.classList.remove('talking'); this.box.classList.remove('on'); this.line = null; }
   step(dt) {
-    if (!this.line) return false; const n = this.full.length; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = Input.take('use') || Input.take('attack') || Input.take('roll') ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.type(now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
+    if (!this.line) return false; const n = this.full.length; if (this.shown < n) { const was = Math.floor(this.shown); this.shown = Input.take('use') || Input.take('attack') || Input.take('roll') ? n : Math.min(n, this.shown + dt * 42); const now = Math.floor(this.shown); if (now !== was) { this.type(now); if (now % 3 === 0 && this.full[now - 1] !== ' ') this.G.sound('talk', { pitch: { keeper: .85, child: 1.5, smith: .65, warden: 1.05, boss: .5, west: 1.7, ada: 1.25, east: .6, joss: .8 }[this.line.who] || 1, vol: this.line.who ? .7 : .3 }); } if (now >= n) this.nextEl.textContent = '▼'; return false; }
     return Input.take('use') || Input.take('attack') || Input.take('roll');
   }
   text(t, sub) { const again = this.goalLater || this.goalEl.classList.contains('new'); this.card.classList.toggle('on', !!t); this.root.classList.toggle('carding', !!t); if (again) this.pop(); if (t) this.card.replaceChildren(el('p', '', t), ...(sub ? [el('small', '', sub)] : [])); }

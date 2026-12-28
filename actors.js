@@ -1,13 +1,18 @@
-// Everyone who moves and fights: the Warden, the creatures and the Foreman. All numbers to tune are at the top.
+// Everyone who moves and fights: the Warden, the creatures, the Foreman and his two apprentices. All numbers to tune are at the top.
 import { Sprite, Mark, UP, RIGHT } from './view.js';
 import { Input } from './input.js';
 import { warden } from './art/warden.js';
-import { gloam, moth, snuffer, bolt } from './art/creatures.js';
-import { COUNT } from './words.js';
+import { gloam, moth, snuffer, nip, tally, bolt } from './art/creatures.js';
+import { COUNT, EAST_COUNT } from './words.js';
 export const TUNE = {
   hero: { speed: 4.3, hp: 10, roll: 8.2, rollRest: .3, safe: 1, atk: [{ n: 'atk1', at: .12, end: .27, dmg: 2, reach: 1.75, arc: 1.25 }, { n: 'atk2', at: .12, end: .27, dmg: 2, reach: 1.75, arc: 1.25 }, { n: 'atk3', at: .21, end: .42, dmg: 4, reach: 1.95, arc: 1.05 }], bash: { rest: 4, dmg: 1, reach: 1.9, arc: 1, stun: 1.6 }, lantern: { rest: 11, last: 9, r: 3.7 } },
   stray: { hp: 7, speed: 3.1, r: .38, dmg: 1, near: 2.2, rest: 1.1 }, moth: { hp: 5, speed: 2.4, r: .34, dmg: 1, near: 5.2, rest: 2.1 },
-  boss: { hp: 85, speed: 1.9, r: .75, dmg: 2, sweep: 1, wind: 1.1, fast: .9, rest: 1.4, dark: .3, stunAfter: 12, stun: 4, relight: 2.5, ease: .1, easeMax: .4 }, dark: .5, // dark: how much of a blow gets through outside the light. wind and fast: seconds of warning, fast below half health. ease: how much weaker the Foreman gets each time he wins
+  // the ones who put out lamps. wind and fast: seconds of warning, fast below half health. reach: how far a sweep goes, slam: how wide a slam is (0: doesn't do it), far: how far off it lands, stop: how close they come
+  // hunts: goes for the planted lantern 'always', or once 'angry'. gloat: seconds of laughing after putting it out. call: counts creatures in. ease: how much weaker each time the hero loses to them
+  boss: { hp: 85, speed: 1.9, r: .75, dmg: 2, sweep: 1, wind: 1.1, fast: .9, rest: 1.4, dark: .3, stunAfter: 12, stun: 4, relight: 2.5, ease: .1, easeMax: .4, reach: 3.5, slam: 1.75, far: 3.2, stop: 2.6, hunts: 'angry', gloat: 0, call: { below: .85, chance: .45, beat: .8, stun: 2.4 } },
+  west: { hp: 38, speed: 3.3, r: .45, dmg: 1, sweep: 0, wind: .9, fast: .75, rest: .8, dark: .5, stunAfter: 8, stun: 2.4, relight: 1.5, ease: .15, easeMax: .45, reach: 0, slam: 1.2, far: 2.2, stop: 1.8, hunts: 'always', gloat: 1.8, call: null },
+  east: { hp: 50, speed: 1.4, r: .65, dmg: 1, sweep: 1, wind: 1.2, fast: 1, rest: 1.5, dark: .4, stunAfter: 14, stun: 3, relight: 2.5, ease: .15, easeMax: .45, reach: 3.1, slam: 0, far: 0, stop: 2.2, hunts: '', gloat: 0, call: { below: 1.1, chance: .8, beat: .95, stun: 3.4 } },
+  dark: .5, // how much of a blow gets through outside the light
 };
 const STEP = { dirt: 'stepDirt', grass: 'stepGrass', plank: 'stepWood' }; // every other ground: stepStone
 const DARK = ['#8f7fe8', '#5a4bb0', '#c9c2ff'], WARM = ['#ffe7a8', '#ffc25e', '#fff6dc'], len = Math.hypot, turnTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
@@ -70,7 +75,7 @@ class Foe extends Actor {
   unmark() { this.mark?.dispose(); this.mark = null; }
   wake() { if (!this.awake) { this.awake = true; for (const f of this.G.foes) if (f.room === this.room && f.room) f.awake = true; } }
   die() { const G = this.G; this.gone = true; this.unmark(); this.go('die', 'die'); G.sound('dieFoe'); G.sparks.burst(this.x, .5, this.z, 16, [...DARK, '#ffe7a8'], { speed: 1.6, up: 2.6, g: -1.5, life: .9 }); G.died(this); }
-  shade(dt) { this.lit = this.G.litAt(this.x, this.z); const u = this.s.u.uShroud; u.value += ((this.lit || this.gone ? 0 : .75) - u.value) * Math.min(1, dt * 8); }
+  shade(dt) { const F = this.G.view.focus; this.s.obj.visible = this.blob.o.visible = !this.hidden && len(this.x - F.x, this.z - F.z) < 21; this.lit = this.G.litAt(this.x, this.z); const u = this.s.u.uShroud; u.value += ((this.lit || this.gone ? 0 : .75) - u.value) * Math.min(1, dt * 8); }
   walk(dt, x, z, v) { const l = len(x, z); if (l < .01) return; const slow = this.lit ? .72 : 1; let ax = x / l, az = z / l; for (const f of this.G.foes) if (f !== this && !f.gone) { const dx = this.x - f.x, dz = this.z - f.z, q = len(dx, dz); if (q < 1.1 && q > .01) { ax += dx / q * (1.1 - q) * 1.4; az += dz / q * (1.1 - q) * 1.4; } } this.look(x, z); this.G.area.move(this, ax * v * slow * dt, az * v * slow * dt); this.s.play('walk'); }
   toHero() { const h = this.G.hero, x = h.x - this.x, z = h.z - this.z; return { x, z, l: len(x, z) }; }
   chase(dt, v) { const h = this.toHero(); if (h.l < 7 && this.G.area.sees(this, this.G.hero)) this.walk(dt, h.x, h.z, v); else { const w = this.G.area.way(this); if (w) this.walk(dt, w[0], w[1], v); else this.s.play('idle'); } }
@@ -113,25 +118,37 @@ export class Bolt {
 }
 
 export class Boss extends Foe {
-  constructor(G, x, z) { super(G, 'boss', snuffer, x, z); this.sturdy = true; this.rest = 1; this.taken = 0; this.calls = 0; this.last = ''; this.awake = true; this.st = 'wait'; this.ease = Math.min(TUNE.boss.easeMax, G.lost * TUNE.boss.ease); this.hp = this.max = TUNE.boss.hp * (1 - this.ease); }
+  constructor(G, id, x, z) { super(G, id, { boss: snuffer, west: nip, east: tally }[id], x, z); this.id = id; this.home = { x, z }; this.words = id === 'east' ? EAST_COUNT : COUNT; this.sturdy = true; this.rest = 1; this.taken = 0; this.calls = 0; this.last = ''; this.awake = true; this.st = 'wait'; this.angry = this.T.hunts === 'always'; this.ease = Math.min(this.T.easeMax, (G.lost[id] || 0) * this.T.ease); this.hp = this.max = this.T.hp * (1 - this.ease); }
   hurt(n, from) {
-    const G = this.G; if (this.gone || this.st === 'wait') return false; const f = this.st === 'stun' ? 1.4 : this.lit ? 1 : TUNE.boss.dark; this.hp -= n * f; this.flash = f < 1 ? .4 : 1; G.sound(f < 1 ? 'hitShroud' : 'hit'); G.sparks.burst(this.x + (from.x - this.x) * .4, 1.1, this.z + (from.z - this.z) * .4, f < 1 ? 5 : 11, f < 1 ? DARK : WARM, { speed: 3 }); G.ui.boss(Math.max(0, this.hp / this.max)); if (f < 1) G.hint('shroud');
-    if (this.hp <= 0) { this.die(); return true; } if (this.lit && this.st !== 'stun') { this.taken += n; if (this.taken >= TUNE.boss.stunAfter) this.stun(TUNE.boss.stun); } return true;
+    const G = this.G, T = this.T; if (this.gone || this.st === 'wait') return false; const f = this.st === 'stun' ? 1.4 : this.lit ? 1 : T.dark; this.hp -= n * f; this.flash = f < 1 ? .4 : 1; G.sound(f < 1 ? 'hitShroud' : 'hit'); G.sparks.burst(this.x + (from.x - this.x) * .4, 1.1, this.z + (from.z - this.z) * .4, f < 1 ? 5 : 11, f < 1 ? DARK : WARM, { speed: 3 }); G.ui.boss(Math.max(0, this.hp / this.max)); if (f < 1) G.hint('shroud');
+    if (this.hp <= 0) { this.die(); return true; } if (this.lit && this.st !== 'stun') { this.taken += n; if (this.taken >= T.stunAfter) this.stun(T.stun); } return true;
   }
+  // an apprentice only drops to the ground: what happens then is a scene in main.js
+  die() { if (this.id === 'boss') { super.die(); return; } this.gone = true; this.unmark(); this.go('stun', 'stun'); this.G.died(this); }
   stun(s) { if (this.gone || this.st === 'stun' || this.st === 'wait') return; this.taken = 0; this.unmark(); this.G.ui.count(null); this.go('stun', 'stun'); this.stunFor = s; this.G.sound('stun'); this.G.view.shake(.25); if (this.G.hero.hp < this.G.hero.max) this.G.drop(this.x + (this.G.hero.x - this.x) * .5, this.z + (this.G.hero.z - this.z) * .5); }
-  bashed() { if (this.st === 'call') this.stun(2.4); else this.G.sound('hitShroud'); }
+  bashed() { if (this.st === 'call') this.stun(this.T.call.stun); else this.G.sound('hitShroud'); }
+  idle() { this.go('idle', 'idle'); this.rest = this.T.rest + Math.random() * .6; }
+  // what to do next, with the hero h away and the planted lantern (or the hero) l away
+  choose(h, l, hunt) {
+    const T = this.T, C = T.call, G = this.G, near = T.slam ? T.far + T.slam - .35 : T.reach - .1; let m = hunt && l < T.far + .4 ? 'slam' : h.l > near ? '' : !T.slam ? 'sweep' : T.reach && h.l < T.reach - .1 && Math.random() < .55 ? 'sweep' : 'slam';
+    if (C && this.last !== 'call' && this.hp < this.max * C.below && Math.random() < C.chance && G.foes.filter(f => f !== this && !f.gone && f.st !== 'wait' && f.awake).length < 2) m = 'call';
+    if (m === this.last && m !== 'call' && T.slam && T.reach && Math.random() < .6) m = m === 'slam' && h.l < T.reach - .1 ? 'sweep' : m; return m;
+  }
   update(dt) {
-    this.t += dt; this.shade(dt); this.s.u.uShroud.value *= .8; const G = this.G, h = this.toHero(), out = G.lantern;
+    this.t += dt; this.shade(dt); this.s.u.uShroud.value *= .8; const G = this.G, T = this.T, h = this.toHero(), out = G.lantern, half = this.hp < this.max * .5;
     if (this.gone || this.st === 'wait' || G.busy) { if (!this.gone) this.s.play(this.st === 'stun' ? 'stun' : 'idle'); this.end(dt); return; }
-    if (this.st === 'stun') { if (this.t > this.stunFor) { this.go('idle', 'idle'); this.rest = .3; this.angry = true; } }
+    if (this.st === 'stun') { if (this.t > this.stunFor) { this.go('idle', 'idle'); this.rest = .3; if (T.hunts) this.angry = true; } }
+    else if (this.st === 'gloat') { if (this.t > T.gloat) this.idle(); }
     else if (this.st === 'idle') {
-      this.rest -= dt; const goal = out && this.angry ? { x: out.x - this.x, z: out.z - this.z } : h, l = len(goal.x, goal.z); if (l > 2.6) this.walk(dt, goal.x, goal.z, TUNE.boss.speed * (this.hp < this.max * .5 ? 1.25 : 1)); else { this.s.play('idle'); this.s.face(h.x, h.z); }
-      if (this.rest <= 0) { const adds = G.foes.filter(f => f !== this && !f.gone).length; let m = this.angry && out && l < 3.6 ? 'slam' : h.l < 3.4 ? (Math.random() < .55 ? 'sweep' : 'slam') : h.l < 4.6 ? 'slam' : ''; if (adds < 2 && this.last !== 'call' && this.hp < this.max * .85 && Math.random() < .45) m = 'call'; if (m === this.last && m !== 'call' && Math.random() < .6) m = m === 'slam' && h.l < 3.4 ? 'sweep' : m; if (!m) return this.end(dt); this.last = m; const at = m === 'slam' && this.angry && out && l < 3.6 ? goal : h; this.look(at.x, at.z);
-        if (m === 'call') { this.go('call', 'call'); this.n = -1; this.calls++; G.sound('bossRoar', { vol: .7 }); } else { this.go(m + '_w', m + '_w'); G.sound('wind', { pitch: .6 }); const s = G.view.scene, d = Math.min(3.2, Math.max(1.6, len(at.x, at.z))); this.hitAt = { x: this.x + Math.cos(this.angle) * d, z: this.z + Math.sin(this.angle) * d }; this.mark = m === 'sweep' ? new Mark(s, { r: 3.5, arc: 1.35 }).at(this.x, this.z, this.angle) : new Mark(s, { r: 1.75 }).at(this.hitAt.x, this.hitAt.z); } }
-    } else if (this.st.endsWith('_w')) { const T = (this.hp < this.max * .5 ? TUNE.boss.fast : TUNE.boss.wind) * (1 + this.ease * .5); this.s.t = Math.min(.66, this.t / T * .66); this.mark.fill = Math.min(1, this.t / T); if (this.t > T) { this.unmark(); const m = this.st.slice(0, -2); this.go(m, m); G.sound(m === 'sweep' ? 'bossSweep' : 'swing3'); } }
-    else if (this.st === 'sweep') { if (!this.did && this.t > .1) { this.did = true; if (h.l < 3.75 && Math.abs(turnTo(this.angle, Math.atan2(h.z, h.x))) < 1.4) G.hero.hurt(TUNE.boss.sweep, this.x, this.z); } if (this.t > .55) { this.go('idle', 'idle'); this.rest = TUNE.boss.rest + Math.random() * .6; } }
-    else if (this.st === 'slam') { if (!this.did && this.t > .08) { this.did = true; const p = this.hitAt; G.sound('bossSlam'); G.view.shake(.45); G.sparks.burst(p.x, .1, p.z, 26, ['#8a7a88', '#b5a6b8', '#6a5a78'], { speed: 5, up: 3, life: .6, bright: .9 }); if (len(G.hero.x - p.x, G.hero.z - p.z) < 1.95) G.hero.hurt(TUNE.boss.dmg, p.x, p.z); if (out && len(out.x - p.x, out.z - p.z) < (this.angry ? 1.9 : 1.1)) { G.snuff(); G.hero.rest.lantern = Math.min(G.hero.rest.lantern, TUNE.boss.relight); this.angry = false; } } if (this.t > .85) { this.go('idle', 'idle'); this.rest = TUNE.boss.rest + Math.random() * .6; } }
-    else if (this.st === 'call') { const beat = Math.max(.42, .8 - this.calls * .1), n = Math.floor(this.t / beat); this.s.t = Math.min(this.s.t, .55); if (n !== this.n) { this.n = n; if (n < 4) { G.ui.count(COUNT[n], this); G.sound('talk', { pitch: .5, vol: 1.6 }); G.view.shake(.1); } else { G.ui.count(null); const a = Math.random() * 6.28; for (const o of [0, 2.4]) G.spawn(this.calls % 2 || o ? 'stray' : 'moth', G.area.arena.x + Math.cos(a + o) * 5, G.area.arena.z + Math.sin(a + o) * 3.6, true); this.go('idle', 'idle'); this.rest = 1.2; } } }
+      this.rest -= dt; const hunt = out && this.angry, goal = hunt ? { x: out.x - this.x, z: out.z - this.z } : h, l = len(goal.x, goal.z); if (l > T.stop) this.walk(dt, goal.x, goal.z, T.speed * (half ? 1.25 : 1)); else { this.s.play('idle'); this.s.face(h.x, h.z); }
+      if (this.rest <= 0) { const m = this.choose(h, l, hunt); if (!m) return this.end(dt); this.last = m; const at = m === 'slam' && hunt && l < T.far + .4 ? goal : h; this.look(at.x, at.z);
+        if (m === 'call') { this.go('call', 'call'); this.n = -1; this.calls++; G.sound('bossRoar', { vol: .7 }); } else { this.go(m + '_w', m + '_w'); G.sound('wind', { pitch: .6 }); const s = G.view.scene, d = Math.min(T.far, Math.max(T.far * .5, len(at.x, at.z))); this.hitAt = { x: this.x + Math.cos(this.angle) * d, z: this.z + Math.sin(this.angle) * d }; this.mark = m === 'sweep' ? new Mark(s, { r: T.reach, arc: 1.35 }).at(this.x, this.z, this.angle) : new Mark(s, { r: T.slam }).at(this.hitAt.x, this.hitAt.z); } }
+    } else if (this.st.endsWith('_w')) { const W = (half ? T.fast : T.wind) * (1 + this.ease * .5); this.s.t = Math.min(.66, this.t / W * .66); this.mark.fill = Math.min(1, this.t / W); if (this.t > W) { this.unmark(); const m = this.st.slice(0, -2); this.go(m, m); G.sound(m === 'sweep' ? 'bossSweep' : 'swing3'); } }
+    else if (this.st === 'sweep') { if (!this.did && this.t > .1) { this.did = true; if (h.l < T.reach + .25 && Math.abs(turnTo(this.angle, Math.atan2(h.z, h.x))) < 1.4) G.hero.hurt(T.sweep, this.x, this.z); } if (this.t > .55) this.idle(); }
+    else if (this.st === 'slam') { if (!this.did && this.t > .08) this.land(out); if (this.t > .85) { if (this.won) { this.won = false; this.go('gloat', 'call'); G.sound('talk', { pitch: 1.9, vol: 1.6 }); } else this.idle(); } }
+    else if (this.st === 'call') { const beat = Math.max(.42, T.call.beat - this.calls * .1), n = Math.floor(this.t / beat); this.s.t = Math.min(this.s.t, .55); if (n !== this.n) { this.n = n; if (n < 4) { G.ui.count(this.words[n], this); G.sound('talk', { pitch: .5, vol: 1.6 }); G.view.shake(.1); } else { G.ui.count(null); const a = Math.random() * 6.28; for (const o of [0, 2.4]) G.spawn(this.calls % 2 || o ? 'stray' : 'moth', this.home.x + Math.cos(a + o) * 3.6, this.home.z + Math.sin(a + o) * 3, true); this.go('idle', 'idle'); this.rest = 1.2; } } }
     this.end(dt);
   }
+  // the slam comes down: on the hero, or on the planted lantern, which goes out
+  land(out) { this.did = true; const G = this.G, T = this.T, p = this.hitAt, big = T.slam > 1.5, near = (o, r) => len(o.x - p.x, o.z - p.z) < r; G.sound('bossSlam', { vol: big ? 1 : .6, pitch: big ? 1 : 1.5 }); G.view.shake(big ? .45 : .18); G.sparks.burst(p.x, .1, p.z, big ? 26 : 12, ['#8a7a88', '#b5a6b8', '#6a5a78'], { speed: big ? 5 : 3, up: 3, life: .6, bright: .9 }); if (near(G.hero, T.slam + .2)) G.hero.hurt(T.dmg, p.x, p.z); if (out && near(out, this.angry ? T.slam + .15 : 1.1)) { G.snuff(); G.hero.rest.lantern = Math.min(G.hero.rest.lantern, T.relight); this.won = T.gloat > 0; if (T.hunts !== 'always') this.angry = false; } }
 }

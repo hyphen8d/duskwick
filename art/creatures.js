@@ -1,4 +1,5 @@
-// The creatures of the dark, drawn by code: gloam (ink hound), moth (wick moth), bolt (what it spits) and snuffer (the mini-boss).
+// The creatures of the dark, drawn by code: gloam (ink hound), moth (wick moth), bolt (what it spits),
+// and the three who put out lamps, all from one drawing: snuffer (the Foreman), nip and tally (his apprentices).
 //   node tools/sheet.mjs art/creatures.js gloam out.png 6      to look at them
 import { Px, sheet } from './kit.js';
 
@@ -122,16 +123,21 @@ export const moth = sheet({ w: 56, h: 56, foot: 8, anims: {
 } });
 export const bolt = sheet({ w: 16, h: 16, foot: 8, dirs: ['f'], anims: { fly: { n: 4, fps: 12, draw: (p, i) => ORB(p, 7.5, 7.5, i % 2 ? 5.4 : 5, i * PI / 2) } } });
 
-// ---- the Snuffer
-// the bell on its head. (x, y) is the middle of the crown, tilt in radians; f shows the dark under the rim
-function bell(p, x, y, tilt, e, f = true, s = 1) {
-  const R = (u, v) => [x + (u * C(tilt) - v * S(tilt)) * s, y + (u * S(tilt) + v * C(tilt)) * s];
-  for (let v = 0; v <= 24; v += .5) { const t = v / 24, w = v < 3 ? 4 + v * .9 : 6.6 + t * t * 7.5 + (v > 21 ? 1.5 : 0); for (let u = -w; u <= w; u += .5) { const n = u / w; let l = -n * .85 + .28 - t * .12; if (v > 21) l += .35; if (v > 18.5 && v <= 20 || v > 6 && v < 7.2) l -= .7; if (n > -.62 && n < -.42 && v > 7 && v < 18) l = 1; const [a, b] = R(u, v); p.set(a, b + (1 - n * n) * (v > 16 ? 2.4 * (v - 16) / 8 : 0) * (f ? 0 : 1), tone(BRASS, l)); } }
-  const [kx, ky] = R(0, -2); ball(p, kx, ky, 2.6 * s, 2.6 * s, BRASS, .1);
-  if (f) { // under the rim
-    for (let u = -12; u <= 12; u += .5) for (let v = 0; v < 6.5 * Math.sqrt(1 - (u / 12.5) ** 2); v += .5) { const [a, b] = R(u, 23 + v); p.set(a, b, v < 1 ? BRASS[0] : '#120d26'); }
-    return [R(-3, 26.5), R(6, 26.5)];
-  } return null;
+// ---- those who put out lamps
+// what each wears on the head: how wide it is at height t (0 top, 1 rim), and which bands are darker
+const HATS = {
+  bell: { h: 24, w: (v, t) => (v < 3 ? 4 + v * .9 : 6.6 + t * t * 7.5 + (v > 21 ? 1.5 : 0)), band: (v) => v > 18.5 && v <= 20 || v > 6 && v < 7.2, ramp: BRASS },
+  cone: { h: 22, w: (v, t) => 1.6 + t * 10 + (v > 19 ? 1.5 : 0), band: (v) => v > 16.5 && v <= 18, ramp: BRASS },
+  pail: { h: 21, w: (v, t) => 8.6 + t * 3.4 + (v > 18.5 || v < 1.5 ? 1 : 0), band: (v) => v > 5 && v < 6.2 || v > 15 && v < 16.2, ramp: ['#252438', '#474a64', '#737b94', '#a5b0c0', '#e2ebee'] },
+};
+// (x, y) is the middle of the crown, tilt in radians; f shows the dark under the rim
+function headwear(p, kind, x, y, tilt, f = true, s = 1) {
+  const { h, w: wide, band, ramp } = HATS[kind], R = (u, v) => [x + (u * C(tilt) - v * S(tilt)) * s, y + (u * S(tilt) + v * C(tilt)) * s], rim = wide(h, 1) - 1.6;
+  for (let v = 0; v <= h; v += .5) { const t = v / h, w = wide(v, t); for (let u = -w; u <= w; u += .5) { const n = u / w; let l = -n * .85 + .28 - t * .12; if (v > h - 3) l += .35; if (band(v)) l -= .7; if (n > -.62 && n < -.42 && v > 7 && v < h - 6) l = 1; const [a, b] = R(u, v); p.set(a, b + (1 - n * n) * (v > h - 8 ? 2.4 * (v - h + 8) / 8 : 0) * (f ? 0 : 1), tone(ramp, l)); } }
+  if (kind === 'bell') { const [kx, ky] = R(0, -2); ball(p, kx, ky, 2.6 * s, 2.6 * s, BRASS, .1); } else for (let k = 0; k <= 12; k++) { const a = PI + k / 12 * PI, r = kind === 'cone' ? 3 : 8, [kx, ky] = R(C(a) * r, S(a) * r * (kind === 'cone' ? 1.3 : .75) - 1); p.rect(kx, ky, 2, 1, ramp[k < 6 ? 3 : 1]); }
+  if (!f) return null;
+  for (let u = -rim; u <= rim; u += .5) for (let v = 0; v < 6.5 * Math.sqrt(1 - (u / (rim + .5)) ** 2); v += .5) { const [a, b] = R(u, h - 1 + v); p.set(a, b, v < 1 ? ramp[0] : '#120d26'); } // under the rim
+  return [R(-3, h + 2.5), R(6, h + 2.5)];
 }
 // the pole, from the hand outwards. a: angle, front / back: length each way
 function pole(p, x, y, a, front, back, squash = 1) {
@@ -141,46 +147,60 @@ function pole(p, x, y, a, front, back, squash = 1) {
   const hx = ex + dx * 5, hy = ey + dy * 5 - 2; limb(p, ex, ey, hx, hy, 1.3, 1.1, BRASS); limb(p, hx, hy, hx + 1, hy + 4, 1.1, 1, BRASS);
   for (let v = 0; v <= 11; v++) { const w = 1.4 + v * .5 + (v > 9 ? 1 : 0); for (let u = -w; u <= w; u++) p.set(hx + 1 + u, hy + 4 + v, tone(BRASS, -u / w * .9 + .25 + (v > 9 ? .3 : 0))); } for (let u = -5; u <= 5; u++) p.set(hx + 1 + u, hy + 16, '#1a1230');
 }
-function snuff(p, dir, o) {
-  const { ph = 0, sway = 0, bob = 0, lean = 0, kneel = 0, tilt = 0, e = 2.4, h1 = [16, -34], h2 = [-14, -30], a = -1.45, front = 34, back = 34, sq = 1, flare = 0, behind = false } = o, f = dir === 'f', G = 104, cx = 68;
-  const top = G - 58 + bob + kneel * 17, sx = cx + lean, hem = G + 1; // sx, top: between the shoulders
-  const H1 = [sx + h1[0], G + h1[1] + bob + kneel * 14], H2 = [sx + h2[0], G + h2[1] + bob + kneel * 14];
+// a big handbell held by its handle, mouth outwards. a: angle
+function handbell(p, x, y, a) {
+  const dx = C(a), dy = S(a); limb(p, x - dx * 3, y - dy * 3, x + dx * 5, y + dy * 5, 1.5, 1.5, WOOD, .15);
+  for (let v = 0; v <= 14; v += .5) { const w = v < 2 ? 3 : 3.4 + (v / 14) ** 2 * 5.4 + (v > 12 ? 1 : 0); for (let u = -w; u <= w; u += .5) p.set(x + dx * (5 + v) - dy * u, y + dy * (5 + v) + dx * u, tone(BRASS, u / w * (dx > 0 ? .8 : -.8) + .2 + (v > 12 ? .4 : 0) - (v > 9 && v < 10.5 ? .6 : 0))); }
+  ball(p, x + dx * 21, y + dy * 21, 2, 2, BRASS, -.2);
+}
+// a slate with a row of chalk strokes
+function slate(p, x, y) { p.poly([[x - 8, y - 9], [x + 6, y - 11], [x + 8, y + 6], [x - 6, y + 8]], WOOD[2]); p.poly([[x - 6, y - 7], [x + 4, y - 9], [x + 6, y + 4], [x - 4, y + 6]], '#1b2233'); for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) p.line(x - 4 + k * 2 + r, y - 5 + r * 6 - k * .3, x - 4 + k * 2 + r, y - 2 + r * 6 - k * .3, '#dfe6ea'); p.line(x - 5, y - 2, x + 4, y - 5, '#dfe6ea'); }
+// tall: shoulder height. s: how far the arms reach. wide: the cloak. stoop: the head hangs forward
+const FOREMAN = { G: 104, cx: 68, tall: 58, s: 1, wide: 1, stoop: 0, hat: 'bell', hatS: .9, tool: pole, ink: INK };
+const NIP = { G: 80, cx: 56, tall: 33, s: .62, wide: .84, stoop: 0, hat: 'cone', hatS: .92, tool: (p, x, y, a, f, b, q) => pole(p, x, y, a, f * .8, b * .5, q), ink: ['#10232e', '#1b3f49', '#2b6367', '#4f9890', '#a4e6cc'] };
+const TALLY = { G: 128, cx: 70, tall: 78, s: 1.16, wide: .98, stoop: 9, hat: 'pail', hatS: 1, tool: handbell, slate: true, ink: ['#2a1230', '#482046', '#6e335c', '#9c5876', '#dc9ca6'] };
+function snuff(p, dir, o, K = FOREMAN) {
+  const { ph = 0, sway = 0, bob = 0, lean = 0, kneel = 0, tilt = 0, e = 2.4, h1 = [16, -34], h2 = [-14, -30], a = -1.45, front = 34, back = 34, sq = 1, flare = 0, behind = false } = o, f = dir === 'f', { G, cx, ink: INK } = K, hat = (y) => headwear(p, K.hat, sx + 1 + K.stoop + S(tilt) * 12, y, tilt + K.stoop * .015, f, K.hatS);
+  const top = G - K.tall + bob + kneel * 17 * K.s, sx = cx + lean, hem = G + 1; // sx, top: between the shoulders
+  const reach = (h) => [sx + h[0] * (K.s + 1) / 2, G + h[1] * K.s + bob + kneel * 14 * K.s], H1 = reach(h1), H2 = reach(h2);
   const arm = (s, H, R) => { const ax = sx + s * 9, ay = top + 6, ex = (ax + H[0]) / 2 + s * 5, ey = (ay + H[1]) / 2 + 5; limb(p, ax, ay, ex, ey, 4.4, 3, R); limb(p, ex, ey, H[0], H[1], 3, 1.8, R); // a torn sleeve hanging from the forearm
     p.poly([[ex - 2, ey], [ex + 3, ey], [lerp(ex, H[0], .6) + 1, lerp(ey, H[1], .6) + 7], [lerp(ex, H[0], .5) - 1, lerp(ey, H[1], .5) + 4], [ex - 1, ey + 9]], R[1]); };
   const hand = (H) => { ball(p, H[0], H[1], 3, 2.8, INK, .25); for (let k = -1; k < 2; k++) p.set(H[0] + k * 2, H[1] + 3, INK[3]); };
-  const P = () => pole(p, H1[0], H1[1], a, front, back, sq);
+  const P = () => K.tool(p, H1[0], H1[1], a, front, back, sq);
   if (behind) { arm(1, H1, FAR); P(); hand(H1); }
   if (!behind && !f) { arm(1, H1, FAR); P(); hand(H1); }
   arm(f ? -1 : -1, H2, f ? FAR : INK); if (f && !behind) hand(H2);
   // wisps behind the hem
   for (let k = 0; k < 6; k++) wisp(p, cx - 22 + k * 9, hem - 2, 9 + S(ph + k * 2) * 3 + flare * 8, ph + k, k < 3 ? -.35 : .35, 2.4, FAR);
   // the cloak: a tall bell of torn cloth with folds
-  for (let y = Math.round(top); y <= hem + 3; y++) { const t = Math.min(1, (y - top) / (hem - top)), sh = Math.min(1, (y - top + 1) / 5), w = (9.5 + 11.5 * t * t + kneel * 5 * t) * Math.sqrt(sh) + (t < .15 ? 2 : 0), mx = lerp(sx, cx - sway * 2.5, t) + S(ph + t * 3) * sway * .6;
+  for (let y = Math.round(top); y <= hem + 3; y++) { const t = Math.min(1, (y - top) / (hem - top)), sh = Math.min(1, (y - top + 1) / 5), w = (9.5 + 11.5 * t * t + kneel * 5 * t) * K.wide * Math.sqrt(sh) + (t < .15 ? 2 : 0), mx = lerp(sx, cx - sway * 2.5, t) + S(ph + t * 3) * sway * .6;
     for (let x = Math.round(mx - w); x <= mx + w; x++) { const n = (x - mx) / w, tear = hem - 3 + 6 * S((x - mx) * .8 + 1) * S((x - mx) * .31 + ph * .35) - Math.abs(n) * 4; if (y > tear) continue; const fold = S(n * 9 + S(t * 2.5 + ph * .4) * .8 + 1) * t * .55; let l = -n * .75 + .12 + fold - t * .3; if (t < .12) l += .3; if (y > tear - 2) l -= .4; p.set(x, y, tone(INK, l)); } }
   // a miner's belt with a dead lamp, or a pack on its back
   if (f) { const by = lerp(top, hem, .5), bx = lerp(sx, cx, .5); for (let x = -13; x <= 13; x++) { const yy = by + (1 - (x / 14) ** 2) * 3; p.set(bx + x, yy, WOOD[1]); p.set(bx + x, yy + 1, WOOD[x < 0 ? 2 : 1]); p.set(bx + x, yy + 2, WOOD[0]); } p.rect(bx - 2, by + 3, 4, 3, BRASS[3]); p.rect(bx - 1, by + 4, 2, 1, BRASS[0]);
     p.rect(bx + 7, by + 4, 5, 7, BRASS[1]); p.rect(bx + 8, by + 5, 3, 5, '#16102c'); p.line(bx + 7, by + 4, bx + 7, by + 10, BRASS[3]); }
   // ragged collar
   for (let k = -4; k <= 4; k++) p.poly([[sx + k * 3 - 2.5, top - 1], [sx + k * 3 + 2.5, top - 1], [sx + k * 3 + (k % 2), top + 6 + (k & 1) * 3]], INK[k < -1 ? 4 : k < 2 ? 3 : 2]);
-  const eyes = bell(p, sx + 1 + S(tilt) * 12, top - 22 + Math.abs(tilt) * 3, tilt, e, f, .9);
-  if (f && !behind) { arm(1, H1, INK); P(); hand(H1); } if (!f || behind) hand(H2);
+  const eyes = hat(top - (HATS[K.hat].h + .5) * K.hatS + Math.abs(tilt) * 3 + K.stoop * .5);
+  if (f && !behind) { arm(1, H1, INK); P(); hand(H1); } if (!f || behind) hand(H2); if (K.slate && f) { slate(p, H2[0] + 1, H2[1] + 2); hand([H2[0] - 5, H2[1] + 4]); }
   p.outline(LINE);
   if (eyes) for (const [x, y] of eyes) eye(p, Math.round(x), Math.round(y), e);
   if (flare) for (let k = 0; k < 8; k++) { const t = (k / 8 + ph / 6) % 1; p.glow(sx + S(k * 2.4) * 28, hem - 6 - t * 52, k % 2 ? CYAN2 : INK[4]); }
 }
 const rest = { h1: [17, -36], h2: [-17, -28], a: -1.5, front: 40, back: 33 };
-export const snuffer = sheet({ w: 144, h: 120, foot: 16, anims: {
-  idle: { n: 6, fps: 6, draw: (p, i, d) => snuff(p, d, { ...rest, ph: i * PI / 3, bob: Math.round(S(i * PI / 3) * 1.2), sway: S(i * PI / 3) * .5, tilt: S(i * PI / 3) * .04 }) },
-  walk: { n: 6, fps: 8, draw: (p, i, d) => snuff(p, d, { ...rest, ph: i * PI / 3, bob: -Math.abs(S(i * PI / 3)) * 3, lean: 3, sway: 1.6 + S(i * PI / 3), tilt: .07 + S(i * PI / 3) * .06, a: -1.5 + S(i * PI / 3) * .06, h2: [-15 + S(i * PI / 3) * 4, -27] }) },
-  sweep_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => snuff(p, d, { ph: i, lean: -2 - i * 2, tilt: -.05 * i, bob: i, h1: [[14, -34], [6, -33], [-4, -32], [-7, -32]][i], h2: [-18 - i, -31], a: [-1.9, -2.5, -2.9, -3.02][i], front: 38, back: 24, e: 2.4 + i * .3 }) },
-  sweep: { n: 5, fps: 14, loop: false, draw: (p, i, d) => snuff(p, d, [{ ph: 1, lean: 0, h1: [-4, -28], h2: [-14, -30], a: 2.75, front: 40, back: 18, sq: .6, e: 3 }, { ph: 2, lean: 5, h1: [8, -24], h2: [-6, -28], a: 1.5, front: 30, back: 10, sq: .32, tilt: .08, e: 3 }, { ph: 3, lean: 8, h1: [17, -26], h2: [4, -28], a: .28, front: 34, back: 22, sq: .7, tilt: .14, sway: 2, e: 3 }, { ph: 4, lean: 7, h1: [18, -30], h2: [6, -30], a: -.12, front: 34, back: 24, tilt: .12, sway: 2, e: 2.6 }, { ph: 5, lean: 3, h1: [18, -33], h2: [-8, -29], a: -.7, front: 36, back: 28, tilt: .05, e: 2.4 }][i]) },
-  slam_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => snuff(p, d, { ph: i, lean: -i * 1.5, bob: -i, tilt: -.06 * i, h1: [[16, -42], [12, -58], [6, -74], [4, -77]][i], h2: [[-14, -34], [-8, -50], [-6, -66], [-8, -69]][i], a: [-1.7, -2.2, -2.75, -2.88][i], front: 38, back: 22, e: 2.4 + i * .3 }) },
-  slam: { n: 4, fps: 14, loop: false, draw: (p, i, d) => snuff(p, d, [{ ph: 1, lean: 5, h1: [16, -60], h2: [4, -58], a: -.75, front: 32, back: 22, tilt: .1, e: 3 }, { ph: 2, lean: 10, bob: 4, h1: [20, -28], h2: [8, -32], a: .42, front: 32, back: 24, tilt: .25, sway: 2.5, e: 3 }, { ph: 3, lean: 10, bob: 6, h1: [20, -25], h2: [8, -29], a: .4, front: 32, back: 24, tilt: .3, sway: 2, e: 2.6 }, { ph: 4, lean: 7, bob: 3, h1: [18, -28], h2: [4, -30], a: .2, front: 32, back: 24, tilt: .16, sway: 1, e: 2.4 }][i]) },
-  call: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { const u = [0, .5, 1, 1, 1, .4][i]; snuff(p, d, { ph: i * 1.1, bob: -u * 3, tilt: -.1 * u, h1: [17 + u * 11, -36 - u * 22], h2: [-17 - u * 11, -28 - u * 32], a: -1.5, front: 40 - u * 9, back: 33 + u * 18, e: 2.4 + u * 1.2, flare: u }); } },
-  stun: { n: 4, fps: 6, draw: (p, i, d) => snuff(p, d, { ph: i * PI / 2, kneel: 1, lean: 5, tilt: .34 + S(i * PI / 2) * .07, bob: Math.round(S(i * PI / 2)), h1: [21, -26], h2: [-13, -18], a: -.98, front: 40, back: 14, e: i === 2 ? 0 : 1 }) },
-  hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { snuff(p, d, { ...rest, ph: i, lean: -6 + i * 2, tilt: -.2 + i * .1, a: -1.7, e: 1 }); if (!i) flash(p); } },
+const snuffs = (K, p, d, o) => snuff(p, d, o, K);
+const lamplighter = (K, w, h, foot) => sheet({ w, h, foot, anims: {
+  idle: { n: 6, fps: 6, draw: (p, i, d) => snuffs(K, p, d, { ...rest, ph: i * PI / 3, bob: Math.round(S(i * PI / 3) * 1.2), sway: S(i * PI / 3) * .5, tilt: S(i * PI / 3) * .04 }) },
+  walk: { n: 6, fps: 8, draw: (p, i, d) => snuffs(K, p, d, { ...rest, ph: i * PI / 3, bob: -Math.abs(S(i * PI / 3)) * 3, lean: 3, sway: 1.6 + S(i * PI / 3), tilt: .07 + S(i * PI / 3) * .06, a: -1.5 + S(i * PI / 3) * .06, h2: [-15 + S(i * PI / 3) * 4, -27] }) },
+  sweep_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => snuffs(K, p, d, { ph: i, lean: -2 - i * 2, tilt: -.05 * i, bob: i, h1: [[14, -34], [6, -33], [-4, -32], [-7, -32]][i], h2: [-18 - i, -31], a: [-1.9, -2.5, -2.9, -3.02][i], front: 38, back: 24, e: 2.4 + i * .3 }) },
+  sweep: { n: 5, fps: 14, loop: false, draw: (p, i, d) => snuffs(K, p, d, [{ ph: 1, lean: 0, h1: [-4, -28], h2: [-14, -30], a: 2.75, front: 40, back: 18, sq: .6, e: 3 }, { ph: 2, lean: 5, h1: [8, -24], h2: [-6, -28], a: 1.5, front: 30, back: 10, sq: .32, tilt: .08, e: 3 }, { ph: 3, lean: 8, h1: [17, -26], h2: [4, -28], a: .28, front: 34, back: 22, sq: .7, tilt: .14, sway: 2, e: 3 }, { ph: 4, lean: 7, h1: [18, -30], h2: [6, -30], a: -.12, front: 34, back: 24, tilt: .12, sway: 2, e: 2.6 }, { ph: 5, lean: 3, h1: [18, -33], h2: [-8, -29], a: -.7, front: 36, back: 28, tilt: .05, e: 2.4 }][i]) },
+  slam_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => snuffs(K, p, d, { ph: i, lean: -i * 1.5, bob: -i, tilt: -.06 * i, h1: [[16, -42], [12, -58], [6, -74], [4, -77]][i], h2: [[-14, -34], [-8, -50], [-6, -66], [-8, -69]][i], a: [-1.7, -2.2, -2.75, -2.88][i], front: 38, back: 22, e: 2.4 + i * .3 }) },
+  slam: { n: 4, fps: 14, loop: false, draw: (p, i, d) => snuffs(K, p, d, [{ ph: 1, lean: 5, h1: [16, -60], h2: [4, -58], a: -.75, front: 32, back: 22, tilt: .1, e: 3 }, { ph: 2, lean: 10, bob: 4, h1: [20, -28], h2: [8, -32], a: .42, front: 32, back: 24, tilt: .25, sway: 2.5, e: 3 }, { ph: 3, lean: 10, bob: 6, h1: [20, -25], h2: [8, -29], a: .4, front: 32, back: 24, tilt: .3, sway: 2, e: 2.6 }, { ph: 4, lean: 7, bob: 3, h1: [18, -28], h2: [4, -30], a: .2, front: 32, back: 24, tilt: .16, sway: 1, e: 2.4 }][i]) },
+  call: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { const u = [0, .5, 1, 1, 1, .4][i]; snuffs(K, p, d, { ph: i * 1.1, bob: -u * 3, tilt: -.1 * u, h1: [17 + u * 11, -36 - u * 22], h2: [-17 - u * 11, -28 - u * 32], a: -1.5, front: 40 - u * 9, back: 33 + u * 18, e: 2.4 + u * 1.2, flare: u }); } },
+  stun: { n: 4, fps: 6, draw: (p, i, d) => snuffs(K, p, d, { ph: i * PI / 2, kneel: 1, lean: 5, tilt: .34 + S(i * PI / 2) * .07, bob: Math.round(S(i * PI / 2)), h1: [21, -26], h2: [-13, -18], a: -.98, front: 40, back: 14, e: i === 2 ? 0 : 1 }) },
+  hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { snuffs(K, p, d, { ...rest, ph: i, lean: -6 + i * 2, tilt: -.2 + i * .1, a: -1.7, e: 1 }); if (!i) flash(p); } },
   die: { n: 8, fps: 8, loop: false, draw: (p, i, d) => {
-    const t = [.05, .2, .38, .56, .74, .9, 1, 1][i]; if (i < 6) { snuff(p, d, { ph: i, kneel: Math.min(1.3, i * .4), lean: 4, tilt: .2, h1: [21, -28], h2: [-13, -20], a: -1, front: 38, back: 14, e: i ? 0 : 1 }); // the cloak comes apart, and the bell stays whole
-      const b = new Px(p.w, p.h); dissolve(p, t, 24); if (i < 3) { bell(b, 74, 24 + i * 11, .2 + i * .1, 0, d === 'f'); b.outline(LINE); p.blit(b); } }
-    if (i >= 3) { const b = new Px(p.w, p.h), k = i - 3, tl = [.9, 1.75, 1.35, 1.62, 1.55][k], [bx, by] = [[80, 72], [92, 92], [96, 91], [99, 93], [100, 93]][k]; bell(b, bx, by, tl, 0, true, .95); b.outline(LINE); p.blit(b); } } },
+    const t = [.05, .2, .38, .56, .74, .9, 1, 1][i]; if (i < 6) { snuffs(K, p, d, { ph: i, kneel: Math.min(1.3, i * .4), lean: 4, tilt: .2, h1: [21, -28], h2: [-13, -20], a: -1, front: 38, back: 14, e: i ? 0 : 1 }); // the cloak comes apart, and the bell stays whole
+      const b = new Px(p.w, p.h); dissolve(p, t, 24); if (i < 3) { headwear(b, K.hat, K.cx + 6, K.G - K.tall - 22 + i * 11 * K.s, .2 + i * .1, d === 'f', K.hatS); b.outline(LINE); p.blit(b); } }
+    if (i >= 3) { const b = new Px(p.w, p.h), k = i - 3, tl = [.9, 1.75, 1.35, 1.62, 1.55][k], [bx, by] = [[12, -32], [24, -12], [28, -13], [31, -11], [32, -11]][k]; headwear(b, K.hat, K.cx + bx, K.G + by, tl, true, K.hatS); b.outline(LINE); p.blit(b); } } },
 } });
+export const snuffer = lamplighter(FOREMAN, 144, 120, 16), nip = lamplighter(NIP, 120, 96, 16), tally = lamplighter(TALLY, 144, 144, 16);

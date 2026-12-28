@@ -17,6 +17,6 @@ Free, with nothing to install. Plays on a computer or an iPad.
 | Plant lantern | Q | Y | Lantern |
 | Talk or use | E | A | Sword, when it says so |
 
-**Version: first playable slice.** One hero, the edge of town, one mine and one boss.
+**Version: first playable slice.** One hero, one town, and one mine with new tunnels on every trip.
 
 Fonts: Pixelify Sans and Jersey 10, under the SIL Open Font License. 3D: three.js, under the MIT License.
