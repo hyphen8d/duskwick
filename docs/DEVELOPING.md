@@ -14,6 +14,7 @@
 | `candle.js`, `wood.js`, `foes2.js` | Candlewood: what happens there and the town's side of it, its map, its creatures |
 | `singing.js`, `hush.js`, `rivals2.js` | The Hush, the mine under Candlewood: what happens there, its map, its two apprentices and its Dimkeeper |
 | `home.js`, `oak.js` | The way home from the Hush, hidden spots that the planted lantern shows, lantern glass, bread, and the Hollow Oak |
+| `street.js` | Mill Row's street lamps, which burn wickstone. `COST` holds the prices |
 | `quests.js` | The townspeople's quests: who asks, what happens out there, the rewards. The top of the file says how to add one |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |

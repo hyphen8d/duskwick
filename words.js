@@ -118,6 +118,10 @@ export const TALK = {
   crackSeen: [colson('There’s light coming through this wall, and it’s full of cracks.'), colson('My shield might be strong enough to break it.')],
   bridgeUp: [colson('The bridge is up, and its lamp is out. It needs wickstone to burn.'), colson('Those old carts were full of it. I’ll see what’s left.')],
   bridgeMore: [colson('That’s not enough to light it yet. There must be more carts.')],
+  streetSeen: (n) => [colson('The street lamps here are dark. They burn wickstone, like the bridge lamp did.'), colson(`This one needs ${n} pieces.`)],
+  streetDry: (n) => [colson(`I don’t have enough yet. This lamp needs ${n} wickstone.`)],
+  streetFirst: (n) => [colson(`That’s one lit! The next lamp needs ${n} wickstone.`)],
+  streetAll: [colson('That’s every lamp in Mill Row! It looks like a real street again.'), colson('I feel stronger, too.')],
   stoneFirst: [colson('Wickstone! It still glows, even out here.')],
   stoneAll: [colson('That should be enough. Back to the bridge lamp.')],
   // The lamp is lit, the Dim pulls back, and Hattie is sitting there
@@ -413,6 +417,8 @@ export const HINTS = {
 };
 // when something hidden turns up
 export const FOUND = (n, all, where) => where === 'suns' ? `Found ${n} of ${all} sunstones` : `Found ${n} of ${all} in ${where === 'cartway' ? 'the Cartway' : PLACES[where]}`;
+// Mill Row's street lamps (street.js)
+export const STREET = { name: 'A Street Lamp Burns Again', count: (n, all) => (n < all ? `Lit ${n} of ${all} in Mill Row` : 'Every lamp in Mill Row is lit!'), heart: 'You feel stronger.' };
 export const SECRET = { found: 'Something Hidden!', name: 'A Secret Room!', t: 'Something is hidden inside.' };
 export const DO = { talk: 'Talk', lamp: 'Light', memory: 'Look', read: 'Read', enter: 'Enter', leave: 'Leave', next: 'Next', search: 'Search', take: 'Take', glass: 'Change Glass', ride: 'Ride', drink: 'Drink Tea', dye: 'Change Cloak' };
 export const GLASS = {
@@ -423,6 +429,6 @@ export const GLASS = {
 };
 export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Helping Out', full: 'Fully upgraded', play: 'Play', go: 'Continue', again: 'Go Again', resume: 'Resume', home: 'Back to Town', sound: 'Sound', on: 'On', off: 'Off', paused: 'Paused', tips: 'Tips', saved: 'Game saved', resumes: 'The game saves itself. Continue takes you to the last lamp you lit, or to town.', found: 'Found', attack: 'Attack', roll: 'Roll', lantern: 'Lantern', bash: 'Bash', flare: 'Flare', move: 'Move', drag: 'Drag on the left', act: 'Talk or Use', best: 'Best time', unknown: 'Not found yet', skip: 'Skip', over: 'Start Over', next: 'test version', sure: 'Erase and Start Over?' };
 // the menu for testing (dev.js)
-export const DEV = { button: 'Dev', title: 'Dev Mode', speed: (fps, worst, every) => `${fps} fps, slowest ${worst} ms${every > 1 ? `, shadows 1 in ${every}` : ''}`, line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers', truelight: 'Truelight', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
+export const DEV = { street: 'A Dark Street Lamp', button: 'Dev', title: 'Dev Mode', speed: (fps, worst, every) => `${fps} fps, slowest ${worst} ms${every > 1 ? `, shadows 1 in ${every}` : ''}`, line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers', truelight: 'Truelight', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
   iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door',
   quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done' };

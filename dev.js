@@ -32,6 +32,7 @@ export const JUMPS = [
   { id: 'cartway', group: DEV.places, name: PLACES.cartway, area: 'cartway', state: TOWN },
   { id: 'bridge', group: DEV.places, name: DEV.bridge, area: 'cartway', state: { ...TOWN, stone: BRIDGE, hints: ['cartwayIn', 'odoCall', 'stone', 'bridge'] }, at: (G, A) => ({ x: A.lamps[0].x, z: A.lamps[0].z + 1.6 }) },
   { id: 'cut', group: DEV.places, name: PLACES.cave, area: 'cave', state: CUT },
+  { id: 'street', group: DEV.places, name: DEV.street, area: 'town', state: { ...MILL, stone: 30 }, at: () => ({ x: 40.6, z: 26.6 }) },
   { id: 'row', group: DEV.places, name: PLACES.mill, area: 'town', state: MILL, at: (G, A) => A.back || { x: 59.4, z: 21.8 } },
   { id: 'cellar', group: DEV.places, name: PLACES.cellar, area: 'cellar', state: { ...MILL, perrin: 1, hints: [...seen, 'tam'] } },
   { id: 'nip', group: DEV.fights, name: NAMES.west, area: 'cave', state: { ...LAMPS, lamps: ['hall', 'west'] }, at: (G) => G.wake('west') },
