@@ -1,12 +1,15 @@
 // Everyone who moves and fights: the Warden, the creatures, the Foreman and his two apprentices. All numbers to tune are at the top.
 import { Sprite, Mark, UP, RIGHT } from './view.js';
 import { Input } from './input.js';
-import { warden } from './art/warden.js';
+import { wardenOf } from './art/warden.js';
+import * as Gear from './gear.js';
 import { gloam, moth, snuffer, nip, tally, bolt } from './art/creatures.js';
 import { COUNT, EAST_COUNT } from './words.js';
 export const TUNE = {
   hero: { speed: 4.3, hp: 10, roll: 8.2, rollRest: .3, safe: 1, atk: [{ n: 'atk1', at: .12, end: .27, dmg: 2, reach: 1.75, arc: 1.25 }, { n: 'atk2', at: .12, end: .27, dmg: 2, reach: 1.75, arc: 1.25 }, { n: 'atk3', at: .21, end: .42, dmg: 4, reach: 1.95, arc: 1.05 }], bash: { rest: 4, dmg: 1, reach: 1.9, arc: 1, stun: 1.6 }, lantern: { rest: 11, last: 9, r: 3.7 }, flare: { rest: 7, speed: 17, far: 8, r: 3.4, stun: 2.4, glow: 1.6, seek: 13 } }, // seek: how far away a dark lamp can still draw it in
-  gear: { cost: [8, 16], sword: .25, shield: .5, lantern: .6 }, // Odo's work: wickstone for each step, and what a step adds (blow, seconds of stun, reach of the light)
+  // Odo's work. cost: wickstone for each step, and the second also takes a sunstone. sword, shield, lantern: what a step adds (blow, seconds of stun, reach of the light)
+  // The rest is what each step can do (gear.js). big: for apprentices and Dimkeepers. mirror and call.rest: seconds before it works again
+  gear: { cost: [8, 16], sword: .25, shield: .5, lantern: .6, wave: { dmg: 2, big: 1, far: 4.6, speed: 12, r: .95 }, shine: { last: 4, big: 1.5 }, shove: { r: 2.8, push: 9 }, mirror: 1.2, burn: { dmg: 1, big: .25, every: 1.2 }, call: { rest: 3, speed: 15 } },
   stray: { hp: 7, speed: 3.1, r: .38, dmg: 1, near: 2.2, rest: 1.1 }, moth: { hp: 5, speed: 2.4, r: .34, dmg: 1, near: 5.2, rest: 2.1 },
   // the ones who put out lamps. wind and fast: seconds of warning, fast below half health. reach: how far a sweep goes, slam: how wide a slam is (0: doesn't do it), far: how far off it lands, stop: how close they come
   // hunts: goes for the planted lantern 'always', or once 'angry'. gloat: seconds of laughing after putting it out. call: counts creatures in. ease: how much weaker each time the hero loses to them
@@ -29,9 +32,11 @@ class Actor {
 }
 
 export class Hero extends Actor {
-  constructor(G, x, z) { super(G, warden, x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0, flare: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
+  constructor(G, x, z) { super(G, wardenOf(G.state.gear), x, z, .34); this.s.obj.castShadow = false; this.max = TUNE.hero.hp + (G.state.heart ? 2 : 0); this.hp = this.max; this.st = 'free'; this.t = 0; this.combo = 0; this.safe = 0; this.rest = { roll: 0, bash: 0, lantern: 0, flare: 0, mirror: 0, call: 0 }; this.stepT = 0; this.look(UP.x, UP.z); }
   go(st, anim) { this.st = st; this.t = 0; this.did = false; if (anim) this.s.play(anim, true); }
   dir() { const m = Input.move; return m.x || m.y ? { x: RIGHT.x * m.x + UP.x * m.y, z: RIGHT.z * m.x + UP.z * m.y } : null; }
+  // Odo has made something better: he shows it from now on
+  dress() { const was = this.s, s = this.s = new Sprite(wardenOf(this.G.state.gear)); s.dir = was.dir; s.flip = was.flip; s.obj.castShadow = false; s.obj.visible = was.obj.visible; s.at(this.x, this.z); this.G.view.scene.add(s.obj); was.dispose(); }
   // the mouse decides where a blow goes. Without one: the way you push, bent towards the nearest creature
   aim() {
     const G = this.G; if (Input.mode === 'keys' && Input.aim) { const g = G.view.toGround(Input.aim.x, Input.aim.y); if (len(g.x - this.x, g.z - this.z) > .3) this.look(g.x - this.x, g.z - this.z); return; }
@@ -42,16 +47,16 @@ export class Hero extends Actor {
     if (this.st === 'fall') { this.end(dt); return; }
     if (this.st === 'free' || (this.st === 'atk' && this.did)) {
       if (take('roll') && !this.rest.roll) { if (d) this.look(d.x, d.z); this.go('roll', 'roll'); this.safe = .3; G.sound('roll'); }
-      else if (take('bash') && !this.rest.bash) { this.aim(); this.go('bash', 'bash'); this.rest.bash = H.bash.rest; this.safe = .25; G.sound('swing', { pitch: .7 }); }
+      else if (take('bash') && !this.rest.bash) { this.aim(); this.hits = null; this.go('bash', 'bash'); this.rest.bash = H.bash.rest; this.safe = .25; G.sound('swing', { pitch: .7 }); }
       else if (G.state.flare && take('flare') && !this.rest.flare) { this.aim(); this.go('flare', 'plant'); this.rest.flare = H.flare.rest; }
-      else if (take('lantern') && !this.rest.lantern) { this.go('plant', 'plant'); }
+      else if (take('lantern')) { if (!this.rest.lantern) this.go('plant', 'plant'); else Gear.call(G, this); }
     }
     if (this.st === 'free') {
       if (take('attack')) this.swing(0);
       else if (d) { this.look(d.x, d.z); const v = H.speed * Math.min(1, len(d.x, d.z)); G.area.move(this, d.x * H.speed * dt, d.z * H.speed * dt); this.s.play('walk'); this.stepT -= dt * v; if (this.stepT < 0) { this.stepT = 1.35; const on = G.area.under(this.x, this.z); this.foot = !this.foot; G.sound(STEP[on] || 'stepStone', { vol: .8, pitch: this.foot ? 1.05 : .95 }); if (on === 'dirt') G.sparks.burst(this.x, .08, this.z, 2, ['#6b5a48'], { speed: .5, up: .5, life: .3, size: 1, bright: .5 }); } }
       else this.s.play('idle');
     } else if (this.st === 'atk') {
-      const a = H.atk[this.combo]; if (this.t < a.at) G.area.move(this, Math.cos(this.angle) * 3 * dt, Math.sin(this.angle) * 3 * dt); if (!this.did && this.t >= a.at) { this.did = true; G.sound(this.combo === 2 ? 'swing3' : 'swing'); if (G.strike(this, a.reach, a.arc, a.dmg, this.combo === 2 ? 6 : 3.4)) G.stop(this.combo === 2 ? .09 : .045); if (this.combo === 2) { G.view.shake(.16); G.sparks.burst(this.x + Math.cos(this.angle) * 1.3, .1, this.z + Math.sin(this.angle) * 1.3, 9, ['#8a7a68', '#b5a68e'], { speed: 2, up: 1.6, life: .4, bright: .8 }); } }
+      const a = H.atk[this.combo]; if (this.t < a.at) G.area.move(this, Math.cos(this.angle) * 3 * dt, Math.sin(this.angle) * 3 * dt); if (!this.did && this.t >= a.at) { this.did = true; G.sound(this.combo === 2 ? 'swing3' : 'swing'); if (G.strike(this, a.reach, a.arc, a.dmg, this.combo === 2 ? 6 : 3.4)) G.stop(this.combo === 2 ? .09 : .045); if (this.combo === 2) { Gear.wave(G, this); G.view.shake(.16); G.sparks.burst(this.x + Math.cos(this.angle) * 1.3, .1, this.z + Math.sin(this.angle) * 1.3, 9, ['#8a7a68', '#b5a68e'], { speed: 2, up: 1.6, life: .4, bright: .8 }); } }
       if (this.t > a.end - .06 && this.combo < 2 && take('attack')) this.swing(this.combo + 1); else if (this.t > a.end + (this.combo === 2 ? .06 : .1) || (this.t > a.end && d)) this.go('free');
     } else if (this.st === 'roll') { G.area.move(this, Math.cos(this.angle) * H.roll * dt * (1.15 - this.t * 1.3), Math.sin(this.angle) * H.roll * dt * (1.15 - this.t * 1.3)); if (this.t > .37) { this.go('free'); this.rest.roll = H.rollRest; } }
     else if (this.st === 'bash') { if (this.t < .24) G.area.move(this, Math.cos(this.angle) * 6.5 * dt, Math.sin(this.angle) * 6.5 * dt); if (this.t > .1 && this.t < .26) G.bash(this, H.bash); if (this.t > .36) { this.go('free'); this.hits = null; } }
@@ -77,9 +82,12 @@ class Foe extends Actor {
   }
   stun(s) { if (this.gone) return; this.wake(); this.unmark(); this.go('stun', 'hurt'); this.stunFor = s; this.G.sound('stun'); }
   unmark() { this.mark?.dispose(); this.mark = null; }
+  // the hot light of a planted lantern: it hurts a little, and doesn't interrupt
+  burn(n, colors) { this.wake(); this.hp -= n; this.flash = .6; this.G.sound('hit', { vol: .35, pitch: 1.5 }); this.G.sparks.burst(this.x, .5, this.z, 9, colors, { speed: 1.4, up: 2.4, g: -1, life: .6 }); if (this.id) this.G.ui.boss(Math.max(0, this.hp / this.max)); if (this.hp <= 0) this.die(); }
   wake() { if (!this.awake) { this.awake = true; for (const f of this.G.foes) if (f.room === this.room && f.room) f.awake = true; } }
   die() { const G = this.G; this.gone = true; this.unmark(); this.go('die', 'die'); G.sound('dieFoe'); G.sparks.burst(this.x, .5, this.z, 16, [...DARK, '#ffe7a8'], { speed: 1.6, up: 2.6, g: -1.5, life: .9 }); G.died(this); }
-  shade(dt) { const F = this.G.view.focus; this.s.obj.visible = this.blob.o.visible = !this.hidden && len(this.x - F.x, this.z - F.z) < 21; this.lit = this.G.litAt(this.x, this.z); const u = this.s.u.uShroud; u.value += ((this.lit || this.gone ? 0 : .75) - u.value) * Math.min(1, dt * 8); }
+  // below 0 the shroud turns around: the creature glows warm
+  shade(dt) { const F = this.G.view.focus; this.s.obj.visible = this.blob.o.visible = !this.hidden && len(this.x - F.x, this.z - F.z) < 21; this.inLight = this.G.litAt(this.x, this.z); this.shine = Math.max(0, (this.shine || 0) - dt); this.hot = Math.max(0, (this.hot || 0) - dt); this.lit = this.inLight || this.shine > 0; if (this.shine > 0 && !this.gone && Math.random() < dt * 22) this.G.sparks.add({ x: this.x + (Math.random() - .5) * .9, y: .3 + Math.random() * .8, z: this.z + (Math.random() - .5) * .9, vy: .8, life: .5, color: '#ffe08a', size: 2, bright: 1.7 }); const u = this.s.u.uShroud; u.value += ((this.shine > 0 && !this.gone ? -3 : this.lit || this.gone ? 0 : .75) - u.value) * Math.min(1, dt * 8); }
   walk(dt, x, z, v) { const l = len(x, z); if (l < .01) return; const slow = this.lit ? .72 : 1; let ax = x / l, az = z / l; for (const f of this.G.foes) if (f !== this && !f.gone) { const dx = this.x - f.x, dz = this.z - f.z, q = len(dx, dz); if (q < 1.1 && q > .01) { ax += dx / q * (1.1 - q) * 1.4; az += dz / q * (1.1 - q) * 1.4; } } this.look(x, z); this.G.area.move(this, ax * v * slow * dt, az * v * slow * dt); this.s.play('walk'); }
   toHero() { const h = this.G.hero, x = h.x - this.x, z = h.z - this.z; return { x, z, l: len(x, z) }; }
   chase(dt, v) { const h = this.toHero(); if (h.l < 7 && this.G.area.sees(this, this.G.hero)) this.walk(dt, h.x, h.z, v); else { const w = this.G.area.way(this); if (w) this.walk(dt, w[0], w[1], v); else this.s.play('idle'); } }
@@ -115,7 +123,7 @@ export class Bolt {
   constructor(G, x, z, a) { this.G = G; this.x = x + Math.cos(a) * .5; this.z = z + Math.sin(a) * .5; this.vx = Math.cos(a) * 5.2; this.vz = Math.sin(a) * 5.2; this.t = 0; this.s = new Sprite(bolt, { glow: 1.8, shadow: false }); G.view.scene.add(this.s.obj); this.l = G.view.light({ x, y: .8, z, color: '#a070ff', power: 2.4, range: 3.5 }); }
   update(dt) {
     const G = this.G, h = G.hero; this.t += dt; this.x += this.vx * dt; this.z += this.vz * dt; this.l.x = this.x; this.l.z = this.z; this.s.step(dt); this.s.at(this.x, this.z, .5); if (Math.random() < dt * 40) G.sparks.add({ x: this.x, y: .8, z: this.z, vy: .3, life: .35, color: '#a884ff', size: 2 });
-    if (len(h.x - this.x, h.z - this.z) < .55 && h.st !== 'roll') { if (h.st === 'bash') { this.vx *= -1.6; this.vz *= -1.6; this.back = true; G.sound('bash'); this.x += this.vx * dt * 3; this.z += this.vz * dt * 3; } else { h.hurt(1, this.x, this.z); this.dead = true; } } if (this.back) for (const f of G.foes) if (!f.gone && len(f.x - this.x, f.z - this.z) < .7) { f.hurt(4, this); this.dead = true; }
+    if (len(h.x - this.x, h.z - this.z) < .55 && h.st !== 'roll') { if (h.st === 'bash' || Gear.mirror(G, this)) { this.vx *= -1.6; this.vz *= -1.6; this.back = true; G.sound('bash'); this.x += this.vx * dt * 3; this.z += this.vz * dt * 3; } else { h.hurt(1, this.x, this.z); this.dead = true; } } if (this.back) for (const f of G.foes) if (!f.gone && len(f.x - this.x, f.z - this.z) < .7) { f.hurt(4, this); this.dead = true; }
     if (this.t > 3 || G.area.solid(this.x, this.z)) this.dead = true; if (this.dead) { G.sparks.burst(this.x, .8, this.z, 8, DARK, { speed: 2 }); this.remove(); }
   }
   remove() { this.s.dispose(); this.G.view.lights.delete(this.l); }
@@ -125,7 +133,7 @@ export class Boss extends Foe {
   constructor(G, id, x, z) { super(G, id, { boss: snuffer, west: nip, east: tally }[id], x, z); this.id = id; this.home = { x, z }; this.words = id === 'east' ? EAST_COUNT : COUNT; this.sturdy = true; this.rest = 1; this.taken = 0; this.calls = 0; this.last = ''; this.awake = true; this.st = 'wait'; this.angry = this.T.hunts === 'always'; this.ease = Math.min(this.T.easeMax, (G.lost[id] || 0) * this.T.ease); this.hp = this.max = this.T.hp * (1 - this.ease); }
   hurt(n, from) {
     const G = this.G, T = this.T; if (this.gone || this.st === 'wait') return false; const f = this.st === 'stun' ? 1.4 : this.lit ? 1 : T.dark; this.hp -= n * f; this.flash = f < 1 ? .4 : 1; G.sound(f < 1 ? 'hitShroud' : 'hit'); G.sparks.burst(this.x + (from.x - this.x) * .4, 1.1, this.z + (from.z - this.z) * .4, f < 1 ? 5 : 11, f < 1 ? DARK : WARM, { speed: 3 }); G.ui.boss(Math.max(0, this.hp / this.max)); if (f < 1) G.hint('shroud');
-    if (this.hp <= 0) { this.die(); return true; } if (this.lit && this.st !== 'stun') { this.taken += n; if (this.taken >= T.stunAfter) this.stun(T.stun); } return true;
+    if (this.hp <= 0) { this.die(); return true; } if (this.inLight && this.st !== 'stun') { this.taken += n; if (this.taken >= T.stunAfter) this.stun(T.stun); } return true;
   }
   // an apprentice only drops to the ground: what happens then is a scene in main.js
   die() { this.calm(); if (this.id === 'boss') { super.die(); return; } this.gone = true; this.unmark(); this.go('stun', 'stun'); this.G.died(this); }

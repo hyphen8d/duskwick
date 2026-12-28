@@ -2,23 +2,25 @@
 //   - Never rename a key or change what it holds. Bump SCHEMA and add a step to MIGRATE.
 //   - Test links (?test=...) never write saves.
 //   - Before a migration, and when a save can't be read, the old text is put aside in '<app>:backup'.
-const APP = 'duskwick', SCHEMA = 2, MIGRATE = {
+const APP = 'duskwick', SCHEMA = 3, MIGRATE = {
   2: (o) => (o.boss ? { ...o, sparks: ['west', 'east'], gate: true } : o), // the two sparks and the big gate came in
+  3: (o) => ({ ...o, regear: Object.values(o.gear || {}).some(n => n > 0) }), // Odo's upgrades can do more now. Whoever paid for one keeps it, and he says so once
 };
 export const testing = new URLSearchParams(location.search).has('test');
 const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
 const KEY = { game: `${APP}:game`, settings: `${APP}:settings` };
 // lamps, sparks and memories: ids. gate: the big gate is open. seed: which tunnels the mine has now, 0 = none yet. bell: the Foreman's flame is carried (the name is from an older story). done: how often it was brought home. best: seconds. heart: the extra heart was found.
 // stone: wickstone in the purse. gear: how often Odo improved each. carts, mined, finds: ids searched, broken and found on the Cartway. bridge: its lamp burns.
+// suns: ids of the sunstones found, sun: how many he still carries. regear: Odo has news about upgrades from before
 // flare: his lantern has learned it. perrin: 1 Tam asked for help, 2 he is home, 3 Tam said thank you
-export const NEW = { schema: SCHEMA, met: false, lamps: [], sparks: [], gate: false, seed: 0, memories: [], hints: [], boss: false, bell: false, done: 0, best: 0, time: 0, heart: false, stone: 0, gear: { sword: 0, shield: 0, lantern: 0 }, carts: [], mined: [], finds: [], bridge: false, flare: false, perrin: 0 };
+export const NEW = { schema: SCHEMA, met: false, lamps: [], sparks: [], gate: false, seed: 0, memories: [], hints: [], boss: false, bell: false, done: 0, best: 0, time: 0, heart: false, stone: 0, gear: { sword: 0, shield: 0, lantern: 0 }, carts: [], mined: [], finds: [], bridge: false, flare: false, perrin: 0, suns: [], sun: 0, regear: false };
 const read = (k) => { if (!ls || testing) return null; const t = ls.getItem(KEY[k]); if (t === null) return null; try { const o = JSON.parse(t); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) { /* put aside below */ } aside(t); return null; };
 const aside = (t) => { try { ls.setItem(`${APP}:backup`, t); } catch (e) { /* full */ } };
 const write = (k, o) => { if (!ls || testing) return; try { ls.setItem(KEY[k], JSON.stringify(o)); } catch (e) { console.warn('save.js: could not save', e); } };
 export function loadGame() {
   let o = read('game'); if (!o) return { ...structuredClone(NEW) };
   if ((o.schema || 0) < SCHEMA) { aside(JSON.stringify(o)); for (let n = (o.schema || 0) + 1; n <= SCHEMA; n++) o = MIGRATE[n]?.(o) || o; }
-  const g = { ...structuredClone(NEW), ...o, schema: Math.max(SCHEMA, o.schema || 0) }; for (const k of ['lamps', 'sparks', 'memories', 'hints', 'carts', 'mined', 'finds']) if (!Array.isArray(g[k])) g[k] = []; g.gear = { ...NEW.gear, ...g.gear }; if (g.done || g.boss) g.flare = true; return g;
+  const g = { ...structuredClone(NEW), ...o, schema: Math.max(SCHEMA, o.schema || 0) }; for (const k of ['lamps', 'sparks', 'memories', 'hints', 'carts', 'mined', 'finds', 'suns']) if (!Array.isArray(g[k])) g[k] = []; g.gear = { ...NEW.gear, ...g.gear }; if (g.done || g.boss) g.flare = true; return g;
 }
 export const hasGame = () => !!read('game')?.met;
 export const saveGame = (g) => write('game', g);
