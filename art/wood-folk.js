@@ -117,4 +117,4 @@ export const sorrelFace = pic((p) => {
   part(p, INK, (q) => { q.rect(41, 5, 4, 3, RIBBON[2]); q.rect(42, 5, 1, 3, INK); q.rect(44, 5, 1, 3, INK); q.set(41, 5, RIBBON[3]); }); p.rect(41, 2, 2, 2, '#e8f4ff'); p.rect(44, 3, 2, 1, '#e8f4ff');
 });
 // for other people drawn the same way (art/mere-folk.js)
-export { eye, eyes, feet, nose, pair, pic, sing, sleeve, tufts, DARK, FAIR, OLIVE, DEEP };
+export { DARK, FAIR, OLIVE };
