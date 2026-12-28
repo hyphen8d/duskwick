@@ -60,7 +60,7 @@ export class UI {
   hint(t, passing) { if (this.hinting ? passing || this.hintEl.textContent === t || this.tips.includes(t) : false) return; if (this.hinting || this.hintGap > 0) this.tips.push(t); else this.tip(t, passing); }
   tip(t, passing) { this.hintEl.textContent = t; this.hintEl.classList.add('on'); this.hintT = passing || Math.max(4.5, 2 + t.length * .065); }
   hintStep(dt) { if (this.line || this.root.classList.contains('carding')) return; if (this.hinting) { if ((this.hintT -= dt) <= 0) { this.hintEl.classList.remove('on'); this.hintGap = .5; } } else if ((this.hintGap -= dt) <= 0 && this.tips.length) this.tip(this.tips.shift()); }
-  hush() { this.tips = []; this.hintEl.classList.remove('on'); }
+  clearTips() { this.tips = []; this.hintEl.classList.remove('on'); }
   saved() { this.savedEl.classList.remove('on'); void this.savedEl.offsetWidth; this.savedEl.classList.add('on'); }
   count(t, at) { this.countEl.classList.toggle('on', !!t); if (t) { this.countEl.textContent = t; this.countAt = at; this.countEl.classList.remove('pop'); void this.countEl.offsetWidth; this.countEl.classList.add('pop'); } }
   boss(v, who) { if (who) this.bossEl.firstChild.textContent = NAMES[who]; this.bossEl.classList.toggle('on', v !== null); this.root.classList.toggle('duel', v !== null); if (v !== null) this.bossFill.style.width = v * 100 + '%'; }
