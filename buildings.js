@@ -2,7 +2,7 @@
 // Everything here goes into a few merged meshes per place, so detail costs triangles and hardly any draw calls:
 //   b      the Build that casts shadows: walls, roofs, chimneys
 //   fine   a Build that casts none: frames, bars, tools. Put anything small in here
-//   panes  lit glass and fire, which flickers a little.   cloth  whatever hangs and moves in the wind.   puffs  chimney smoke
+//   panes  lit glass and fire, which flickers a little.   cloth  whatever hangs and moves in the wind.
 import * as THREE from 'three';
 import { tex, hash } from './tex.js';
 import { Build, ball, cone, cyl, glow } from './geo.js';
@@ -14,17 +14,13 @@ const move = (m, key, attrs, body, frag) => {
   m.onBeforeCompile = (s) => { base(s); s.vertexShader = attrs + '\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + body); if (frag) s.fragmentShader = frag(s.fragmentShader); };
   m.customProgramCacheKey = () => 'dusk-' + key; return m;
 };
-let clothMat, paneMat, puffMat;
+let clothMat, paneMat;
 const CLOTH = () => (clothMat ||= move(new THREE.MeshLambertMaterial({ map: tex('cloth'), vertexColors: true, side: THREE.DoubleSide }), 'cloth', 'attribute float sway;', 'transformed.xz += vec2(.35, .9) * floor(sin(uTime*1.5 + position.x*1.3 + position.z*.7)*1.5 + sin(uTime*.6 + position.x*.4) + .5) * .05 * sway;'));
 const PANE = () => (paneMat ||= move(Object.assign(glow('#ffffff', 1), { vertexColors: true }), 'pane', 'attribute float seed; varying float vF;', 'vF = 1. - seed * (.1 + .1*sin(uTime*7. + seed*90.) + .06*sin(uTime*17. + seed*40.));', (f) => 'varying float vF;\n' + f.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vF;')));
-const PUFF = () => (puffMat ||= move(new THREE.MeshBasicMaterial({ color: '#77748f' }), 'puff', 'attribute vec3 puff; varying vec3 vP;', // puff: corner x, corner y, seed
-  `float life = fract(uTime*.11 + puff.z), size = floor(mix(2.5, 8., sqrt(life)) + .5) * .05; vP = vec3(puff.xy, life); float wind = life*life*1.5 + sin(uTime*.8 + life*5. + puff.z*20.)*.12*life;
-   transformed += vec3(.7071,0.,-.7071) * (puff.x*size + wind) + vec3(-.4731,.7431,-.4731) * puff.y*size; transformed.y += life*2.7;`,
-  (f) => 'varying vec3 vP;\n' + f.replace('#include <color_fragment>', '#include <color_fragment>\nif (dot(vP.xy, vP.xy) > 1. || hs(floor(gl_FragCoord.xy)) < vP.z*1.1 - .1 + dot(vP.xy, vP.xy)*.25) discard; diffuseColor.rgb = mix(vec3(.5,.26,.12), diffuseColor.rgb, smoothstep(0., .16, vP.z));').replace(/}\s*$/, 'gl_FragColor.a = .5; }')));
 
 export class Village {
   // group: where the meshes go. b: the Build with shadows
-  constructor(area, group, b) { Object.assign(this, { A: area, group, b, fine: new Build(), P: { p: [], c: [], seed: [] }, C: { p: [], n: [], u: [], c: [], sway: [] }, S: { p: [], puff: [] } }); }
+  constructor(area, group, b) { Object.assign(this, { A: area, group, b, fine: new Build(), P: { p: [], c: [], seed: [] }, C: { p: [], n: [], u: [], c: [], sway: [] } }); }
   // four corners, anticlockwise as seen from outside
   pane(a, b, c, d, color = '#ffb95a', k = 1.5, flicker = hash(a[0] * 9, a[2] * 9) * .5) { const q = new THREE.Color(color).multiplyScalar(k); for (const v of [a, b, c, a, c, d]) { this.P.p.push(...v); this.P.c.push(q.r, q.g, q.b); this.P.seed.push(flicker); } }
   // sway: how far each corner moves, 0 to 1. The normals lean up, so that cloth catches the light from above
@@ -37,7 +33,6 @@ export class Village {
     const P = (i, j, k) => [x + i * w / 2, y + j * h, z + k * d / 2], s = [foot, foot, top, top], dark = tint.map(v => v * .75);
     this.cloth(P(-1, 0, 1), P(1, 0, 1), P(1, 1, 1), P(-1, 1, 1), tint, s); this.cloth(P(1, 0, 1), P(1, 0, -1), P(1, 1, -1), P(1, 1, 1), dark, s); this.cloth(P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1), P(-1, 1, -1), tint, [top, top, top, top]);
   }
-  smoke(x, y, z, n = 9) { for (let i = 0; i < n; i++) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { this.S.p.push(x, y, z); this.S.puff.push(u, v, i / n + hash(x, z) * .3); } }
   // a ridge roof. axis: the way the ridge runs, 'x' or 'z'
   roof(m, end, x, y, z, w, rise, d, { over = .35, axis = 'x', tint, endTint } = {}) {
     const turn = axis === 'z', L = (turn ? d : w) / 2, W = (turn ? w : d) / 2, X = L + over, Z = W + over, l = Math.hypot(rise, Z), b = this.b, P = (u, v, k) => (turn ? [x + k, y + v, z - u] : [x + u, y + v, z + k]), uv = [[0, 0], [X, 0], [X, l / 2], [0, l / 2]], s = [.8, .8, 1.05, 1.05];
@@ -82,7 +77,7 @@ export class Village {
     else { W.box('plank', u, 0, .05, w, h, .06, { tint, low: .8 }); for (const e of [.16, .72]) W.box('iron', u, h * e, .085, w * .92, .07, .02); if (leaves > 1) W.box('beam', u, 0, .09, .06, h, .02, { tint: [.6, .6, .6] }); if (knob) for (const s of leaves > 1 ? [-1, 1] : [1]) W.box('brass', u + s * (leaves > 1 ? .12 : w * .32), h * .46, .11, .07, .07, .06, { tint: [1.4, 1.4, 1.4] }); }
     if (step) W.box('stone', u, 0, .3, w + .3, .12, .5);
   }
-  chimney(x, y, z, { w = .5, h = 1.9, m = 'cobble', tint, smoke = 9 } = {}) { this.b.box(m, x, y, z, w, h, w, { tint }); this.b.box('stone', x, y + h, z, w + .14, .12, w + .14); this.fine.shape('stone', cyl(w * .22, w * .26, .2, 6), x, y + h + .12, z, { tint: [1.2, .8, .7] }); if (smoke) this.smoke(x, y + h + .3, z, smoke); }
+  chimney(x, y, z, { w = .5, h = 1.9, m = 'cobble', tint } = {}) { this.b.box(m, x, y, z, w, h, w, { tint }); this.b.box('stone', x, y + h, z, w + .14, .12, w + .14); this.fine.shape('stone', cyl(w * .22, w * .26, .2, 6), x, y + h + .12, z, { tint: [1.2, .8, .7] }); }
   // a striped cloth roof over a counter or a door
   awning(W, u, y, w, deep, drop, tints) { const n = Math.round(w / .3), s = w / n; for (let i = 0; i < n; i++) { const a = u - w / 2 + i * s, t = tints[i % tints.length], low = t.map(v => v * .8); this.cloth(W.at(a, y - drop, deep), W.at(a + s, y - drop, deep), W.at(a + s, y, .02), W.at(a, y, .02), t); this.cloth(W.at(a + .03, y - drop - .17, deep), W.at(a + s - .03, y - drop - .17, deep), W.at(a + s, y - drop, deep), W.at(a, y - drop, deep), low, [.5, .5, 0, 0]); } for (const e of [-1, 1]) W.box('beam', u + e * (w / 2 - .05), y - drop - .04, deep / 2, .05, .05, deep); }
   // a painted board on an iron arm. draw(put) paints it: put(across, up, wide, tall, tint), 0 to 1 over the board
@@ -100,7 +95,7 @@ export class Village {
   finish() {
     this.fine.mesh(this.group, { cast: false });
     const add = (o, m, sizes) => { if (!o.p.length) return; const g = new THREE.BufferGeometry(); for (const [k, name, n] of sizes) g.setAttribute(name, new THREE.Float32BufferAttribute(o[k], n)); g.computeBoundingSphere(); g.boundingSphere.radius += 3; const e = new THREE.Mesh(g, m); e.receiveShadow = true; this.group.add(e); };
-    add(this.P, PANE(), [['p', 'position', 3], ['c', 'color', 3], ['seed', 'seed', 1]]); add(this.C, CLOTH(), [['p', 'position', 3], ['n', 'normal', 3], ['u', 'uv', 2], ['c', 'color', 3], ['sway', 'sway', 1]]); add(this.S, PUFF(), [['p', 'position', 3], ['puff', 'puff', 3]]);
+    add(this.P, PANE(), [['p', 'position', 3], ['c', 'color', 3], ['seed', 'seed', 1]]); add(this.C, CLOTH(), [['p', 'position', 3], ['n', 'normal', 3], ['u', 'uv', 2], ['c', 'color', 3], ['sway', 'sway', 1]]);
   }
 }
 
@@ -122,7 +117,7 @@ const d0 = (d) => d * .5 + 1.6;
 // The smithy: low and wide, stone up to the eaves, with the fire in the foot of its chimney
 export function smithy(V, x, z) {
   const { A, fine, b } = V, H = V.house({ x, z, w: 5, d: 4, h: 1.95, walls: 'cobble', wallTint: [.98, .9, .86], baseTint: [.75, .72, .75], foot: .35, roof: 'slate', roofTint: [.95, .72, .72], rise: 1.7, over: .45, gable: 'plank', gableTint: [.95, .9, .9] }), F = H.front(), S = H.side(), sx = H.cx - 1.45, sz = z + 4.3;
-  b.box('cobble', sx, 0, sz, 1.5, 1.25, .95, { tint: [.85, .8, .82] }); b.box('cobble', sx, 1.25, sz - .1, 1.05, 1, .75, { tint: [.85, .8, .82] }); b.box('cobble', sx, 2.25, sz - .15, .8, 1.9, .62, { tint: [.85, .8, .82] }); b.box('stone', sx, 4.15, sz - .15, 1, .14, .82); V.smoke(sx, 4.4, sz - .15, 14);
+  b.box('cobble', sx, 0, sz, 1.5, 1.25, .95, { tint: [.85, .8, .82] }); b.box('cobble', sx, 1.25, sz - .1, 1.05, 1, .75, { tint: [.85, .8, .82] }); b.box('cobble', sx, 2.25, sz - .15, .8, 1.9, .62, { tint: [.85, .8, .82] }); b.box('stone', sx, 4.15, sz - .15, 1, .14, .82);
   const f = z + 4.79, mouth = (w, y, h, c, k, o) => V.pane([sx - w, y, f + o], [sx + w, y, f + o], [sx + w * .8, y + h, f + o], [sx - w * .8, y + h, f + o], c, k, 1); mouth(.46, .32, .62, '#ff7a28', 1.3, 0); mouth(.32, .32, .36, '#ffc860', 2, .01); for (let i = -2; i <= 2; i++) fine.box('stone', sx + i * .24, .92 + (2 - Math.abs(i)) * .05, f + .02, .21, .2, .1, { tint: [1.4, 1.3, 1.25] }); fine.box('stone', sx, .2, f + .1, 1.3, .12, .3, { tint: [1.2, 1.15, 1.1] }); A.round.push({ x: sx - .4, z: sz, r: .5 }, { x: sx + .4, z: sz, r: .5 });
   V.door(F, .45, 1.35, 1.5, { leaves: 2, tint: [.8, .72, .7], frame: [.8, .8, .8] }); for (const [u, y, w, h] of [[.3, 1.67, .07, .2], [.6, 1.67, .07, .2], [.45, 1.65, .3, .07]]) F.box('iron', u, y, .07, w, h, .05, { tint: [1.8, 1.8, 1.9] }); // a horseshoe over the door
   V.window(F, 1.85, .95, .6, .42, { bars: [2, 0], color: '#ff9a48' }); V.window(S, 0, .72, 1.9, .62, { bars: [5, 1], color: '#ff9a48', frame: [.8, .8, .85] }); S.box('beam', 0, 1.95, .02, 3.9, .14, .08); S.box('plank', 0, 2.55, .03, .6, .55, .08, { tint: [.6, .6, .65] });
@@ -156,10 +151,10 @@ export function shutShop(V, x, z) {
   S.box('beam', 0, .62, .01, 2.5, 1.1, .08); S.box('beam', 0, .6, .2, 2.7, .1, .5, { cast: true }); for (const e of [-1.2, 1.2]) S.box('beam', e, 0, .36, .1, .6, .1); const boards = new Build(); for (let i = 0; i < 4; i++) { const [X, Y, Z] = S.at(0, .74 + i * .235, .07); boards.box('plank', X, Y, Z, .06, .21, 2.3, { tint: [.9, .88, .9] }); } for (const e of [-.8, .8]) { const [X, Y, Z] = S.at(e, .72, .11); boards.box('beam', X, Y, Z, .04, .96, .12); } boards.mesh(shut, { cast: false }); V.group.add(shut);
   V.round(S, 0, 2.85, .34, { color: '#8f86b8', k: .5 }); V.sign(S, -1.7, 1.86, WOOD, () => {}, .6); V2.sign(S, -1.7, 1.86, WOOD, (put) => { put(.5, .45, .74, .34, [1.15, .7, .3]); put(.5, .62, .54, .16, [1.3, .85, .4]); for (const e of [.32, .5, .68]) put(e, .56, .06, .24, [.75, .42, .2]); }, .6);
   // the oven stands out at the back corner, with its own chimney
-  V.chimney(H.cx - 1.2, H.h + .6, H.cz - .7, { w: .7, h: 2.3, tint: [1.1, .85, .75], smoke: 0 }); fine.whole(() => { for (const [i, y] of [[0, 0], [1, 0], [2, 0], [.5, .22], [1.5, .22], [1, .44]]) { const g = new THREE.CylinderGeometry(.12, .12, .7, 7).rotateX(Math.PI / 2); fine.shape('bark', g, x + 3.3 + i * .25, .12 + y, z + 4.45, { tint: [1.3, 1.2, 1.1] }); } }); A.round.push({ x: x + 3.4, z: z + 4.45, r: .35 }, { x: x + 3.8, z: z + 4.45, r: .35 }, { x: x + 5.3, z: H.cz - 1, r: .3 }, { x: x + 5.3, z: H.cz, r: .3 }, { x: x + 5.3, z: H.cz + 1, r: .3 });
+  V.chimney(H.cx - 1.2, H.h + .6, H.cz - .7, { w: .7, h: 2.3, tint: [1.1, .85, .75] }); fine.whole(() => { for (const [i, y] of [[0, 0], [1, 0], [2, 0], [.5, .22], [1.5, .22], [1, .44]]) { const g = new THREE.CylinderGeometry(.12, .12, .7, 7).rotateX(Math.PI / 2); fine.shape('bark', g, x + 3.3 + i * .25, .12 + y, z + 4.45, { tint: [1.3, 1.2, 1.1] }); } }); A.round.push({ x: x + 3.4, z: z + 4.45, r: .35 }, { x: x + 3.8, z: z + 4.45, r: .35 }, { x: x + 5.3, z: H.cz - 1, r: .3 }, { x: x + 5.3, z: H.cz, r: .3 }, { x: x + 5.3, z: H.cz + 1, r: .3 });
   // open: light, a striped cloth, and loaves on the counter
   S2.pane(0, .72, 2.3, .94, '#ffae50', 1.15, .3); S2.box('beam', 0, 1.18, .1, 2.3, .06, .1); V2.awning(S2, 0, 1.92, 2.9, .95, .42, [RED, CREAM]); const loaf = (u, y, o, w, t) => { const [X, Y, Z] = S.at(u, y, o); V2.fine.whole(() => V2.fine.shape('cloth', ball(.14, 1), X, Y + .06, Z, { scale: [.9, .75, w], tint: t, low: .6 })); }; for (const [u, w, t] of [[-1, 1.5, [1.1, .62, .26]], [-.55, 1, [1.25, .8, .4]], [-.2, 1, [1.2, .72, .34]], [.35, 1.7, [1.05, .58, .24]], [.95, 1.1, [1.25, .8, .4]]]) loaf(u, .7, .26, w, t); for (const u of [-.8, -.45, -.1, .3, .65]) loaf(u, 1.24, .12, 1, [.85, .5, .24]); 
-  V2.smoke(H.cx - 1.2, H.h + 3.1, H.cz - .7, 11); const l = A.light({ x: x + 6, y: 1.1, z: H.cz, color: '#ffb45e', power: 0, range: 5.5, flicker: .06 }); V2.finish(); open.visible = false; V.group.add(open); const o = { x: x + 6.1, z: H.cz, open: false, set() { o.open = open.visible = true; shut.visible = false; l.power = 4.5; } }; return o;
+  const l = A.light({ x: x + 6, y: 1.1, z: H.cz, color: '#ffb45e', power: 0, range: 5.5, flicker: .06 }); V2.finish(); open.visible = false; V.group.add(open); const o = { x: x + 6.1, z: H.cz, open: false, set() { o.open = open.visible = true; shut.visible = false; l.power = 4.5; } }; return o;
 }
 // A plain house, for the rows further out
 export function plainHouse(V, x, z, w, d, h, roof, door = 0) {
