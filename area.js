@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { drift, hash, tex } from './tex.js';
 import { Build, ball, cone, cyl, glow, mat } from './geo.js';
-import { PPU, COS, SIN, S, patch } from './view.js';
+import { PPU, COS, SIN, S, EDGE, patch } from './view.js';
 import { Px } from './art/kit.js';
 const SOFT = {};
 export class Area {
@@ -96,11 +96,13 @@ export class Area {
   // rock: walls round every open cell, dark tops behind them. only(x, z) limits it to part of the map
   // smooth: the steps of the grid are drawn as slopes, and the top runs on without points. The gap this leaves at its foot is filled with stone floor
   // flat: [x0, z0, x1, z1] strips where the wall stands straight and full height, so that a door can be hung on it
-  rock({ tall = 1.9, wall = 'rock', only = () => true, smooth = false, flat = [] } = {}) {
-    const even = (x, z) => flat.some(f => x >= f[0] && z >= f[1] && x <= f[2] && z <= f[3]), J = (x, z, k) => (k < 9 && even(x, z) ? 0 : hash(x, z, k) - .5), full = (x, z) => this.solid(x, z) ? 1 : 0, G = (x, z) => { if (!smooth) return [x, z]; const q = [[-1, -1], [0, -1], [-1, 0], [0, 0]], f = q.map(([i, j]) => full(x + i, z + j)), n = f[0] + f[1] + f[2] + f[3]; if (n !== 1 && n !== 3) return [x, z]; const [i, j] = q[f.indexOf(n === 1 ? 1 : 0)]; return [x + (i ? -.25 : .25), z + (j ? -.25 : .25)]; }, Q = smooth ? .2 : .34, P = (x, z, y) => { const [a, b] = G(x, z); return [a + J(x, z, 1) * Q, y, b + J(x, z, 2) * Q]; }, M = (x, z) => { const [a, b] = G(x, z); return [a + J(x, z, 3) * (smooth ? .3 : .5), tall * (.45 + J(x, z, 4) * .25), b + J(x, z, 6) * (smooth ? .3 : .5)]; }, H = (x, z) => smooth ? tall + (drift(x * .45, z * .45, 7) - .5) * .9 + J(x, z, 7) * .14 : tall + (even(x, z) ? 0 : J(x, z, 7) * .7 + (hash(x >> 2, z >> 2, 8) - .3) * .5), T = (x, z) => P(x, z, H(x, z)), U = (p, x, z) => [(x + z) / 2 + (p[0] - x + p[2] - z) / 2, p[1] / 2], b = this.b;
+  // cap, tint: under the open sky the tops are grass or slag that the light falls on, not the black of a mine. low: how high it stands where it would hide the ground behind it
+  rock({ tall: most = 1.9, wall = 'rock', only = () => true, smooth = false, flat = [], cap = 'top', tint, low = most } = {}) {
+    const highs = new Map(), high = (x, z) => { const k = z * 1000 + x; if (!highs.has(k)) { let d = 0; if (low < most && !flat.some(f => x >= f[0] && z >= f[1] && x <= f[2] && z <= f[3])) while (d < 4 && this.solid(x - .35 - d * .7, z - .35 - d * .7)) d += .5; else d = 4; highs.set(k, low + (most - low) * (d / 4) ** 2); } return highs.get(k); };
+    const even = (x, z) => flat.some(f => x >= f[0] && z >= f[1] && x <= f[2] && z <= f[3]), J = (x, z, k) => (k < 9 && even(x, z) ? 0 : hash(x, z, k) - .5), full = (x, z) => this.solid(x, z) ? 1 : 0, G = (x, z) => { if (!smooth) return [x, z]; const q = [[-1, -1], [0, -1], [-1, 0], [0, 0]], f = q.map(([i, j]) => full(x + i, z + j)), n = f[0] + f[1] + f[2] + f[3]; if (n !== 1 && n !== 3) return [x, z]; const [i, j] = q[f.indexOf(n === 1 ? 1 : 0)]; return [x + (i ? -.25 : .25), z + (j ? -.25 : .25)]; }, Q = smooth ? .2 : .34, P = (x, z, y) => { const [a, b] = G(x, z); return [a + J(x, z, 1) * Q, y, b + J(x, z, 2) * Q]; }, M = (x, z) => { const [a, b] = G(x, z); return [a + J(x, z, 3) * (smooth ? .3 : .5), high(x, z) * (.45 + J(x, z, 4) * .25), b + J(x, z, 6) * (smooth ? .3 : .5)]; }, H = (x, z) => smooth ? high(x, z) + (drift(x * .45, z * .45, 7) - .5) * .9 + J(x, z, 7) * .14 : high(x, z) + (even(x, z) ? 0 : J(x, z, 7) * .7 + (hash(x >> 2, z >> 2, 8) - .3) * .5), T = (x, z) => P(x, z, H(x, z)), U = (p, x, z) => [(x + z) / 2 + (p[0] - x + p[2] - z) / 2, p[1] / 2], b = this.b;
     for (let z = 0; z < this.h; z++) for (let x = 0; x < this.w; x++) {
-      if (!this.solid(x, z) || !only(x, z)) continue; let near = false; for (let j = -3; j <= 3 && !near; j++) for (let i = -3; i <= 3; i++) if (x + i >= 0 && z + j >= 0 && x + i < this.w && z + j < this.h && !this.solid(x + i, z + j)) { near = true; break; } if (!near) continue;
-      b.quad('top', T(x, z + 1), T(x + 1, z + 1), T(x + 1, z), T(x, z), [[x / 2, z / 2 + .5], [x / 2 + .5, z / 2 + .5], [x / 2 + .5, z / 2], [x / 2, z / 2]]);
+      if (!this.solid(x, z) || !only(x, z)) continue; let near = false; for (let j = -3; j <= 3 && !near; j++) for (let i = -3; i <= 3; i++) if (x + i >= 0 && z + j >= 0 && x + i < this.w && z + j < this.h && !this.solid(x + i, z + j)) { near = true; break; } if (!near) continue; (this.rocky ||= new Set()).add(z * this.w + x);
+      b.quad(cap, T(x, z + 1), T(x + 1, z + 1), T(x + 1, z), T(x, z), [[x / 2, z / 2 + .5], [x / 2 + .5, z / 2 + .5], [x / 2 + .5, z / 2], [x / 2, z / 2]], [.9, .9, .9, .9], tint);
       for (const [i, j, a, c] of [[0, 1, [x, z + 1], [x + 1, z + 1]], [0, -1, [x + 1, z], [x, z]], [1, 0, [x + 1, z + 1], [x + 1, z]], [-1, 0, [x, z], [x, z + 1]]]) {
         if (this.solid(x + i, z + j)) continue; const A = P(...a, -.02), B = P(...c, -.02), Am = M(...a), Bm = M(...c), At = T(...a), Bt = T(...c), u = (p, q) => U(p, ...q), t = .92 + J(x, z, 9) * .2;
         if (smooth) { const e = [[a[0], -.005, a[1]], [c[0], -.005, c[1]], [B[0], -.005, B[2]], [A[0], -.005, A[2]]]; b.quad('stone', ...e, e.map(o => [o[0] / 2, o[2] / 2]), [.58, .58, .55, .55]); }
@@ -118,14 +120,26 @@ export class Area {
     for (let z = 0; z < this.h; z += step) for (let x = 0; x < this.w; x += step) { const k = kind(x + step / 2, z + step / 2); if (!k) continue; this.ground[Math.round(z / step) * this.w * 2 + Math.round(x / step)] = k; const c = [[x, z + step], [x + step, z + step], [x + step, z], [x, z]], v = c.map(bright); this.b.quad(k, ...c.map(([a, e]) => [a, 0, e]), c.map(([a, e]) => [a / 2, e / 2]), v, tint?.(k, x, z)); }
   }
   // loose ground laid over the floor in patches with crumbling edges. how(x, z): how much of it lies there, 0 to 1. It shows from .5
-  patches(m, how, { tint = [1, 1, 1], y = .012, sound } = {}) {
+  // part(x, z): lay only this part of it. over(x, z): where it may lie with no floor under it, such as a bank that hangs over the water
+  patches(m, how, { tint = [1, 1, 1], y = .012, sound, over, part } = {}) {
     const W = this.w * 2 + 1, known = new Float64Array(W * (this.h * 2 + 1)).fill(-1), shade = new Float64Array(known.length), much = (i, j, x, z) => { const k = j * W + i; return known[k] >= 0 ? known[k] : (known[k] = Math.max(0, Math.min(1, how(x, z)))); };
     const p = [], u = [], c = [], n = [], step = .5, old = this.ground; for (let j = 0; j < this.h * 2; j++) for (let i = 0; i < this.w * 2; i++) {
-      if (!old[j * this.w * 2 + i]) continue; const e = [[0, 1], [1, 1], [1, 0], [0, 0]].map(([a, b]) => { const x = (i + a) * step, z = (j + b) * step; return [x, z, much(i + a, j + b, x, z)]; }); if (!e.some(o => o[2] > .12)) continue; if (sound && e.reduce((s, o) => s + o[2], 0) > 2) old[j * this.w * 2 + i] = sound;
+      if (!old[j * this.w * 2 + i] && !over?.((i + .5) * step, (j + .5) * step) || part && !part((i + .5) * step, (j + .5) * step)) continue; const e = [[0, 1], [1, 1], [1, 0], [0, 0]].map(([a, b]) => { const x = (i + a) * step, z = (j + b) * step; return [x, z, much(i + a, j + b, x, z)]; }); if (!e.some(o => o[2] > .12)) continue; if (sound && e.reduce((s, o) => s + o[2], 0) > 2) old[j * this.w * 2 + i] = sound;
       for (const k of [0, 1, 2, 0, 2, 3]) { const [x, z, a] = e[k], at = z * 2 * W + x * 2, s = shade[at] ||= .86 + drift(x * .6, z * .6, 4) * .28; p.push(x, y, z); n.push(0, 1, 0); u.push(x / 2, z / 2); c.push(tint[0] * s, tint[1] * s, tint[2] * s, a); }
     }
     const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', p, 3], ['normal', n, 3], ['uv', u, 2], ['color', c, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); const e = new THREE.Mesh(g, SOFT[m] ||= patch(new THREE.MeshLambertMaterial({ map: tex(m), vertexColors: true, alphaTest: .5 }), 'soft')); e.receiveShadow = true; this.group.add(e); return e;
   }
+  // where the ground of an open place ends, the Dim lies over it, so nobody sees a straight edge (view.js). Call it last, and again when more of the place comes back.
+  // also(x, z): what else belongs to the place, such as water. only(x, z): the part that is there now
+  mist({ also = () => false, only = () => true } = {}) {
+    const W = this.w * 2, H = this.h * 2, far = EDGE * 2, d = new Float32Array(W * H), at = (i, j) => i < 0 || j < 0 || i >= W || j >= H ? 0 : d[j * W + i], q = Math.SQRT2;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = (i + .5) / 2, z = (j + .5) / 2; d[j * W + i] = only(x, z) && (this.ground[j * W + i] || this.rocky?.has(Math.floor(z) * this.w + Math.floor(x)) || also(x, z)) ? far : 0; }
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) d[j * W + i] = Math.min(at(i, j), at(i - 1, j) + 1, at(i, j - 1) + 1, at(i - 1, j - 1) + q, at(i + 1, j - 1) + q);
+    for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) d[j * W + i] = Math.min(at(i, j), at(i + 1, j) + 1, at(i, j + 1) + 1, at(i + 1, j + 1) + q, at(i - 1, j + 1) + q);
+    const t = this.edge ||= new THREE.DataTexture(new Uint8Array(W * H), W, H, THREE.RedFormat); d.forEach((v, i) => { t.image.data[i] = v / far * 255; }); t.unpackAlignment = 1; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  }
+  // a worn path or a square, laid over the grass with a crumbling edge. on(x, z): is it there?
+  worn(m, on, o) { return this.patches(m, (x, z) => { let n = 0; for (const [i, j] of [[0, 0], [.45, 0], [-.45, 0], [0, .45], [0, -.45]]) if (on(x + i, z + j)) n++; return n && n / 5 + (drift(x * 1.4, z * 1.4, 12) - .5) * .5; }, { sound: m, ...o }); }
   light(o) { this.lights.push(o); return o; }
   // little plants: cards that face the camera. pics: a list of Px, all the same size
   plants(pics, spots) {

@@ -15,7 +15,7 @@ const tale = { tip(n) { const G = this.G; if (!G.shown.has(n) && G.playing) { G.
 
 // ==== above ground
 export const workshops = {
-  ...tale, build: works, mood: { sky: '#8f8ab4', ground: '#4a3430', hemi: .95, moon: '#ffd0a8', moonI: 1.05, lantern: 8, lanternR: 9.5, back: [.014, .008, .016] },
+  ...tale, build: works, mood: { sky: '#8f8ab4', ground: '#4a3430', hemi: .95, moon: '#ffd0a8', moonI: 1.05, lantern: 8, lanternR: 9.5 },
   enter(G, A) {
     const S = G.state.works; this.G = G; this.later = []; this.stood = {}; quiet(); for (const l of A.lamps) if (!l.on) G.things.push({ x: l.x, z: l.z, r: l.id === 'gate' ? .5 : 1.8, do: 'lamp', tall: 2.7, use: (o) => this.wake(l, o) });
     for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.6, do: 'read', tall: 2.1, use: () => G.say(TALK[s.say]) }); for (const f of A.finds) if (!S.finds.includes(f.id)) G.secret({ x: f.x, z: f.z, r: 2, do: 'memory', tall: 1.6, use: (o) => this.find(f, o) });
