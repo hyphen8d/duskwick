@@ -47,7 +47,7 @@ class Game {
     for (const f of this.flares) f.end(); this.flares = []; Gear.clear(this); this.glare = null; this.foes = []; this.bolts = []; this.folk = []; this.boss = null; this.rivals = []; this.fightOn = false; this.gateMove = null; const A = this.area = { town, cave, road, cartway, cellar }[name](name === 'cellar' ? { ...this.state, perrin: this.state.perrin > 1 } : this.state); A.lit = (l) => this.view.light(l); this.view.scene.add(A.group); for (const l of A.lights) this.view.light(l); this.view.mood(MOOD[name]); if (A.safe) U.uSafe.value.set(A.safe.x, A.safe.z, A.safe.r, 4); else U.uSafe.value.set(0, 0, 999, 4); this.pools(A.safe2 ? [A.safe2] : []);
     const p = at || A.start; this.hero = new Hero(this, p.x, p.z); this.ui.hearts(this.hero.hp, this.hero.max); this.ui.boss(null); this.ui.count(null); this.view.focus.set(p.x, .6, p.z); this.things = [];
     if (name === 'town') { for (const f of A.people) this.person(f); if (this.state.done) this.millThings(); }
-    else if (name === 'road') { this.things.push({ ...A.signAt, r: 2.6, do: 'read', tall: 2.4, use: () => this.say(TALK.roadSign) }); for (const l of A.lamps) this.things.push({ x: l.x, z: l.z, r: 1.7, do: 'lamp', tall: 2.4, use: (o) => this.kindleLamp(l, o) }); }
+    else if (name === 'road') { this.things.push({ ...A.signAt, r: 2.6, do: 'read', tall: 2, use: () => this.say(TALK.roadSign) }); for (const l of A.lamps) this.things.push({ x: l.x, z: l.z, r: 1.7, do: 'lamp', tall: 2.4, use: (o) => this.kindleLamp(l, o) }); }
     else if (name === 'cartway') this.layCartway(A); else if (name === 'cellar') this.layCellar(A);
     else {
 const S = this.state; this.things.push({ ...A.out, r: 1.7, do: 'leave', tall: 1.6, use: () => this.travel('cartway', { x: 30.5, z: 10.8 }) }); for (const l of A.lamps) if (!l.on) this.things.push({ x: l.x, z: l.z, r: 1.5, do: 'lamp', tall: 2.4, use: (o) => this.relight(l, o) });
@@ -60,7 +60,7 @@ const S = this.state; this.things.push({ ...A.out, r: 1.7, do: 'leave', tall: 1.
   person(f) { const s = new Sprite({ keeper, child, brother, smith, trainer, ada, joss, hattie, perrin }[f.who]); s.at(f.x, f.z); s.obj.castShadow = false; this.view.scene.add(s.obj); const p = { ...f, s }; this.folk.push(p); this.things.push({ x: f.x, z: f.z, r: 1.5, do: 'talk', tall: 2, use: () => this.talk(f.who) }); return p; }
   // ---- the Cartway: signs, old carts, things for Wren's map, and the bridge that waits for its lamp
   layCartway(A) {
-    const S = this.state; this.things.push({ ...A.mouthAt, r: 1.8, do: 'enter', tall: 2.4, use: () => this.travel('cave') }); for (const s of A.signs) this.things.push({ x: s.x, z: s.z, r: 2.9, do: 'read', tall: 2.9, use: () => this.say(TALK[s.say]) });
+    const S = this.state; this.things.push({ ...A.mouthAt, r: 1.8, do: 'enter', tall: 2.4, use: () => this.travel('cave') }); for (const s of A.signs) this.things.push({ x: s.x, z: s.z, r: 2.9, do: 'read', tall: 2.4, use: () => this.say(TALK[s.say]) });
     for (const c of A.carts) if (!c.gone) this.things.push({ x: c.x, z: c.z, r: 2, do: 'search', tall: 1.8, use: (o) => this.search(c, o) }); for (const f of A.finds) if (!S.finds.includes(f.id)) this.secret({ x: f.x, z: f.z, r: 2, do: 'memory', tall: 1.4, use: (o) => this.find(f, o) });
     if (!S.bridge) { const l = A.lamps[0]; this.things.push({ x: l.x, z: l.z, r: 1.7, do: 'lamp', tall: 2.8, use: (o) => this.lowerBridge(l, o) }); } this.fill(A);
   }
