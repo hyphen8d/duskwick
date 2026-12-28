@@ -24,7 +24,7 @@
 | `under.js`, `rivals5.js`, `together.js` | The Underwick: its map (`A.lamps` burn out), its three fights, and a scene in the last one |
 | `night.js`, `lane.js`, `folk5.js` | The town's side of the last zone, and who is in town. A new person in the town needs a line in `EVERYONE` (`folk5.js`) |
 | `street.js` | Mill Row's street lamps, which burn wickstone. `COST` holds the prices |
-| `quests.js` | The townspeople's quests: who asks, what happens out there, the rewards. The top of the file says how to add one |
+| `quests.js` | The townspeople's quests, two in each zone: who asks, what happens out there, the rewards. The top of the file says how to add one |
 | `stair.js` | Walls that move: the rules at the top of the file, the numbers in `MOVE`. The Echo Stair uses them, and so does a test room (`?dev=walls`) |
 | `moor.js`, `roads.js` | The Moor: its map, and what happens on it. `Roads` is the town's side of that zone, the way home, the ledges in older places and the jar of fireflies |
 | `echo.js`, `echoing.js` | The Echo Stair: its map from a seed, and what happens in it |
@@ -32,7 +32,8 @@
 | `market.js` | The Market Road, Marlo's stall (prices in `GOODS`) and what he can give hints about (`rumours`) |
 | `fold.js` | The Shepherd's Hole |
 | `art/moor.js`, `art/road-folk.js` | Pictures of the Moor's creatures and people |
-| `favours.js` | The quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
+| `favours.js` | The two quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
+| `errands.js` | The six quests of the last three zones, in the same way |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
 | `tex.js`, `art/` | Textures and sprites, drawn by code, each sheet when it is first needed (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |

@@ -23,7 +23,8 @@ jobs:
           - paths,works,jumps1,market
           - last,favours,jumps2,quests
           - mines,gear,jumps3,touch
-          - sumps,under,hush
+          - sumps,under,hush,asks3
+          - asks4,asks5
         engine: [chromium]
         include:
           - part: touch
