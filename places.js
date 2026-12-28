@@ -24,7 +24,7 @@ export function town(state) {
   // ---- houses (buildings.js). The square's own, and what is in the mill's quarter or comes back with it
   const V = new Village(A, A.group, b), V2 = new Village(A, far, fb), house = (...o) => plainHouse(V2, ...o);
   keepersHouse(V, 12, 22); smithy(V, 30, 21); patchedHouse(V, 30, 30); const bread = bakery(V, V2, 11, 30);
-  V.washing(25.9, 28.7, 22.7); bench(V, 21.2, 25.2); cat(V, 15.1, 4.18, 32); planter(V, 17, 26.7, [[1.1, .8, .3], [.95, .35, .4]]); planter(V, 16.8, 34.4, [[.75, .55, 1], [1, .95, .8]]);
+  V.washing(25.9, 28.7, 22.7); bench(V, 21.2, 25.2); cat(V, 15.1, 4.18, 32, [1.15, 1.08, 1]); planter(V, 17, 26.7, [[1.1, .8, .3], [.95, .35, .4]]); planter(V, 16.8, 34.4, [[.75, .55, 1], [1, .95, .8]]);
   // the things people leave outside, and the well
   A.barrel(35.6, 29.6); A.barrel(35.7, 30.4); A.crate(17.6, 25.4); A.crate(17.5, 24.4, .55, .8); A.barrel(29.4, 23.2);
   b.shape('cobble', cyl(.8, .85, .7, 10), 20, 0, 33.4); b.shape('top', cyl(.6, .6, .02, 10), 20, .71, 33.4); for (const k of [-.75, .75]) b.box('beam', 20 + k, .4, 33.4, .12, 1.5, .12); b.roof('slate', 'plank', 20, 1.85, 33.4, 1.5, .55, 1, .2); A.round.push({ x: 20, z: 33.4, r: .9 });
