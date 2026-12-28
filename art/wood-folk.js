@@ -6,12 +6,12 @@ const WINE = ['#3a1226', '#6a1c2e', '#9c3034', '#d25a44'], CURL = ['#24182a', '#
 const GREEN = ['#1c3a30', '#2c5e44', '#46895a', '#7cbc78'], CREAM = ['#8a6a5c', '#c4a07c', '#ead2a4', '#fff2cc'], RIBBON = ['#8a4a20', '#cc8428', '#f4bc48', '#ffe696'], WHITE = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'];
 const RED = ['#5c1c36', '#962c3c', '#cf4a3e', '#f0805a'], BLUE = ['#2a2c50', '#40507c', '#5f7ea0', '#92b4c0'], MUST = ['#5e3430', '#93582c', '#c98a30', '#f0bf52'], TEAL = ['#1c3440', '#28545c', '#3f8080', '#7cb8a4'], HONEY = ['#6e3a22', '#aa6426', '#e09c38', '#fcd478'], STRAW = ['#6a4a24', '#a87a34', '#d8ac54', '#f6dc92'], WOOD = ['#36232c', '#5a3a34', '#85583e', '#b07c4e'], COAT = ['#32101f', '#571a2c', '#7c2a36', '#a8484c'], SLATE = ['#1c1c2c', '#2c3044', '#424a60', '#66708a'], NET = ['#4a5058', '#7a8484', '#a8b2a8', '#d4dcc8'];
 const G = 48;
-const feet = (p, x, gap = 3, R = WOOD) => part(p, INK, (q) => { for (const s of [-1, 1]) { q.rect(x + s * gap - 2, G - 3, 5, 3, R[1]); q.rect(x + s * gap - 2, G - 3, 2, 1, R[3]); q.rect(x + s * gap - 2, G - 1, 5, 1, R[0]); } });
-const eyes = (q, x, y, shut, wide = 4) => { if (shut) { q.rect(x - 1, y + 1, 2, 1, INK); q.rect(x + wide - 1, y + 1, 2, 1, INK); } else for (const k of [0, wide]) { q.rect(x + k, y, 1, 2, INK); q.set(x + k - 1, y, EYE); } }; // looking a little right
+export const feet = (p, x, gap = 3, R = WOOD) => part(p, INK, (q) => { for (const s of [-1, 1]) { q.rect(x + s * gap - 2, G - 3, 5, 3, R[1]); q.rect(x + s * gap - 2, G - 3, 2, 1, R[3]); q.rect(x + s * gap - 2, G - 1, 5, 1, R[0]); } });
+export const eyes = (q, x, y, shut, wide = 4) => { if (shut) { q.rect(x - 1, y + 1, 2, 1, INK); q.rect(x + wide - 1, y + 1, 2, 1, INK); } else for (const k of [0, wide]) { q.rect(x + k, y, 1, 2, INK); q.set(x + k - 1, y, EYE); } }; // looking a little right
 // an open mouth, w wide and h tall, with teeth above and a tongue below
-const sing = (q, x, y, w, h) => { q.rect(x, y, w, h, MOUTH); q.rect(x, y, w, 1, EYE); if (h > 2) q.rect(x + 1, y + h - 1, w - 2, 1, TONGUE); };
-const sleeve = (p, x0, y0, x1, y1, R, S, w = 3, lit = 2) => part(p, INK, (q) => { q.line(x0, y0, x1, y1, R[lit], w); q.line(x0 - 1, y0, x1 - 1, y1, R[Math.min(3, lit + 1)]); orb(q, x1, y1 + 2, 1.9, 1.9, S, .25); });
-const tufts = (q, spots, R) => { for (const [x, y, r, lift] of spots) orb(q, x, y, r, r, R, lift); }; // curls
+export const sing = (q, x, y, w, h) => { q.rect(x, y, w, h, MOUTH); q.rect(x, y, w, 1, EYE); if (h > 2) q.rect(x + 1, y + h - 1, w - 2, 1, TONGUE); };
+export const sleeve = (p, x0, y0, x1, y1, R, S, w = 3, lit = 2) => part(p, INK, (q) => { q.line(x0, y0, x1, y1, R[lit], w); q.line(x0 - 1, y0, x1 - 1, y1, R[Math.min(3, lit + 1)]); orb(q, x1, y1 + 2, 1.9, 1.9, S, .25); });
+export const tufts = (q, spots, R) => { for (const [x, y, r, lift] of spots) orb(q, x, y, r, r, R, lift); }; // curls
 
 function posyAt(p, i, talk) {
   const x = 23, d = talk ? [0, -1, 0, -1][i] : [0, 0, 1, 1][i], hy = G - 24 + d, sw = talk ? [0, 1, 0, -1][i] : [0, 0, 1, 1][i], up = talk ? [0, -3, -1, -4][i] : 0;
@@ -67,14 +67,14 @@ function sorrelAt(p, i, talk) {
 }
 const bee = (p, x, y, up) => { part(p, INK, (q) => { q.rect(x, y, 3, 2, RIBBON[2]); q.rect(x + 1, y, 1, 2, INK); q.set(x, y, RIBBON[3]); }); p.rect(x + (up ? 0 : 1), y - 2 + up, 2, 1, '#e8f4ff'); };
 // walking: the body bobs, and one foot after the other lifts and swings forward
-const step = (p, i, at) => { const q = new Px(p.w, p.h), up = i % 2; at(q, 0, false); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const k = (y * p.w + x) * 4; if (!q.c[k + 3]) continue; const low = y >= G - 3, right = x >= 23, moves = low && up && right === (i === 1), Y = low ? y - (moves ? 1 : 0) : y - up, X = x + (moves ? 1 : 0), d = (Y * p.w + X) * 4; if (Y < 0 || X >= p.w) continue; for (let c = 0; c < 4; c++) { p.c[d + c] = q.c[k + c]; p.g[d + c] = q.g[k + c]; } if (up && y === G - 4) for (let c = 0; c < 4; c++) p.c[(y * p.w + x) * 4 + c] = q.c[k + c]; } };
-const pair = (at, idle, talk) => sheet({ w: 48, h: 56, foot: 8, dirs: ['f'], anims: { idle: { n: 4, fps: idle, draw(p, i) { at(p, i, false); } }, talk: { n: 4, fps: talk, draw(p, i) { at(p, i, true); } }, walk: { n: 4, fps: 8, draw(p, i) { step(p, i, at); } } } });
+export const step = (p, i, at) => { const q = new Px(p.w, p.h), up = i % 2; at(q, 0, false); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const k = (y * p.w + x) * 4; if (!q.c[k + 3]) continue; const low = y >= G - 3, right = x >= 23, moves = low && up && right === (i === 1), Y = low ? y - (moves ? 1 : 0) : y - up, X = x + (moves ? 1 : 0), d = (Y * p.w + X) * 4; if (Y < 0 || X >= p.w) continue; for (let c = 0; c < 4; c++) { p.c[d + c] = q.c[k + c]; p.g[d + c] = q.g[k + c]; } if (up && y === G - 4) for (let c = 0; c < 4; c++) p.c[(y * p.w + x) * 4 + c] = q.c[k + c]; } };
+export const pair = (at, idle, talk) => sheet({ w: 48, h: 56, foot: 8, dirs: ['f'], anims: { idle: { n: 4, fps: idle, draw(p, i) { at(p, i, false); } }, talk: { n: 4, fps: talk, draw(p, i) { at(p, i, true); } }, walk: { n: 4, fps: 8, draw(p, i) { step(p, i, at); } } } });
 export const posy = pair(posyAt, 4, 8), bram = pair(bramAt, 3, 7), osric = pair(osricAt, 3, 7), sorrel = pair(sorrelAt, 4, 5);
 
 // ---- portraits, 48 x 48, head and shoulders
-const pic = (draw) => { const p = new Px(48, 48); draw(p); return p; };
-function eye(q, x, y, iris, lid, w = 5) { q.rect(x, y, w, 4, EYE); q.rect(x, y - 1, w, 1, INK); q.set(x + w, y, INK); q.rect(x + 2, y, 3, 4, iris); q.rect(x + 3, y + 1, 1, 2, INK); q.set(x + 2, y, '#ffffff'); q.rect(x, y + 4, w, 1, lid); }
-const nose = (q, x, y, R, w = 4) => { q.line(x + 1, y, x + 1, y + 4, R[1]); q.rect(x - 1, y + 4, w, 2, R[2]); q.rect(x - 1, y + 4, 2, 1, R[3]); q.rect(x - 1, y + 6, w, 1, R[1]); };
+export const pic = (draw) => { const p = new Px(48, 48); draw(p); return p; };
+export function eye(q, x, y, iris, lid, w = 5) { q.rect(x, y, w, 4, EYE); q.rect(x, y - 1, w, 1, INK); q.set(x + w, y, INK); q.rect(x + 2, y, 3, 4, iris); q.rect(x + 3, y + 1, 1, 2, INK); q.set(x + 2, y, '#ffffff'); q.rect(x, y + 4, w, 1, lid); }
+export const nose = (q, x, y, R, w = 4) => { q.line(x + 1, y, x + 1, y + 4, R[1]); q.rect(x - 1, y + 4, w, 2, R[2]); q.rect(x - 1, y + 4, 2, 1, R[3]); q.rect(x - 1, y + 6, w, 1, R[1]); };
 export const posyFace = pic((p) => {
   part(p, INK, (q) => tufts(q, [[8, 20, 7, .1], [6, 28, 6, 0], [9, 35, 5.5, -.1], [40, 20, 6, -.2], [42, 28, 5.5, -.25], [39, 35, 5, -.35]], WINE));
   part(p, INK, (q) => { q.rect(20, 34, 9, 6, FAIR[1]); cloth(q, [[37, 15, 34], [47, 11, 38]], GREEN, 3); }); part(p, INK, (q) => { q.poly([[13, 36], [18, 37], [25, 45], [21, 48], [3, 48], [6, 41]], CREAM[2]); q.poly([[36, 36], [31, 37], [25, 45], [28, 48], [45, 48], [42, 41]], CREAM[1]); q.line(13, 37, 23, 46, CREAM[3], 2); q.line(35, 37, 27, 46, CREAM[0]); q.line(8, 42, 14, 47, CREAM[1]); orb(q, 25, 45, 2.6, 2.6, RIBBON, .2); });
