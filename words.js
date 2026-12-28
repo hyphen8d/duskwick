@@ -403,7 +403,7 @@ export const TALK = {
   benTalk: [{ who: 'ben', t: 'We walked all night with no road. Then suddenly there was one!' }, { who: 'ben', t: 'It’s hard on the feet, though. I hope those boots on the stall are my size.' }],
   rosaTalk: [{ who: 'rosa', t: 'Is that really Duskwick, over the hills? My grandmother told me about it.' }, { who: 'rosa', t: 'Everyone said she made it up. Wait until I tell them!' }],
   marloAgain: [marlo('Back again, my friend? Have a look.')],
-  signSea: [{ who: null, t: '“To the sea, 30 miles. Toll bar closed until morning.”' }],
+  signSea: [{ who: null, t: '“To the sea, 58 miles. Toll bar closed until morning.”' }],
   ledgeFound: [colson('Somebody hid their wickstone up here, a long time ago. I never could have reached it before.')],
   // ---- the Shepherd's Hole
   hamishIn: [hamish('Mind the step. Have you seen a sheep on your way in?'), colson('No, sorry. How many are you missing?'), hamish('Only one. I sent the other thirty-nine home, but Button went the wrong way.'), hamish('She’s in here somewhere. I can hear her, but I can’t get across.')],
