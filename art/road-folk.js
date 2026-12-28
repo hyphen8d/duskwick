@@ -11,7 +11,7 @@ export const FOLK = {
   saffi: { skin: OLIVE, hair: COAL, long: 1, top: TEAL, apron: CREAM, skirt: 1, legs: BROWN, kerchief: GOLD, paint: ['#cc6440', '#46895a', '#eebc48', '#5c839a'], eye: '#5a4a24' },
   marlo: { skin: TAN, hair: WALNUT, moustache: 1, top: GREEN, coat: 1, shirt: CREAM, legs: BROWN, scarf: BRICK, pack: 1, hat: BROWN, eye: '#6a4a24', tall: 1 },
   hamish: { skin: FAIR, hair: SNOW, beard: 1, top: MOOR, coat: 1, legs: BROWN, scarf: BRICK, cap: BLUE, crook: 1, eye: '#5c839a', tall: -1 },
-  ben: { skin: DARK, hair: COAL, top: BRICK, coat: 1, shirt: CREAM, legs: BLUE, scarf: GREEN, pack: 1, eye: '#4a3020', tall: 1, wide: 1 },
+  ben: { skin: DARK, hair: COAL, top: TEAL, coat: 1, shirt: CREAM, legs: BROWN, scarf: GOLD, eye: '#4a3020', tall: 1, wide: 1 },
   rosa: { skin: TAN, hair: COAL, long: 1, top: BLUE, skirt: 1, legs: BROWN, scarf: GOLD, kerchief: BRICK, eye: '#5a3a24' },
 };
 const at = (o) => (p, i, talk, sit) => {

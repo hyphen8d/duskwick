@@ -285,7 +285,7 @@ export const TALK = {
   goatHelp: [colson('It’s a goat! Leave her alone!')],
   goatFound: [goat('Meh-eh-eh!'), colson('You’re covered in flour! So it was you.'), colson('The bell on your collar says “PUDDING”. And you’ve been sleeping on a pile of coloured cloth.'), colson('Come on, Pudding. I’ll see you at the mill.')],
   flourThanks: [tam('Pudding! She’s my goat! I knew I was missing somebody.'), tam('The Dim still had her out there, so I couldn’t remember who.'), tam('That cloth is from the dye house, here in Mill Row. Go to the pots outside, and dye your cloak any colour you like.')],
-  flourAfter: [tam('Pudding has eaten my hat. I’m still glad she’s back.')],
+  flourAfter: [tam('Pudding has eaten my other hat. I’m still glad she’s back.')],
   goat: [goat('Meh-eh-eh!')],
   meadowAsk: [hattie('There’s a meadow on the Cartway, past the bridge and to the left. We hung it with lanterns for Lantern Night.'), colson('What’s Lantern Night?'), hattie('It was our big party. One day we’ll have it again, so let’s call this practice!'), hattie('Light the lantern on the table there, and stay close. Creatures will try to put it out.')],
   meadowWait: [hattie('The meadow is past the bridge, on the left. Light the lantern on the table and keep it safe.')],
