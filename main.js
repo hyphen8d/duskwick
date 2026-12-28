@@ -16,10 +16,7 @@ const MOOD = { town: { sky: '#7f8fd0', ground: '#4a3a50', hemi: .9, moon: '#a9b8
 const brass = mat('brass'), flame = glow('#ffd27a', 2.6), LB = new THREE.BoxGeometry(.24, .3, .24), LC = new THREE.BoxGeometry(.36, .09, .36);
 const lanternShape = (x, z) => { const g = new THREE.Group(), add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; g.add(o); }; add(LC, brass, .05); add(LB, flame, .26); add(LC, brass, .46); g.position.set(x, 0, z); return g; };
 
-const pointer = (scene) => {
-  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc25e').multiplyScalar(1.3) }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([.55, 0, 0, -.28, 0, -.46, -.05, 0, 0, .55, 0, 0, -.05, 0, 0, -.28, 0, .46], 3));
-  const arrow = new THREE.Mesh(g, m), mark = new THREE.Mesh(new THREE.ConeGeometry(.26, .5, 4).rotateX(Math.PI), m); arrow.material.side = THREE.DoubleSide; for (const o of [arrow, mark]) { o.visible = false; scene.add(o); } return { arrow, mark, a: 0, wait: 0, to: null };
-};
+const pointer = (scene) => { const m = new THREE.Mesh(new THREE.ConeGeometry(.26, .5, 4).rotateX(Math.PI), glow('#ffc25e', 1.3)); m.visible = false; scene.add(m); return m; };
 class Game {
   constructor() {
     this.view = new View(document.getElementById('view')); this.sparks = new Sparks(this.view.scene); this.state = loadGame(); this.ui = new UI(document.getElementById('ui'), this); this.t = 0; this.foes = []; this.bolts = []; this.waits = []; this.busy = 0; this.freeze = 0; this.redness = 0; this.fade = 1; this.fadeTo = 0; this.lost = 0; this.playing = false; this.paused = false; this.shown = new Set(this.state.hints); this.pan = null;
@@ -48,17 +45,14 @@ class Game {
   spawn(kind, x, z, now) { const f = new (kind === 'stray' ? Stray : Gutterwing)(this, x, z); this.area.move(f, .01, .01); if (now) { f.awake = true; this.sparks.burst(x, .4, z, 18, ['#8f7fe8', '#5a4bb0'], { speed: 1.5, up: 2.5, g: 0, life: .7 }); } this.foes.push(f); return f; }
   async travel(name, at) { this.busy++; Input.clear(); this.fadeTo = 1; await this.wait(.7); this.save(); this.enter(name, at); this.ui.text(name === 'cave' ? PLACES.cave : PLACES.verge); this.fadeTo = 0; await this.wait(.4); this.busy--; await this.wait(1.3); this.ui.text(null); if (name === 'cave' && !this.shown.has('sign') && !this.state.lamps.length) { this.shown.add('sign'); this.say(TALK.caveIn); } }
   aims() { const s = this.state, n = s.lamps.length; this.ui.goal(!s.met ? GOALS.talk : s.bell ? GOALS.back : this.area.name === 'town' ? GOALS.go : this.fightOn ? GOALS.boss : n < 3 ? GOALS.lamps(n) : GOALS.gate); }
-  // where the goal is: a marker floats over it, and an arrow on the ground shows the way there
+  // who or what the goal is about: a small marker floats over it. Places have none, the path and the words are enough
   goalAt() {
-    const s = this.state, A = this.area; if (A.name === 'town') { const b = A.people.find(p => p.who === 'keeper'); return !s.met || s.bell ? { x: b.x, z: b.z, y: 3 } : { x: 22.5, z: 7.4, y: 3 }; }
-    if (this.fightOn) return null; if (s.bell) return { x: 10, z: 45, y: 2 }; const dark = A.lamps.filter(l => !l.on), h = this.hero; if (!dark.length) return { x: A.arena.x, z: A.arena.z + 3, y: 99 };
-    if (!dark.includes(this.next)) this.next = dark.map(l => [l, len(l.x - h.x, l.z - h.z)]).sort((a, b) => a[1] - b[1])[0][0]; return { x: this.next.x + .7, z: this.next.z + .7, y: 3.2, mx: this.next.x, mz: this.next.z };
+    const s = this.state, A = this.area; if (A.name === 'town') { const b = A.people.find(p => p.who === 'keeper'); return !s.met || s.bell ? { x: b.x, z: b.z, y: 3 } : null; }
+    const dark = A.lamps.filter(l => !l.on), h = this.hero; if (this.fightOn || s.bell || !dark.length) return null;
+    if (!dark.includes(this.next)) this.next = dark.map(l => [l, len(l.x - h.x, l.z - h.z)]).sort((a, b) => a[1] - b[1])[0][0]; return { x: this.next.x, z: this.next.z, y: 3.2 };
   }
-  guide(dt) {
-    const g = this.pointer ||= pointer(this.view.scene), h = this.hero, on = this.playing && !this.busy && !this.fighting && !this.paused, t = on ? this.goalAt() : null; g.mark.visible = !!t && t.y < 9; g.arrow.visible = false; if (!t) return;
-    g.mark.position.set(t.mx ?? t.x, t.y + Math.sin(this.t * 4) * .12, t.mz ?? t.z); g.mark.rotation.y = this.t * 1.5; if (len(t.x - h.x, t.z - h.z) < 3) return;
-    if ((g.wait -= dt) <= 0 || g.x !== t.x || g.z !== t.z) { g.wait = .25; g.x = t.x; g.z = t.z; g.to = this.area.ahead(h, t.x, t.z); } if (!g.to) return; const a = Math.atan2(g.to.z - h.z, g.to.x - h.x); let d = a - g.a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; g.a += d * Math.min(1, dt * 7);
-    const r = 2 + Math.sin(this.t * 4) * .08; g.arrow.visible = true; g.arrow.position.set(h.x + Math.cos(g.a) * r, .07, h.z + Math.sin(g.a) * r); g.arrow.rotation.y = -g.a;
+  guide() {
+    const m = this.pointer ||= pointer(this.view.scene), t = this.playing && !this.busy && !this.fighting ? this.goalAt() : null; m.visible = !!t; if (t) { m.position.set(t.x, t.y + Math.sin(this.t * 4) * .12, t.z); m.rotation.y = this.t * 1.5; }
   }
   // ---- fights
   litAt(x, z) { const L = this.lantern; if (L && len(L.x - x, L.z - z) < TUNE.hero.lantern.r) return true; return !!this.area.lamps?.some(l => l.on && len(l.x - x, l.z - z) < 3.2) || this.area.name === 'town'; }
@@ -123,7 +117,7 @@ class Game {
     for (const o of this.things) if (o.shine && Math.random() < dt * 5) this.sparks.add({ x: o.x + (Math.random() - .5) * .6, y: .3, z: o.z + (Math.random() - .5) * .6, vy: .7, life: 1, color: '#c9e4ff', size: 2, bright: 1.5 }); for (const p of this.folk) { p.s.play(this.speaker === p.who ? 'talk' : 'idle'); p.s.step(dt); }
     // what is close enough to use
     let near = null, best = 9; if (this.playing && !this.busy) for (const o of this.things) { const d = len(o.x - h.x, o.z - h.z); if (d < o.r && d < best && !(o.do === 'lamp' && this.fighting) && !(o.do === 'memory' && Math.abs(o.x - 40) < 1 && !A.crack.gone)) { near = o; best = d; } } this.near = near; this.ui.use(near); if (near && Input.take('use')) { this.near = null; this.ui.use(null); near.use(near); }
-    this.guide(dt); this.sparks.step(dt); const P = this.pan || (this.fightOn && this.boss && !this.boss.gone ? { x: h.x * .68 + this.boss.x * .32, z: h.z * .68 + this.boss.z * .32 } : this.playing ? h : { x: 24.5, z: 25.5 }), k = 1 - Math.exp(-dt * (this.pan ? 3 : 6)), F = this.view.focus; F.x += (P.x - F.x) * k; F.z += (P.z - F.z) * k; F.y = .6;
+    this.guide(); this.sparks.step(dt); const P = this.pan || (this.fightOn && this.boss && !this.boss.gone ? { x: h.x * .68 + this.boss.x * .32, z: h.z * .68 + this.boss.z * .32 } : this.playing ? h : { x: 24.5, z: 25.5 }), k = 1 - Math.exp(-dt * (this.pan ? 3 : 6)), F = this.view.focus; F.x += (P.x - F.x) * k; F.z += (P.z - F.z) * k; F.y = .6;
     this.ui.rest(h.rest, { bash: TUNE.hero.bash.rest, lantern: TUNE.hero.lantern.rest });
   }
   draw(dt) { const p = this.view.post.uniforms; p.hurt.value = Math.max(this.redness * .5, this.hero.hp <= 2 && this.playing ? .22 + Math.sin(this.t * 5) * .08 : 0); p.fade.value = this.fade; p.dark.value += ((this.dark || 0) - p.dark.value) * Math.min(1, dt * 4); const A = this.area, cut = U.uCut.value; if (A.covers.length) { cut.y = 1; cut.x += ((A.hides(this.hero) ? 1 : 0) - cut.x) * Math.min(1, dt * 9); if (cut.x < .02) cut.x = 0; } else cut.set(1, 0); this.view.draw(dt, this.t, this.hero); const n = this.near; if (n) this.ui.place(this.ui.prompt, this.view.toPage(n.x, n.tall, n.z)); if (this.ui.countAt) this.ui.place(this.ui.countEl, this.view.toPage(this.ui.countAt.x, 4.6, this.ui.countAt.z)); this.ui.stick(); }
