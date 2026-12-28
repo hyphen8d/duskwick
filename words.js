@@ -790,7 +790,7 @@ Object.assign(TALK, {
   furnace: [colson('The furnace is cold. There’s wickstone in the ashes.')],
   // the night watchman
   tunnelsIn: [colson('It’s cool in here. Rows and rows of lanterns, and nobody to carry them.')],
-  rafeFound: [rafe('Halt! Nobody comes through this door without a pass.'), colson('What door?'), rafe('This one! I’ve guarded it all night.'), colson('Rafe, there’s nothing there. It’s only a hole in the wall.')],
+  rafeFound: [rafe('Halt! Nobody comes through this door without a pass.'), colson('What door?'), rafe('This one! I’ve guarded it all night.'), colson('Rafe, there’s nothing there. It’s only a hole in the wall.'), colson('The Dim must have taken your door. Maybe my lantern can bring it back.')],
   rafeWait: [rafe('I can’t go home until this door is locked. A watchman doesn’t leave his door.')],
   rafeTip: 'Plant your lantern where the door used to be.',
   rafeDoor: [rafe('There she is! Good solid oak.'), rafe('One turn of the key, and all’s well.'), colson('You can go home now, Rafe. Your watch is over.')],
