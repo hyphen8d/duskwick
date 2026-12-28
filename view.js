@@ -149,6 +149,6 @@ export class Mark {
     const g = new THREE.PlaneGeometry(r * 2, r * 2); g.rotateX(-Math.PI / 2); this.o = new THREE.Mesh(g, this.m); this.o.position.y = .05; this.o.renderOrder = 2; scene.add(this.o);
   }
   at(x, z, angle = 0) { this.o.position.x = x; this.o.position.z = z; this.o.rotation.y = -angle; return this; }
-  set fill(v) { this.m.uniforms.fill.value = v; } set alpha(v) { this.m.uniforms.a.value = v; }
+  get fill() { return this.m.uniforms.fill.value; } set fill(v) { this.m.uniforms.fill.value = v; } set alpha(v) { this.m.uniforms.a.value = v; }
   dispose() { this.o.removeFromParent(); this.o.geometry.dispose(); this.m.dispose(); }
 }

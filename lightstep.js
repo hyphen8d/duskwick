@@ -11,9 +11,9 @@ export const STEP = { time: .2, rest: 1.2, hold: .28, near: 2.3, float: 10 };
 export const has = (G) => !!G.state.moor?.lightstep;
 
 // a pair of landing stones, one on each side of a gap. a, b: { x, z }, on open floor. The jump works both ways
-export function gap(A, a, b, { stones = true } = {}) {
+export function gap(A, a, b, { stones = true, stone = 'chalk', feet = 'brass' } = {}) {
   (A.gaps ||= []).push({ a, b }); if (!stones) return; const B = A.b;
-  for (const [p, q] of [[a, b], [b, a]]) { const t = Math.atan2(q.z - p.z, q.x - p.x), put = (u, v, w, d) => B.box('brass', p.x + Math.cos(t) * u - Math.sin(t) * v, .1, p.z + Math.sin(t) * u + Math.cos(t) * v, w, .03, d, { turn: -t, tint: [.8, .75, .7] }); B.whole(() => { B.shape('chalk', cyl(.72, .8, .1, 10), p.x, 0, p.z, { tint: [1.05, 1, .95] }); for (const s of [-1, 1]) { put(.12 + s * .14, s * .2, .3, .17); put(-.13 + s * .14, s * .2, .13, .14); } }); } // two footprints, set into the stone, that point across
+  for (const [p, q] of [[a, b], [b, a]]) { const t = Math.atan2(q.z - p.z, q.x - p.x), put = (u, v, w, d) => B.box(feet, p.x + Math.cos(t) * u - Math.sin(t) * v, .1, p.z + Math.sin(t) * u + Math.cos(t) * v, w, .03, d, { turn: -t, tint: [.8, .75, .7] }); B.whole(() => { B.shape(stone, cyl(.72, .8, .1, 10), p.x, 0, p.z, { tint: [1.05, 1, .95] }); for (const s of [-1, 1]) { put(.12 + s * .14, s * .2, .3, .17); put(-.13 + s * .14, s * .2, .13, .14); } }); } // two footprints, set into the stone, that point across
 }
 // is he at the edge of a gap, looking across? Then the other side of it
 export function across(G, h) { if (!has(G)) return null; for (const g of G.area.gaps || []) for (const [p, q] of [[g.a, g.b], [g.b, g.a]]) { const d = len(q.x - h.x, q.z - h.z) || 1; if (len(p.x - h.x, p.z - h.z) < STEP.near && (Math.cos(h.angle) * (q.x - h.x) + Math.sin(h.angle) * (q.z - h.z)) / d > .35) return q; } return null; }

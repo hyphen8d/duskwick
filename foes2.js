@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Foe, TUNE } from './actors.js';
 import { glow } from './geo.js';
+import { KINDS3 } from './foes3.js';
 import { HINTS } from './words.js';
 import { Mark, patch } from './view.js';
 import { hollowcoat, humdrum, coffer, smudge, smudge2, smudge3 } from './art/hush.js';
@@ -81,4 +82,4 @@ export class Coffer extends Foe {
     } else if (this.st === 'dig' && this.t > .5) { this.gone = this.dead = true; G.cleared.add('coffer'); G.zone?.coffer?.(false); } this.end(dt);
   }
 }
-export const KINDS = { smudge: Smudge, coat: Hollowcoat, drum: Humdrum, coffer: Coffer };
+export const KINDS = { smudge: Smudge, coat: Hollowcoat, drum: Humdrum, coffer: Coffer, ...KINDS3 };
