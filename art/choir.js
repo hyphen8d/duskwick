@@ -4,7 +4,8 @@
 import { Px, sheet } from './kit.js';
 
 // colour ramps, dark to light. The last tone is the rim light
-const ROBE = ['#16122e', '#231d4c', '#372e7a', '#5c52c0', '#a6a2ff'], ROBE2 = ['#0f0c20', '#171332', '#221c4c', '#383078', '#5a52a8'], HAND = ['#4a4474', '#6f689c', '#9d98c4', '#c9c8e6', '#f2f2ff'], WHITE = ['#7078a0', '#a4acc8', '#d4dae6', '#f4f6f6', '#ffffff'];
+const ROBE = ['#2a0c1e', '#4a142a', '#7a2238', '#b03c4a', '#ff9e8e'], ROBE2 = ['#1c0814', '#300e1e', '#4c162a', '#74263a', '#a84450'], // a choir robe, deep red
+  HAND = ['#4a4474', '#6f689c', '#9d98c4', '#c9c8e6', '#f2f2ff'], WHITE = ['#7078a0', '#a4acc8', '#d4dae6', '#f4f6f6', '#ffffff'];
 const BRASS = ['#3b2430', '#6e4430', '#a8713a', '#dba650', '#ffe39a'], PLUM = ['#2c1236', '#4c1f54', '#743272', '#a45296', '#e08cc4'], TEAL = ['#0f2c38', '#1a4a56', '#2a7076', '#46a09a', '#8ee0cc'], SEAM = ['#0f1c30', '#1a1a3c', '#28204a', '#3a2c5e', '#5a4a80'], LOOSE = ['#8a4a2a', '#d08a34', '#ffc24e', '#ffe08a', '#fff6d0'], MITT = ['#5a3050', '#94587a', '#cc8ca4', '#f0bcc4', '#ffe6e0'], BOOT = ['#1e1430', '#33233f', '#523850', '#7c566a', '#a8808a'];
 const MIRROR = ['#4a5a84', '#7c90b4', '#aec2d8', '#dcebf4', '#ffffff'];
 const PATCH = [['#2a0f22', '#4a1830', '#6e2638', '#96404a', '#c87a74'], ['#231834', '#38264e', '#54396c', '#785690', '#aa8abc'], ['#141c34', '#20304e', '#324a6c', '#4c6c90', '#86a6c0'], ['#1c1430', '#2c2048', '#443464', '#645088', '#9a86b8'], ['#1a2230', '#2a3646', '#42505e', '#64747e', '#9aa8aa'], ['#30182c', '#4c2840', '#6c3c54', '#94586c', '#c48c94']]; // old theater curtain, dark and faded

@@ -91,7 +91,7 @@ export const Roads = {
   },
   // what people say. null: nothing about roads
   talk(G, who, once) {
-    const S = G.state, M = S.moor; if (!S.wood.done || S.bell || S.wood.flame) return null; if (who === 'keeper' && M.flame) return [M.done ? TALK.leonaRoadAgain : TALK.leonaRoadFlame, () => this.bring(G)];
+    const S = G.state, M = S.moor; if (!S.wood.done) return null; if (S.bell || S.wood.flame) return { gil: [TALK.gilAfter], nan: [TALK.nanAfter], hamish: [TALK.hamishAfter], sheep: [TALK.sheep], saffi: [TALK.dyerAfter], trainer: [TALK.mathiasAfter] }[who] || null; if (who === 'keeper' && M.flame) return [M.done ? TALK.leonaRoadAgain : TALK.leonaRoadFlame, () => this.bring(G)];
     if (who === 'saffi') return [once('dyerThanks') ? TALK.dyerThanks : TALK.dyerAfter]; if (who === 'gil') return [TALK.gilAfter]; if (who === 'nan') return [TALK.nanAfter]; if (who === 'hamish') return [TALK.hamishAfter]; if (who === 'sheep') return [TALK.sheep]; if (who === 'trainer') return once('mathiasTells') ? [TALK.mathiasTells, () => { G.save(); G.aims(); }] : [TALK.mathiasAfter];
     if (who === 'hattie' && M.finds.includes('post') && once('postHome')) return [TALK.postHome]; if (who === 'keeper' && M.dyer && once('leonaDyer')) return [TALK.leonaDyer];
     if (M.done) { if (who === 'keeper') { if (G.shown.has('mathiasTells') && once('leonaBorn')) return [TALK.leonaBorn]; if (once('leonaMarket')) return [TALK.leonaMarket]; } if (who === 'hattie' && once('hattieNan')) return [TALK.hattieNan]; if (who === 'perrin' && once('perrinGil')) return [TALK.perrinGil]; if (who === 'smith' && once('odoRoadAfter')) return [TALK.odoRoadAfter]; }
@@ -109,7 +109,7 @@ export const Roads = {
     // the Market Road: the first travellers in a very long time
     A = await cut('market', null, (A) => A.view); hide(); G.spot = { ...G.pan, r: 13 }; G.fadeTo = 0; await G.wait(.8); G.ui.text(PLACES.market); await G.wait(3.6); G.ui.text(null);
     // the square: who comes walking in from the south
-    G.fadeTo = 1; await G.wait(1); G.spot = null; G.enter('town', { x: 24.6, z: 31.4 }); A = G.area; Sound.music('ending'); G.ui.goal(null); const who = (w) => G.folk.find(p => p.who === w), gil = who('gil'), M0 = who('trainer'), end = { x: M0.x, z: M0.z }; M0.x = 22.4; M0.z = 39.6; M0.s.at(M0.x, M0.z); G.pan = { x: gil.x - 1, z: gil.z + .4 }; G.view.focus.set(G.pan.x, .6, G.pan.z); G.fadeTo = 0; await G.wait(1.4); await G.say(TALK.gilBack);
+    G.fadeTo = 1; await G.wait(1); G.spot = null; G.enter('town', { x: 24.6, z: 31.4 }); A = G.area; Sound.music('ending'); G.ui.goal(null); const who = (w) => G.folk.find(p => p.who === w), gil = who('gil'), M0 = who('trainer'), end = { x: M0.x, z: M0.z }; M0.x = 22.4; M0.z = 39.6; M0.s.at(M0.x, M0.z); G.pan = { x: gil.x - 1, z: gil.z + .4 }; G.view.focus.set(G.pan.x, .6, G.pan.z); G.fadeTo = 0; await G.wait(1.4); await G.say(G.state.perrin > 2 ? TALK.gilBack : TALK.gilAlone);
     G.pan = { x: end.x - .3, z: end.z + 1 }; await G.wait(1.2); for (const p of [{ x: 22.4, z: 34 }, end]) await this.walk(M0, p); M0.s.face(G.hero.x - M0.x, G.hero.z - M0.z); G.hero.look(M0.x - G.hero.x, M0.z - G.hero.z); await G.say(TALK.mathiasBack); G.pan = null; Sound.music('town'); G.aims(); G.save(); G.busy--;
   },
   async walk(f, to) { const G = this.G; for (let d = 9; d > .05;) { const x = to.x - f.x, z = to.z - f.z; d = len(x, z); const s = Math.min(d, .075); f.x += x / (d || 1) * s; f.z += z / (d || 1) * s; f.anim = 'walk'; f.s.face(x, z); f.s.at(f.x, f.z); await G.wait(.02); } f.anim = null; },

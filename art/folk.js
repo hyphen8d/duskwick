@@ -36,9 +36,9 @@ function childAt(p, i, talk) {
   part(p, INK, (q) => { cloth(q, [[hy + 6, x - 5, x + 7], [hy + 8, x - 6, x + 7], [hy + 9, x - 4, x + 6]], RED); q.line(x - 3, hy + 7, x + 4, hy + 8, RED[3]); });
   part(p, INK, (q) => { const my = G - 8 + d; q.rect(x + 1, my, 10, 6, PAPER[2]); q.rect(x + 1, my, 5, 6, PAPER[3]); q.line(x + 6, my, x + 6, my + 5, PAPER[1]); q.line(x + 2, my + 4, x + 5, my + 2, RED[2]); q.set(x + 8, my + 2, BLUE[2]); q.rect(x + 7, my + 4, 3, 1, PAPER[1]); orb(q, x, my + 3, 1.6, 1.6, DARK, 0.4); q.rect(x + 10, my + 2, 2, 2, DARK[2]); });
 }
-// two brothers, one drawing: the smith, and the miller in flour white without a hammer
-const SMITH = { LINEN, LEATH, BEARD, hammer: true }, MILLER = { LINEN: ['#4a3a5c', '#6a5a8c', '#8f86b8', '#bdb8dc'], LEATH: ['#8a7a68', '#c2b49c', '#e6dcc4', '#fff8e4'], BEARD: ['#4a2418', '#8a4a26', '#c0763a', '#e8a85a'] };
-function smithAt(p, i, talk, { LINEN, LEATH, BEARD, hammer } = SMITH, work = false) {
+// two brothers, one drawing: the smith, and the miller in flour white without a hammer. The miller wears a soft cap, and his beard is pale with flour
+const SMITH = { LINEN, LEATH, BEARD, hammer: true }, MILLER = { LINEN: ['#4a3a5c', '#6a5a8c', '#8f86b8', '#bdb8dc'], LEATH: ['#8a7a68', '#c2b49c', '#e6dcc4', '#fff8e4'], BEARD: ['#6a5648', '#a08a70', '#cdba98', '#f0e4c8'], cap: true };
+function smithAt(p, i, talk, { LINEN, LEATH, BEARD, hammer, cap } = SMITH, work = false) {
   const G = 48, x = 24, d = [0, 0, 1, 1][i], hy = G - 24 + d, t = talk ? [0, -2, 0, -1][i] : 0;
   feet(p, x, G, 4);
   part(p, INK, (q) => { q.rect(x - 6, G - 8, 13, 5, WOOD[1]); q.rect(x - 6, G - 8, 4, 5, WOOD[2]); q.line(x, G - 6, x, G - 3, WOOD[0]); });
@@ -48,6 +48,7 @@ function smithAt(p, i, talk, { LINEN, LEATH, BEARD, hammer } = SMITH, work = fal
   if (!work) part(p, INK, (q) => { q.line(x + 9, G - 17 + d, x + 13, G - 12 + d, LINEN[1], 4); q.line(x + 12, G - 13 + d, x + 13, G - 10 + d, SKIN[1], 4); q.set(x + 12, G - 12 + d, SKIN[2]); });
   part(p, INK, (q) => { q.line(x - 10, G - 17 + d, x - 13, G - 12 + d, LINEN[2], 4); q.rect(x - 14, G - 12 + d, 2, 2, LINEN[3]); if (talk) q.line(x - 13, G - 10 + d, x - 11, G - 12 + d + t, SKIN[2], 4); else q.line(x - 12, G - 10 + d, x - 10, G - 8 + d, SKIN[2], 4); });
   part(p, INK, (q) => { orb(q, x + 1, hy, 5.6, 5.6, SKIN, 0.22); q.rect(x - 4, hy - 1, 2, 4, BEARD[1]); face(q, x + 1, hy - 2, !talk && i === 2, 0); q.rect(x, hy - 4, 2, 1, BEARD[1]); q.rect(x + 4, hy - 4, 2, 1, BEARD[1]); q.rect(x + 2, hy + 1, 2, 1, SKIN[1]); q.set(x + 2, hy + 1, SKIN[3]); });
+  if (cap) part(p, INK, (q) => { q.ellipse(x + 1, hy - 7.5, 6.4, 2.8, LEATH[2]); q.ellipse(x - 1, hy - 8.5, 3, 1.4, LEATH[3]); q.rect(x - 5, hy - 5, 12, 1, LEATH[1]); });
   part(p, BEARD[0], (q) => { const o = talk ? [1, 0, 1, 0][i] : 0; cloth(q, [[hy + 3, x - 4, x + 6], [hy + 6, x - 4, x + 6], [hy + 10 + o, x - 1, x + 3]], BEARD); q.rect(x, hy + 5, 4, 1, talk && o ? '#3a1024' : BEARD[0]); if (talk && o) q.rect(x, hy + 6, 4, 1, '#c0545a'); q.set(x - 1, hy + 7, BEARD[3]); });
   if (work) part(p, INK, (q) => { const up = i < 2, b = i === 1 ? 2 : 0, head = (a, c, w, h) => { q.rect(a, c, w, h, '#5f6a88'); q.rect(a, c, w, 1, '#c2d2da'); q.rect(a, c + h - 1, w, 1, '#3a3f5c'); }; // hammer over his head, then down on the anvil
     if (up) { q.line(x + 12, G - 26 - b, x + 9, G - 37 - b, WOOD[2], 2); head(x + 4, G - 40 - b, 10, 5); q.line(x + 8, G - 16, x + 12, G - 21, LINEN[1], 4); q.line(x + 12, G - 21, x + 12, G - 25 - b, SKIN[2], 4); } else { q.line(x + 8, G - 6, x - 2, G - 3, WOOD[2], 2); head(x - 7, G - 5, 6, 8); q.line(x + 9, G - 15, x + 11, G - 11, LINEN[1], 4); q.line(x + 11, G - 11, x + 8, G - 7, SKIN[2], 4); } });
@@ -96,7 +97,7 @@ const pic = (draw) => { const p = new Px(48, 48); draw(p); return p; };
 function eye(q, x, y, iris, lid, w = 5) { q.rect(x, y, w, 4, '#fff4e4'); q.rect(x, y - 1, w, 1, INK); q.set(x + w, y, INK); q.rect(x + 2, y, 3, 4, iris); q.rect(x + 3, y + 1, 1, 2, INK); q.set(x + 2, y, '#ffffff'); q.rect(x, y + 4, w, 1, lid); }
 const nose = (q, x, y, s) => { q.line(x, y, x + 1, y + 4, s[1]); q.rect(x - 1, y + 4, 4, 2, s[2]); q.rect(x - 1, y + 4, 2, 1, s[3]); q.rect(x - 1, y + 6, 4, 1, s[1]); };
 const lock = (q, pts, ramp, k) => { q.poly(pts, ramp[k]); q.line(pts[0][0], pts[0][1], pts[1][0], pts[1][1], ramp[Math.min(3, k + 1)]); };
-const smithFace = ({ LINEN, LEATH, BEARD } = SMITH) => pic((p) => {
+const smithFace = ({ LINEN, LEATH, BEARD, cap } = SMITH) => pic((p) => {
     part(p, INK, (q) => { cloth(q, [[32, 7, 40], [37, 1, 46], [47, 0, 47]], LINEN, 3); });
     part(p, INK, (q) => { cloth(q, [[36, 14, 34], [47, 11, 37]], LEATH); q.line(13, 34, 15, 47, LEATH[3], 2); q.line(35, 34, 34, 47, LEATH[1], 2); });
     part(p, INK, (q) => { orb(q, 11, 20, 3, 4, SKIN); orb(q, 24, 17, 13.5, 14.5, SKIN, 0.15); });
@@ -105,6 +106,7 @@ const smithFace = ({ LINEN, LEATH, BEARD } = SMITH) => pic((p) => {
     part(p, BEARD[0], (q) => { q.poly([[11, 23], [18, 26], [31, 26], [38, 22], [37, 35], [31, 43], [24, 47], [17, 43], [12, 35]], BEARD[1]); q.poly([[12, 25], [18, 27], [28, 27], [27, 36], [22, 45], [15, 38]], BEARD[2]); for (const [a, b, c, d, k] of [[14, 28, 17, 39, 3], [19, 32, 21, 42, 3], [25, 34, 25, 44, 0], [30, 31, 29, 41, 0], [35, 27, 33, 37, 0], [17, 30, 19, 37, 1], [22, 33, 23, 40, 1]]) q.line(a, b, c, d, BEARD[k]); });
     nose(p, 24, 19, SKIN); p.rect(22, 23, 6, 2, SKIN[2]); p.rect(22, 23, 2, 1, SKIN[3]); p.rect(23, 25, 5, 1, SKIN[1]);
     p.line(24, 27, 15, 30, BEARD[3], 2); p.line(26, 27, 34, 30, BEARD[2], 2); p.line(22, 31, 28, 31, '#4a1a2a'); p.line(29, 10, 32, 13, SKIN[1]); p.rect(15, 24, 2, 1, '#e8906e');
+    if (cap) part(p, INK, (q) => { q.ellipse(24, 5.5, 14.5, 6, LEATH[2]); q.ellipse(19, 3.5, 7, 2.6, LEATH[3]); q.rect(10, 10, 29, 2, LEATH[1]); });
   });
 const minerFace = ({ HAIR, SHIRT, SKIN, plait, dent, straw, shawl }) => pic((p) => {
   part(p, INK, (q) => { cloth(q, [[35, 11, 36], [40, 5, 42], [47, 3, 44]], SHIRT, 2); q.line(14, 37, 15, 47, LEATH[3], 3); q.line(33, 37, 32, 47, LEATH[1], 3); }); if (plait) part(p, INK, (q) => { for (let k = 0; k < 6; k++) orb(q, 9 - (k > 3 ? 1 : 0), 22 + k * 4.4, 3.4, 3, HAIR, k % 2 ? .1 : -.15); });
