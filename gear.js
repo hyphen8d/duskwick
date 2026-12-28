@@ -52,7 +52,7 @@ function lantern(G, dt) {
 export function step(G, dt) {
   for (const w of [...G.waves]) {
     const v = TUNE.gear.wave.speed * dt; w.x += w.dx * v; w.z += w.dz * v; w.left -= v; w.o.position.set(w.x - w.dx * .9, .6, w.z - w.dz * .9); w.o.scale.setScalar(Math.min(1.25, .5 + w.left)); w.l.x = w.x; w.l.z = w.z; if (Math.random() < .8) G.sparks.burst(w.x + (Math.random() - .5), .5, w.z + (Math.random() - .5), 1, GOLD, { speed: .8, up: .6, life: .4 });
-    for (const f of [...G.foes]) if (!f.gone && !w.hit.has(f) && len(f.x - w.x, f.z - w.z) < TUNE.gear.wave.r + f.r) { w.hit.add(f); if (f.hurt(TUNE.gear.wave.dmg, { x: w.x - w.dx, z: w.z - w.dz }, 3)) mark(G, f); }
+    for (const f of [...G.foes]) if (!f.gone && !w.hit.has(f) && len(f.x - w.x, f.z - w.z) < TUNE.gear.wave.r + f.r) { w.hit.add(f); if (f.hurt(f.sturdy ? TUNE.gear.wave.big : TUNE.gear.wave.dmg, { x: w.x - w.dx, z: w.z - w.dz }, 3)) mark(G, f); }
     if (w.left <= 0 || (G.area.solid(w.x, w.z) && !G.area.open?.(w.x, w.z))) { w.end(); G.waves = G.waves.filter(o => o !== w); }
   }
   lantern(G, dt);
