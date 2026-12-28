@@ -29,7 +29,7 @@ export const holed = {
   chat(G, who, once) { if (who === 'hamish') return [once('hamishIn') ? TALK.hamishIn : TALK.hamishWait]; if (who === 'sheep') return [TALK.sheepFound, () => this.home(G)]; return null; },
   // across the crack and home, all three of them
   async home(G) {
-    const A = G.area, M = G.state.moor, [h, s] = this.folk, H = G.hero; G.busy++; M.sheep = true; G.save(); G.fadeTo = 1; await G.wait(.7); Object.assign(s, A.homeAt); s.s.at(s.x, s.z); A.round.pop(); A.round.push({ x: s.x, z: s.z, r: .5 }); A.nav = null; H.x = 8; H.z = 9.6; H.look(h.x - H.x, h.z - H.z); h.s.face(H.x - h.x, H.z - h.z); G.fadeTo = 0; await G.wait(.7); G.sound('secret');
-    await G.say(TALK.sheepHome); G.earn(REWARD); G.sparks.burst(H.x, 1, H.z, 34, ['#ffe7a8', '#ffc25e', '#fff6dc'], { speed: 2.6, up: 2.6, g: 1.5, life: 1 }); G.things = G.things.filter(o => o.do !== 'talk'); G.save(); G.aims(); G.busy--; for (const f of [s, h]) { G.leave(f, A.out); await G.wait(.5); } A.round = A.round.filter(c => Math.hypot(c.x - s.x, c.z - s.z) > .1); A.nav = null;
+    const A = G.area, M = G.state.moor, [h, s] = this.folk, H = G.hero; G.busy++; M.sheep = true; G.state.stone += REWARD; G.save(); G.fadeTo = 1; await G.wait(.7); Object.assign(s, A.homeAt); s.s.at(s.x, s.z); A.round.pop(); A.round.push({ x: s.x, z: s.z, r: .5 }); A.nav = null; H.x = 8; H.z = 9.6; H.look(h.x - H.x, h.z - H.z); h.s.face(H.x - h.x, H.z - h.z); G.fadeTo = 0; await G.wait(.7); G.sound('secret');
+    await G.say(TALK.sheepHome); G.earn(REWARD, true); G.sparks.burst(H.x, 1, H.z, 34, ['#ffe7a8', '#ffc25e', '#fff6dc'], { speed: 2.6, up: 2.6, g: 1.5, life: 1 }); G.things = G.things.filter(o => o.do !== 'talk'); G.save(); G.aims(); G.busy--; for (const f of [s, h]) { G.leave(f, A.out); await G.wait(.5); } A.round = A.round.filter(c => Math.hypot(c.x - s.x, c.z - s.z) > .1); A.nav = null;
   },
 };

@@ -1,4 +1,4 @@
-# Plays the game headless on every pull request (tools/smoke.cjs), its parts side by side, and the touch part once more in Safari's engine.
+# Plays the game headless on every pull request (tools/smoke.cjs), its parts side by side, and the touch part once more in Safari's engine. Then opens the finished site.
 name: Check
 on:
   pull_request:
@@ -15,7 +15,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [mines, wild, mill, paths, wood, hush, moor, stair, market, gear, story, boss, screens, touch, dev, jumps1, jumps2, jumps3, quests, favours, mere, sumps, works, under, last, whole]
+        # four parts to a machine, played two at a time (one for every two cores). The longest go with short ones
+        part:
+          - whole,mill,story,wild
+          - mere,wood,moor,boss
+          - dev,stair,screens,saves
+          - paths,works,jumps1,market
+          - last,favours,jumps2,quests
+          - mines,gear,jumps3,touch
+          - sumps,under,hush
         engine: [chromium]
         include:
           - part: touch
@@ -25,26 +33,48 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install headless Chromium
-        if: matrix.engine == 'chromium'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.63.0-${{ matrix.engine }}
+      - name: Install the browser
+        timeout-minutes: 5 # normally one. It has hung before
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
-          npx playwright install --with-deps --only-shell chromium
+          npx playwright install --with-deps ${{ matrix.engine == 'webkit' && 'webkit' || '--only-shell chromium' }}
       - name: Play it
         if: matrix.engine == 'chromium'
         run: node tools/smoke.cjs --part=${{ matrix.part }}
       - name: Play it by touch in Safari's engine
         if: matrix.engine == 'webkit'
         timeout-minutes: 8 # normally two
-        run: |
-          npm install --no-save --no-package-lock playwright@1.63.0
-          npx playwright install --with-deps webkit
-          node tools/smoke.cjs --part=touch --webkit --shots /tmp/touch
+        run: node tools/smoke.cjs --part=touch --webkit --shots /tmp/touch
       - uses: actions/upload-artifact@v4
         if: always() && matrix.engine == 'webkit'
         with:
           name: touch-pictures
           path: /tmp/touch
           if-no-files-found: ignore
+  # the site as it will be served, opened in a browser at each address
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.63.0-chromium
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
       - name: Deploy build works, and saves are kept apart
-        run: node tools/stamp.cjs /tmp/site test && test -f /tmp/site/index.html && node tools/savecheck.mjs
+        run: node tools/savecheck.mjs && node tools/stamp.cjs /tmp/site test && node tools/stamp.cjs /tmp/site/next test2 . && node tools/sitecheck.cjs /tmp/site
+  # the one result to require before a merge
+  all-green:
+    if: always()
+    needs: [smoke, site]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.smoke.result }}" = success && test "${{ needs.site.result }}" = success

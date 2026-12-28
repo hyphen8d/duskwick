@@ -78,7 +78,7 @@ export const Roads = {
     const L = G.lantern; if (!G.playing || G.busy) return; if (L && len(L.x - P.x, L.z - P.z) < L.r + .4) this.find(G, A); else if (d < 3.4) G.hint('truelight');
   },
   // wickstone that somebody hid across a stream, in places he has known since the start
-  async ledge(o) { const G = this.G; G.gone(o); G.busy++; G.state.moor.found.push(o.id); G.hero.look(o.x - G.hero.x, o.z - G.hero.z); await G.reveal(o, SECRET.found, ''); G.earn(LEDGE); await G.say(TALK.ledgeFound); G.busy--; },
+  async ledge(o) { const G = this.G; G.gone(o); G.busy++; G.state.moor.found.push(o.id); G.state.stone += LEDGE; G.hero.look(o.x - G.hero.x, o.z - G.hero.z); await G.reveal(o, SECRET.found, ''); G.earn(LEDGE, true); await G.say(TALK.ledgeFound); G.busy--; },
   // the jar on his belt: fireflies drift out of it, towards something hidden
   jar(G, dt) {
     const h = G.hero; let best = null, near = JAR.far; for (const o of [...G.things.filter(o => o.shine), ...G.drops.filter(d => d.big)]) { const d = len(o.x - h.x, o.z - h.z); if (d < near && d > 1.6) { near = d; best = o; } }
@@ -92,7 +92,7 @@ export const Roads = {
   // what people say. null: nothing about roads
   talk(G, who, once) {
     const S = G.state, M = S.moor; if (!S.wood.done) return null; if (S.bell || S.wood.flame) return { gil: [TALK.gilAfter], nan: [TALK.nanAfter], hamish: [TALK.hamishAfter], sheep: [TALK.sheep], saffi: [TALK.dyerAfter], trainer: [TALK.mathiasAfter] }[who] || null; if (who === 'keeper' && M.flame) return [M.done ? TALK.leonaRoadAgain : TALK.leonaRoadFlame, () => this.bring(G)];
-    if (who === 'saffi') return [once('dyerThanks') ? TALK.dyerThanks : TALK.dyerAfter]; if (who === 'gil') return [TALK.gilAfter]; if (who === 'nan') return [TALK.nanAfter]; if (who === 'hamish') return [TALK.hamishAfter]; if (who === 'sheep') return [TALK.sheep]; if (who === 'trainer') return once('mathiasTells') ? [TALK.mathiasTells, () => { G.save(); G.aims(); }] : [TALK.mathiasAfter];
+    if (who === 'saffi') return [once('dyerThanks') ? TALK.dyerThanks : TALK.dyerAfter]; if (who === 'gil') return [TALK.gilAfter]; if (who === 'nan') return [TALK.nanAfter]; if (who === 'hamish') return [TALK.hamishAfter]; if (who === 'sheep') { G.sound('sheep'); return [TALK.sheep]; }; if (who === 'trainer') return once('mathiasTells') ? [TALK.mathiasTells, () => { G.save(); G.aims(); }] : [TALK.mathiasAfter];
     if (who === 'hattie' && M.finds.includes('post') && once('postHome')) return [TALK.postHome]; if (who === 'keeper' && M.dyer && once('leonaDyer')) return [TALK.leonaDyer];
     if (M.done) { if (who === 'keeper') { if (G.shown.has('mathiasTells') && once('leonaBorn')) return [TALK.leonaBorn]; if (once('leonaMarket')) return [TALK.leonaMarket]; } if (who === 'hattie' && once('hattieNan')) return [TALK.hattieNan]; if (who === 'perrin' && once('perrinGil')) return [TALK.perrinGil]; if (who === 'smith' && once('odoRoadAfter')) return [TALK.odoRoadAfter]; }
     if (who === 'keeper' && !M.met && G.shown.has('osricFirst')) return [TALK.leonaRoads, () => { M.met = true; G.save(); G.aims(); }]; if (!M.met) return null;

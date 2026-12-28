@@ -105,11 +105,13 @@ export class View {
 }
 
 // ---- sprites: an upright card with one frame of a sheet (art/kit.js) on it
-const src = new Map();
-const textures = (sh) => { if (!src.has(sh)) src.set(sh, [sh.c, sh.g].map(d => { const t = new THREE.DataTexture(new Uint8Array(d.buffer), sh.tw, sh.th); t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })); return src.get(sh); };
+const src = new Map(); // the sheets that are drawn, the one used last at the end
+const textures = (sh) => { const had = src.get(sh); src.delete(sh); if (had) src.set(sh, had); else src.set(sh, [sh.c, sh.g].map(d => { const t = new THREE.DataTexture(new Uint8Array(d.buffer), sh.tw, sh.th); t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })); return src.get(sh); };
+// lets go of the pictures nobody wears any more, the oldest first, until they take less than `keep` bytes. They are drawn again when they are needed
+export const tidy = (keep = 6e7) => { let all = 0; for (const sh of src.keys()) if (!sh.live) all += sh.tw * sh.th * 8; for (const sh of [...src.keys()]) { if (all <= keep) return; if (sh.live) continue; all -= sh.tw * sh.th * 8; src.delete(sh); sh.free?.(); } };
 export class Sprite {
   constructor(sh, { shadow = true, glow = 1.4 } = {}) {
-    this.sh = sh; const [c, g] = textures(sh); this.map = c.clone(); this.glowMap = g.clone(); this.map.needsUpdate = this.glowMap.needsUpdate = true;
+    this.sh = sh; const [c, g] = textures(sh); sh.live = (sh.live || 0) + 1; [this.map, this.glowMap] = [c, g].map(t => { const v = t.source.version, o = t.clone(); t.source.version = v; return o; }); // clone() marks the picture itself as new, which would send the whole sheet to the graphics card again for every sprite
     const hgt = sh.h / PPU / COS, geo = new THREE.PlaneGeometry(sh.w / PPU, hgt, 1, 1); geo.translate(0, hgt / 2 - sh.foot / PPU / COS, 0); const n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, .82, .57);
     this.mat = patch(new THREE.MeshLambertMaterial({ map: this.map, alphaTest: .5, emissive: '#ffffff', emissiveMap: this.glowMap, emissiveIntensity: glow, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), 'sprite'); this.u = this.mat.userData.u;
     this.obj = new THREE.Mesh(geo, this.mat); this.obj.rotation.y = Math.PI / 4; this.obj.castShadow = shadow; this.obj.frustumCulled = false; this.dir = sh.dirs[0]; this.flip = false; this.done = false; this.play(Object.keys(sh.anims)[0]);
@@ -120,7 +122,7 @@ export class Sprite {
   step(dt) { this.t += dt; if (!this.a.loop && this.t * this.a.fps >= this.a.n) this.done = true; this.show(); }
   show() { const { cols, rows } = this.sh, c = this.frame, r = this.a.row[this.dir] ?? this.a.row.f; for (const m of [this.map, this.glowMap]) { m.repeat.set((this.flip ? -1 : 1) / cols, 1 / rows); m.offset.set((c + (this.flip ? 1 : 0)) / cols, 1 - (r + 1) / rows); } }
   at(x, z, y = 0) { this.obj.position.set(x, y, z); }
-  dispose() { this.obj.removeFromParent(); this.obj.geometry.dispose(); this.mat.dispose(); this.map.dispose(); this.glowMap.dispose(); }
+  dispose() { if (!this.over) { this.over = true; this.sh.live--; } this.obj.removeFromParent(); this.obj.geometry.dispose(); this.mat.dispose(); this.map.dispose(); this.glowMap.dispose(); }
 }
 
 // ---- sparks, dust and embers: square points, a few px each

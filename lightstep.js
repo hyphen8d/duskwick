@@ -34,7 +34,7 @@ export function step(G, h, dt, held) {
   if (h.pressed >= 0) { h.pressed += dt; if (G.busy || h.st !== 'free' || !G.lantern) h.pressed = -1; else if (h.pressed >= STEP.hold) { h.pressed = -1; Gear.call(G, h); } else if (!held) { h.pressed = -1; if (canStep(G, h)) leap(G, h); } }
   if (h.st !== 'leap') return; const { from: a, to: b } = h, k = Math.min(1, h.t / STEP.time), was = { x: h.x, z: h.z }; h.x = a.x + (b.x - a.x) * k; h.z = a.z + (b.z - a.z) * k;
   for (let i = 0; i < 9; i++) { const t = i / 9; G.sparks.add({ x: was.x + (h.x - was.x) * t, y: .5 + Math.random() * .7, z: was.z + (h.z - was.z) * t, vy: .4, life: .45 + Math.random() * .3, color: GOLD[i % 3], size: 3, bright: 2 }); }
-  if (k < 1) return; h.x = b.x; h.z = b.z; h.kx = h.kz = 0; const A = G.area, near = A.round.length ? A.deep(h, h.r) : 0; A.move(h, .01, .01); if (near > .07) A.move(h, -.01, -.01); h.s.obj.visible = h.blob.o.visible = true; h.go('free', 'idle'); G.sound('lampLit', { vol: .6, pitch: 1.5 }); G.sparks.burst(h.x, .6, h.z, 26, GOLD, { speed: 4, up: 2, life: .6 }); if (A.wild) A.flow(h.x, h.z); Beam.cast(G, a, b); G.zone?.stepped?.(G, a, b);
+  if (k < 1) return; h.x = b.x; h.z = b.z; h.kx = h.kz = 0; const A = G.area, near = A.round.length ? A.deep(h, h.r) : 0; A.move(h, .01, .01); if (near > .07) A.move(h, -.01, -.01); h.s.obj.visible = h.blob.o.visible = true; h.go('free', 'idle'); G.sound('lampLit', { vol: .6, pitch: 1.5 }); G.sparks.burst(h.x, .6, h.z, 26, GOLD, { speed: 4, up: 2, life: .6 }); if (A.wild) A.flow(h.x, h.z); if (Gear.canCall(G)) G.hint('leapHold'); Beam.cast(G, a, b); G.zone?.stepped?.(G, a, b);
 }
 // the copy on its way across a gap. Its time doesn't run out while it floats
 export function float(G, dt) {

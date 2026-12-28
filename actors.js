@@ -49,7 +49,7 @@ export class Hero extends Actor {
     const G = this.G, H = TUNE.hero, d = this.led || (G.busy ? null : this.dir()); this.t += dt; this.safe -= dt; for (const k in this.rest) this.rest[k] = Math.max(0, this.rest[k] - dt); const take = (n) => !G.busy && Input.take(n);
     if (this.st === 'fall') { this.end(dt); return; }
     Light.step(G, this, dt, Input.down('lantern')); if (this.st === 'free' || (this.st === 'atk' && this.did)) {
-      if (take('roll') && !this.rest.roll) { if (d) this.look(d.x, d.z); this.go('roll', 'roll'); this.safe = .3; G.sound('roll'); }
+      if (!this.rest.roll && take('roll')) { /* in this order, so a press a moment too early waits for the rest to end */ if (d) this.look(d.x, d.z); this.go('roll', 'roll'); this.safe = .3; G.sound('roll'); }
       else if (take('bash') && !this.rest.bash) { this.aim(); this.hits = null; this.go('bash', 'bash'); this.rest.bash = H.bash.rest; this.safe = .25; G.sound('swing', { pitch: .7 }); }
       else if (G.state.flare && take('flare') && !this.rest.flare) { this.aim(); this.go('flare', 'plant'); this.rest.flare = H.flare.rest; }
       else if (take('lantern')) { if (!this.rest.lantern) this.go('plant', 'plant'); else Light.press(G, this); }
@@ -86,7 +86,7 @@ export class Foe extends Actor {
   stun(s) { if (this.gone) return; this.wake(); this.unmark(); this.go('stun', 'hurt'); this.stunFor = s; this.G.sound('stun'); }
   unmark() { this.mark?.dispose(); this.mark = null; }
   // the hot light of a planted lantern: it hurts a little, and doesn't interrupt
-  burn(n, colors) { this.wake(); this.hp -= n; this.flash = .6; this.G.sound('hit', { vol: .35, pitch: 1.5 }); this.G.sparks.burst(this.x, .5, this.z, 9, colors, { speed: 1.4, up: 2.4, g: -1, life: .6 }); if (this.id) this.G.ui.boss(Math.max(0, this.hp / this.max)); if (this.hp <= 0) this.die(); }
+  burn(n, colors) { if (this.G.falling) return; this.wake(); this.hp -= n; this.flash = .6; this.G.sound('hit', { vol: .35, pitch: 1.5 }); this.G.sparks.burst(this.x, .5, this.z, 9, colors, { speed: 1.4, up: 2.4, g: -1, life: .6 }); if (this.id) this.G.ui.boss(Math.max(0, this.hp / this.max)); if (this.hp <= 0) this.die(); }
   wake() { if (!this.awake) { this.awake = true; for (const f of this.G.foes) if (f.room === this.room && f.room) f.awake = true; } }
   die() { const G = this.G; this.gone = true; this.unmark(); this.go('die', 'die'); G.sound('dieFoe'); G.sparks.burst(this.x, .5, this.z, 16, [...DARK, '#ffe7a8'], { speed: 1.6, up: 2.6, g: -1.5, life: .9 }); G.died(this); }
   // below 0 the shroud turns around: the creature glows warm

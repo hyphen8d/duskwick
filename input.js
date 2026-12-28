@@ -20,7 +20,7 @@ export const Input = {
     const p = [...(navigator.getGamepads?.() || [])].find(g => g?.connected && g.mapping === 'standard'); if (p) {
       let [a, b] = p.axes; b = -b; if (p.buttons[12]?.pressed) b = 1; if (p.buttons[13]?.pressed) b = -1; if (p.buttons[14]?.pressed) a = -1; if (p.buttons[15]?.pressed) a = 1; const m = Math.hypot(a, b); if (m > .25) { x = a / Math.max(1, m); y = b / Math.max(1, m); this.setMode('pad'); }
       for (const n in PAD) { const v = PAD[n].some(i => p.buttons[i]?.pressed); if (v && !padWas[n]) { this.setMode('pad'); this.press(n); if (n === 'use') this.padUse = true; this.onGesture?.(); } padWas[n] = v; }
-    }
+    } else for (const n in padWas) padWas[n] = false; // unplugged with a button down
     const ny = this.stick ? 0 : Math.abs(y) > .6 ? Math.sign(y) : 0, nx = this.stick || ny ? 0 : Math.abs(x) > .6 ? Math.sign(x) : 0, way = nx + ',' + ny; this.nav = null; if (!nx && !ny) navWas = ''; else if (way !== navWas) { navWas = way; navT = .4; this.nav = { x: nx, y: ny }; } else if ((navT -= dt) <= 0) { navT = .16; this.nav = { x: nx, y: ny }; }
     this.move = { x, y }; if (held.attack && !(hit.attack > 0)) hit.attack = .02;
   }, move: { x: 0, y: 0 },
@@ -35,3 +35,4 @@ export function pointers(el) {
   addEventListener('pointermove', (e) => { if (e.pointerId === id) { Input.stick ||= { x: 0, y: 0, ox, oy }; /* a scene may have let go of it while the finger stayed down */ let x = (e.clientX - ox) / R, y = -(e.clientY - oy) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } Input.stick.x = l < .2 ? 0 : x; Input.stick.y = l < .2 ? 0 : y; } else if (e.pointerType === 'mouse') { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 0) Input.aim = { x: e.clientX, y: e.clientY }; } });
   const up = (e) => { if (e.pointerId === id) { id = null; Input.stick = null; } if (e.pointerType !== 'touch') Input.hold('attack', false); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
+addEventListener('keydown', (e) => { if (KEYS.attack.includes(e.code)) Input.aim = null; }); // a blow from the keyboard goes the way he faces, not to where the mouse was left

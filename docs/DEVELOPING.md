@@ -35,7 +35,7 @@
 | `favours.js` | The quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
-| `tex.js`, `art/` | Textures and sprites, drawn by code (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |
+| `tex.js`, `art/` | Textures and sprites, drawn by code, each sheet when it is first needed (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |
 | `audio.js` | All sounds and music, made by code |
 | `input.js`, `ui.js`, `style.css` | Controls, hearts, speech, menus |
 | `dev.js` | Dev mode, the menu for testing. Loaded only with `?dev` in the address |
@@ -47,7 +47,9 @@
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
 - The pull request check draws up 80 mines and plays the story, the boss and the touch screen, one machine for each part of the test.
 
-- `ZONES` in `candle.js` lists every place but the town. They all plug into `main.js` the same way: `FIRST` from `first.js`, then Candlewood's. Each has `build` (the map), `mood` (its light), `enter`, `step`, `goal` and `rest` (where to wake after a fall). It may have `arrive`, `strike`, `won` and `died`, and `along` (every step while the light follows him), `light` (its own edge of the Dim), `earned` (a piece of wickstone was picked up), `canFlare`, `flareInFight` and `flared` (what a flare may light there).
+- `ZONES` in `candle.js` lists every place but the town. They all plug into `main.js` the same way: `FIRST` from `first.js`, then Candlewood's. Each has `build` (the map), `mood` (its light), `enter`, `step`, `goal` and `rest` (where to wake after a fall). It may have `arrive`, `strike`, `won` and `died`, and `along` (every step while the light follows him), `light` (its own edge of the Dim), `earned` (a piece of wickstone was picked up), `canFlare`, `flareInFight` and `flared` (what a flare may light there), `first` (a kind of creature woke for the first time: ask which kind), `coffer`, `stepped` (after a jump to the lantern), `beamed`, `drained` (water has gone, `tide.js`), `chat`, `darken` and `apart`.
+- `G.cleared` keeps the emptied rooms and broken things of a trip for each place, so two places may use the same names.
+- A find pays before its talk: add to `state.stone` with the find, then `earn(n, true)` for the picture and the sound.
 - Progress in Candlewood lives in `state.wood` (see `save.js`). `wood.done` counts how often the flame was brought home.
 
 ## Adding a zone
@@ -57,7 +59,7 @@ A new zone is its own files, plus one line in each of these places:
 3. `TIPS` in `words.js` for its tips, with the rest of its words.
 4. `JUMPS` in `dev.js`: one jump for each place, fight and story moment.
 5. `tools/smoke.cjs`: a part of its own in `PARTS`, and its places in the two checks of `mines`: nothing holds the hero for good, and nobody can walk past a doorway.
-6. `.github/workflows/check.yml`: the new part in the list.
+6. `.github/workflows/check.yml`: the new part in one of the groups. The test fails if it is missing.
 7. `SUNS` in `sunstones.js`, if it hides sunstones.
 
 `G.shown` remembers tips, talks that happen once, and steps of the story, all under one set of names. **A tip in `HINTS` and a talk in `TALK` must never share a name**, or one hides the other.
@@ -77,9 +79,13 @@ Every menu opens through `open` in `ui.js`, and that gives it the arrow keys and
 Every fight number is in `TUNE` (`actors.js`). To try one without a reload, open the console and set it, such as `__dusk.TUNE.hero.speed = 5`. Most are read on every step. With `?dev`, the menu sets hearts, gear and wickstone, and the line under the Dev button shows how fast this device draws: frames each second, the slowest frame, and how often the lantern's shadows are redrawn.
 
 ## The test
-`tools/smoke.cjs` plays the game with a scripted player, in the parts named in `PARTS`. Without `--part` it plays them all side by side. `whole` takes one save through all of the story, without the mines, and checks that saves from older versions carry on.
-- Chance comes from a seed, in the game and in the player. A part that fails prints its seed, and is played once more with another. If the second try passes, the first was chance or a trap that is rarely met: `--part=<name> --seed=<n>` plays it again to find out which.
+`tools/smoke.cjs` plays the game with a scripted player, in the parts named in `PARTS`. Without `--part` it plays them all, as many at once as half the cores. In the tests `G.draw` waits until the frame is done, or frames pile up and the next tap times out. Close a page when its checks are done, or it goes on playing and slows the next one. `whole` takes one save through all of the story, without the mines, and checks that saves from older versions carry on.
+- Chance comes from a seed, in the game and in the player. A part that fails prints its seed. A part with fights is then played once more with another; `mines`, `paths`, `saves` and the jumps are not (`SURE`), because what fails there is a real trap. If the second try passes, the first was chance or a trap that is rarely met: `--part=<name> --seed=<n>` plays it again to find out which.
 - The player steps the clock by itself and draws nothing, so a minute of play takes a few seconds.
+
+- The player draws a frame every second and a half. `BUDGET` is the limit for a place at rest, `LIMIT` the one while playing.
+- `tools/oldsaves.json` holds saves that the `save.js` of each release wrote itself. After a release that changes `NEW`, add one.
+- `tools/sitecheck.cjs` opens the finished site in a browser. The deploy runs it too: a game that doesn't start doesn't go live.
 
 ## Publishing
 Merging to `main` publishes through GitHub Actions. This needs Settings > Pages > Source: "GitHub Actions".

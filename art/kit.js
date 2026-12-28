@@ -31,9 +31,10 @@ export class Px {
 //   foot = how many px the ground line is above the bottom edge of the frame. The figure stands at x = w / 2
 //   dirs: 'f' faces the camera and a little to the RIGHT, 'b' faces away and a little to the RIGHT. The game mirrors both for left
 //   -> { w, h, foot, cols, rows, c, g (whole texture), anims: { walk: { n, fps, loop, row: { f, b } } } }
+//   The pictures are drawn when c or g is first asked for, not on loading: all of them together would take hundreds of megabytes. frame() draws a single one, free() lets go of them until the next time
 export function sheet({ w, h, foot = 4, dirs = ['f', 'b'], anims }) {
-  const names = Object.keys(anims), cols = Math.max(...names.map(n => anims[n].n)), rows = names.length * dirs.length, all = new Px(w * cols, h * rows), out = {};
-  names.forEach((name, a) => { const an = anims[name]; out[name] = { n: an.n, fps: an.fps || 8, loop: an.loop !== false, row: {} };
-    dirs.forEach((dir, d) => { const row = a * dirs.length + d; out[name].row[dir] = row; for (let i = 0; i < an.n; i++) { const p = new Px(w, h); an.draw(p, i, dir); all.blit(p, i * w, row * h); } }); });
-  return { w, h, foot, dirs, cols, rows, c: all.c, g: all.g, tw: all.w, th: all.h, anims: out };
+  const names = Object.keys(anims), cols = Math.max(...names.map(n => anims[n].n)), rows = names.length * dirs.length, out = {}; let all = null;
+  names.forEach((name, a) => { const an = anims[name]; out[name] = { n: an.n, fps: an.fps || 8, loop: an.loop !== false, row: Object.fromEntries(dirs.map((dir, d) => [dir, a * dirs.length + d])) }; });
+  const frame = (name, i, dir) => { const p = new Px(w, h); anims[name].draw(p, i, dir); return p; }, draw = () => { if (!all) { all = new Px(w * cols, h * rows); for (const name of names) for (const dir of dirs) for (let i = 0; i < anims[name].n; i++) all.blit(frame(name, i, dir), i * w, out[name].row[dir] * h); } return all; };
+  return { w, h, foot, dirs, cols, rows, tw: w * cols, th: h * rows, anims: out, frame, get c() { return draw().c; }, get g() { return draw().g; }, get drawn() { return !!all; }, free() { all = null; } };
 }

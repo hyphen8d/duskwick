@@ -22,7 +22,8 @@ Object.assign(TUNE, {
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], DUST = ['#8a7a88', '#b5a6b8', '#6a5a78'];
 const ASKS = { hattie: 'meadow', ada: 'lunch', joss: 'lunch', perrin: 'wheel', brother: 'flour', ...GIVERS }, FIRST = ['meadow', 'lunch', 'flour', 'wheel'], ORDER = [...FIRST, ...Object.values(GIVERS)];
 // Perrin and Tam only have time for anything else once Perrin is back
-const ready = (S) => S.done > 0 && !S.bell && !S.wood.flame, open = (S, q, shown) => ready(S) && S.quests[q] === 0 && (!FIRST.includes(q) ? Favours.open(S, q, shown) : q === 'meadow' || q === 'lunch' || S.perrin > 2);
+// A flame on its way home comes first, whichever it is
+const carried = (S) => S.bell || S.wood.flame || S.moor.flame || S.mere.flame || S.works.flame, ready = (S) => S.done > 0 && !carried(S), open = (S, q, shown) => ready(S) && S.quests[q] === 0 && (!FIRST.includes(q) ? Favours.open(S, q, shown) : q === 'meadow' || q === 'lunch' || S.perrin > 2);
 // the nearest free floor to a spot
 function free(A, o, gap = .7) { for (let r = 0; r < 6; r += .4) for (let i = 0; i < 16; i++) { const x = o.x + Math.cos(i * .393) * r, z = o.z + Math.sin(i * .393) * r; if ([[0, 0], [gap, 0], [-gap, 0], [0, gap], [0, -gap]].every(([a, b]) => !A.solid(x + a, z + b)) && !A.round.some(c => len(c.x - x, c.z - z) < c.r + gap)) return { x, z }; } return { x: o.x, z: o.z }; }
 
@@ -112,7 +113,7 @@ export const Quests = {
   words(S, q) { const Q = QUESTS[q], n = S.quests[q]; return { name: Q.name, top: n === 2 ? Q.back : Q.name, t: n > 2 ? Q.done : n > 1 ? Q.tell : q === 'flour' ? Q.t[S.trail] : Q.t }; },
   list(S) { return ORDER.filter(q => S.quests[q] > 0).sort((a, b) => (S.quests[a] > 2) - (S.quests[b] > 2)).map(q => ({ ...this.words(S, q), done: S.quests[q] > 2 })); },
   // the one he took on last, or any other that isn't finished
-  now(S) { const on = (q) => S.quests[q] === 1 || S.quests[q] === 2, q = on(S.quests.last) ? S.quests.last : ORDER.find(on); return q && !S.bell && !S.wood.flame ? this.words(S, q) : null; },
+  now(S) { const on = (q) => S.quests[q] === 1 || S.quests[q] === 2, q = on(S.quests.last) ? S.quests.last : ORDER.find(on); return q && !carried(S) ? this.words(S, q) : null; },
   set: Favours.set,
   // ---- every place, each time it is entered
   enter(G, A) {

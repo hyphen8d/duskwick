@@ -455,6 +455,8 @@ export const Sound = {
   get state() { return ctx?.state || 'none'; },
   get muted() { return muted; }, set muted(v) { muted = !!v; if (E) safe(level); },
   pause(v) { v = !!v; if (v === paused) return; paused = v; clearTimeout(off); if (!E) return; safe(() => { level(); if (v) off = setTimeout(() => ctx.suspend?.()?.catch?.(() => {}), 350); else ctx.resume?.()?.catch?.(() => {}); }); },
+  // the next moments of the music are written down now, because building a place holds everything else up for that long
+  ahead(s = 1.2) { if (E && ctx.state === 'running' && !paused) safe(() => E.pump(ctx.currentTime + s)); },
   play(name, o) { if (E && !muted && !paused && ctx.state === 'running') safe(() => E.play(name, o)); },
   music(name) { want = MUSIC[name] ? name : null; if (E) safe(() => E.music(want)); },
   danger(v) { danger = clamp(v); if (E) E.danger = danger; },
