@@ -49,7 +49,7 @@ export function cartway(state) {
   A.finds = [{ id: 'ledger', x: 48.4, z: 51.2 }, { id: 'camp', x: 11.6, z: 48.4 }, { id: 'banner', x: 11, z: 20.6 }]; at(51, (b) => { b.whole(() => { b.box('plank', 48.4, 0, 50.7, .7, .5, .5, { turn: .3 }); b.box('tile', 48.4, .5, 50.7, .36, .08, .28, { turn: .6 }); }); }, 48); A.round.push({ x: 48.4, z: 50.6, r: .4 });
   // ---- what the traders left behind: a toll house, a stall in the yard, a landing by the stream, washing in the camp
   const by = (x, z, f) => at(z, (_, g) => { const b = new Build(), V = new Village(A, g, b); f(V, b); b.mesh(g); V.finish(); }, x); // meshes of their own: small, so they cost nothing from further off
-  by(22, 60, (V) => { tollHouse(V, 21, 58, { x: 25.9, z: 63.6 }); milestone(V, 33.4, 61.4); });
+  by(22, 60, (V) => { tollHouse(V, 20, 57, { x: 25.9, z: 63.6 }); milestone(V, 33.4, 61.4); });
   by(48, 52, (V) => { stall(V, 50.2, 49.7, [DYES[2], CREAM], [[1.1, .3, .2], [1.2, .7, .2], [.5, .8, .3]]); sacks(V, 45.2, 54.4, 3); A.barrel(52.8, 51.2); A.crate(44.4, 53.2, .6, .5); });
   by(30, 40, (V) => { const b = V.fine; b.whole(() => { for (let i = 0; i < 6; i++) b.box('plank', 25.2, .1, 36.9 - i * .42, 1.5, .09, .38, { tint: i % 2 ? [1, 1, 1] : [.9, .88, .86] }); for (const [x, z] of [[24.5, 36.8], [25.9, 36.8], [24.5, 34.7], [25.9, 34.7]]) b.box('beam', x, -.2, z, .14, .75, .14); }); V.swing(25.9, .5, 34.6, .05, .05, 1.6, [.55, .4, .26]); V.swing(25.9, -.15, 33.85, .02, .66, .02, [.9, .9, .9], 1, 0); A.round.push({ x: 24.5, z: 36.9, r: .2 }, { x: 25.9, z: 36.9, r: .2 }); });
   by(12, 46, (V) => { V.washing(6.8, 9.3, 49.9, 1.45); logs(V, 15.6, 49.4); stump(V, 14.6, 50.3, true); });

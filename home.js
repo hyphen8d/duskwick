@@ -57,8 +57,8 @@ export const Home = {
   },
   // ---- the flame's way home
   async bring(G) {
-    const W = G.state.wood, again = W.done > 0; let A = G.area; const flare = (T, y = 4.4) => { G.sound('lampLit', { vol: 1.4 }); G.view.shake(.25); G.sparks.burst(T.x, y, T.z, 90, GOLD, { speed: 7, up: 3, g: 1.5, life: 1.8, drag: 1 }); };
-    G.busy++; G.ui.goal(null); Sound.music(null); G.pan = { ...A.great }; G.flame.to = { x: A.great.x, y: 4.6, z: A.great.z }; G.sound('plant'); await G.wait(1.7); A.great.surge = A.great.power = 1; flare(A.great); G.douse();
+    const W = G.state.wood, again = W.done > 0; let A = G.area; const flare = (T, y = T.y) => { G.sound('lampLit', { vol: 1.4 }); G.view.shake(.25); G.sparks.burst(T.x, y, T.z, 90, GOLD, { speed: 7, up: 3, g: 1.5, life: 1.8, drag: 1 }); };
+    G.busy++; G.ui.goal(null); Sound.music(null); G.pan = { ...A.great }; G.flame.to = { x: A.great.x, y: A.great.y + .3, z: A.great.z }; G.sound('plant'); await G.wait(1.7); A.great.surge = A.great.power = 1; flare(A.great); G.douse();
     W.done++; Object.assign(W, { flame: false, boss: false, big: false, tunnels: [], sparks: [], seed: again ? W.seed : 0 }); G.save(); await G.wait(1.5); if (again) { Sound.music('town'); await G.say(TALK.leonaAfter.slice(2)); G.pan = null; G.aims(); G.busy--; return; }
     // the forest: the chapel's lantern lights, and the Dim draws back from the trees
     G.fadeTo = 1; await G.wait(1); G.enter('wood', { x: 46.8, z: 12.6 }); Sound.music(null); G.ui.goal(null); A = G.area; const C = A.chapel, h = G.hero; C.set(false); h.s.obj.visible = h.blob.o.visible = false; for (const f of G.foes.splice(0)) f.remove(); G.kindle(47, 2.4, 14); G.flame.to = { x: 47.2, y: 3, z: 14 }; G.spot = { x: C.x, z: C.z + 1, r: 4 }; G.pan = { x: C.x - .5, z: C.z + 2 }; G.view.focus.set(C.x - .5, .6, C.z + 2); G.fadeTo = 0; await G.wait(1.4);

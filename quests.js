@@ -121,7 +121,7 @@ export const Quests = {
     if (Q.flour === 1) this.trail(G, A); if (A.name !== 'town') return;
     if (Q.flour > 1) { const p = { who: 'goat', ...free(A, { x: 60.6, z: 26.4 }, .5) }; G.person(p); A.round.push({ x: p.x, z: p.z, r: .45 }); } if (Q.flour > 2) this.dyes(G, A);
   },
-  dyes(G, A) { G.things.push({ x: 45.2, z: 34, r: 2, do: 'dye', tall: 1.8, use: () => this.dye(G) }); },
+  dyes(G, A) { G.things.push({ x: 47, z: 34.9, r: 2, do: 'dye', tall: 1.8, use: () => this.dye(G) }); },
   // ---- the hoofprints: where they lead in each place, and what there is at the end
   trail(G, A) {
     const S = G.state, n = S.trail, go = (a, b, then, via = []) => { const way = [a, ...via, b]; prints(A, [a, ...way.slice(1).flatMap((to, i) => [...A.route(way[i], to), to])]); if (then) { this.wayTo = b; G.secret({ ...b, r: 1.9, do: 'memory', tall: 1.4, use: then }); } };
