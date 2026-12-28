@@ -445,3 +445,87 @@ export const MENU = { done: 'Done', back: 'Not Now', also: 'Also', quests: 'Help
 export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 'Dev', title: 'Dev Mode', speed: (fps, worst, every) => `${fps} fps, slowest ${worst} ms${every > 1 ? `, shadows 1 in ${every}` : ''}`, line: 'This plays on its own save. The real one is never touched.', story: 'Story', places: 'Places', fights: 'Just Before a Fight', opening: 'New Game', arrive: 'First Time in Town', flame: 'Bringing the Flame Home', mill: 'The Mill Is Back', end: 'The Ending', bridge: 'At the Bridge', help: 'Help', safe: 'No Damage', strong: 'Strong Blows', fast: 'Run Fast', hearts: 'Hearts', full: 'Fill Hearts', half: 'Half a Heart Left', extra: 'Extra Heart', gear: 'Gear', sword: 'Sword', shield: 'Shield', suns: 'Sunstones', powers: 'Powers', truelight: 'Truelight', lightstep: 'Lightstep', glass: 'All Lantern Glass', loaf: 'Loaf of Bread',
   iron: 'At the Iron Gate', woodIn: 'Into the Forest', lamp1: 'First Tree Lamp', lamp2: 'Lamp Across the Stream', lamp3: 'Lamp by the Stage', island: 'By the Island', bakery: 'The Bakery', chapel: 'The Chapel', oakDoor: 'By the Hidden Door',
   quests: 'Quests', asks: 'Four People Need Help', grumble: 'The Grumble', wheel: 'The Runaway Wheel', prints1: 'Hoofprints in the Cellar', prints2: 'Hoofprints in Mill Row', goat: 'Hoofprints on the Cartway', meadow: 'The Dark Meadow', helped: 'All Four Done' };
+// ---- the Mere, the Sumps and the harbour
+{
+  const [latch, dov, puddle, bea, inn, ilse, nell] = ['latch', 'dov', 'puddle', 'bea', 'innkeeper', 'ilse', 'nell'].map(who => (t) => ({ who, t }));
+  Object.assign(NAMES, { latch: 'Latch', dov: 'Dov', puddle: 'Puddle', bea: 'Bea', innkeeper: 'The Innkeeper', ilse: 'Ilse', nell: 'Nell' });
+  Object.assign(PLACES, { mere: 'The Mere', sumps: 'The Sumps', boathouse: 'Under the Boathouse', harbour: 'The Harbour' });
+  Object.assign(TALK, {
+    odoAnchors: [odo('I’ve got forty anchors in my shed, Colson. Forty! And I’ve no idea why I made them.'), colson('Is there a lake near here?'), odo('There’s the Mere, past Candlewood. But that lake has always been empty.')],
+    leonaMere: [bett('Another road has come back. It starts by the stream in Candlewood, and goes south to the Mere.'), colson('What’s at the Mere?'), bett('Only a big empty lake. But there’s a row of lamps in the water, and somebody must have put them there.')],
+    leonaMereWait: [bett('The road to the Mere starts by the stream in Candlewood. Follow the water south.')],
+    mereIn: [colson('That’s a big lake. And there’s a lamp out on the jetty.'), colson('There are more lamps, right out in the water. Why would anyone build them there?')],
+    lakeLamp1: [colson('The water went down! There were boats under there.')],
+    lakeLamp2: [colson('There’s a street down here! People used to live in this lake.')],
+    lakeLamp3: [colson('An inn, right at the bottom. And its door is open.')],
+    pier: [colson('The jetty is broken, and the last lamp is on the other side.'), colson('My lantern can float across, and I can jump to it.')],
+    signLake: [carved('“To the Mere.” Below it, in white paint: “DON’T BOTHER. IT’S EMPTY.”')],
+    signMere: [carved('“To the harbour. Mind the wet boards.”'), colson('Someone has painted over it. Now it says “NO HARBOUR HERE”.')],
+    signBoats: [carved('“Boats for hire. Ask at the inn.”')],
+    roots: [colson('Black roots, as thick as my arm. My sword can’t cut them.')],
+    rootsGone: [colson('The light burned right through those roots!')],
+    stepsSeen: [colson('Those steps go down under the shore. Is that a light?')],
+    nellFound: [nell('Shh! You’ll scare the fish.'), colson('How long have you been down here?'), nell('One night, I think. It has been a very long night.'), colson('Everyone in town says this lake was always empty.'), nell('Empty? My whole street is out there!')],
+    nellOut: [nell('I’m going up to have a look. Here, take this, I caught more than fish.')],
+    nellAfter: [nell('Fish like a bit of light in the evening. It turns out people do too.')],
+    sumpsIn: [colson('This is more than a cellar. There are tunnels under the inn.'), colson('And I can hear water. It comes up, and then it goes down again.')],
+    latchIn: [latch('Closed! Closed! Every door is closed!'), colson('Then how did you get in here?'), latch('I’m the one who closes them!')],
+    latchOut: [latch('Somebody has to mind the door. Who’s minding the door?'), dov('I’m Dov, the doorman. I used to hold doors open for people!'), colson('You’ll do it again soon. Go on up, Dov.')],
+    puddleIn: [puddle('Drip, drip, drip. Are your boots wet yet?'), colson('No.'), puddle('Give me a minute.')],
+    puddleOut: [puddle('I only wanted to keep the boat afloat.'), bea('I’m Bea, and I work on the ferry. Where did the harbour go?'), colson('I’m getting it back, Bea. Wait for me where it’s dry.')],
+    mereSpark1: [colson('One spark. The Innkeeper’s other apprentice has the second one.')],
+    mereSpark2: [colson('That’s both sparks. The big gate will open now.')],
+    mereGate: [colson('The gate is open. I can smell soup.'), inn('Come in, come in! There’s always room for one more.')],
+    innkeeperIn: [inn('Another guest! Take off your boots, dear. You’re staying.'), colson('I can’t stay. People are waiting for me.'), inn('Everyone stays. Nobody ever leaves, so nobody is ever left outside.'), colson('You put their whole harbour under water! They never got to choose.')],
+    innkeeperOut: [inn('I never turned anyone away. I couldn’t bear to watch them go.'), colson('She’s gone. All the doors are open now.')],
+    beamGet: [colson('My lantern is humming. I think it wants me to jump.'), { who: null, title: 'Beam', t: 'When you jump to your lantern, you leave a line of light behind you. It burns creatures, and thick black roots too.' }],
+    guestBook: [colson('Here’s the inn’s guest book. One page has a gold edge.'), { who: null, title: 'The Guest Book', t: '“The Foreman. The Choirmaster. The Waymaster. The Innkeeper.” They all signed on the same night.' }, { who: null, title: 'The Guest Book', t: 'One name is above the others: “The Lampwright. I am paying for everyone.”' }, colson('All five of them met here. And the Lampwright asked them to come.')],
+    leonaMereFlame: [colson('I have her flame, Leona. There was a whole harbour under the lake.'), bett('A harbour? Quick, light it, and let’s see!')],
+    leonaMereFlameAgain: [colson('I have her flame again, Leona.')],
+    harbourBack: 'The harbour is back.',
+    ilseBack: [ilse('Who put my harbour in the lake?'), colson('The Innkeeper did. It’s back now.'), ilse('And it’s staying where it is! I’m Ilse, the harbourmaster, and that’s my ferry.'), ilse('Hop on whenever you like. I’ll take you anywhere you’ve been.')],
+    leonaMereAfter: [bett('I learned to row on that lake. How could I forget it?'), colson('I found a guest book, Leona. The Lampwright’s name was at the top.'), bett('His tower is the last one, Colson. We’re nearly there.')],
+    odoAnchorsAfter: [odo('Forty boats! So that’s what the anchors were for.'), odo('Ilse took every one of them. She wants forty more.')],
+    ilseAfter: [ilse('The ferry is ready when you are.')],
+    dovAfter: [dov('Welcome to the inn! The door is open, and it’s staying open.')],
+    beaAfter: [bea('I’ve mopped the ferry twice today. Then I remembered it’s a boat.')],
+    wrenMere: [wren('There’s a harbour? I drew that lake as a big empty hole!'), wren('Did you see anything down there that I can put on my map?')],
+    wrenMereAll: [wren('A bell, forty boats and a row of keys! My map needs a bigger piece of paper.')],
+  });
+  Object.assign(HINTS, {
+    lampWet: 'Water puts out the copy of your lantern. Plant it on a high stone.', wade: 'Water slows you down. Keep to the dry ground.', wheelTip: 'Hit the big wheel to drain the room for a while.',
+    undertow: 'An Undertow can only pull you if you stand in water. Fight it from a high stone, or drain the room.', oarlock: 'Bash an Oarlock to flip it over. Then hit the inside.', clanger: 'A Clanger rings to call other creatures. Get to it first.',
+    latch: 'Stand by a doorway. Roll away when Latch rushes at you, and the door will catch him.', puddle: 'Plant your lantern on a high stone, and make Puddle come to you.', innkeeper: 'When a door glows, she is coming through it. Bash the door to stun her.',
+    beamTip: 'Plant your lantern, then jump to it. The line of light burns whatever it touches.', mereFinds: 'You found everything at the Mere. Go and tell Wren.', sumpsStars: 'You found all three things in the Sumps.',
+  });
+  TIPS.push('lampWet', 'wheelTip', 'undertow', 'oarlock', 'clanger', 'latch', 'puddle', 'innkeeper', 'beamTip');
+  Object.assign(GOALS, {
+    leonaMere: { name: 'Talk to Leona', t: 'Another road has come back. She knows where it goes.' },
+    mereRoad: { name: 'Go to the Mere', t: 'The road starts by the stream in Candlewood, and goes south.' },
+    lakeLamps: (n) => ({ name: `Light the lake lamps: ${n} of 3`, t: 'Each lamp lets the water down a little more.' }),
+    sumps: { name: 'Go into the inn', t: 'It is at the end of the street, at the bottom of the lake.' },
+    mereSparks: (n) => ({ name: `Find the two sparks: ${n} of 2`, t: 'The Innkeeper’s apprentices have them. They open the big gate.' }),
+    latch: { name: 'Beat Latch', t: 'Stand by a doorway, and roll away when he rushes at you.' },
+    puddle: { name: 'Beat Puddle', t: 'Plant your lantern on a high stone, where the water can’t reach it.' },
+    mereGate: { name: 'Open the big gate', t: 'Take both sparks to it. The Innkeeper is on the other side.' },
+    innkeeper: { name: 'Beat the Innkeeper', t: 'Watch the doors. Bash the one that glows.' },
+    mereFlame: { name: 'Take the flame to Leona', t: 'It will light the tower at the Mere.' },
+  });
+}
+export const MERE_CARDS = {
+  latch: { name: 'Latch', t: 'The Innkeeper’s apprentice. Slams every door.' },
+  puddle: { name: 'Puddle', t: 'The Innkeeper’s apprentice. Never dry.' },
+  innkeeper: { name: 'The Innkeeper', t: 'Dimkeeper of the lake.' },
+};
+export const INN_SAY = { doors: 'More guests!', through: 'I’ll come round!', flood: 'Bath time!', tray: 'Soup’s up!' };
+export const MERE_FINDS = {
+  bell: { name: 'The Harbour Bell', t: '“Ring once for the ferry. Ring twice for soup.”', say: 'So people used to wait here for a ferry.' },
+  names: { name: 'The Boat Stone', t: 'Every boat in the harbour has its name here. There are forty of them.', say: 'Forty boats. And Odo has forty anchors!' },
+  keys: { name: 'A Row of Keys', t: 'Twelve keys for twelve rooms. The tags all say “WELCOME”.', say: 'It must have been a friendly place.' },
+};
+export const SUMPS_MEMORIES = {
+  trunk: { name: 'A Luggage Tag', t: '“Bea’s trunk. Please do not drop it in the lake again.”', say: 'Again? I’d like to hear that story.' },
+  cap: { name: 'A Doorman’s Cap', t: 'The name “DOV” is sewn inside. The badge still shines.', say: 'He looked after this. I’ll tell him it’s safe.' },
+  note: { name: 'A Kind Note', t: '“No rooms left? Then have mine. I’ll sleep by the fire.”', say: 'The Innkeeper wrote this. She was kind, once.' },
+};
+Object.assign(DEV, { mereRoad: 'The Road to the Mere', mereIn: 'By the Lake', lake1: 'Boats in the Mud', lake2: 'The Street Under the Lake', lake3: 'At the Inn', mereFlame: 'Bringing Her Flame Home', harbour: 'The Harbour Is Back', nell: 'Under the Boathouse', beam: 'Beam' });

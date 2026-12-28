@@ -4,6 +4,7 @@ import { FIRST } from './first.js';
 import { wood } from './wood.js';
 import { singing } from './singing.js';
 import { moving } from './stair.js';
+import { MERE, Shore } from './shore.js';
 import { Sound } from './audio.js';
 import { Home, hollow } from './home.js';
 import { FOUND, GOALS, HINTS, SECRET, TALK, WOOD_FINDS } from './words.js';
@@ -48,17 +49,17 @@ const forest = {
   rest(G, A, who) { const h = G.hero, on = A.lamps.filter(l => l.on && l.id !== 'island' && l.id !== 'stream'), l = on.find(l => l.id === who) || on.sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; return l ? { x: l.x + (l.id === 'stage' ? .2 : -1.5), z: l.z + 1.8, room: l.id === 'stage' ? 'stage' : 'first' } : { ...A.start, room: 'first' }; },
   goal: (S) => (S.wood.done ? (S.wood.sorrel ? null : GOALS.sorrel) : lit(S.wood) > 2 ? GOALS.hush : GOALS.treeLamps(lit(S.wood))),
 };
-export const ZONES = { ...FIRST, wood: forest, hush: singing, oak: hollow, stair: moving };
+export const ZONES = { ...FIRST, wood: forest, hush: singing, oak: hollow, stair: moving, ...MERE };
 
 // ---- the town's side of it: the iron gate past the mill, and what people know
 export const TOWN = {
   leave: (name) => { if (!['wood', 'hush', 'oak'].includes(name)) listen(-1); }, // the forest's sounds stop outside it
   // the lamp behind the bars. A flare is the only way to it
   gate(G, A) { if (G.state.wood.gate) return; const l = A.lamps[0]; G.things.push({ x: l.x, z: l.z, r: .5, do: 'lamp', tall: 2.4, use: async (o) => { G.gone(o); G.busy++; const W = G.state.wood; W.gate = W.met = true; G.save(); G.ui.goal(null); l.set(true); G.sound('lampLit'); G.sparks.burst(l.x, 2, l.z, 40, GOLD, { speed: 3.4, up: 2.6, g: 2, life: 1.2 }); G.pan = { x: A.farAt.x, z: A.farAt.z }; await G.wait(1.1); G.sound('gate'); G.view.shake(.25); for (let k = 0; k <= 1; k += .03) { A.farGate.swing(k); await G.wait(.03); } A.farGate.open(); G.things = G.things.filter(t => t.gate !== true); G.pan = null; await G.say(TALK.gateLit); G.aims(); G.busy--; } }); },
-  goal(S, shown) { const W = S.wood; return !S.done || !shown.has('tam') && !shown.has('far') ? null : W.done ? (!shown.has('osricFirst') ? GOALS.bakery : W.sorrel ? GOALS.tamAsk : GOALS.sorrel) : W.gate ? forest.goal(S) : W.met ? GOALS.ironGate : GOALS.leonaWood; },
+  goal(S, shown) { const W = S.wood; const on = Shore.goal(S); return on ? on : !S.done || !shown.has('tam') && !shown.has('far') ? null : W.done ? (!shown.has('osricFirst') ? GOALS.bakery : W.sorrel ? GOALS.tamAsk : GOALS.sorrel) : W.gate ? forest.goal(S) : W.met ? GOALS.ironGate : GOALS.leonaWood; },
   // lines for whoever is asked, or null to let main.js go on. Each new thing is told once, before the usual talk
   talk(G, who, once) {
-    const S = G.state, W = S.wood, home = Home.talk(G, who, once); if (home) return home; if (!S.done || S.bell || W.done) return null; const has = W.lamps.length || W.finds.length;
+    const S = G.state, W = S.wood, home = Shore.talk(G, who, once) || Home.talk(G, who, once); if (home) return home; if (!S.done || S.bell || W.done) return null; const has = W.lamps.length || W.finds.length;
     if (who === 'keeper') { if (!W.met) { W.met = true; G.save(); return [TALK.leonaWood, () => G.aims()]; } if (G.shown.has('wrenAlone') && once('leonaWren')) return [TALK.leonaWren]; if (!W.gate) return [TALK.leonaWoodWait]; if (!S.bridge || G.shown.has('leonaHattie')) return [lit(W) > 2 ? TALK.leonaHushOn : TALK.leonaWoodOn]; }
     if (!W.met) return null; if (who === 'child') { if (once('wrenAlone')) return [TALK.wrenAlone]; if (W.gate && !W.finds.length && once('wrenWoodAsk')) return [TALK.wrenWoodAsk]; if (has && W.finds.length && once('wrenWood' + W.finds.length)) return [W.finds.length > 2 ? TALK.wrenWoodFull : TALK.wrenWoodSome]; }
     if (who === 'smith' && once('odoWood')) return [TALK.odoWood]; if (who === 'brother' && S.perrin === 3 && once('tamWood')) return [TALK.tamWood]; if (who === 'perrin' && once('perrinWood')) return [TALK.perrinWood]; return null;

@@ -24,7 +24,7 @@ class Shade {
   dispose() { this.o.removeFromParent(); this.o.geometry.dispose(); this.o.material.dispose(); }
 }
 
-class Rival extends Foe {
+export class Rival extends Foe {
   // fake: a copy made by of. It is gone after one blow
   constructor(G, id, sheet, x, z, of) {
     super(G, id, sheet, x, z); this.id = id; this.home = of ? of.home : { x, z }; this.sturdy = true; this.awake = true; this.fake = !!of; this.of = of || this; this.st = of ? 'idle' : 'wait'; this.taken = 0; this.deaf = 0; this.rest = 1; this.ease = Math.min(this.T.easeMax, (G.lost[id] || 0) * this.T.ease); this.hp = this.max = this.T.hp * (1 - this.ease); this.copies = [];
@@ -40,7 +40,7 @@ class Rival extends Foe {
   pop() { if (this.gone) return; this.gone = this.dead = true; this.unmark(); const G = this.G; G.sound('pop'); G.sparks.burst(this.x, 1, this.z, 26, PUFF, { speed: 3.4, up: 2, g: -.6, life: .7 }); this.of.copies = this.of.copies.filter(f => f !== this); }
   popAll() { for (const f of [...this.copies]) f.pop(); }
   // an apprentice only drops to the ground: what happens then is a scene in singing.js
-  die() { this.popAll(); if (this.id === 'choir') { super.die(); return; } this.gone = true; this.unmark(); this.go('stun', 'stun'); this.G.died(this); }
+  die() { this.popAll(); if (this.id === 'choir' || this.great) { super.die(); return; } this.gone = true; this.unmark(); this.go('stun', 'stun'); this.G.died(this); }
   stun(s) { if (this.fake) { this.pop(); return; } if (this.gone || this.st === 'stun' || this.st === 'wait') return; const G = this.G, h = G.hero; this.taken = 0; this.unmark(); this.go('stun', 'stun'); this.stunFor = s; G.sound('stun'); G.view.shake(.25); if (h.hp < h.max) G.drop(this.x + (h.x - this.x) * .5, this.z + (h.z - this.z) * .5); }
   // the shield and a flare pop a copy. The real one only feels them while he is calling
   bashed() { if (this.fake) this.pop(); else if (this.st === 'call') this.stun(1.6); else this.G.sound('hitShroud'); }
