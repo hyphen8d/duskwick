@@ -98,7 +98,7 @@ function cart(A, { x, z }, turn, bare) {
     for (const [X, Z] of [[-.65, .74], [.65, .74], [-.65, -.74], [.65, -.74]]) { if (bare && X > 0 && Z > 0) { b.shape('bark', cyl(.2, .22, .42, 7), X, 0, Z); continue; } b.shape('beam', new THREE.CylinderGeometry(.46, .46, .1, 12).rotateX(Math.PI / 2), X, .46, Z, { tint: W }); b.shape('top', new THREE.CylinderGeometry(.34, .34, .12, 12).rotateX(Math.PI / 2), X, .46, Z, { tint: [2, 1.8, 1.8] }); for (const t of [[.7, .07], [.07, .7]]) b.shape('beam', new THREE.BoxGeometry(t[0], t[1], .15), X, .46, Z, { tint: [1.5, 1.35, 1.2] }); }
   }); b.mesh(g); const bell = new THREE.Mesh(new THREE.ConeGeometry(.12, .18, 7), glow('#ffc25e', 1.3)); bell.position.set(1, 1.6, .7); g.add(bell); g.position.set(x, 0, z); g.rotation.y = turn; if (bare) g.rotation.x = .06; A.group.add(g); for (const u of [-.8, 0, .8]) A.round.push({ x: x + Math.cos(turn) * u, z: z - Math.sin(turn) * u, r: .75 }); A.nav = null; return g;
 }
-const RIDES = { town: { at: { x: 51.6, z: 29.6 }, out: { x: 52, z: 27.4 }, turn: .1 }, cartway: { at: { x: 28.4, z: 11.4 }, out: { x: 31, z: 13 }, turn: .9 }, wood: { at: { x: 11.9, z: 63.5 }, out: { x: 9.5, z: 65.6 }, turn: .2 } };
+const RIDES = { town: { at: { x: 51.6, z: 29.6 }, out: { x: 52, z: 27.4 }, turn: .1 }, cartway: { at: { x: 28.4, z: 11.4 }, out: { x: 31, z: 13 }, turn: .9 }, wood: { at: { x: 11.9, z: 63.5 }, out: { x: 9.5, z: 65.6 }, turn: .2 }, mere: { at: { x: 6.1, z: 9.6 }, out: { x: 8.6, z: 11 }, turn: .3 } };
 
 // the little lanterns of the party meadow hang where cartway.js has strung them. They burn string by string
 const POLES = [[9, 20.6], [12.4, 14.8], [17.4, 17], [15.4, 22]], TABLE = { x: 12.6, z: 17.2 }, HUES = ['#ff8a5a', '#ffd27a', '#a4e07c'], WAVES = [['s', 's'], ['s', 'm', 's'], ['s', 's', 's', 'm']], KIND = { s: 'stray', m: 'moth' }, MEADOW = 11;
@@ -167,7 +167,7 @@ export const Quests = {
   // where to? He rides with Perrin, straight there
   ride(G) {
     if (G.fighting) return; const S = G.state, here = G.area.name, el = (t, x) => { const e = document.createElement(t); e.textContent = x; return e; }, close = () => { G.paused = false; G.ui.close(); }, d = document.createElement('div'); d.className = 'btns glass'; G.paused = true;
-    for (const [to, name, ok] of [['town', PLACES.mill, true], ['cartway', PLACES.cave, true], ['wood', PLACES.wood, S.wood.gate]]) if (to !== here && ok) d.append(G.ui.button(name, () => { close(); G.sound('coins'); if (here !== 'town') G.cleared.clear(); G.travel(to, { ...RIDES[to].out }); }));
+    for (const [to, name, ok] of [['town', PLACES.mill, true], ['cartway', PLACES.cave, true], ['wood', PLACES.wood, S.wood.gate], ['mere', PLACES.mere, S.mere.lamps.length > 0 || S.mere.done > 0]]) if (to !== here && ok) d.append(G.ui.button(name, () => { close(); G.sound('coins'); if (here !== 'town') G.cleared.clear(); G.travel(to, { ...RIDES[to].out }); }));
     G.ui.open('ride', el('h2', RIDE), d, G.ui.button(MENU.back, close, 'quiet'));
   },
   // ---- colours for his cloak, at the dye pots

@@ -5,15 +5,15 @@ import { Ring } from './foes2.js';
 import { Build, glow } from './geo.js';
 import { Rival } from './rivals2.js';
 import { Mark, patch } from './view.js';
-import { WRIGHT_SAY } from './words.js';
+import { HINTS, WRIGHT_SAY } from './words.js';
 import { lampwright, prism, shade } from './art/wright.js';
 Object.assign(TUNE, {
   // wind, fast, dark, stunAfter, ease, deaf: as in rivals2.js. steal: seconds until he goes for the lantern again. carry: how long he runs about with it
   shade: { hp: 104, speed: 3.5, r: .44, wind: .72, fast: .54, rest: 1, stop: 1.7, dark: .4, stunAfter: 15, stun: 2.2, ease: .12, easeMax: .4, reach: 2.5, dmg: 1, deaf: 6, dash: 6, steal: 7, carry: 6, runs: 4.1, daze: 3.4, far: 7.5 },
   // slides: how much of a blow gets through while no mirror shines on her. shone: seconds she can be hurt then
-  prism: { hp: 112, speed: 2.1, r: .55, wind: .9, fast: .7, rest: 1.15, stop: 3.4, dark: .4, stunAfter: 1e9, stun: 3.8, ease: .12, easeMax: .4, reach: 2.9, dmg: 1, deaf: 6, slides: .12, rain: 1.25 },
-  // below: at this much health the lights go out. weak: how much slower he is after that
-  wright: { hp: 215, speed: 2.1, r: .7, wind: .95, fast: .78, rest: 1.05, stop: 2.9, dark: .3, stunAfter: 20, stun: 2.8, ease: .1, easeMax: .4, reach: 3.6, dmg: 2, deaf: 8, below: .45, weak: 1.25, step: 1.9, run: 5, ring: 8.5, ringSpeed: 5.2, wall: 4.4, door: 13 },
+  prism: { hp: 140, speed: 2.1, r: .55, wind: .8, fast: .64, rest: .9, stop: 3.4, dark: .4, stunAfter: 1e9, stun: 2.9, ease: .12, easeMax: .4, reach: 2.9, dmg: 1, deaf: 6, slides: .12, rain: 1.05 },
+  // below: at this much health the lights go out. weak: how much slower he is after that. again: how often the next trick follows at once, from his second phase on
+  wright: { hp: 265, speed: 2.1, r: .7, wind: .95, fast: .78, rest: .95, stop: 2.9, dark: .25, stunAfter: 24, stun: 2.4, ease: .1, easeMax: .4, reach: 3.6, dmg: 2, deaf: 8, below: .45, weak: 1, again: .35, step: 1.9, run: 5, ring: 8.5, ringSpeed: 5.2, wall: 4.4, door: 13 },
 });
 const len = Math.hypot, turn = (a, b) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return d; };
 const GLASS = ['#7ccfd8', '#e0748a', '#f0b850', '#86cc98', '#ffffff'], DUST = ['#8a7a88', '#b5a6b8', '#6a5a78'];
@@ -89,7 +89,7 @@ export class Prism extends Rival {
   constructor(G, x, z) { super(G, 'prism', prism, x, z); this.turnT = 0; }
   shade(dt) { super.shade(dt); this.lit = this.inLight = false; const u = this.s.u.uShroud; u.value = Math.min(u.value, .5); }
   hurt(n, from) {
-    const G = this.G; if (this.gone || this.st === 'wait') return false; if (this.st === 'stun') return super.hurt(n, from); this.hp = Math.max(1, this.hp - n * this.T.slides); this.flash = .3; G.sound('glass', { pitch: 1.7, vol: .5 }); G.sparks.burst(this.x + (from.x - this.x) * .4, 1.1, this.z + (from.z - this.z) * .4, 6, GLASS, { speed: 3 }); G.ui.boss(this.hp / this.max); this.knocks = (this.knocks || 0) + 1; if (this.knocks > 5 && G.t > (this.told || 0)) { this.knocks = 0; this.told = G.t + 14; G.ui.hint(this.tip); } return true;
+    const G = this.G; if (this.gone || this.st === 'wait') return false; if (this.st === 'stun') return super.hurt(n, from); this.hp = Math.max(1, this.hp - n * this.T.slides); this.flash = .3; G.sound('glass', { pitch: 1.7, vol: .5 }); G.sparks.burst(this.x + (from.x - this.x) * .4, 1.1, this.z + (from.z - this.z) * .4, 6, GLASS, { speed: 3 }); G.ui.boss(this.hp / this.max); this.knocks = (this.knocks || 0) + 1; if (this.knocks > 5 && G.t > (this.told || 0)) { this.knocks = 0; this.told = G.t + 14; G.ui.hint(HINTS.prismTip); } return true;
   }
   burn(n, c) { if (this.st === 'stun') super.burn(n, c); } rung() {} bashed() { this.G.sound('glass', { pitch: 1.5, vol: .6 }); }
   shone() { if (this.gone || this.st === 'wait') return; const G = this.G; if (this.st === 'stun') { this.stunFor = Math.min(this.stunFor + 1.2, this.t + this.T.stun); return; } this.taken = 0; super.stun(this.T.stun * (1 + this.ease)); this.shine = this.stunFor; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; G.sparks.burst(this.x + Math.cos(a) * .4, 1.2, this.z + Math.sin(a) * .4, 2, GLASS, { speed: 4, up: 1.5, g: 1, life: .8, bright: 1.8 }); } }
@@ -113,7 +113,7 @@ export class Lampwright extends Rival {
   hurt(n, from) { const T = this.T; if (this.end3 || this.gone || this.st === 'wait') return super.hurt(n, from); const low = this.max * T.below; if (this.hp > low && this.hp - n * 1.4 <= low) { this.hp = low; this.G.ui.boss(T.below); this.flash = 1; this.G.zone.darken(this); return true; } return super.hurt(n, from); }
   burn(n, c) { if (this.end3 || this.hp - n > this.max * this.T.below) super.burn(n, c); }
   remove() { super.remove(); this.G.ui.count(null); }
-  idle(k = 1) { super.idle(k * (this.end3 ? this.T.weak : 1)); }
+  idle(k = 1) { this.quick = !this.quick && (this.half || this.end3) && Math.random() < this.T.again; super.idle(k * (this.end3 ? this.T.weak : 1) * (this.quick ? .25 : 1)); }
   think(dt, h) {
     const T = this.T, G = this.G, order = this.end3 ? ['slam', 'ring', 'rain'] : ['slam', 'ring', 'wall', 'door', ...(this.half ? ['rain'] : [])];
     if (this.rest <= 0) {

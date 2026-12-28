@@ -7,7 +7,7 @@ import * as Gear from './gear.js';
 import { Beam } from './beam.js';
 const len = Math.hypot, GOLD = ['#fff6dc', '#ffe7a8', '#ffc25e'];
 // time: seconds a jump takes. rest: seconds until the next. hold: how long a press has to be to call the copy instead. near: how close to a landing stone he has to stand. float: how fast the copy crosses a gap
-export const STEP = { time: .2, rest: 1.2, hold: .28, near: 2.3, float: 10 };
+export const STEP = { time: .2, rest: 1.2, hold: .45, near: 2.3, float: 10 };
 export const has = (G) => !!G.state.moor?.lightstep;
 
 // a pair of landing stones, one on each side of a gap. a, b: { x, z }, on open floor. The jump works both ways
@@ -18,14 +18,16 @@ export function gap(A, a, b, { stones = true, stone = 'chalk', feet = 'brass' } 
 // is he at the edge of a gap, looking across? Then the other side of it
 export function across(G, h) { if (!has(G)) return null; for (const g of G.area.gaps || []) for (const [p, q] of [[g.a, g.b], [g.b, g.a]]) { const d = len(q.x - h.x, q.z - h.z) || 1; if (len(p.x - h.x, p.z - h.z) < STEP.near && (Math.cos(h.angle) * (q.x - h.x) + Math.sin(h.angle) * (q.z - h.z)) / d > .35) return q; } return null; }
 // the copy has just been planted. From the edge of a gap it sets off
-export function planted(G, h, L) { const to = across(G, h); if (to) { L.over = to; G.sound('plant', { pitch: 1.5 }); } }
+export function planted(G, h, L) { const to = across(G, h); if (to) { L.over = to; G.sound('plant', { pitch: 1.5 }); } else if (has(G) && Gear.canCall(G)) G.hint('leapHold'); }
+// is he at one side of a gap, and the copy at the other? Then the button never calls it back, however long it is held
+const apart = (G, h) => (G.area.gaps || []).some(({ a, b }) => [[a, b], [b, a]].some(([p, q]) => len(p.x - h.x, p.z - h.z) < STEP.near + 1 && len(q.x - G.lantern.x, q.z - G.lantern.z) < 1));
 
 export function canStep(G, h) {
   const L = G.lantern; if (!has(G) || !L || L.fly || L.over || L.held || h.rest.leap > 0 || len(L.x - h.x, L.z - h.z) < 1.3) return false;
   if (!G.fightOn) return true; const f = G.area.field, i = Math.floor(L.z) * G.area.w + Math.floor(L.x); return !f || f[i] >= 0 || G.area.sees(h, L); /* nobody leaves a fight through its closed gate */
 }
 // the lantern button, while no new copy can be planted
-export function press(G, h) { if (canStep(G, h)) { if (Gear.canCall(G)) h.pressed = 0; else leap(G, h); } else Gear.call(G, h); }
+export function press(G, h) { if (canStep(G, h)) { if (Gear.canCall(G) && !apart(G, h)) h.pressed = 0; else leap(G, h); } else Gear.call(G, h); }
 export function leap(G, h) { const L = G.lantern; h.from = { x: h.x, z: h.z }; h.to = { x: L.x, z: L.z }; h.rest.leap = STEP.rest; h.look(L.x - h.x, L.z - h.z); h.go('leap', 'roll'); h.safe = STEP.time + .25; h.s.obj.visible = h.blob.o.visible = false; G.sound('lightstep'); G.sparks.burst(h.x, .8, h.z, 22, GOLD, { speed: 3, up: 2, life: .5 }); }
 // every step of the hero. held: is the button still down?
 export function step(G, h, dt, held) {

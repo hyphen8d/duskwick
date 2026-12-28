@@ -7,6 +7,7 @@ import { BRIDGE } from './cartway.js';
 import { Input } from './input.js';
 import { DEV, MENU, NAMES, PLACES, UPGRADES } from './words.js';
 import { NEW, saveSettings, settings } from './save.js';
+import { together } from './together.js';
 
 // ---- how far the story is. Each adds to a new game, and to the one before it
 const seen = ['odofalse', 'odoCall', 'odoShop', 'odoAdvice', 'cartwayIn', 'vein', 'stone', 'bridge', 'boot', 'sign', 'crack'], TOWN = { met: true }, CUT = { ...TOWN, bridge: true, hints: seen }, LAMPS = { ...CUT, lamps: ['hall', 'west', 'east'] };
@@ -22,7 +23,9 @@ const INN = { ...SUMPS, sparks: ['latch', 'puddle'], big: true };
 // what a player has made by the time he gets to Candlewood
 const ready = { sword: 1, shield: 1, lantern: 1 };
 // everything before the last zone, with all that a player has by then, and how far he is in it
-const FOUR = ['flare', 'truth', 'step', 'burn'], YARDS = ['gate', 'glass', 'stacks', 'cast', 'last'], last = (o) => ({ ...wood({ ...SUNG, heart: true, sorrel: true, found: ['oak'], finds: ['x'] }, 'osricFirst', 'wrenPaid'), heart: true, moor: { met: true, found: ['gate'], done: 1, lightstep: true, dyer: true, sheep: true }, mere: { met: true, done: 1, sparks: ['latch', 'puddle'], lamps: LAKE, beam: true, nell: true }, works: o });
+// the tips a player has seen by then
+const learned = ['roll', 'bash', 'shroud', 'moth', 'flare', 'fireflies', 'cart', 'west', 'east', 'smudgeTip', 'coatTip', 'ring', 'pipeTip', 'shush', 'copycat', 'choir', 'truelight', 'leapTip', 'gapTip', 'mislaidTip', 'marchTip', 'wrong', 'dead', 'way', 'wallTip', 'boot', 'vein', 'stone', 'sign'];
+const FOUR = ['flare', 'truth', 'step', 'burn'], YARDS = ['gate', 'glass', 'stacks', 'cast', 'last'], last = (o) => ({ ...wood({ ...SUNG, heart: true, sorrel: true, found: ['oak'], finds: ['x'] }, 'osricFirst', 'wrenPaid', ...learned), heart: true, moor: { met: true, found: ['gate'], done: 1, lightstep: true, dyer: true, sheep: true }, mere: { met: true, done: 1, sparks: ['latch', 'puddle'], lamps: LAKE, beam: true, nell: true }, works: o });
 const DEEP = { met: true, doors: FOUR, lamps: YARDS }, WING = { ...DEEP, tunnels: ['hall', 'west', 'east'] }, BOTH = { ...WING, sparks: ['shade', 'prism'], big: true, rafe: true }, best = { sword: 2, shield: 2, lantern: 2 };
 // one of the townspeople's quests under way
 const helping = (quests, o) => ({ ...PERRIN, quests, ...o });
@@ -104,6 +107,7 @@ export const JUMPS = [
   { id: 'shade', group: DEV.last, name: DEV.shade, area: 'under', state: last(WING), gear: best, at: (G) => G.wake('shade') },
   { id: 'prism', group: DEV.last, name: DEV.prism, area: 'under', state: last({ ...WING, sparks: ['shade'] }), gear: best, at: (G) => G.wake('prism') },
   { id: 'wright', group: DEV.last, name: DEV.wright, area: 'under', state: last(BOTH), gear: best, at: (G) => G.wake('wright') },
+  { id: 'wright3', group: DEV.last, name: DEV.wright3, area: 'under', state: last(BOTH), gear: best, at: (G) => { together.all = true; return G.wake('wright'); } },
   { id: 'lastflame', group: DEV.last, name: DEV.lastFlame, area: 'town', state: last({ ...BOTH, boss: true, flame: true }), gear: best, at: () => ({ x: 22.6, z: 32 }) },
   { id: 'night', group: DEV.last, name: DEV.night, area: 'night', state: last({ ...BOTH, boss: true, done: 1 }), gear: best },
   { id: 'after', group: DEV.last, name: DEV.after, area: 'town', state: last({ ...BOTH, boss: true, done: 1, kept: 'yes', night: true }), gear: best },
@@ -155,14 +159,14 @@ export class Dev {
   close() { const G = this.G; this.tab.textContent = DEV.button; Input.clear(); G.ui.close(); if (G.playing) G.paused = false; else G.home(true); }
   // whatever is going on stops where it is: scenes wait on G.waits and G.onSaid, and those never come now
   halt() {
-    const G = this.G; G.waits.length = 0; G.onSaid = G.saying = G.speaker = G.pan = G.spot = null; G.busy = G.freeze = G.redness = 0; G.falling = G.arriving = G.paused = G.sure = false; G.boot = 0; G.lost = {}; G.cleared.clear(); G.news = null; G.asked = undefined; G.near = null; G.view.base = undefined;
+    const G = this.G; G.waits.length = 0; G.onSaid = G.saying = G.speaker = G.pan = G.spot = null; G.busy = G.freeze = G.redness = 0; G.falling = G.arriving = G.paused = G.sure = false; G.boot = 0; together.all = false; G.cleared.clear(); G.news = null; G.asked = undefined; G.near = null; G.view.base = undefined;
     G.ui.hush(); G.ui.clearTips(); G.ui.text(null); G.ui.count(null); G.ui.use(null); G.ui.film(null); G.ui.goal(null); G.ui.close(); Input.clear();
   }
   // what the menu has set of gear, sunstones and wickstone goes along (keep). Everything else is as the jump says
   jump(j, keep = this.memo.own) {
     this.note({ last: j.id, tab: j.group, seen: [...new Set([...this.memo.seen, j.id])] }); this.tab.textContent = DEV.button;
     const G = this.G, { gear, sun, best } = G.state; this.halt(); G.seen = true; if (j.go) { j.go(G); return; }
-    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: keep ? gear : { ...NEW.gear, ...(j.gear || (j.group === PLACES.town ? {} : ready)) }, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if (keep) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.moor.seed = S.seed; if (j.area === 'sumps') S.mere.seed = S.seed; if (j.group === DEV.last) S.works.seed = S.seed;
+    const S = { ...structuredClone(NEW), ...structuredClone(j.state || {}), gear: keep ? gear : { ...NEW.gear, ...(j.gear || (j.group === PLACES.town ? {} : ready)) }, best, seed: 1 + Math.floor(Math.random() * 1e6) }; S.stone = Math.max(this.stone || 0, S.stone); if (keep) S.sun = sun; for (const k in NEW) if (NEW[k] && typeof NEW[k] === 'object' && !Array.isArray(NEW[k]) && k !== 'gear') S[k] = { ...structuredClone(NEW[k]), ...S[k] }; if (j.area === 'hush') S.wood.seed = S.moor.seed = S.seed; if (j.area === 'stair') S.moor.seed = S.seed; if (j.area === 'sumps') S.mere.seed = S.seed; if (j.group === DEV.last) S.works.seed = S.seed;
     G.state = S; G.shown = new Set(S.hints); G.playing = true; G.fade = 1; G.fadeTo = 0; G.enter(j.area); const at = j.at?.(G, G.area); if (at) { if (at.room) G.cleared.add(at.room); G.enter(j.area, at); } G.foes = G.foes.filter(f => { const near = !f.id && !f.hung && Math.hypot(f.x - G.hero.x, f.z - G.hero.z) < 6.5; if (near) f.remove(); return !near; }); /* time to look round first */ G.ui.show(true); G.save(); j.then?.(G, G.area);
   }
   note(o) { Object.assign(this.memo, o); settings.dev = this.memo; saveSettings(); }
