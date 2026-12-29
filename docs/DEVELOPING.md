@@ -30,6 +30,7 @@
 | `journal.js` | The journal behind the menu key: the map that clears as towers are lit, people, quests, gear, controls and tips. It only reads the game and changes nothing. The top of the file says how to add a place, a person or a quest |
 | `art/journal.js` | The small pictures of the journal: lantern powers, glass, what is in the bag |
 | `tools/map.mjs` | Draws the journal's map, its towers and the Dim over it: `node tools/map.mjs assets/map` |
+| `tools/logo.cjs` | Draws the logo on the title screen and the game's icon: `node tools/logo.cjs` |
 | `quests.js` | The townspeople's quests, two in each zone: who asks, what happens out there, the rewards. The top of the file says how to add one |
 | `stair.js` | Walls that move: the rules at the top of the file, the numbers in `MOVE`. The Echo Stair uses them, and so does a test room (`?dev=walls`) |
 | `moor.js`, `roads.js` | The Moor: its map, and what happens on it. `Roads` is the town's side of that zone, the way home, the ledges in older places and the jar of fireflies |
