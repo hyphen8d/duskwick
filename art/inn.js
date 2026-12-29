@@ -32,6 +32,12 @@ function thin(p, dir, o) {
   if (f) arm(-1, h2); else arm(1, h1);
   if (caught) for (let k = 0; k < 3; k++) { const a = ph + k * 2.1; p.rect(Math.round(hx + C(a) * 13), Math.round(hy - 18 + S(a) * 3), 2, 2, AMBER, true); }
 }
+// what he leaves behind: the old lock. (x, y): its middle
+function lock(q, x, y, a) {
+  const R = (u, v) => [x + u * C(a) - v * S(a), y + u * S(a) + v * C(a)]; for (let g = PI; g <= 2 * PI; g += .04) for (let r = 4.6; r <= 7; r += .4) q.set(...R(C(g) * r, -10 + S(g) * r), STEEL[r > 6.4 || g < 4.2 ? 4 : r > 5.2 ? 3 : 2]); for (const s of [-1, 1]) for (let v = -10; v < -7; v += .5) for (let u = 4.6; u <= 7; u += .4) q.set(...R(s * u, v), STEEL[s < 0 ? 3 : 2]);
+  for (let v = -8; v <= 9; v += .5) for (let u = -9.5; u <= 9.5; u += .5) { if (Math.abs(u) + Math.abs(v - .5) > 16.5) continue; const l = -u * .07 - v * .04 + .3, edge = Math.abs(u) > 8 || v > 7.6 || v < -6.8; q.set(...R(u, v), (edge ? BRASS : IRON)[l > .8 ? 4 : l > .4 ? 3 : l > 0 ? 2 : 1]); }
+  for (const [u, v] of [[-6, -5], [6, -5], [-6, 6], [6, 6]]) q.set(...R(u, v), BRASS[4]); q.ellipse(...R(0, -1.4), 3, 3, VOID); q.poly([R(-1, 0), R(1, 0), R(3, 5.6), R(-3, 5.6)], VOID);
+}
 export const latch = sheet({ w: 104, h: 100, foot: 16, anims: {
   idle: { n: 4, fps: 5, draw: (p, i, d) => thin(p, d, { ph: i * PI / 2, y: i % 2 ? 1 : 0, h1: [12, -27 + row(i)], h2: [-11, -26 - row(i)], tilt: row(i) * .06 }) },
   walk: { n: 4, fps: 10, draw: (p, i, d) => thin(p, d, { ph: i * PI / 2, y: i % 2 ? -1 : 0, lean: 3, step: row(i), h1: [14, -30 + row(i) * 5], h2: [-10, -28 - row(i) * 5] }) },
@@ -39,7 +45,9 @@ export const latch = sheet({ w: 104, h: 100, foot: 16, anims: {
   rush: { n: 4, fps: 14, draw: (p, i, d) => thin(p, d, { ph: i * 2, x: 2, lean: 11, crouch: 4, step: row(i) || .7, h1: [30, -36 + i % 2], h2: [26, -30], tilt: .16, face: 1.4 }) },
   stun: { n: 4, fps: 6, draw: (p, i, d) => thin(p, d, { ph: i * PI / 2, crouch: 11, lean: 3 + row(i), tilt: .25 + row(i) * .08, h1: [12, -12], h2: [-12, -11], caught: 1 }) },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { thin(p, d, { ph: i, lean: -5 + i * 2, tilt: -.2, h1: [16, -42], h2: [-17, -40], caught: 1 }); if (!i) flash(p); } },
-  die: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { thin(p, d, { ph: i, crouch: Math.min(13, i * 5), lean: 3, h1: [12, -14], h2: [-12, -14], caught: 1 }); dissolve(p, DIE[i], 22, COAT); } },
+  die: { n: 8, fps: 8, loop: false, draw: (p, i, d) => { // the coat comes apart, and the lock drops with a thud
+    if (i < 6) { thin(p, d, { ph: i, crouch: Math.min(13, i * 5), lean: 3, h1: [12, -14], h2: [-12, -14], caught: 1 }); dissolve(p, DIE[i], 22, COAT); }
+    if (i) { const [x, y, a] = [0, [58, 31, .1], [61, 42, .3], [66, 60, .5], [71, 74, .28], [74, 70, -.2], [76, 75, .1], [76, 75, 0]][i]; part(p, (q) => lock(q, x, y, a)); } } },
 } });
 
 // ---- puddle. dive: only the hat looks out of the water
@@ -56,6 +64,11 @@ function drip(p, dir, o) {
   arm(f ? -1 : 1, f ? h2 : h1);
 }
 const splash = (p, cx, G, r, n, t) => { for (let i = 0; i < n; i++) { const a = PI + (i + .5) / n * PI, h = r * (.7 + (i * 7 % 5) * .12); part(p, (q) => ball(q, cx + C(a) * h, G + S(a) * h * .75 * (1 - t * .3), 1.8 - t, 2 - t, WATER, .3)); } };
+// what she leaves behind: her sou'wester. (x, y): the middle of the brim
+function rainHat(q, x, y, a) {
+  const R = (u, v) => [x + u * C(a) - v * S(a), y + u * S(a) + v * C(a)], P = (...L) => L.map(([u, v]) => R(u, v)); q.poly(P([-20, 3], [-11, -3], [11, -3], [16, 0], [11, 3], [-8, 4], [-17, 5]), OIL[2]); q.poly(P([-20, 3], [-11, -3], [-7, -2], [-15, 4]), OIL[3]); q.line(...R(-19, 2), ...R(-10, -3), OIL[4], 2);
+  for (let v = -13; v <= 1; v += .5) { const w = 9.6 * Math.sqrt(Math.max(0, 1 - (Math.max(0, -4 - v) / 9.2) ** 2)); for (let u = -w; u <= w; u += .5) { const l = -u / 9.6 * .75 + .45 - v * .02 - (Math.abs(u - 1) < .6 ? .5 : 0); q.set(...R(u, v), v > -2 ? OIL[1] : OIL[l > .95 ? 4 : l > .4 ? 3 : l > -.05 ? 2 : 1]); } }
+}
 export const puddle = sheet({ w: 96, h: 84, foot: 20, anims: {
   idle: { n: 4, fps: 6, draw: (p, i, d) => drip(p, d, { ph: i * PI / 2, sy: [1, 1.03, 1.05, 1.02][i], sx: [1.02, 1, .98, 1][i] }) },
   walk: { n: 4, fps: 8, draw: (p, i, d) => drip(p, d, { ph: i * PI / 2, step: i * PI / 2, y: i % 2, h1: [14, -16 + row(i) * 3], h2: [-14, -16 - row(i) * 3] }) },
@@ -65,7 +78,9 @@ export const puddle = sheet({ w: 96, h: 84, foot: 20, anims: {
   call: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { const u = [0, .6, 1, 1, .5, 0][i]; drip(p, d, { ph: i, sy: 1 + u * .1, sx: 1 - u * .05, y: u * 2, h1: [13 + u * 6, -16 - u * 22], h2: [-13 - u * 6, -16 - u * 22], mouth: 1 + u * 1.6 }); if (i > 0 && i < 5) splash(p, 48, 62, 26, 7, .2); } },
   stun: { n: 4, fps: 6, draw: (p, i, d) => { drip(p, d, { ph: i * PI / 2, sx: 1.16, sy: .78, x: row(i), h1: [16, -5], h2: [-16, -5], e: 0, mouth: 1 }); for (let k = 0; k < 3; k++) { const a = i * PI / 2 + k * 2.1; p.rect(Math.round(49 + C(a) * 14), Math.round(26 + S(a) * 3), 2, 2, AMBER, true); } } },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { drip(p, d, { ph: i, x: -3 + i, sx: .95, sy: 1.05, h1: [16, -26], h2: [-16, -26], e: 0, mouth: 2 }); if (!i) flash(p); } },
-  die: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { drip(p, d, { ph: i, sx: 1 + i * .06, sy: 1 - i * .1, h1: [15, -7], h2: [-15, -7], e: 0 }); dissolve(p, DIE[i], 14, OIL); } },
+  die: { n: 8, fps: 8, loop: false, draw: (p, i, d) => { // she runs away like water, and her hat stays
+    if (i < 6) { drip(p, d, { ph: i, sx: 1 + i * .06, sy: 1 - i * .1, h1: [15, -7], h2: [-15, -7], e: 0 }); dissolve(p, DIE[i], 14, OIL); }
+    const [x, y, a] = [[49, 32, 0], [50, 33, .08], [53, 32, .25], [58, 42, .5], [64, 58, .16], [67, 55, -.3], [68, 60, .1], [68, 60, 0]][i]; part(p, (q) => rainHat(q, x, y, a)); } },
 } });
 
 // ---- the innkeeper. h1: the hand with the tray, h2: the other. ring: how far the ring of keys swings

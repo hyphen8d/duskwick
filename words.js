@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 2.9';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 2.9.1';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
@@ -29,7 +29,7 @@ export const TALK = {
     colson('And there’s a town in there?'),
     mathias('Lamps are going out everywhere, and nobody remembers where our wickstone came from.'),
     mathias('Then this letter came.'),
-    carved('“We are trapped in Duskwick, and our lanterns are going out. Please send a Warden. Leona.”'),
+    carved('“We are trapped in Duskwick and our lanterns are going out, so please send a Warden. Leona.”'),
     colson('Why are you sending me?'),
     mathias('Finding lost people is a Warden’s duty. I trained you for this, and you’re ready.'),
     mathias('Talk to everyone you meet. People remember more than they think.'),
@@ -150,7 +150,7 @@ export const TALK = {
   bettBridge: [bett('Someone used to work the bridge for us. I can’t remember who it was.')],
   bettHattie: [bett('Hattie! She’s been my friend all my life, and I forgot her face.'), bett('If you can bring back one, you can bring back everyone.')],
   // Signs, which give directions in words
-  signMain: [carved('“THE CARTWAY. Straight on for the bridge and Penny Cut. Turn back for Duskwick.”')],
+  signMain: [carved('“THE CARTWAY. Straight on for Penny Cut, back for Duskwick.”')],
   signCamp: [carved('“WAGON CAMP, this way. Rest, water and hot soup.”')],
   signCarts: [carved('“CART YARD, this way. Drivers, check your load before you cross.”')],
   // In town, once she is home
@@ -198,10 +198,10 @@ export const TALK = {
   perrinWood: [perrin('I had the sweetest honey in Candlewood once. I wish I knew who sold it.')],
   gateLit: [colson('Got it! No light, no entry, and now there’s light.')],
   woodIn: [colson('I can’t hear the wind, or even my own boots. The Dim has taken every sound.'), colson('I’ll have to watch for trouble instead.')],
-  signWood: [carved('“CANDLEWOOD. For the Singing Mine, go past the woodcutters’ camp. Sing on the way!”')],
+  signWood: [carved('“CANDLEWOOD. For the Singing Mine, go past the woodcutters’ camp.”')],
   signStage: [carved('“THE LITTLE STAGE, this way. Concert tonight, and everyone gets a turn!”')],
   signCampWood: [carved('“WOODCUTTERS’ CAMP, left. Hang up your wet coat.”'), carved('“THE SINGING MINE, right. Follow the path to the end.”')],
-  signStream: [carved('“THE STREAM, this way. No bridge here! For honey, cross at the big tree trunk.”')],
+  signStream: [carved('“THE STREAM. No bridge here, so cross at the big tree trunk for honey.”')],
   mineShut: [colson('Three lamps over the gate, all dark. There must be three more in the trees.')],
   mineShutSome: [colson('Some of the lamps over the gate are still dark. There must be more in the trees.')],
   treeLamp1: [colson('Listen, that’s the wind! Lighting the lamps brings the sound back.')],
@@ -231,7 +231,7 @@ export const TALK = {
   hushIn: [carved('“THE SINGING MINE. Sing as you walk, so your friends can find you.”'), colson('Somebody has scratched it out and written “HUSH”.')],
   pipe: [colson('Hitting that pipe made a ring of light. It could stun anything close to me.')],
   basket: [
-    carved('A basket of bread rolls, with a note: “For the singers. Save one for Wren! Love, Dad.”'),
+    carved('A basket of bread rolls, with a note: “For the singers, and one for Wren! Love, Dad.”'),
     colson('Wren has a dad. She has a dad, and she doesn’t know it.'),
     colson('I’m bringing him home.'),
   ],
@@ -316,18 +316,18 @@ export const TALK = {
   leonaRoadsWait: [bett('The Market Road started somewhere near this square. Plant your lantern where you see a shimmer.')],
   leonaMoorOn: [bett('The Echo Stair is the mine on the Moor. Three lamps on the hills open its gate.')],
   leonaStairOn: [bett('The Echo Stair is open. Be careful, because the Waymaster moves the walls.')],
-  perrinRoads: [perrin('The Market Road? I drove it every day! It starts... no, it’s gone right out of my head.')],
-  tamRoads: [tam('It goes north. No, that’s the Cartway. Why can’t I think of it?')],
+  perrinRoads: [perrin('I drove the Market Road every day! It starts... no, it’s gone right out of my head.')],
+  tamRoads: [tam('It goes north. No, that’s the Cartway!')],
   hattieRoads: [hattie('It goes over my bridge, dear. No, wait, it doesn’t.')],
-  odoRoads: [odo('South! I’m sure it was south. There’s only a fence there now, though.')],
+  odoRoads: [odo('I’m sure it was south. There’s only a fence there now, though.')],
   wrenRoads: [wren('There’s a big empty space at the bottom of my map. I never noticed it before.')],
   southGate: [colson('There was a road behind that fence all along! This must be where the carts went.')],
   moorIn: [colson('I’ve never seen fog this thick. I can only see as far as my own light.'), colson('There must be a lamp out here somewhere that I can light.')],
-  signMoor: [carved('“THE MOOR. Lost? Look for a lamp on a hill, and walk to it.”')],
-  signCross: [carved('“NEAR HILL, left. FAR HILL, right. STANDING STONES, straight on.”'), carved('“THE ECHO STAIR, right. Keep going uphill where the road forks.”')],
+  signMoor: [carved('“THE MOOR. If you’re lost, walk to a lamp on a hill.”')],
+  signCross: [carved('“NEAR HILL left, FAR HILL right, STANDING STONES straight on.”'), carved('“THE ECHO STAIR, right. Keep going uphill where the road forks.”')],
   signNear: [carved('“NEAR HILL. Hold on to your hat.”')],
-  signStones: [carved('“THE STANDING STONES. There are nine of them. Count them if you like.”')],
-  signFar: [carved('“FAR HILL. Mind the gully. It’s a long way down.”')],
+  signStones: [carved('“THE STANDING STONES. There are nine, if you count them all.”')],
+  signFar: [carved('“FAR HILL. Mind the gully!”')],
   moorShut: [colson('Three lamps over the gate, and all of them are dark. I need to light the ones on the hills.')],
   moorShutSome: [colson('Some of the lamps over the gate are still dark. There must be more on the hills.')],
   moorLamp1: [colson('The fog is rolling back! I can see further already.')],
@@ -356,18 +356,18 @@ export const TALK = {
   wrenMoorSome: [wren('Now there’s something on the empty part! What else is out there?')],
   wrenMoorFull: [wren('That’s the whole Moor! It’s the biggest page I’ve ever drawn.'), wren('I found these in the old map box. They’re for you.')],
   wrenMoorAfter: [wren('Maps are for people who aren’t here yet. That’s what the Waymaster used to say.')],
-  postHome: [colson('Hattie, I found a bag of old letters. This one’s for you.'), hattie('It’s from Nan! “The bridge is as good as new. Save me a slice of cake.”'), hattie('Nan built my bridge, and I forgot her. She must be out there, Colson.')],
+  postHome: [colson('Hattie, I found a bag of old letters. This one’s for you.'), hattie('It’s from Nan! “The bridge is as good as new, so save me some cake.”'), hattie('Nan built my bridge, and I forgot her. She must be out there, Colson.')],
   // ---- the Echo Stair
   stairIn: [carved('“THE ECHO STAIR. If you get lost, call out and follow the echo.”'), colson('Hello? ... Nothing came back.')],
   stairLamp: [colson('The walls around this lamp have stopped moving. Lamps hold a whole room still!')],
   logbook: [
-    carved('The Waymaster’s logbook. Every line is somebody she helped: “A family of four. Showed them the road.”'),
-    carved('“An old man and his dog. Showed them the road.” It goes on for pages and pages.'),
+    carved('The Waymaster’s logbook. Every line is somebody she helped.'),
+    carved('“An old man and his dog. Showed them the road.”'),
     carved('The last line says: “A small boy, out on his own in the fog. I showed him the road.”'),
     colson('She used to help people get home. I wonder what happened to that boy.'),
   ],
-  wrongIn: [wrong('Looking for the way out? It’s through there. No, there. No, THERE!'), colson('I’m looking for you, actually.')],
-  wrongOut: [wrong('Left! Right! I mean... which way was I going?'), gil('I’m Gil, and I drive a cart. I’ve never been late in my life!'), colson('You’re very late now. Go on home, Gil.'), gil('Home! Is that slowpoke Perrin still driving?')],
+  wrongIn: [wrong('The way out? It’s through there, no, there, no, THERE!'), colson('I’m looking for you, actually.')],
+  wrongOut: [wrong('Left, right... which way was I going?'), gil('I’m Gil, and I drive a cart. I’ve never been late in my life!'), colson('You’re very late now. Go on home, Gil.'), gil('Home! Is that slowpoke Perrin still driving?')],
   deadIn: [dead('Stop. Nobody gets through here.'), colson('I only need to get past.'), dead('There is no past. There is only wall.')],
   deadOut: [dead('I don’t build walls. Why am I building walls?'), nan('Bridges! I’m Nan, and I build bridges!'), colson('Hattie’s been looking after one of yours. She’s saved you some cake.'), nan('Then what are we standing here for?')],
   waySpark1: [colson('That’s one spark. The other apprentice has the second one.')],
@@ -397,7 +397,7 @@ export const TALK = {
   gilAfter: [gil('Perrin says he’s faster than me. Perrin has never seen me go downhill.')],
   nanAfter: [nan('A good bridge doesn’t care who walks on it. It’s just happy to help.')],
   hattieNan: [hattie('Nan’s home! We had cake on the bridge, and we only stopped when it was gone.')],
-  perrinGil: [perrin('Gil’s back! We’re going to race to the next town. Loser buys the honey.')],
+  perrinGil: [perrin('Gil’s back! We’re racing to the next town, and the loser buys the honey.')],
   odoRoadAfter: [odo('I told you it was south! Nobody ever listens to the blacksmith.')],
   leonaMarket: [bett('There are travelers on the Market Road again! Marlo the peddler sells things you won’t find in town.')],
   marketTalk1: [marlo('I’m Marlo, and this is my stall. If I don’t have it, you don’t need it!'), marlo('I hear things, too. For a few pieces of wickstone, I’ll tell you about something you’ve missed.')],
@@ -426,11 +426,11 @@ export const TALK = {
   doughIn: [colson('That’s not a loaf. That’s a monster.')],
   doughOut: [colson('Phew. Now it’s the right size for an oven.'), colson('I’ll tell Dov that he can have his door back.')],
   doughThanks: [dov1('You did it! I’ll never forget to check the kitchen again.'), dov1('I’ll send the dough to Osric. He says no dough has ever rested for so long!'), dov1('It’ll make the strongest bread in the land. From now on, one loaf fills up all your hearts.')],
-  echoAsk: [posy('HELLO! Did you hear that? Nothing shouted back.'), posy('My echo went to see the Echo Stair. It likes it so much that it won’t come home!'), colson('Where does an echo hide?'), posy('It sits on the old guide bells down there. Hit the bell it’s on, and it has to jump!'), posy('It never goes further than the next room. Keep after it until it’s out of breath.')],
+  echoAsk: [posy('HELLO! ... Nothing shouted back.'), posy('My echo went to see the Echo Stair. It likes it so much that it won’t come home!'), colson('Where does an echo hide?'), posy('It sits on the old guide bells down there. Hit the bell it’s on, and it has to jump!'), posy('It never goes further than the next room. Keep after it until it’s out of breath.')],
   echoWait: [posy('My echo is down in the Echo Stair, sitting on the guide bells. Hit the bell it’s on!')],
   echoRuns: [colson('It laughed just like Posy! It’s off to the next room.'), colson('If I listen, I can follow it.')],
   echoGot: [{ who: null, title: 'The Echo', t: 'Got you... got you... got you...' }, colson('No, I got you! Come on, Posy misses you.')],
-  echoThanks: [posy('ECHO!'), { who: null, title: 'The Echo', t: 'Echo! Echo! Echo!' }, posy('It says it wants to explore with you. Don’t worry, it always comes home for supper.'), posy('It will call out if something is still hidden in the place you’re in.')],
+  echoThanks: [posy('ECHO!'), { who: null, title: 'The Echo', t: 'Echo, echo, echo!' }, posy('It says it wants to explore with you. Don’t worry, it always comes home for supper.'), posy('It will call out if something is still hidden in the place you’re in.')],
   // the harbour's people
   fishAsk: [nell1('Do you want to see something? There’s a fish under this jetty that’s as big as a boat.'), nell1('Fish love a warm light. Plant your lantern at the edge, and wait for a shadow.'), nell1('Stand still while it nibbles. When something jumps, swing your sword!')],
   fishWait: [nell1('Plant your lantern at the edge of the jetty, and stand still. Swing your sword when something jumps.')],
@@ -469,7 +469,7 @@ export const TALK = {
   fightDark: [colson('I keep fighting in the dark. This time I’ll plant my lantern, and stay in its light!')],
   fall: 'Far away, Leona is calling your name. You wake up.',
   // after any later win in Penny Cut
-  bettQuiet: [bett('You chased him out again! Penny Cut is quiet, and so am I. Thank you, Colson.')],
+  bettQuiet: [bett('You chased him out again! Penny Cut is quiet, thanks to you.')],
   end: ['The Foreman is gone again, and the mill is still turning.', 'Penny Cut is safe.'],
   // in town, once every lantern is lit
   leonaHome: [[bett('Five towers, and every one is lit. I still count them every night, just to be sure.')], [bett('I untied my cord, Colson. Wren uses it to hang up her maps.')], [bett('The mines still shift in their sleep. Go down whenever you like, and chase out what’s left of the Dim.')]],
@@ -506,7 +506,7 @@ export const MEMORIES = {
 export const FINDS = {
   ledger: { name: 'A Trade Book', t: '“Forty carts of wickstone sent out this week. Every town wants more!”', say: 'Forty carts in a week. This place kept the whole land lit.' },
   camp: { name: 'A Wagon Camp', t: 'Three beds, three bowls and a pot of soup. The soup is still warm.', say: 'Still warm. The Dim took them in the middle of supper.' },
-  banner: { name: 'A Party Banner', t: '“LANTERN NIGHT! EVERYONE WELCOME!” The paint is still bright.', say: 'They had a party for their lanterns. I hope they get to have another.' },
+  banner: { name: 'A Party Banner', t: '“LANTERN NIGHT, EVERYONE WELCOME!” The paint is still bright.', say: 'They had a party for their lanterns. I hope they get to have another.' },
 };
 // and in Candlewood
 export const WOOD_FINDS = {
@@ -522,14 +522,14 @@ export const HUSH_MEMORIES = {
 };
 // on the Moor
 export const MOOR_FINDS = {
-  mile: { name: 'An Old Milestone', t: '“DUSKWICK, 1 MILE. THE SEA, 60 MILES. YOU CAN DO IT!”', say: 'Sixty miles! I wonder if anyone ever walked all of it.' },
+  mile: { name: 'An Old Milestone', t: '“DUSKWICK 1 MILE, THE SEA 60 MILES. YOU CAN DO IT!”', say: 'Sixty miles! I wonder if anyone ever walked all of it.' },
   post: { name: 'A Bag of Letters', t: 'Dozens of letters, and none of them arrived. The top one says “To Hattie, at the bridge”.', say: 'I’ll take that one to her myself.' },
   hat: { name: 'A Driver’s Hat', t: 'A label inside says “GIL AND PERRIN, THE FASTEST CART IN THE LAND”.', say: 'Perrin never said he had a partner. Maybe he can’t remember.' },
 };
 // and in the Echo Stair
 export const STAIR_MEMORIES = {
-  plan: { name: 'A Drawing of a Bridge', t: 'Every plank has a number. In the corner it says “Strong enough for a hundred carts, or one Hattie. Nan.”', say: 'That’s the bridge on the Cartway!' },
-  boots: { name: 'A Row of Boots', t: 'Old boots, each with a name tag. “Lent to Ben.” “Lent to Rosa.” “Lent to the boy with no shoes.”', say: 'She gave people her own boots.' },
+  plan: { name: 'A Drawing of a Bridge', t: 'Every plank has a number. Nan wrote “Strong enough for a hundred carts, or one Hattie” in the corner.', say: 'That’s the bridge on the Cartway!' },
+  boots: { name: 'A Row of Boots', t: 'Old boots, each with a name tag. One says “Lent to the boy with no shoes.”', say: 'She gave people her own boots.' },
   bell: { name: 'A Guide’s Bell', t: '“When the fog comes down, ring this, and I will come and find you.”', say: 'Nobody has rung it for a long time.' },
 };
 // Marlo's stall
@@ -746,7 +746,7 @@ export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 
   Object.assign(NAMES, { latch: 'Latch', dov: 'Dov', puddle: 'Puddle', bea: 'Bea', innkeeper: 'The Innkeeper', ilse: 'Ilse', nell: 'Nell' });
   Object.assign(PLACES, { mere: 'The Mere', sumps: 'The Sumps', boathouse: 'Under the Boathouse', harbour: 'The Harbor' });
   Object.assign(TALK, {
-    odoAnchors: [odo('I’ve got forty anchors in my shed, Colson. Forty! And I’ve no idea why I made them.'), colson('Is there a lake near here?'), odo('There’s the Mere, past Candlewood. But that lake has always been empty.')],
+    odoAnchors: [odo('I’ve got forty anchors in my shed, Colson. I’ve no idea why I made them!'), colson('Is there a lake near here?'), odo('There’s the Mere, past Candlewood. But that lake has always been empty.')],
     leonaMere: [bett('Another road has come back. It starts by the stream in Candlewood, and goes south to the Mere.'), colson('What’s at the Mere?'), bett('Only a big empty lake. But there’s a row of lamps in the water, and somebody must have put them there.')],
     leonaMereWait: [bett('The road to the Mere starts by the stream in Candlewood. Follow the water south.')],
     leonaMereOn: [bett('Lamps in a lake! Light them, Colson, and let’s see what the water is hiding.')],
@@ -756,7 +756,7 @@ export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 
     lakeLamp2: [colson('There’s a street down here! People used to live in this lake.')],
     lakeLamp3: [colson('An inn, right at the bottom. And its door is open.')],
     pier: [colson('The jetty is broken, and the last lamp is on the other side.'), colson('My lantern can float across, and I can jump to it.')],
-    signLake: [carved('“To the Mere.” Below it, in white paint: “DON’T BOTHER. IT’S EMPTY.”')],
+    signLake: [carved('“To the Mere.” Below it, in white paint: “DON’T BOTHER, IT’S EMPTY.”')],
     signMere: [carved('“To the harbor. Mind the wet boards.”'), colson('Someone has painted over it. Now it says “NO HARBOR HERE”.')],
     signBoats: [carved('“Boats for hire. Ask at the inn.”')],
     roots: [colson('Black roots, as thick as my arm. My sword can’t cut them.')],
@@ -767,17 +767,17 @@ export const DEV = { tests: 'Test Rooms', street: 'A Dark Street Lamp', button: 
     nellOut: [nell('I’m going up to have a look. Here, take this, I caught more than fish.')],
     nellAfter: [nell('Fish like a bit of light in the evening. It turns out people do too.')],
     sumpsIn: [colson('This is more than a cellar. There are tunnels under the inn.'), colson('And I can hear water. It comes up, and then it goes down again.')],
-    latchIn: [latch('Closed! Closed! Every door is closed!'), colson('Then how did you get in here?'), latch('I’m the one who closes them!')],
+    latchIn: [latch('Closed, closed! Every door is closed!'), colson('Then how did you get in here?'), latch('I’m the one who closes them!')],
     latchOut: [latch('Somebody has to mind the door. Who’s minding the door?'), dov('I’m Dov, the doorman. I used to hold doors open for people!'), colson('You’ll do it again soon. Go on up, Dov.')],
     puddleIn: [puddle('Drip, drip, drip. Are your boots wet yet?'), colson('No.'), puddle('Give me a minute.')],
     puddleOut: [puddle('I only wanted to keep the boat afloat.'), bea('I’m Bea, and I work on the ferry. Where did the harbor go?'), colson('I’m getting it back, Bea. Wait for me where it’s dry.')],
     mereSpark1: [colson('One spark. The Innkeeper’s other apprentice has the second one.')],
     mereSpark2: [colson('That’s both sparks. The big gate will open now.')],
     mereGate: [colson('The gate is open. I can smell soup.'), inn('Come in, come in! There’s always room for one more.')],
-    innkeeperIn: [inn('Another guest! Take off your boots, dear. You’re staying.'), colson('I can’t stay. People are waiting for me.'), inn('Everyone stays. Nobody ever leaves, so nobody is ever left outside.'), colson('You put their whole harbor under water! They never got to choose.')],
+    innkeeperIn: [inn('Another guest! Take off your boots, dear, because you’re staying.'), colson('I can’t stay. People are waiting for me.'), inn('Everyone stays. Nobody ever leaves, so nobody is ever left outside.'), colson('You put their whole harbor under water! They never got to choose.')],
     innkeeperOut: [inn('I never turned anyone away. I couldn’t bear to watch them go.'), colson('She’s gone. All the doors are open now.')],
     beamGet: [colson('My lantern is humming. I think it wants me to jump.'), { who: null, title: 'Beam', t: 'When you jump to your lantern, you leave a line of light behind you. It burns creatures, and thick black roots too.' }],
-    guestBook: [colson('Here’s the inn’s guest book. One page has a gold edge.'), { who: null, title: 'The Guest Book', t: '“The Foreman. The Choirmaster. The Waymaster. The Innkeeper.” They all signed on the same night.' }, { who: null, title: 'The Guest Book', t: 'One name is above the others: “The Lampwright. I am paying for everyone.”' }, colson('All five of them met here. And the Lampwright asked them to come.')],
+    guestBook: [colson('Here’s the inn’s guest book. One page has a gold edge.'), { who: null, title: 'The Guest Book', t: '“The Foreman, the Choirmaster, the Waymaster, the Innkeeper.” They all signed on the same night.' }, { who: null, title: 'The Guest Book', t: 'One name is above the others: “The Lampwright. I am paying for everyone.”' }, colson('All five of them met here. And the Lampwright asked them to come.')],
     leonaMereFlame: [colson('I have her flame, Leona. There was a whole harbor under the lake.'), bett('A harbor? Quick, light it, and let’s see!')],
     leonaMereFlameAgain: [colson('I have her flame again, Leona.')],
     harbourBack: 'The harbor is back.',
@@ -825,7 +825,7 @@ export const MERE_FINDS = {
 export const SUMPS_MEMORIES = {
   trunk: { name: 'A Luggage Tag', t: '“Bea’s trunk. Please do not drop it in the lake again.”', say: 'Again? I’d like to hear that story.' },
   cap: { name: 'A Doorman’s Cap', t: 'The name “DOV” is sewn inside. The badge still shines.', say: 'He looked after this. I’ll tell him it’s safe.' },
-  note: { name: 'A Kind Note', t: '“No rooms left? Then have mine. I’ll sleep by the fire.”', say: 'The Innkeeper wrote this. She was kind, once.' },
+  note: { name: 'A Kind Note', t: '“No rooms left? Then have mine, and I’ll sleep by the fire.”', say: 'The Innkeeper wrote this. She was kind, once.' },
 };
 Object.assign(DEV, { mereRoad: 'The Road to the Mere', mereIn: 'By the Lake', lake1: 'Boats in the Mud', lake2: 'The Street Under the Lake', lake3: 'At the Inn', mereFlame: 'Bringing Her Flame Home', harbour: 'The Harbor Is Back', nell: 'Under the Boathouse', beam: 'Beam' });
 
@@ -852,10 +852,10 @@ Object.assign(TALK, {
   closeAll: { saffi: [saffi('I’ve got one yellow flower left. I’m holding it up like a candle.')], gil: [gil('I’m not driving anywhere tonight. And I never say that.')], nan: [nan('A lantern’s like a bridge, dear. It holds as long as somebody looks after it.')], hamish: [hamish('Stay close, everybody. That goes for the sheep, and for you too.')], sheep: [{ who: 'sheep', t: 'Baa?' }], hattie: [hattie('I’ve crossed that bridge in the dark more times than I can count. I don’t want to do it again.')], ada: [ada('Joss is holding my hand. He says it’s for me.')], joss: [joss('I’m not scared. I’m just holding Ada’s hand in case she is.')], posy: [posy('I’m singing very quietly. It helps.')], bram: [bram('I know a hundred brave speeches. I can’t remember one of them.')], osric: [osric('I baked for everybody tonight. Nobody should be scared and hungry.')], perrin: [perrin('My cart is ready if we have to leave. I hope we don’t.')], trainer: [mathias('I’d come with you, but someone has to stand guard here. You’re ready for this.')] },
   // the workshops
   worksIn: [colson('So this is where the lanterns were made. It should be the brightest place of all.')],
-  signWorks: [carved('“THE OLD WORKS. Lanterns made and mended. No job too small.”')],
+  signWorks: [carved('“THE OLD WORKS. Lanterns made and mended.”')],
   signKilns: [carved('“GLASS YARD, this way. Mind your fingers!”')],
-  signTunnels: [carved('“COOLING TUNNELS. New glass is resting. Please walk softly.”')],
-  signUnder: [carved('“THE UNDERWICK. Lamp store. Master Lampwright only.”')],
+  signTunnels: [carved('“COOLING TUNNELS. New glass is resting, so walk softly.”')],
+  signUnder: [carved('“THE UNDERWICK. Master Lampwright only.”')],
   door1: [colson('An iron door, with a dark lamp behind the bars. I’ve seen this trick before.'), colson('A flare could reach it.')],
   door1Lit: [colson('That’s one door. He must have built these to keep everyone out.')],
   door1Tip: 'Face the lamp behind the bars and send a flare.',
@@ -955,14 +955,14 @@ export const LAST_CARDS = {
 };
 export const WRIGHT_SAY = { slam: 'The Foreman’s hammer!', ring: 'The Choirmaster’s song!', wall: 'The Waymaster’s road!', door: 'The Innkeeper’s welcome!', steal: 'Mine!', rain: 'Shatter!' };
 export const WORKS_FINDS = {
-  mould: { name: 'The First Mold', t: 'A lantern shape carved in stone. “NUMBER ONE. For the square.”', say: 'That’s Leona’s lantern. This is where it began.' },
+  mould: { name: 'The First Mold', t: 'A lantern shape carved in stone. It says “NUMBER ONE, FOR THE SQUARE.”', say: 'That’s Leona’s lantern. This is where it began.' },
   heights: { name: 'A Marked Doorpost', t: 'Five names are cut into the wood at five heights. The top name has been scratched away.', say: 'They all learned to make light here, a long time ago.' },
   window: { name: 'A Window of Five Colors', t: 'Each pane is a different color. In one corner it says “Edda made this.”', say: 'I hope Edda is all right.' },
 };
 export const UNDER_MEMORIES = {
   book: { name: 'The Lamp Book', t: 'Every lantern in Duskwick is in here, with the name of the person it was made for.', say: 'There’s no line for the person who made it.' },
   plate: { name: 'A Brass Plate', t: '“THIS LANTERN WAS MADE BY”. The rest has been left empty.', say: 'There’s a whole box of these. He never put one on a lamp.' },
-  card: { name: 'A Birthday Card', t: '“To the man who mends the lamps. Sorry, I don’t know your name! Love, Wren.”', say: 'He kept it. It’s been folded and unfolded a hundred times.' },
+  card: { name: 'A Birthday Card', t: '“To the man who mends the lamps, whose name I don’t know. Love, Wren.”', say: 'He kept it. It’s been folded and unfolded a hundred times.' },
 };
 Object.assign(GOALS, {
   leonaWorks: { name: 'Talk to Leona', t: 'Something is wrong with her lantern.' },
@@ -1026,6 +1026,6 @@ export const MORE = {
   nell: { usual: ['nellAfter'], more: [[4, [nell('You have to sit very still to catch a fish. I’ve never seen you sit still, Colson.')]], [5, [nell('My street has its lights on again. I can see my own window from the jetty.')]]] },
   kit: { usual: ['kitAfter', 'lampsAfter'], more: [[5, [kit('Breathe on the glass, then rub it. When it squeaks, it’s clean!')]], [5, [kit('I can reach the top of the great lantern now. I can see my own house from up there!')]]] },
   edda: { usual: ['eddaAfter'], more: [[5, [edda('Hot glass has to cool down slowly. Hurry it, and it cracks.')]], [5, [edda('Wren keeps all my little bits of broken glass. She says they’re for the sea on her map.')]]] },
-  rafe: { usual: ['rafeAfter'], more: [[5, [rafe('I shouted “All’s well!” at breakfast. My wife says I have to stop doing that.')]], [5, [rafe('I found a door that nobody had locked. Then I remembered that nobody needs to.')]]] },
+  rafe: { usual: ['rafeAfter'], more: [[5, [rafe('I shouted “All’s well” at breakfast. My wife says I have to stop doing that.')]], [5, [rafe('I found a door that nobody had locked. Then I remembered that nobody needs to.')]]] },
   aldous: { usual: ['aldousAfter', 'aldousYes', 'aldousNo', 'platesAfter'], more: [[5, [aldous('A boy brought me a lamp that wasn’t broken. I think he just wanted to look inside.')]], [5, [aldous('I still wake up when it’s windy. Then I look out, and every light is burning.')]]] },
 };

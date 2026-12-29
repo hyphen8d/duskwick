@@ -1,5 +1,5 @@
 // Four people and their portraits, drawn the same way as the people in wood-folk.js: kit (lamp cleaner), edda (glassblower), rafe (night watchman), aldous (an old man).
-import { orb, part, cloth } from './warden.js'; import { feet, eyes, sing, sleeve, tufts, pair, rear, pic, eye, nose } from './wood-folk.js';
+import { orb, part, cloth } from './warden.js'; import { BOB, WAVE, reach, feet, eyes, sing, sleeve, tufts, pair, rear, pic, eye, nose } from './wood-folk.js';
 const INK = '#1a1426', EYE = '#fff4e4', MOUTH = '#6a2030', TONGUE = '#d8606a', G = 48;
 const TAN = ['#6e3c38', '#a86a4c', '#d69a6c', '#f4c896'], DEEP = ['#2c1826', '#54302e', '#7e4a36', '#ac7046'], FAIR = ['#8a4a48', '#c4846c', '#e8b492', '#fbdcba'], PALE = ['#7c5254', '#b88874', '#dcb698', '#f4dcc0'];
 const SAND = ['#5c3c28', '#94683a', '#c89a52', '#eecb84'], COAL = ['#17121f', '#2a2032', '#443848', '#665868'], SILVER = ['#5e5a72', '#908ca0', '#c0bcc4', '#ece8e4'], WHITE = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'];
@@ -7,54 +7,54 @@ const OAT = ['#5e4a44', '#94785c', '#c6a87c', '#ead2a4'], RUST = ['#4c2020', '#8
 
 // young, quick and smudged with soot, with a polishing cloth over one shoulder
 function kitAt(p, i, talk) {
-  const x = 23, d = talk ? [0, -1, 0, -1][i] : [0, 0, 1, 1][i], hy = G - 25 + d, up = talk ? [0, -3, -1, -4][i] : 0;
+  const x = 23, d = (talk ? BOB : [0, 0, 1, 1])[i], hy = G - 25 + d;
   part(p, INK, (q) => { for (const s of [-1, 1]) { q.rect(x + s * 3 - 1, G - 9, 4, 6, NAVY[s < 0 ? 2 : 1]); q.rect(x + s * 3 - 1, G - 9, 1, 6, NAVY[s < 0 ? 3 : 2]); } }); feet(p, x, 3);
   part(p, INK, (q) => { cloth(q, [[G - 19 + d, x - 5, x + 6], [G - 13 + d, x - 5, x + 6], [G - 8, x - 6, x + 7]], TEAL); });
   part(p, INK, (q) => { cloth(q, [[G - 15 + d, x - 3, x + 5], [G - 12 + d, x - 5, x + 6], [G - 5, x - 6, x + 7]], OAT); q.line(x - 3, G - 15 + d, x - 4, G - 19 + d, OAT[3]); q.line(x + 5, G - 15 + d, x + 6, G - 19 + d, OAT[1]); q.rect(x - 1, G - 10 + d, 5, 3, OAT[2]); q.rect(x - 1, G - 10 + d, 5, 1, OAT[0]); for (const [a, b] of [[-3, -7], [4, -9], [3, -13], [-4, -11]]) q.set(x + a, G + b, SOOT[2]); });
-  sleeve(p, x + 6, G - 16 + d, x + (talk ? 11 : 8), G - (talk ? 15 - up : 11) + d, TEAL, TAN, 3, 1); sleeve(p, x - 6, G - 16 + d, x - 8, G - 11 + d, TEAL, TAN);
+  if (talk) reach(p, x + 6, G - 16 + d, i, TEAL, TAN, { side: 1 }); else sleeve(p, x + 6, G - 16 + d, x + 8, G - 11 + d, TEAL, TAN, 3, 1); sleeve(p, x - 6, G - 16 + d, x - 8, G - 11 + d, TEAL, TAN);
   part(p, INK, (q) => { q.poly([[x - 7, G - 19 + d], [x - 2, G - 20 + d], [x - 3, G - 12 + d], [x - 7, G - 13 + d]], WHITE[2]); q.line(x - 6, G - 18 + d, x - 6, G - 13 + d, WHITE[3]); q.set(x - 4, G - 13 + d, SOOT[2]); q.set(x - 5, G - 15 + d, WHITE[1]); });
   part(p, INK, (q) => { orb(q, x, hy, 6.4, 6, SAND, 0); orb(q, x + 1, hy + 1.2, 5.2, 5, TAN, .32); eyes(q, x, hy, !talk && i === 2); q.set(x - 2, hy + 3, SOOT[2]); q.set(x - 3, hy + 2, SOOT[2]); q.set(x + 6, hy + 3, TAN[1]);
-    if (talk && i % 2) sing(q, x, hy + 3, 4, 2); else { q.rect(x, hy + 4, 4, 1, MOUTH); q.set(x + 4, hy + 3, MOUTH); } });
+    if (talk && i % 2) sing(q, x, hy + 3, 4, 3); else { q.rect(x, hy + 4, 4, 1, MOUTH); q.set(x + 4, hy + 3, MOUTH); } });
   part(p, SAND[0], (q) => tufts(q, [[x - 5, hy - 2, 2.6, .1], [x + 5, hy - 3, 2.4, -.1], [x + 1, hy - 4, 2.6, .1], [x - 2, hy - 4, 2.6, .2]], SAND));
   part(p, INK, (q) => { orb(q, x, hy - 6, 6.4, 3.4, RUST, .1); q.rect(x - 1, hy - 4, 10, 2, RUST[1]); q.rect(x - 1, hy - 4, 5, 1, RUST[2]); }); // a flat cap
 }
 // broad and calm, sleeves rolled, a leather apron, and a blowpipe with a bubble of blue glass at the end
 function eddaAt(p, i, talk) {
-  const x = 23, d = [0, 0, 1, 1][i], hy = G - 30 + d, t = talk ? [0, -2, -1, -3][i] : 0;
+  const x = 23, d = (talk ? BOB : [0, 0, 1, 1])[i], hy = G - 30 + d, t = talk ? WAVE[i] : 0;
   feet(p, x, 3, HIDE);
   part(p, INK, (q) => cloth(q, [[G - 24 + d, x - 6, x + 7], [G - 18 + d, x - 6, x + 7], [G - 10, x - 8, x + 9], [G - 3, x - 10, x + 11]], PLUM, 2));
   part(p, INK, (q) => { cloth(q, [[G - 20 + d, x - 4, x + 5], [G - 14 + d, x - 5, x + 6], [G - 5, x - 7, x + 8]], HIDE); q.line(x - 3, G - 20 + d, x - 4, G - 24 + d, HIDE[3]); q.line(x + 4, G - 20 + d, x + 5, G - 24 + d, HIDE[1]); q.rect(x - 5, G - 14 + d, 12, 1, HIDE[0]); q.rect(x, G - 14 + d, 2, 2, BRASS[3]); q.line(x - 5, G - 12, x - 6, G - 7, HIDE[3]); });
   part(p, INK, (q) => { q.line(x + 12, G - 24 + d, x + 14, G - 6 + d, SOOT[3], 1); q.line(x + 13, G - 24 + d, x + 15, G - 6 + d, SOOT[2], 1); orb(q, x + 14, G - 5 + d, 3.4, 3.4, GLASS, .25); q.set(x + 13, G - 7 + d, '#ffffff'); });
   part(p, INK, (q) => { q.line(x + 7, G - 22 + d, x + 9, G - 18 + d, PLUM[1], 4); q.rect(x + 7, G - 17 + d, 5, 1, PLUM[2]); q.line(x + 10, G - 16 + d, x + 12, G - 15 + d, DEEP[1], 3); orb(q, x + 13, G - 15 + d, 2, 2, DEEP, .2); });
-  part(p, INK, (q) => { q.line(x - 7, G - 22 + d, x - 9, G - 18 + d, PLUM[2], 4); q.rect(x - 11, G - 17 + d, 5, 1, PLUM[3]); if (talk) { q.line(x - 9, G - 16 + d, x - 12, G - 17 + d + t, DEEP[2], 3); orb(q, x - 13, G - 18 + d + t, 2, 2, DEEP, .3); } else { q.line(x - 9, G - 16 + d, x - 9, G - 11 + d, DEEP[2], 3); q.line(x - 10, G - 16 + d, x - 10, G - 12 + d, DEEP[3]); orb(q, x - 9, G - 9 + d, 2, 2, DEEP, .2); } });
+  part(p, INK, (q) => { q.line(x - 7, G - 22 + d, x - 9, G - 18 + d, PLUM[2], 4); q.rect(x - 11, G - 17 + d, 5, 1, PLUM[3]); if (talk) { q.line(x - 9, G - 16 + d, x - 14, G - 16 + d + t, DEEP[2], 3); orb(q, x - 16, G - 17 + d + t, 2, 2, DEEP, .3); } else { q.line(x - 9, G - 16 + d, x - 9, G - 11 + d, DEEP[2], 3); q.line(x - 10, G - 16 + d, x - 10, G - 12 + d, DEEP[3]); orb(q, x - 9, G - 9 + d, 2, 2, DEEP, .2); } });
   part(p, INK, (q) => { q.rect(x, hy + 5, 3, 2, DEEP[1]); orb(q, x + 1, hy + .6, 5.6, 5.8, DEEP, .4); eyes(q, x + 1, hy, !talk && i === 2); q.rect(x, hy - 2, 2, 1, COAL[0]); q.rect(x + 4, hy - 2, 2, 1, COAL[0]); q.rect(x + 2, hy + 2, 2, 1, DEEP[3]); q.set(x - 4, hy + 3, BRASS[3]);
-    if (talk && i % 2) sing(q, x + 1, hy + 4, 3, 2); else { q.rect(x + 1, hy + 4, 3, 1, MOUTH); q.set(x, hy + 3, MOUTH); } });
+    if (talk && i % 2) sing(q, x + 1, hy + 3, 3, 3); else { q.rect(x + 1, hy + 4, 3, 1, MOUTH); q.set(x, hy + 3, MOUTH); } });
   part(p, INK, (q) => { orb(q, x, hy - 4, 6.8, 4, TEAL, .2); q.rect(x - 6, hy - 3, 13, 2, TEAL[1]); q.rect(x - 6, hy - 3, 6, 1, TEAL[3]); orb(q, x - 7, hy - 3, 2, 2, TEAL, .2); q.line(x - 8, hy - 1, x - 9, hy + 3, TEAL[2], 2); }); // a headscarf, tied at the side
 }
 // tall and upright in a long navy greatcoat, a ring of keys at the belt and a little brass lantern in one hand
 function rafeAt(p, i, talk) {
-  const x = 23, d = [0, 0, 1, 1][i], hy = G - 32 + d, t = talk ? [0, -2, -1, -2][i] : 0;
+  const x = 23, d = (talk ? BOB : [0, 0, 1, 1])[i], hy = G - 32 + d, t = talk ? WAVE[i] : 0;
   feet(p, x, 3, COAL);
   part(p, INK, (q) => { cloth(q, [[G - 26 + d, x - 7, x + 8], [G - 20 + d, x - 7, x + 8], [G - 14 + d, x - 6, x + 7], [G - 4, x - 9, x + 10]], NAVY, 1); q.line(x + 1, G - 25 + d, x + 1, G - 5, NAVY[0]); for (const k of [-23, -19, -15]) { q.set(x - 1, G + k + d, BRASS[3]); q.set(x + 4, G + k + d, BRASS[2]); } q.rect(x - 6, G - 14 + d, 14, 2, HIDE[1]); q.rect(x - 6, G - 14 + d, 6, 1, HIDE[3]); q.rect(x, G - 14 + d, 3, 2, BRASS[2]); });
   part(p, INK, (q) => { q.ellipse(x - 5, G - 10 + d, 2, 2, BRASS[2]); q.set(x - 5, G - 10 + d, NAVY[1]); q.rect(x - 6, G - 8 + d, 1, 3, BRASS[3]); q.rect(x - 4, G - 8 + d, 1, 2, BRASS[1]); });
   part(p, INK, (q) => { q.line(x + 8, G - 24 + d, x + 10, G - 16 + d, NAVY[1], 4); q.rect(x + 8, G - 14 + d, 5, 1, BRASS[1]); orb(q, x + 10, G - 12 + d, 2, 1.8, FAIR, .1); });
   part(p, INK, (q) => { q.set(x + 10, G - 10 + d, BRASS[1]); q.rect(x + 8, G - 9 + d, 5, 1, BRASS[2]); q.rect(x + 8, G - 8 + d, 5, 4, '#ffb95a', true); q.rect(x + 9, G - 8 + d, 2, 3, '#fff3c4', true); q.rect(x + 8, G - 4 + d, 5, 1, BRASS[1]); });
-  part(p, INK, (q) => { q.line(x - 8, G - 24 + d, x - 10, G - 17 + d, NAVY[2], 4); q.line(x - 10, G - 24 + d, x - 11, G - 17 + d, NAVY[3]); if (talk) { q.line(x - 10, G - 16 + d, x - 13, G - 19 + d + t, NAVY[2], 3); orb(q, x - 14, G - 21 + d + t, 2, 2, FAIR, .3); } else { q.rect(x - 12, G - 14 + d, 5, 1, BRASS[2]); orb(q, x - 10, G - 12 + d, 2, 1.8, FAIR, .3); } });
+  part(p, INK, (q) => { q.line(x - 8, G - 24 + d, x - 10, G - 17 + d, NAVY[2], 4); q.line(x - 10, G - 24 + d, x - 11, G - 17 + d, NAVY[3]); if (talk) { q.line(x - 10, G - 16 + d, x - 14, G - 17 + d + t, NAVY[2], 3); orb(q, x - 16, G - 18 + d + t, 2, 2, FAIR, .3); } else { q.rect(x - 12, G - 14 + d, 5, 1, BRASS[2]); orb(q, x - 10, G - 12 + d, 2, 1.8, FAIR, .3); } });
   part(p, INK, (q) => { cloth(q, [[G - 28 + d, x - 7, x + 8], [G - 24 + d, x - 8, x + 9]], NAVY); q.poly([[x - 2, G - 28 + d], [x + 5, G - 28 + d], [x + 1, G - 23 + d]], RUST[2]); }); // cape collar and a warm scarf
   part(p, INK, (q) => { orb(q, x, hy, 5.8, 5.6, SILVER, 0); orb(q, x + 1, hy + 1, 5.2, 5.2, FAIR, .36); eyes(q, x + 1, hy, !talk && i === 2); q.rect(x + 2, hy + 2, 2, 1, FAIR[1]); q.rect(x - 1, hy + 3, 8, 2, SILVER[2]); q.rect(x - 2, hy + 4, 3, 1, SILVER[3]); q.rect(x + 5, hy + 4, 3, 1, SILVER[1]); if (talk && i % 2) q.rect(x + 1, hy + 5, 3, 2, MOUTH); }); // a grand moustache
   part(p, INK, (q) => { q.rect(x - 5, hy - 8, 12, 4, NAVY[1]); q.rect(x - 5, hy - 8, 4, 4, NAVY[2]); q.rect(x - 6, hy - 9, 14, 2, NAVY[2]); q.rect(x - 6, hy - 9, 6, 1, NAVY[3]); q.rect(x - 1, hy - 4, 10, 1, COAL[1]); q.rect(x + 1, hy - 7, 3, 2, BRASS[3]); }); // a watchman's cap
 }
 // small, old and stooped, in a coat that is much too big for him
 function aldousAt(p, i, talk) {
-  const x = 23, d = [0, 0, 1, 1][i], hy = G - 21 + d, t = talk ? [0, -1, 0, -2][i] : 0;
+  const x = 23, d = (talk ? BOB : [0, 0, 1, 1])[i], hy = G - 21 + d, up = [0, -2, -4, -2];
   feet(p, x, 3, HIDE);
   part(p, INK, (q) => { cloth(q, [[G - 17 + d, x - 7, x + 6], [G - 12 + d, x - 9, x + 8], [G - 3, x - 11, x + 11]], SOOT, 2); q.poly([[x - 1, G - 15 + d], [x + 4, G - 15 + d], [x + 4, G - 3], [x, G - 3]], OAT[1]); q.rect(x, G - 14 + d, 2, 11, OAT[2]); for (const k of [-12, -9]) q.set(x + 2, G + k + d, BRASS[2]); q.line(x - 2, G - 15 + d, x - 1, G - 4, SOOT[3]); });
-  if (talk) { sleeve(p, x + 7, G - 13 + d, x + 9, G - 11 + d + t, SOOT, PALE, 4, 1); sleeve(p, x - 7, G - 13 + d, x - 10, G - 11 + d + t, SOOT, PALE, 4); } else { sleeve(p, x + 7, G - 13 + d, x + 4, G - 9 + d, SOOT, PALE, 4, 1); sleeve(p, x - 7, G - 13 + d, x - 1, G - 9 + d, SOOT, PALE, 4); }
+  if (talk) { reach(p, x + 7, G - 13 + d, i, SOOT, PALE, { side: 1, out: 6, w: 4, up }); reach(p, x - 7, G - 13 + d, i, SOOT, PALE, { out: 6, w: 4, up }); } else { sleeve(p, x + 7, G - 13 + d, x + 4, G - 9 + d, SOOT, PALE, 4, 1); sleeve(p, x - 7, G - 13 + d, x - 1, G - 9 + d, SOOT, PALE, 4); }
   part(p, INK, (q) => { orb(q, x - 6, hy + 1, 3, 3.4, WHITE, .1); orb(q, x + 7, hy + 1, 2.6, 3, WHITE, -.1); orb(q, x + 1, hy, 5.8, 6, PALE, .34); for (const k of [0, 4]) { q.rect(x + k - 1, hy - 1, 3, 3, BRASS[1]); q.rect(x + k, hy, 1, 1, !talk && i === 2 ? PALE[1] : INK); q.set(x + k - 1, hy, EYE); } q.rect(x + 2, hy, 1, 1, BRASS[2]); q.rect(x - 1, hy - 3, 2, 1, WHITE[2]); q.rect(x + 4, hy - 3, 2, 1, WHITE[2]);
     if (talk && i % 2) q.rect(x + 1, hy + 4, 3, 2, MOUTH); else { q.rect(x + 1, hy + 4, 3, 1, MOUTH); } });
   part(p, WHITE[1], (q) => { for (const [a, b] of [[-2, -7], [1, -8], [4, -7]]) q.line(x + a, hy + b + 1, x + a + (a > 1 ? 1 : -1), hy + b - 1, WHITE[3]); });
 }
-export const kit = pair(kitAt, 5, 8, rear({ hy: G - 25, legs: NAVY, coat: TEAL, rows: [[-19, -5, 6], [-13, -6, 7], [-7, -6, 7]], arm: { skin: TAN }, hair: SAND, head: [6.4, 6], over: (q, x) => { q.line(x - 4, G - 18, x + 1, G - 12, OAT[3], 2); q.line(x + 5, G - 18, x, G - 12, OAT[1], 2); q.rect(x - 6, G - 11, 14, 1, OAT[2]); q.rect(x - 1, G - 11, 3, 4, OAT[3]); q.poly([[x - 7, G - 19], [x - 3, G - 19], [x - 3, G - 13], [x - 7, G - 14]], WHITE[2]); q.line(x - 6, G - 18, x - 6, G - 15, WHITE[3]); },
+export const kit = pair(kitAt, 5, 7, rear({ hy: G - 25, legs: NAVY, coat: TEAL, rows: [[-19, -5, 6], [-13, -6, 7], [-7, -6, 7]], arm: { skin: TAN }, hair: SAND, head: [6.4, 6], over: (q, x) => { q.line(x - 4, G - 18, x + 1, G - 12, OAT[3], 2); q.line(x + 5, G - 18, x, G - 12, OAT[1], 2); q.rect(x - 6, G - 11, 14, 1, OAT[2]); q.rect(x - 1, G - 11, 3, 4, OAT[3]); q.poly([[x - 7, G - 19], [x - 3, G - 19], [x - 3, G - 13], [x - 7, G - 14]], WHITE[2]); q.line(x - 6, G - 18, x - 6, G - 15, WHITE[3]); },
     hat: (q, x, hy) => { orb(q, x, hy - 5, 7, 4, RUST, .1); q.rect(x - 6, hy - 3, 13, 1, RUST[1]); q.set(x, hy - 9, RUST[3]); } })),
   edda = pair(eddaAt, 3, 6, rear({ hy: G - 30, boots: HIDE, coat: PLUM, fold: 2, rows: [[-24, -6, 7], [-18, -6, 7], [-10, -8, 9], [-3, -10, 11]], arm: { skin: DEEP, w: 4, at: 7, out: 3, long: 9 }, hair: COAL, head: [5.8, 5.8], under: (q, x) => { q.line(x + 12, G - 24, x + 14, G - 6, SOOT[3]); q.line(x + 13, G - 24, x + 15, G - 6, SOOT[2]); orb(q, x + 14, G - 5, 3.4, 3.4, GLASS, .25); q.set(x + 13, G - 7, '#ffffff'); },
     over: (q, x) => { q.line(x - 4, G - 23, x + 1, G - 15, HIDE[3], 2); q.line(x + 5, G - 23, x, G - 15, HIDE[1], 2); q.rect(x - 6, G - 14, 14, 1, HIDE[1]); q.poly([[x, G - 13], [x - 3, G - 8], [x, G - 9]], HIDE[2]); q.poly([[x, G - 13], [x + 4, G - 8], [x + 1, G - 9]], HIDE[1]); }, hat: (q, x, hy) => { orb(q, x, hy - 3, 6.8, 5, TEAL, .2); q.rect(x - 6, hy, 13, 2, TEAL[1]); q.rect(x - 6, hy, 6, 1, TEAL[3]); orb(q, x + 4, hy + 2, 2, 2, TEAL, 0); q.line(x + 4, hy + 4, x + 5, hy + 8, TEAL[2], 2); } })),
