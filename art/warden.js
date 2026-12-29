@@ -125,12 +125,10 @@ function pose(p, o, dir) {
   if (!b) { if (!s.headLow) blade(); if (s.smear && s.smearTop) { const [r, a, c] = s.smear; smear(p, X, G - 13 + s.y, r, a, c); sword(p, hand[0], hand[1], ang); } arm(shoulderS, sh); shield(p, sh[0], sh[1], s.sx); }
 }
 const frames = (list, base = {}) => ({ n: list.length, draw(p, i, dir) { pose(p, { ...base, ...list[i] }, dir); p.outline(INK); } });
-const W = [[-4, 0, 4, 0], [-3, 0, 3, 3], [-1, 0, 1, 4], [4, 0, -4, 0], [3, 3, -3, 0], [1, 4, -1, 0]]; // feet over one stride
-const walk = W.map(([a, la, b, lb], i) => ({ L: [-2 + a, la], R: [2 + b, lb], y: [1, 0, -1, 1, 0, -1][i], hand: [-11 + [2, 1, 0, -1, 0, 1][i], -13 + [0, -1, 0, 0, 1, 0][i]], ang: 128 + [6, 2, -4, -8, -2, 4][i], sh: [9 + [-1, 0, 1, 1, 0, -1][i], -14], sway: [1, 2, 2, 1, 2, 2][i], flap: [0, -1, 0, 0, -1, 0][i], lean: 1 }));
-// The smoother walk: eight pictures to a stride. The foot that is down slides back evenly while the other swings through, and the head stays nearly level.
+// The walk: eight pictures to a stride. The foot that is down slides back evenly while the other swings through, and the head stays nearly level.
 // FOOT: one foot over the stride: [forward, lift, tilt]
 const FOOT = [[7, 0, 1], [5, 0, 0], [1, 0, 0], [-3, 0, 0], [-7, 0, -1], [-7, 3, -1], [-1, 4, -1], [5, 2, 0]], SWING = [-1, -.8, -.1, .6, 1, .8, .1, -.6]; // SWING: his sword arm, against the leg on its side
-const stride = FOOT.map((_, i) => {
+const walk = FOOT.map((_, i) => {
   const a = FOOT[i], c = FOOT[(i + 4) % 8], w = SWING[i], at = (f, x, deep) => [x + f[0], f[1] + Math.round(f[0] / 7 * deep), f[2]], y = [-1, 0, -1, -2][i % 4], R = Math.round; // deep: a foot further from the camera stands higher up in the picture
   return { y, head: [0, [0, 0, 0, 1][i % 4]], lean: 1, sway: [1, 2, 3, 2][i % 4], flap: [0, 0, -1, -1][i % 4], swing: R(-w * 1.4), far: at(c, 2, -1), near: at(a, -2, -1), farHip: 2, hand: [-10 + R(w * 3), -14 + R(Math.abs(w))], ang: 126 - R(w * 12), sh: [9 - R(w * 2), -15],
     B: { far: at(c, -2, 1), near: at(a, 2, 1), farHip: -2, hand: [11 + R(w * 2), -14 + R(Math.abs(w))], ang: 44 - R(w * 8), sh: [-9 - R(w * 2), -15] } };
@@ -157,7 +155,7 @@ const TUMBLE = [
 const KNEEL = { kneel: true, sq: 3, lean: -3, pool: 1, flap: 1, head: [-2, 4], hand: [-14, -15], ang: 90, sh: [14, -8], sx: 0.55, lamp: 0.5, mood: 'bowed' };
 const anims = {
   idle: { ...frames([{}, { y: 0, head: [0, 1], hand: [-10, -12], sh: [9, -13] }, { head: [0, 1], hand: [-10, -12], sh: [9, -13], flap: 1, sway: 1 }, { sway: 1 }]), fps: 5 },
-  walk: { ...frames(walk), fps: 10 }, stride: { ...frames(stride), fps: 12.5 },
+  walk: { ...frames(walk), fps: 12.7 }, // two steps to a stride, in time with the sound of his boots (actors.js)
   atk1: { ...frames([
     { lean: -2, hand: [-12, -20], ang: 215, sh: [8, -13], L: [-4, 0], sway: -1, mood: 'fierce' }, { lean: -3, x: -1, hand: [-13, -22], ang: 235, sh: [7, -12], L: [-4, 0], R: [4, 0], sway: -2, mood: 'fierce' },
     { lean: 4, x: 2, hand: [10, -9], ang: 28, sh: [4, -16], sx: 0.6, L: [-6, 0], R: [5, 0], sway: 3, smear: [27, 150, -5], mood: 'fierce', sq: 1, B: { hand: [-3, -23], ang: 215, sh: [-10, -14], sx: 0.8, sway: 1, smear: [28, 10, -150] } }, { lean: 4, x: 2, hand: [12, -11], ang: -15, sh: [2, -15], sx: 0.6, L: [-6, 0], R: [5, 0], sway: 2, mood: 'fierce', sq: 1, B: { hand: [-9, -20], ang: 195, sh: [-9, -12], sx: 0.8, sway: 0 } }, { lean: 2, x: 1, hand: [9, -11], ang: -5, sh: [6, -14], sx: 0.8, L: [-4, 0], R: [4, 0], sway: 1 }]), fps: 16, loop: false },
