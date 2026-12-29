@@ -5,10 +5,15 @@ import { Px, sheet } from './kit.js';
 const INK = '#1a1426', BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'];
 const DRAW = {
   sword(p, n) {
-    const [edge, mid, back] = [['#f4fbf6', '#c2d2da', '#7f8fa8'], ['#f4fbf6', '#c2d2da', '#7f8fa8'], ['#fff6cf', '#ffc85a', '#e8963a'], ['#ffffff', '#ffeeb0', '#ff9a6a']][n];
+    if (n > 2) { // a blade edged with flames. u runs along it from the guard, v across
+      const L = 19.5, s = Math.SQRT1_2; for (let y = -1; y < 25; y++) for (let x = -1; x < 25; x++) { const u = (x - 7 + 16 - y) * s, v = (x - 7 - 16 + y) * s, a = Math.abs(v), w = (u < L - 6 ? 2.9 : (L - u) * .5) + (u < L - 2.5 ? Math.sin(u * 1.15 + (v > 0 ? 1.6 : 0)) * .95 : 0), up = v < 0; let c = null;
+        if (u > 0 && u < L && a < w) c = w - a < 1.05 ? '#f0703a' : w - a < 1.9 ? '#ffb03a' : a < .6 && u < L * .65 ? '#ffd968' : '#fff6cf'; else if (u > -2 && u <= .5 && a < 6 || u > -.5 && u < 3.4 && a > 4.4 && a < 6.2 - u * .3) c = up ? BRASS[3] : '#d08a2c'; else if (u > -6.4 && u <= -2 && a < 1.3) c = Math.floor(u) % 2 ? '#6e4a34' : '#a8642c'; else if (Math.hypot(u + 7.4, v) < 1.9) c = Math.hypot(u + 7.4, v) < .9 ? '#ff7a4a' : up ? BRASS[3] : BRASS[2];
+        if (Math.hypot(u + .8, v) < 1.3) c = '#ff5a3a'; if (c) p.set(x, y, c); }
+      p.outline(INK); for (const [x, y] of [[9, 2], [21, 11], [17, 0]]) { p.set(x, y, '#ffffff', true); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.set(x + i, y + j, '#ffc85a', true); } return;
+    }
+    const [edge, mid, back] = [['#f4fbf6', '#c2d2da', '#7f8fa8'], ['#f4fbf6', '#c2d2da', '#7f8fa8'], ['#fff6cf', '#ffc85a', '#e8963a']][n];
     p.line(8, 14, 19, 3, mid, n ? 4 : 3); p.line(7, 13, 18, 2, edge); if (n) p.line(8, 13, 19, 2, edge); if (n === 1) { p.line(8, 14, 19, 3, '#ffb52e'); p.line(9, 14, 19, 4, '#ffe08a'); } /* a golden line down the blade */ p.line(9, 16, 20, 5, back); p.set(20, 3, edge); if (n) p.set(21, 2, edge);
     p.line(5, 11, 11, 17, BRASS[2], 2); p.set(5, 11, BRASS[3]); p.set(12, 18, BRASS[1]); p.line(3, 19, 6, 16, '#6e4a34', 2); p.rect(2, 19, 2, 2, n ? BRASS[3] : BRASS[2]);
-    if (n > 2) for (const [x, y, u, v] of [[6, 10, 9, 4], [13, 17, 19, 14]]) { p.line(x, y, u, v, '#ffc85a', 2); p.set(u, v, '#fff6cf'); } // two rays beside the blade
     p.outline(INK); if (n) for (const [x, y] of n > 1 ? [[13, 2], [21, 9], [9, 6], [17, 14], [22, 0]] : [[13, 3], [20, 10]]) { p.set(x, y, '#ffe7a8', true); if (n > 1) { p.set(x - 1, y, '#e8963a', true); p.set(x + 1, y, '#e8963a', true); p.set(x, y - 1, '#e8963a', true); p.set(x, y + 1, '#e8963a', true); } }
   },
   shield(p, n) {

@@ -38,7 +38,7 @@ const willow = (b, x, z, s) => { times(4, (i) => b.box('bark', x + i * .1 * s, i
 const trunk = (b, x, y, z, w, h, turn, tint) => { b.box('plank', x, y, z, w, h, .5, { turn, tint }); for (const u of [-.3, .3]) b.box('beam', x + Math.cos(turn) * u * w, y, z - Math.sin(turn) * u * w, .08, h + .02, .53, { turn, tint: DARK }); };
 
 // put(n, x, z, f): draws at a spot of stage n, if nobody can walk there
-export function beside(put, done) {
+export function beside(put, done, group) {
   // the shore: a fisher's hut on stilts, cut reeds stacked to dry, and willows over the water
   put(0, 18.6, 12, (b, x, z) => { deck(b, x, z, 4, 3.4, .7); b.box('plank', x + .3, .78, z - .3, 2.4, 1.6, 2, { tint: [.8, .95, 1] }); b.roof('slate', 'plank', x + .3, 2.38, z - .3, 2.4, .9, 2, .3); b.box('top', x, .82, z + .73, .7, 1.2, .06); b.box('plank', x - .55, .82, z + .85, .1, 1.2, .6, { tint: OLD }); times(4, (i) => b.box('beam', x - 1.2, i * .22 - .1, z + 1.8, .6, .07, .08, { tint: OLD })); fish(b, x + 1.55, z + 1.4, 1.57, 5); });
   for (const [x, z] of [[3.7, 20], [3.2, 22.1]]) put(0, x, z, (b) => prop(b, 'reeds', x, z)); put(0, 15.4, 19.6, (b, x, z) => willow(b, x, z, 1)); put(5, 16, 34.6, (b, x, z) => willow(b, x, z, 1.1));
@@ -49,7 +49,7 @@ export function beside(put, done) {
   put(2, 49.6, 46.4, (b, x, z) => roof(b, x, z, .1, 3.8, [.6, .85, .85])); put(2, 57.6, 44.6, (b, x, z) => roof(b, x, z, 1.5, 3.4, [.85, .8, .78])); put(2, 34.4, 31, (b, x, z) => roof(b, x, z, .2, 3.6, [.65, .8, .95]));
   for (const [x, z, t] of [[39.6, 48.8, .5], [39, 51.2, .5], [40.2, 46.6, .5]]) put(2, x, z, (b) => fish(b, x, z, t, 7));
   // by the inn: a summer house over the water, and the trunks of guests who never sent for them
-  put(3, 38.6, 10.4, (b, x, z) => { deck(b, x, z, 3.2, 2.8, .15); for (const [u, v] of [[-1.2, -1], [1.2, -1], [-1.2, 1], [1.2, 1]]) b.box('birch', x + u, .2, z + v, .14, 2, .14, { tint: [.85, .95, 1] }); b.shape('slate', cone(2.3, 1.2, 8), x, 2.15, z, { tint: [.65, .9, .9] }); b.shape('brass', ball(.13, 0), x, 3.4, z); b.box('plank', x, .5, z - .9, 2.1, .1, .4, { tint: OLD }); });
+  put(3, 38.6, 10.4, (b, x, z) => prop(b, 'summerhouse', x + .3, z - .7, { y: -.15, s: .8, group }));
   put(3, 63, 13.6, (b, x, z) => { deck(b, x, z, 3, 2.2, .12); for (const [u, y, v, w, h, t, c] of [[-.8, .2, -.3, 1, .6, .1, [.9, .6, .5]], [.45, .2, -.4, 1.1, .7, -.15, [.6, .8, .85]], [-.7, .8, -.3, .8, .42, .3, [.85, .85, .6]], [.4, .9, -.4, .75, .5, .1, [.8, .55, .7]], [.9, .2, .5, .7, .4, .6, [.8, .75, .65]]]) trunk(b, x + u, y, z + v, w, h, t, c); });
   // the harbor: a fish stall on the quay's far side, rocks round the lighthouse
   if (done) { put(4, 67.6, 20.4, (b, x, z) => { deck(b, x, z, 3.2, 2.4, .12); b.box('plank', x, .2, z + .5, 2.4, .75, .6, { tint: [1.1, .95, .8] }); for (const [u, v] of [[-1.2, .8], [1.2, .8], [-1.2, -.7], [1.2, -.7]]) b.box('beam', x + u, .2, z + v, .1, 1.9, .1); times(8, (i) => b.shape('cloth', new THREE.BoxGeometry(.34, .05, 1.9).rotateX(.25), x - 1.19 + i * .34, 2.15, z + .1, { tint: i % 2 ? [1.2, 1.15, 1] : [.45, .75, 1] })); times(5, (i) => b.shape('iron', new THREE.SphereGeometry(.13, 5, 4), x - .9 + i * .44, 1.02, z + .5, { scale: [.8, .7, 1.9], turn: .3, tint: [2, 2, 1.85] })); });

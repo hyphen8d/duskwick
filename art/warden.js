@@ -25,10 +25,10 @@ export function cloth(p, rows, ramp, fold = 0) {
 }
 function sword(p, hx, hy, ang, len = 15) { // ang: 0 points right, 90 points down
   const a = ang * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c, up = nx * -0.5 + ny * -0.8 > 0 ? 1 : -1;
-  const L = LOOK.sword, edge = L > 2 ? '#ffffff' : L > 1 ? '#fff6cf' : STEEL[3], mid = L > 2 ? '#ffeeb0' : L > 1 ? '#ffc85a' : L ? '#ffc23c' : STEEL[2], back = L > 2 ? '#ff9a6a' : L > 1 ? '#e8963a' : STEEL[1]; len += L;
+  const L = LOOK.sword, edge = L > 1 ? '#fff6cf' : STEEL[3], mid = L > 1 ? '#ffc85a' : L ? '#ffc23c' : STEEL[2], back = L > 1 ? '#e8963a' : STEEL[1]; len += L;
   part(p, INK, (q) => {
-    for (let i = 3; i <= len; i += 0.5) { const w = Math.min(L > 1 ? 2 : 1.5, Math.max(0, (len - i) * 0.6)); for (let j = -w; j <= w; j += 0.5) { const k = j * up > 0.6 ? 2 : j * up > -0.6 ? 1 : 0; q.set(hx + c * i + nx * j, hy + s * i + ny * j, [back, mid, edge][k], L > 1 || (L && k === 1)); } } // step 1: a golden line down the blade
-    q.line(hx + c * 2.6 - nx * 3, hy + s * 2.6 - ny * 3, hx + c * 2.6 + nx * 3, hy + s * 2.6 + ny * 3, BRASS[2], 2); q.set(hx + c * 2.6 + nx * 3 * up, hy + s * 2.6 + ny * 3 * up, BRASS[3]); if (L > 2) for (const j of [-3, 3]) q.line(hx + c * 3 + nx * j, hy + s * 3 + ny * j, hx + c * 6 + nx * j * 1.5, hy + s * 6 + ny * j * 1.5, '#ffd27a', 1, true); /* two rays beside the blade */
+    for (let i = 3; i <= len; i += 0.5) { let w = Math.min(L > 1 ? 2 : 1.5, Math.max(0, (len - i) * 0.6)); if (L > 2 && i < len - 2) w += Math.sin(i * 1.15) * .8 + .3; for (let j = -w; j <= w; j += 0.5) { if (L > 2) { const e = w - Math.abs(j); q.set(hx + c * i + nx * j, hy + s * i + ny * j, e < .8 ? '#f0703a' : e < 1.5 ? '#ffb03a' : '#fff6cf', true); continue; } /* step 3: a blade edged with flames */ const k = j * up > 0.6 ? 2 : j * up > -0.6 ? 1 : 0; q.set(hx + c * i + nx * j, hy + s * i + ny * j, [back, mid, edge][k], L > 1 || (L && k === 1)); } } // step 1: a golden line down the blade
+    q.line(hx + c * 2.6 - nx * 3, hy + s * 2.6 - ny * 3, hx + c * 2.6 + nx * 3, hy + s * 2.6 + ny * 3, BRASS[2], 2); q.set(hx + c * 2.6 + nx * 3 * up, hy + s * 2.6 + ny * 3 * up, BRASS[3]);
     q.line(hx - c * 2, hy - s * 2, hx + c * 2, hy + s * 2, BOOT[2], 1); q.set(hx - c * 3, hy - s * 3, BRASS[2]);
   });
 }
