@@ -4,6 +4,7 @@ import { home, missing } from './folk5.js';
 import * as THREE from 'three';
 import { Area } from './area.js';
 import { Build, ball, cone, cyl, glow, grow } from './geo.js';
+import { prop } from './props.js';
 import { patch } from './view.js';
 import { hash, rnd } from './tex.js';
 import { Px } from './art/kit.js';
@@ -102,7 +103,7 @@ export function road() {
   b.whole(() => { const z = A.road.sign, x = at(z) - 2.1; A.signAt = { x, z }; A.signPost(x, z, [[1.3, 1]], false); });
   const fence = (z0, n, side) => b.whole(() => { for (let i = 0; i < n; i++) { const z = z0 - i, x = at(z) + side * 2.5; if (hash(z, side, 6) < .25) continue; b.box('beam', x, 0, z, .14, .75, .14, { lean: (hash(z, 2) - .5) * .3 }); if (hash(z, side, 7) > .4) b.box('plank', x, .45, z - .5, .07, .1, 1); A.round.push({ x, z, r: .2 }); } }); fence(56, 7, 1); fence(44, 8, -1); fence(27, 8, 1);
   A.lamps = [[52, -1], [40, 1], [24, -1]].map(([z, side], i) => Object.assign(A.lampPost(at(z) + side * 2.2, z, { power: 7, range: 7 }), { id: 'road' + i, pool: 4.5 })); // to light on the way. The Dim puts them out again
-  b.whole(() => { const z = 43, x = at(z) + 3.2; b.box('plank', x, .35, z, 1.7, .5, 1, { turn: .7 }); b.shape('beam', new THREE.CylinderGeometry(.45, .45, .1, 10).rotateX(Math.PI / 2), x - .3, .4, z + 1, { turn: .7 }); b.shape('beam', new THREE.CylinderGeometry(.45, .45, .1, 10), x + 1.2, .06, z + .7); A.round.push({ x, z, r: 1 }); }); A.crate(at(42) + 2.4, 41.4, .6, .9);
+  { const z = 43, x = at(z) + 3.2; prop(b, 'brokencart', x, z); A.round.push({ x, z, r: 1 }); } A.crate(at(42) + 2.4, 41.4, .6, .9);
   for (const i of [-1, 1]) { const z = 12, x = at(z) + i * 2.3; b.box('cobble', x, 0, z, 1.2, 2.6, 1.2); b.box('stone', x, 2.6, z, 1.4, .22, 1.4); b.shape('slate', cone(1.05, 1, 4), x, 2.8, z, { turn: Math.PI / 4 }); A.round.push({ x, z, r: .8 }); for (let k = 1; k < 6; k++) { const w = x + i * (k + .1); b.box('cobble', w, 0, z, 1, 1.3 - k * .12, .8); A.round.push({ x: w, z, r: .55 }); } A.lampPost(at(14.4) + i * 1.9, 14.4, { on: true, far: true, power: 6, range: 8 }); }
   const R = rnd(41), clear = (x, z, r) => Math.abs(x - at(z)) > 2.6 + r && z > 13 && !A.round.some(c => Math.hypot(c.x - x, c.z - z) < c.r + r); for (let i = 0; i < 420; i++) { const x = 2 + R() * 30, z = 6 + R() * 62; if (Math.abs(x - at(z)) < 11 && clear(x, z, 1)) A.tree(x, z, .8 + R() * .5, R() < .35 ? 'pale' : 'leaf'); } for (let i = 0; i < 40; i++) { const x = 4 + R() * 26, z = 14 + R() * 52; if (clear(x, z, -.4)) A.boulder(x, z, .2 + R() * .3); }
   const spots = []; for (let i = 0; i < 1500; i++) { const z = 6 + R() * 62, x = at(z) + (R() - .5) * 16; if (!way(x, z) && clear(x, z, -1.2)) spots.push([x, z, R() < .5 ? 4 : R() < .5 ? 1 : 0]); } A.plants(TUFTS, spots); A.mist(); return A.finish();

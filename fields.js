@@ -4,8 +4,9 @@
 //   PLOTS    room for what is built. No hills grow in either (taken)
 import * as THREE from 'three';
 import { Px } from './art/kit.js';
+import { prop } from './props.js';
 import { hash } from './tex.js';
-import { ball, cone, cyl } from './geo.js';
+import { ball, cyl } from './geo.js';
 const crop = (f) => { const p = new Px(12, 18); f(p); return p; };
 const wheat = (a, c, d) => crop((p) => { for (const [x, h, l] of [[2, 12, -1], [5, 15, 0], [7, 13, 1], [10, 11, 1]]) { p.line(x, 17, x + l, 17 - h, a); p.rect(x + l, 17 - h, 2, 4, c); p.set(x + l, 16 - h, d); } });
 const CROPS = [wheat('#8a7434', '#c89c44', '#e8c468'), wheat('#7c6a30', '#b88c3c', '#d8b058'),
@@ -23,8 +24,6 @@ export const FIELDS = [
 const tri = (b, m, p, q, r, uv, s, tint) => b.tri(m, p, q, r, ...uv, ...s, tint);
 const hedge = (b, x0, z0, x1, z1, h = .8) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / .62); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n, t = .9 + hash(i, x0 + z0) * .25; b.shape('leaf', ball(.5, 1), x, h * .48, z, { scale: [.95, h * 1.05, .95], wob: .13, low: .5, tint: [1.1 * t, 1.02 * t, .7 * t] }); } };
 const fence = (b, x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 1.3), t = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i <= n; i++) b.box('beam', x0 + (x1 - x0) * i / n, 0, z0 + (z1 - z0) * i / n, .14, .72, .14, { turn: t, tint: [1.5, 1.35, 1.15] }); for (const y of [.26, .52]) b.box('plank', (x0 + x1) / 2, y, (z0 + z1) / 2, L, .1, .06, { turn: t, tint: [1.45, 1.3, 1.1] }); };
-const stack = (b, x, z, s = 1) => { b.shape('cloth', cyl(.8 * s, .95 * s, .8 * s, 10), x, 0, z, { wob: .07, low: .6, tint: [1.5, 1, .4] }); b.shape('cloth', cone(.98 * s, .85 * s, 10), x, .78 * s, z, { wob: .07, low: .8, tint: [1.7, 1.12, .42] }); b.box('beam', x, 1.5 * s, z, .07, .35 * s, .07); };
-const tent = (b, x, z, w, d, tint) => { const h = w * .82, P = (u, y, v) => [x + u, y, z + v], uv = [[0, 0], [1, 0], [1, 1], [0, 1]]; for (const s of [-1, 1]) { const q = [P(s * w / 2, 0, s * d / 2), P(s * w / 2, 0, -s * d / 2), P(0, h, -s * d / 2), P(0, h, s * d / 2)]; b.quad('cloth', ...q, uv, [.7, .7, 1.1, 1.1], tint); } const back = [.65, .65, 1], f = z + d / 2 - .02; for (const s of [-1, 1]) tri(b, 'cloth', P(s < 0 ? -w / 2 : w * .14, 0, d / 2), P(s < 0 ? -w * .14 : w / 2, 0, d / 2), P(0, h, d / 2), [[0, 0], [.4, 0], [.2, 1]], back, tint); tri(b, 'beam', [x - w * .16, 0, f], [x + w * .16, 0, f], [x, h * .97, f], [[0, 0], [.4, 0], [.2, 1]], [.3, .3, .3], [1, 1, 1]); for (const v of [-1, 1]) b.box('beam', x, 0, z + v * (d / 2 + .06), .08, h + .22, .08, { tint: [1.4, 1.25, 1.05] }); };
 // a covered wagon
 const wagon = (b, x, z, tint) => { b.box('plank', x, .62, z, 3, .5, 1.5, { tint }); b.box('plank', x, 1.1, z, 3.1, .09, 1.6, { tint: [1.5, 1.3, 1] }); for (const u of [-1, 1]) for (const v of [-1, 1]) { b.shape('beam', new THREE.CylinderGeometry(.52, .52, .12, 12).rotateX(Math.PI / 2), x + u, .52, z + v * .86, { tint: [1.5, 1.3, 1.1] }); b.shape('brass', new THREE.CylinderGeometry(.12, .12, .2, 8).rotateX(Math.PI / 2), x + u, .52, z + v * .86); }
   b.shape('cloth', new THREE.CylinderGeometry(.86, .86, 3.1, 12, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), x, 1.15, z, { low: .6, tint: [2, 1.85, 1.5] }); for (const u of [-1.5, -.5, .5, 1.5]) b.shape('beam', new THREE.TorusGeometry(.88, .035, 4, 10, Math.PI).rotateY(Math.PI / 2), x + u, 1.15, z, { tint: [1.5, 1.3, 1.1] }); b.box('beam', x + 2.2, .55, z, 1.5, .1, .12, { tint: [1.3, 1.1, 1] }); };
@@ -34,11 +33,11 @@ const basket = (b, x, z, tint) => { b.shape('plank', cyl(.26, .2, .32, 9), x, 0,
 const barn = (b, x, z) => { b.box('stone', x, 0, z, 4, .4, 2.8, { tint: [1.1, 1.05, 1] }); b.box('plank', x, .4, z, 3.8, 1.8, 2.6, { tint: [1.7, .72, .55] }); for (const u of [-1.9, -.75, .75, 1.9]) b.box('beam', x + u, .4, z + 1.31, .16, 1.8, .08, { tint: [1.8, 1.65, 1.4] }); b.box('beam', x, .4, z + 1.31, 1.34, 1.6, .05, { tint: [.7, .6, .55] }); b.box('beam', x, 1.98, z + 1.33, 1.6, .16, .08, { tint: [1.8, 1.65, 1.4] });
   const X = 2.2, e = 2.1, r = 3.4, d = 1.65, uv = [[0, 0], [2, 0], [2, 1], [0, 1]]; b.quad('tile', [x - X, e, z + d], [x + X, e, z + d], [x + X, r, z], [x - X, r, z], uv, [.8, .8, 1.05, 1.05], [.95, .85, .75]); b.quad('tile', [x + X, e, z - d], [x - X, e, z - d], [x - X, r, z], [x + X, r, z], uv, [.6, .6, .8, .8], [.95, .85, .75]); tri(b, 'plank', [x + 1.9, 2.2, z + 1.3], [x + 1.9, 2.2, z - 1.3], [x + 1.9, r - .1, z], [[0, 0], [1, 0], [.5, .6]], [.8, .8, .9], [1.7, .72, .55]); b.box('beam', x, r - .06, z, X * 2 + .1, .12, .16, { tint: [1.2, 1.1, 1] }); };
 export const PLOTS = [
-  { x: 4.8, z: 10.6, r: 2.3, draw(b, x, z) { tent(b, x, z, 2.5, 2.4, [1.9, .8, .6]); basket(b, x + 1.7, z + 1.3, [1.7, 1.3, .5]); b.shape('cloth', new THREE.CylinderGeometry(.17, .17, .9, 8).rotateZ(1.57), x - .2, .17, z + 1.9, { tint: [.7, 1.1, 1.6], turn: .3 }); } },
+  { x: 4.8, z: 10.6, r: 2.3, draw(b, x, z) { prop(b, 'leanto', x, z); basket(b, x + 1.7, z + 1.3, [1.7, 1.3, .5]); prop(b, 'bedroll', x - .5, z + 1.75, { ry: .3 }); } },
   { x: 4.6, z: 15.4, r: 2.6, draw(b, x, z) { wagon(b, x, z, [.75, 1.15, 1]); b.box('plank', x - .9, 0, z + 1.5, .6, .45, .5, { tint: [1.4, 1.2, .9], turn: .2 }); b.shape('beam', cyl(.24, .27, .42, 8), x + .5, 0, z + 1.7, { tint: [1.4, 1.2, 1] }); } },
-  { x: 6.6, z: 20, r: 2.2, draw(b, x, z) { tent(b, x, z, 2.1, 2, [.7, .95, 1.7]); line(b, x - 2.4, z - 2, x + .9, z - 2.2); } },
+  { x: 6.6, z: 20, r: 2.2, draw(b, x, z) { prop(b, 'leanto', x, z, { s: .92, cloth: [.35, .62, 1.05], blanket: [1.1, .3, .25] }); line(b, x - 2.4, z - 2, x + .9, z - 2.2); } },
   { x: 27.6, z: 6.6, r: 2.7, draw(b, x, z) { barn(b, x, z); } },
-  { x: 24.4, z: 8.2, r: 1, draw(b, x, z) { stack(b, x, z, 1); } }, { x: 31, z: 9.2, r: 1, draw(b, x, z) { stack(b, x, z, .8); } },
+  { x: 24.4, z: 8.2, r: 1, draw(b, x, z) { prop(b, 'haycock', x, z); } }, { x: 31, z: 9.2, r: 1, draw(b, x, z) { prop(b, 'haycock', x, z, { s: .82 }); } },
   { x: 46.6, z: 12.6, r: 1.5, draw(b, x, z) { apple(b, x, z, 1); basket(b, x + 1, z + .7, [1.6, .45, .35]); } },
   { x: 49.8, z: 12, r: 1.5, draw(b, x, z) { apple(b, x, z, 1.1); for (const s of [-.2, .2]) b.box('beam', x + 1.05 + s, 0, z + 1, .07, 1.9, .07, { tint: [1.8, 1.6, 1.2] }); for (let i = 0; i < 5; i++) b.box('beam', x + 1.05, .3 + i * .33, z + 1, .4, .05, .06, { tint: [1.8, 1.6, 1.2] }); } },
   { x: 53, z: 12.8, r: 1.5, draw(b, x, z) { apple(b, x, z, .95); basket(b, x - 1, z + .8, [1.6, .45, .35]); } },

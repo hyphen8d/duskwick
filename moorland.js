@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { ball, glow } from './geo.js';
 import { away, stretches } from './lands.js';
+import { prop } from './props.js';
 import { drift, hash } from './tex.js';
 import { patch } from './view.js';
 export const LANDS = {
@@ -57,7 +58,7 @@ export function landmarks(A, at) {
   // an empty sheepfold. A hurdle closes it
   put(FOLD, (b, x, z) => { const R = 2.3, ring = (a) => [x + Math.cos(a) * R, z + Math.sin(a) * R], gap = .34, n = 14; dry(b, Array.from({ length: n + 1 }, (_, i) => ring(.785 + gap + i / n * (6.283 - gap * 2))), (t) => .95 - .35 * (Math.abs(t - .3) < .07 ? 1 : 0) + hash(t * 40, 3) * .12);
     const [p, q] = [ring(.785 - gap), ring(.785 + gap)], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; for (const [u, v] of [p, q]) b.box('beam', u, 0, v, .16, 1.05, .16); for (const y of [.2, .48, .76]) b.box('plank', m[0], y, m[1], 1.5, .1, .07, { turn: .785, tint: PALE }); b.box('plank', m[0], .15, m[1], .1, .75, .09, { turn: .785, tint: PALE });
-    b.box('stone', x - .7, 0, z - .5, 1.3, .36, .6, { turn: .5, tint: PALE }); b.box('top', x - .7, .33, z - .5, 1.05, .05, .36, { turn: .5 }); for (const [u, v] of [[.6, -.9], [.2, .8], [-1.2, .7]]) b.shape('plaster', ball(.13, 0), x + u, .06, z + v, { wob: .08, tint: [1.1, 1.1, 1.15] }); });
+    prop(b, 'trough', x - .7, z - .5, { ry: .5 }); for (const [u, v] of [[.6, -.9], [.2, .8], [-1.2, .7]]) b.shape('plaster', ball(.13, 0), x + u, .06, z + v, { wob: .08, tint: [1.1, 1.1, 1.15] }); });
   // a cottage without a roof
   put(COT, (b, x, z) => { const h = (t) => 1.5 + drift(t * 9, 2, 8) * .9; dry(b, [[x - 2.2, z - 1.7], [x + 2.4, z - 1.7]], (t) => (t > .72 ? 1.1 - (t - .72) * 2 : h(t)) - (Math.abs(t - .55) < .06 ? .9 : 0)); dry(b, [[x - 2.2, z + 1.5], [x - 2.2, z - 1.7]], (t) => .5 + t * 1.7); dry(b, [[x - 2, z + 1.6], [x - .2, z + 1.6]], () => .45); dry(b, [[x + 1.3, z + 1.6], [x + 2.4, z + 1.6], [x + 2.4, z - 1.4]], (t) => .4 + t * .3);
     b.box('cobble', x - 1.1, 0, z - 1.35, 1.3, 1.3, .7, { tint: PALE }); b.box('top', x - 1.1, .05, z - 1, .7, .7, .1); b.box('cobble', x - 1.1, 1.3, z - 1.5, .8, 1.7, .6, { tint: PALE }); b.box('stone', x - 1.1, 3, z - 1.5, .95, .16, .75, { tint: PALE });

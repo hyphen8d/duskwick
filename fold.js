@@ -2,6 +2,7 @@
 import { Area } from './area.js';
 import { ball, cyl } from './geo.js';
 import { gap } from './lightstep.js';
+import { prop } from './props.js';
 import { Common } from './roads.js';
 import { Sound } from './audio.js';
 import { TALK } from './words.js';
@@ -16,8 +17,8 @@ export function fold() {
   gap(A, { x: 11.2, z: 9.4 }, { x: 18.6, z: 9.4 });
   // his fire, his bed of straw, forty notches on the wall and a row of bells
   const F = { x: 6.4, z: 7.8 }; b.whole(() => { for (let i = 0; i < 9; i++) b.shape('rock', ball(.17, 1), F.x + Math.cos(i * .7) * .52, .08, F.z + Math.sin(i * .7) * .52, { wob: .05, tint: [1.2, 1.1, 1.05] }); for (const t of [.4, 1.5, 2.6]) b.box('beam', F.x, .06, F.z, .8, .13, .14, { turn: t, tint: [.7, .5, .45] }); }); A.round.push({ ...F, r: .55 }); A.fire = F; A.light({ x: F.x, y: .9, z: F.z, color: '#ff9a48', power: 16, range: 9, flicker: .18 });
-  b.whole(() => { b.box('cloth', 5.2, 0, 10.4, 1.3, .16, 2.1, { tint: [1.5, 1.25, .7], turn: .15 }); b.box('cloth', 5.25, .16, 10.7, 1.2, .1, 1.3, { tint: [.7, .9, 1.2], turn: .15 }); }); A.barrel(10.4, 5.6); A.crate(11.4, 6.2, .55, .3);
-  b.whole(() => { const x = 21, z = 10.8; b.box('plank', x, 0, z, 1.5, .4, .6, { tint: [1.2, 1.05, .9] }); b.shape('grass', ball(.5, 1), x, .4, z, { scale: [1.3, .5, .6], tint: [1.7, 1.3, .7] }); }); A.round.push({ x: 20.6, z: 10.8, r: .45 }, { x: 21.4, z: 10.8, r: .45 }); for (const [x, z, r] of [[25, 10.4, .4], [24.6, 6.8, .3], [4, 9.2, .3]]) A.boulder(x, z, r);
+  prop(b, 'strawbed', 5.2, 10.4, { s: .95, ry: .15 }); A.barrel(10.4, 5.6); A.crate(11.4, 6.2, .55, .3);
+  prop(b, 'hayrack', 21, 10.8); A.round.push({ x: 20.6, z: 10.8, r: .45 }, { x: 21.4, z: 10.8, r: .45 }); for (const [x, z, r] of [[25, 10.4, .4], [24.6, 6.8, .3], [4, 9.2, .3]]) A.boulder(x, z, r);
   A.light({ x: 21.6, y: 1.8, z: 8.6, color: '#a8c0ff', power: 5, range: 7 }); A.light({ x: 7, y: 1.5, z: 16.4, color: '#a8b8d8', power: 4, range: 4 }); return A.finish();
 }
 

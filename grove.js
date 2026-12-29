@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { ball, cone, cyl } from './geo.js';
 import { stretches } from './lands.js';
+import { prop } from './props.js';
 import { hash } from './tex.js';
 //   ground: its color.   crown: [texture, color] of the trees.   size, thin: how big they are, and how many are left out.   ferns: which plants (wood.js)
 export const LANDS = {
@@ -26,8 +27,8 @@ const frond = (b, x, z, s, tint) => times(9, (i) => { const a = i * .698 + x, c 
 // where the landmarks stand: x, z, how much room, and what is drawn. h: how high it is, if it could hide him
 export const PLOTS = [
   // an old giant that fell, roots and all, and the stump of another
-  { x: 19.6, z: 57, r: 3.1, h: 2.4, draw(b, x, z) { log(b, x + .5, .85, z, .95, 5, .45, 'bark'); const X = x - 2, Z = z + 1.1; b.shape('dirt', ball(1.25, 1), X, .9, Z, { scale: [.45, 1.1, 1.1], turn: .45, wob: .3, low: .45, tint: [.6, .55, .55] }); times(9, (i) => { const a = i * .7, l = .9 + hash(i, 4) * .5; b.shape('bark', cone(.13, l, 5).rotateX(1.57), X - .1 + Math.cos(.45) * -.1, 1 + Math.sin(a) * .75, Z + Math.cos(a) * .75, { turn: Math.cos(a) > 0 ? .2 : 3, tilt: -Math.sin(a) * 1.1 }); }); times(6, (i) => b.shape('moss', ball(.4, 1), x - 1.2 + i * .75, 1.6 + hash(i, 2) * .15, z + .5 - i * .33, { scale: [1.2, .4, 1], wob: .14, tint: [1.2, 1.5, .8] })); } },
-  { x: 9, z: 59.8, r: 1.9, h: 1.6, draw(b, x, z) { b.shape('bark', cyl(1.1, 1.5, 1.3, 10), x, 0, z, { wob: .22 }); b.shape('top', cyl(.75, .75, .05, 9), x, 1.28, z); times(5, (i) => b.shape('bark', cone(.4, 1.2, 6), x + Math.cos(i * 1.26) * 1.4, -.2, z + Math.sin(i * 1.26) * 1.4, { wob: .1 })); times(4, (i) => b.shape('moss', ball(.34, 1), x + Math.cos(i * 1.6) * .95, 1.2, z + Math.sin(i * 1.6) * .95, { scale: [1.2, .5, 1.2], wob: .12, tint: [1.2, 1.5, .8] })); } },
+  { x: 19.6, z: 57, r: 3.1, h: 2.4, draw(b, x, z) { prop(b, 'hollowtrunk', x, z); } },
+  { x: 9, z: 59.8, r: 1.9, h: 1.6, draw(b, x, z) { prop(b, 'greatstump', x, z, { s: .95 }); } },
   // mushrooms taller than he is
   { x: 30.4, z: 38, r: 2.7, h: 2.6, draw(b, x, z) { cap(b, x - .5, z - .7, 2.5, 1.5, [1.25, .62, .55], .05); cap(b, x + 1.4, z + .3, 1.5, 1, [1.1, .7, .75], .12); cap(b, x - 1.6, z + 1.1, 1.1, .8, [1.35, .85, .6], -.05); cap(b, x + .2, z + 1.4, .6, .5, [1.25, .62, .55]); cap(b, x + 2.1, z - 1.1, .8, .55, [1.35, .85, .6]); } },
   { x: 23.4, z: 45.4, r: 1.5, h: 1, draw(b, x, z) { cap(b, x, z, 1, .8, [1.1, .7, .75], .06); cap(b, x + .9, z + .6, .55, .45, [1.25, .62, .55]); cap(b, x - .7, z + .8, .4, .34, [1.35, .85, .6]); } },
@@ -35,8 +36,8 @@ export const PLOTS = [
   // the oldest tree of the golden grove, with a swing
   { x: 37.4, z: 24.6, r: 2.8, h: 6, draw(b, x, z) { b.shape('birch', cyl(.55, .85, 4, 9), x, 0, z, { wob: .1 }); times(4, (i) => b.shape('birch', cone(.35, 1, 6), x + Math.cos(i * 1.6) * .8, -.2, z + Math.sin(i * 1.6) * .8)); for (const [i, y, k, r] of [[0, 4.9, 0, 1.9], [1.6, 4.3, .2, 1.2], [-1.5, 4.4, .5, 1.3], [.1, 6.2, -.4, 1.2]]) b.shape('pale', ball(r, 1), x + i, y, z + k, { wob: .3, low: .5, tint: [1.1, .78, .45] }); b.box('birch', x + 1.1, 3.1, z + .5, 2.4, .2, .2, { turn: -.35 }); for (const s of [-.32, .32]) b.box('plaster', x + 1.5 + s, .62, z + .75 + s * .35, .05, 2.55, .05, { tint: [.8, .72, .55] }); b.box('plank', x + 1.5, .55, z + .75, .85, .08, .34, { turn: -.35, tint: [1.4, 1.1, .8] }); } },
   // where the woodcutters were at work: stumps, a trunk on trestles with the saw still in it
-  { x: 32.6, z: 22.8, r: 2.8, h: 1.2, draw(b, x, z) { log(b, x - .1, .95, z - .3, .36, 3.4, .1); for (const u of [-1.1, 1.1]) for (const s of [-1, 1]) b.box('beam', x + u, 0, z - .3 + s * .42, .14, 1, .14, { turn: 1.57, lean: s * .35 }); b.box('iron', x + .3, 1.02, z - .3, .05, .3, 1.7, { tint: [1.7, 1.7, 1.8] }); for (const s of [-1, 1]) b.box('beam', x + .3, .98, z - .3 + s * .9, .1, .5, .1); stump(b, x - 1.8, z + 1.4, .42, .4); stump(b, x + .4, z + 1.7, .36, .5); stump(b, x + 2.1, z + 1.2, .46, .35); times(6, (i) => b.box('plank', x - .8 + hash(i, 1) * 2.4, .02, z + .4 + hash(i, 2), .3, .06, .14, { turn: i, tint: [1.7, 1.5, 1.2] })); } },
-  { x: 26.6, z: 29.8, r: 1.7, h: 1, draw(b, x, z) { stump(b, x - .7, z, .44, .42); stump(b, x + .8, z + .6, .34, .5); log(b, x + .3, .25, z - .8, .24, 1.9, .5); } },
+  { x: 30.6, z: 24.4, r: 2.8, h: 1.2, draw(b, x, z) { prop(b, 'sawhorse', x, z - .3); for (const [u, v, r, h] of [[-1.8, 1.4, .42, .4], [.4, 1.7, .36, .5], [2.1, 1.2, .46, .35]]) prop(b, 'stump', x + u, z + v, { r, h }); times(6, (i) => b.box('plank', x - .8 + hash(i, 1) * 2.4, .02, z + .4 + hash(i, 2), .3, .06, .14, { turn: i, tint: [1.7, 1.5, 1.2] })); } },
+  { x: 26.6, z: 29.8, r: 1.7, h: 1, draw(b, x, z) { prop(b, 'stump', x - .7, z, { r: .44, h: .42 }); prop(b, 'stump', x + .8, z + .6, { r: .34, h: .5 }); prop(b, 'mossylog', x + .3, z - .8); } },
   // a hollow of ferns as tall as he is
   { x: 49.6, z: 44.2, r: 2.6, h: 1.4, draw(b, x, z) { frond(b, x, z - .2, 1.15, [1.5, 1.6, .8]); frond(b, x - 1.7, z + 1, .8, [1.2, 1.5, .85]); frond(b, x + 1.7, z + .7, .9, [1.35, 1.5, .7]); } },
   { x: 47.6, z: 53.6, r: 1.6, h: .5, draw(b, x, z) { frond(b, x, z, .7, [1.5, 1.6, .8]); frond(b, x + 1.1, z + .6, .5, [1.2, 1.5, .85]); } },
