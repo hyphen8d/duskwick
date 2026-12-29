@@ -64,6 +64,7 @@
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
 - The pull request check draws up 80 mines and plays the story, the boss and the touch screen, one machine for each part of the test.
 
+- A reward of wickstone that comes after a talk or a scene: `G.owe(n)` before the save that marks it as given, `G.pay(x, z)` when the pieces fall (`G.gift(who, n)` in a talk). Every save counts what is owed, so closing the game costs nothing.
 - `ZONES` in `candle.js` lists every place but the town. They all plug into `main.js` the same way: `FIRST` from `first.js`, then Candlewood's. Each has `build` (the map), `mood` (its light), `enter`, `step`, `goal` and `rest` (where to wake after a fall). It may have `arrive`, `strike`, `won` and `died`, and `along` (every step while the light follows him), `light` (its own edge of the Dim), `earned` (a piece of wickstone was picked up), `canFlare`, `flareInFight` and `flared` (what a flare may light there), `first` (a kind of creature woke for the first time: ask which kind), `coffer`, `stepped` (after a jump to the lantern), `beamed`, `drained` (water has gone, `tide.js`), `chat`, `darken` and `apart`.
 - `G.cleared` keeps the emptied rooms and broken things of a trip for each place, so two places may use the same names.
 - A find pays before its talk: add to `state.stone` with the find, then `earn(n, true)` for the picture and the sound.

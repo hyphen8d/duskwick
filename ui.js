@@ -60,7 +60,7 @@ export class UI {
   }
   // the buttons show his gear as it is now
   geared(g) { for (const [n, k] of [['attack', 'sword'], ['bash', 'shield'], ['lantern', 'lantern']]) if (this.sk[n].gear !== g[k]) { this.sk[n].gear = g[k]; const c = canvas(g[k] ? gear(k, g[k]) : ICONS[n]); c.classList.toggle('made', g[k] > 0); this.sk[n].b.firstChild.replaceWith(c); } }
-  goal(g) { this.aim = g; if (!g) { this.goalText = null; this.goalEl.replaceChildren(); return; } if (this.goalText === g.name) return; this.goalText = g.name; this.goalEl.replaceChildren(el('strong', '', g.name), el('span', '', g.t)); this.pop(); }
+  goal(g) { this.aim = g; if (!g) { this.goalText = null; this.goalEl.replaceChildren(); return; } if (this.goalText === g.name && this.goalSaid === g.t) return; this.goalText = g.name; this.goalSaid = g.t; this.goalEl.replaceChildren(el('strong', '', g.name), el('span', '', g.t)); this.pop(); }
   // a quest from the townspeople, in one line under the goal. The journal has the rest
   side(q) { this.sideEl.textContent = q ? `${MENU.also}: ${q.top}` : ''; }
   // a new goal shows large first. It waits while a place name or a name card is up, so the two never overlap
