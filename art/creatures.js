@@ -165,40 +165,42 @@ function handbell(p, x, y, a) {
 }
 // a slate with a row of chalk strokes
 function slate(p, x, y) { p.poly([[x - 8, y - 9], [x + 6, y - 11], [x + 8, y + 6], [x - 6, y + 8]], WOOD[2]); p.poly([[x - 6, y - 7], [x + 4, y - 9], [x + 6, y + 4], [x - 4, y + 6]], '#1b2233'); for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) p.line(x - 4 + k * 2 + r, y - 5 + r * 6 - k * .3, x - 4 + k * 2 + r, y - 2 + r * 6 - k * .3, '#dfe6ea'); p.line(x - 5, y - 2, x + 4, y - 5, '#dfe6ea'); }
-// tall: shoulder height. s: how far the arms reach. wide: the cloak. stoop: the head hangs forward
+// up: how far the hem hangs off the floor, for one who shows boots. far: the arm on the far side. tall: shoulder height. s: how far the arms reach. wide: the cloak. stoop: the head hangs forward
 const FOREMAN = { G: 104, cx: 68, tall: 58, s: 1, wide: 1, stoop: 0, hat: 'bell', hatS: .9, tool: pole, ink: INK };
-const NIP = { G: 80, cx: 56, tall: 33, s: .62, wide: .84, stoop: 0, hat: 'cap', hatS: .92, tool: (p, x, y, a, f, b, q) => pole(p, x, y, a, f * .8, b * .5, q), ink: ['#10232e', '#1b3f49', '#2b6367', '#4f9890', '#a4e6cc'] };
-const TALLY = { G: 128, cx: 70, tall: 78, s: 1.16, wide: .98, stoop: 9, hat: 'pail', hatS: 1, tool: handbell, slate: true, ink: ['#2a1230', '#482046', '#6e335c', '#9c5876', '#dc9ca6'] };
+const NIP = { G: 80, cx: 56, tall: 33, s: .62, wide: .84, stoop: 0, hat: 'cap', hatS: .92, tool: (p, x, y, a, f, b, q) => pole(p, x, y, a, f * .8, b * .5, q), ink: ['#10232e', '#1b3f49', '#2b6367', '#4f9890', '#a4e6cc'], far: ['#0b1a24', '#12303c', '#1d474e', '#34706c', '#5fa08e'] };
+const TALLY = { G: 128, cx: 70, tall: 78, s: 1.16, wide: .98, stoop: 2, up: 7, hat: 'pail', hatS: 1, tool: handbell, slate: true, ink: ['#2a1230', '#482046', '#6e335c', '#9c5876', '#dc9ca6'], far: ['#1c0c22', '#341534', '#502544', '#74405c', '#a06478'] };
 function snuff(p, dir, o, K = FOREMAN) {
-  const { ph = 0, sway = 0, bob = 0, lean = 0, kneel = 0, tilt = 0, e = 2.4, h1 = [16, -34], h2 = [-14, -30], a = -1.45, front = 34, back = 34, sq = 1, flare = 0, behind = false } = o, f = dir === 'f', { G, cx, ink: INK } = K, hat = (y) => headwear(p, K.hat, sx + 1 + K.stoop + S(tilt) * 12, y, tilt + K.stoop * .015, f, K.hatS);
-  const top = G - K.tall + bob + kneel * 17 * K.s, sx = cx + lean, hem = G + 1; // sx, top: between the shoulders
+  const { ph = 0, sway = 0, bob = 0, lean = 0, kneel = 0, tilt = 0, e = 2.4, h1 = [16, -34], h2 = [-14, -30], a = -1.45, front = 34, back = 34, sq = 1, flare = 0, behind = false } = o, far = K.far || FAR, f = dir === 'f', { G, cx, ink: INK } = K, hat = (y) => headwear(p, K.hat, sx + 1 + K.stoop + S(tilt) * 12, y, tilt + K.stoop * .015, f, K.hatS);
+  const top = G - K.tall + bob + kneel * 17 * K.s, sx = cx + lean, hem = G + 1 - (K.up || 0); // sx, top: between the shoulders
   const reach = (h) => [sx + h[0] * (K.s + 1) / 2, G + h[1] * K.s + bob + kneel * 14 * K.s], H1 = reach(h1), H2 = reach(h2);
-  const arm = (s, H, R) => { const ax = sx + s * 9, ay = top + 6, ex = (ax + H[0]) / 2 + s * 5, ey = (ay + H[1]) / 2 + 5; limb(p, ax, ay, ex, ey, 4.4, 3, R); limb(p, ex, ey, H[0], H[1], 3, 1.8, R); // a torn sleeve hanging from the forearm
-    p.poly([[ex - 2, ey], [ex + 3, ey], [lerp(ex, H[0], .6) + 1, lerp(ey, H[1], .6) + 7], [lerp(ex, H[0], .5) - 1, lerp(ey, H[1], .5) + 4], [ex - 1, ey + 9]], R[1]); };
+  const arm = (s, H, R) => { const q = new Px(p.w, p.h), ax = sx + s * 12.5 * K.wide, ay = top + 8, ex = (ax + H[0]) / 2 + s * 3, ey = (ay + H[1]) / 2 + 4; limb(q, ax, ay, ex, ey, 4.2, 3, R); limb(q, ex, ey, H[0], H[1], 3, 2, R); // a torn sleeve hanging from the forearm
+    q.poly([[ex - 2, ey], [ex + 3, ey], [lerp(ex, H[0], .6) + 1, lerp(ey, H[1], .6) + 7], [lerp(ex, H[0], .5) - 1, lerp(ey, H[1], .5) + 4], [ex - 1, ey + 9]], R[1]); q.outline(R[0]); p.blit(q); };
   const hand = (H) => { ball(p, H[0], H[1], 3, 2.8, INK, .25); for (let k = -1; k < 2; k++) p.set(H[0] + k * 2, H[1] + 3, INK[3]); };
   const P = () => K.tool(p, H1[0], H1[1], a, front, back, sq);
-  if (behind) { arm(1, H1, FAR); P(); hand(H1); }
-  if (!behind && !f) { arm(1, H1, FAR); P(); hand(H1); }
-  arm(f ? -1 : -1, H2, f ? FAR : INK); if (f && !behind) hand(H2);
+  if (behind) { arm(1, H1, far); P(); hand(H1); }
+  if (!behind && !f) { arm(1, H1, far); P(); hand(H1); }
+  arm(-1, H2, f ? far : INK); if (f && !behind) hand(H2);
   // wisps behind the hem
   for (let k = 0; k < 6; k++) wisp(p, cx - 22 + k * 9, hem - 2, 9 + S(ph + k * 2) * 3 + flare * 8, ph + k, k < 3 ? -.35 : .35, 2.4, FAR);
+  if (o.feet) o.feet.forEach(([u, l, t], k) => { const X = cx + (k ? 6 : -6) + u, Y = G - l; limb(p, cx + (k ? 5 : -5), hem - 8, X, Y - 4, 3.2, 2.6, k ? far : INK); limb(p, X - 2, Y - 2 - (t || 0), X + 5, Y - 2 + (t || 0), 2.8, 2.2, WOOD, k ? 0 : .2); }); // boots
   // the cloak: a tall bell of torn cloth with folds
   for (let y = Math.round(top); y <= hem + 3; y++) { const t = Math.min(1, (y - top) / (hem - top)), sh = Math.min(1, (y - top + 1) / 5), w = (9.5 + 11.5 * t * t + kneel * 5 * t) * K.wide * Math.sqrt(sh) + (t < .15 ? 2 : 0), mx = lerp(sx, cx - sway * 2.5, t) + S(ph + t * 3) * sway * .6;
     for (let x = Math.round(mx - w); x <= mx + w; x++) { const n = (x - mx) / w, tear = hem - 3 + 6 * S((x - mx) * .8 + 1) * S((x - mx) * .31 + ph * .35) - Math.abs(n) * 4; if (y > tear) continue; const fold = S(n * 9 + S(t * 2.5 + ph * .4) * .8 + 1) * t * .55; let l = -n * .75 + .12 + fold - t * .3; if (t < .12) l += .3; if (y > tear - 2) l -= .4; p.set(x, y, tone(INK, l)); } }
   // a miner's belt with a dead lamp, or a pack on its back
   if (f) { const by = lerp(top, hem, .5), bx = lerp(sx, cx, .5); for (let x = -13; x <= 13; x++) { const yy = by + (1 - (x / 14) ** 2) * 3; p.set(bx + x, yy, WOOD[1]); p.set(bx + x, yy + 1, WOOD[x < 0 ? 2 : 1]); p.set(bx + x, yy + 2, WOOD[0]); } p.rect(bx - 2, by + 3, 4, 3, BRASS[3]); p.rect(bx - 1, by + 4, 2, 1, BRASS[0]);
     p.rect(bx + 7, by + 4, 5, 7, BRASS[1]); p.rect(bx + 8, by + 5, 3, 5, '#16102c'); p.line(bx + 7, by + 4, bx + 7, by + 10, BRASS[3]); }
+  const high = H1[1] < top + 4, near = f && !behind; if (near && !high) arm(1, H1, INK); // the shoulder goes under the collar
   // ragged collar
   for (let k = -4; k <= 4; k++) p.poly([[sx + k * 3 - 2.5, top - 1], [sx + k * 3 + 2.5, top - 1], [sx + k * 3 + (k % 2), top + 6 + (k & 1) * 3]], INK[k < -1 ? 4 : k < 2 ? 3 : 2]);
   const eyes = hat(top - (HATS[K.hat].h + .5) * K.hatS + Math.abs(tilt) * 3 + K.stoop * .5);
-  if (f && !behind) { arm(1, H1, INK); P(); hand(H1); } if (!f || behind) hand(H2); if (K.slate && f) { slate(p, H2[0] + 1, H2[1] + 2); hand([H2[0] - 5, H2[1] + 4]); }
+  if (near) { if (high) arm(1, H1, INK); P(); hand(H1); } if ((!f || behind) && h2[0] < -11) hand(H2); if (K.slate && f) { slate(p, H2[0] + 1, H2[1] + 2); hand([H2[0] - 5, H2[1] + 4]); }
   p.outline(LINE);
   if (eyes) for (const [x, y] of eyes) eye(p, Math.round(x), Math.round(y), e);
   if (flare) for (let k = 0; k < 8; k++) { const t = (k / 8 + ph / 6) % 1; p.glow(sx + S(k * 2.4) * 28, hem - 6 - t * 52, k % 2 ? CYAN2 : INK[4]); }
 }
-const rest = { h1: [17, -36], h2: [-17, -28], a: -1.5, front: 40, back: 33 };
+const rest = { h1: [22, -37], h2: [-17, -28], a: -1.5, front: 40, back: 33 };
 const snuffs = (K, p, d, o) => snuff(p, d, o, K);
-const lamplighter = (K, w, h, foot) => sheet({ w, h, foot, anims: {
+const lamplighter = (K, w, h, foot, moves = {}) => sheet({ w, h, foot, anims: {
   idle: { n: 6, fps: 6, draw: (p, i, d) => snuffs(K, p, d, { ...rest, ph: i * PI / 3, bob: Math.round(S(i * PI / 3) * 1.2), sway: S(i * PI / 3) * .5, tilt: S(i * PI / 3) * .04 }) },
   walk: { n: 6, fps: 8, draw: (p, i, d) => snuffs(K, p, d, { ...rest, ph: i * PI / 3, bob: -Math.abs(S(i * PI / 3)) * 3, lean: 3, sway: 1.6 + S(i * PI / 3), tilt: .07 + S(i * PI / 3) * .06, a: -1.5 + S(i * PI / 3) * .06, h2: [-15 + S(i * PI / 3) * 4, -27] }) },
   sweep_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => snuffs(K, p, d, { ph: i, lean: -2 - i * 2, tilt: -.05 * i, bob: i, h1: [[14, -34], [6, -33], [-4, -32], [-7, -32]][i], h2: [-18 - i, -31], a: [-1.9, -2.5, -2.9, -3.02][i], front: 38, back: 24, e: 2.4 + i * .3 }) },
@@ -209,8 +211,28 @@ const lamplighter = (K, w, h, foot) => sheet({ w, h, foot, anims: {
   stun: { n: 4, fps: 6, draw: (p, i, d) => snuffs(K, p, d, { ph: i * PI / 2, kneel: 1, lean: 5, tilt: .34 + S(i * PI / 2) * .07, bob: Math.round(S(i * PI / 2)), h1: [21, -26], h2: [-13, -18], a: -.98, front: 40, back: 14, e: i === 2 ? 0 : 1 }) },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { snuffs(K, p, d, { ...rest, ph: i, lean: -6 + i * 2, tilt: -.2 + i * .1, a: -1.7, e: 1 }); if (!i) flash(p); } },
   die: { n: 8, fps: 8, loop: false, draw: (p, i, d) => {
-    const t = [.05, .2, .38, .56, .74, .9, 1, 1][i]; if (i < 6) { snuffs(K, p, d, { ph: i, kneel: Math.min(1.3, i * .4), lean: 4, tilt: .2, h1: [21, -28], h2: [-13, -20], a: -1, front: 38, back: 14, e: i ? 0 : 1 }); // the cloak comes apart, and the hat stays whole
+    const t = [.05, .2, .38, .56, .74, .9, 1, 1][i]; if (i < 6) { snuffs(K, p, d, { ph: i, kneel: Math.min(1.3, i * .4), lean: 4, tilt: .2, h1: [21, -28], h2: [-13, -20], a: -1, front: 38, back: 14, e: i ? 0 : 1, feet: K.up ? plant : null }); // the cloak comes apart, and the hat stays whole
       const b = new Px(p.w, p.h); dissolve(p, t, 24); if (i < 3) { headwear(b, K.hat, K.cx + 6, K.G - K.tall - 22 + i * 11 * K.s, .2 + i * .1, d === 'f', K.hatS); b.outline(LINE); p.blit(b); } }
     if (i >= 3) { const b = new Px(p.w, p.h), k = i - 3, tl = [.9, 1.75, 1.35, 1.62, 1.55][k], [bx, by] = [[12, -32], [24, -12], [28, -13], [31, -11], [32, -11]][k]; headwear(b, K.hat, K.cx + bx, K.G + by, tl, true, K.hatS, K.G + 1); b.outline(LINE); p.blit(b); } } },
+  ...moves,
 } });
-export const snuffer = lamplighter(FOREMAN, 144, 120, 16), nip = lamplighter(NIP, 120, 96, 16), tally = lamplighter(TALLY, 144, 144, 16);
+// Tally shuffles in boots, bell held low, slate held close. Poses glide from one key to the next, slowly out of each and slowly into it
+const TAU = PI * 2, D = PI / 2, mixv = (a, b, t) => Array.isArray(a) ? a.map((v, k) => mixv(v, b[k], t)) : lerp(a, b, t);
+const BASE = { ph: 0, sway: 0, bob: 0, lean: 0, kneel: 0, tilt: 0, e: 2.4, h1: [17, -40], h2: [-17, -30], a: D, front: 38, back: 24, feet: [[-1, 0, 0], [1, 0, 0]] };
+const between = (K, t) => { const u = Math.min(K.length - 1.001, t * (K.length - 1)), k = Math.floor(u), v = u - k, f = v * v * (3 - 2 * v), A = { ...BASE, ...K[k] }, B = { ...BASE, ...K[k + 1] }, o = {}; for (const n in A) o[n] = mixv(A[n], B[n], f); return o; };
+const stride = (u, s, l) => [0, PI].map(k => { const v = u + k; return [C(v) * s + (k ? -4 : 4), Math.max(0, -S(v)) * l, S(v) < -.2 ? -1 : 0]; }); // one foot after the other: forward along the ground, back through the air
+const plant = [[-7, 0, 0], [7, 0, 0]];
+const SWEEP_W = [{}, { lean: -3, h1: [4, -40], a: 2.2, tilt: -.05, feet: plant }, { lean: -5, kneel: .1, h1: [-10, -40], a: 2.85, tilt: -.1, e: 3.2, feet: plant }];
+const SWEEP = [{ lean: -4, h1: [-10, -38], a: 2.8, e: 3.2, feet: plant }, { lean: 3, h1: [8, -30], h2: [-19, -34], a: 1.6, tilt: .04, e: 3, feet: plant }, { lean: 8, h1: [24, -34], h2: [-20, -38], a: .25, tilt: .12, sway: 2, e: 3, feet: [[-9, 0, 0], [10, 0, 0]] }, { lean: 7, h1: [26, -44], h2: [-19, -34], a: -.25, tilt: .1, sway: 1.5, feet: [[-9, 0, 0], [10, 0, 0]] }, { lean: 3, h1: [20, -42], a: .8, feet: [[-4, 0, 0], [5, 0, 0]] }];
+const SLAM_W = [{}, { lean: -3, h1: [18, -62], a: -1, tilt: -.06, feet: plant }, { lean: -5, bob: -2, h1: [12, -80], h2: [-19, -26], a: -1.9, tilt: -.12, e: 3.2, feet: plant }];
+const SLAM = [{ lean: -4, h1: [13, -80], a: -1.7, e: 3.2, feet: plant }, { lean: 5, h1: [25, -58], a: -.4, tilt: .06, e: 3, feet: [[-8, 0, 0], [9, 0, 0]] }, { lean: 10, kneel: .45, h1: [25, -30], h2: [-20, -36], a: 1.1, tilt: .2, sway: 2, e: 3, feet: [[-10, 0, 0], [10, 0, 0]] }, { lean: 9, kneel: .5, h1: [25, -28], h2: [-20, -34], a: 1.2, tilt: .22, sway: 1.5, feet: [[-10, 0, 0], [10, 0, 0]] }, { lean: 5, kneel: .2, h1: [22, -28], a: 1.3, tilt: .1, feet: [[-6, 0, 0], [7, 0, 0]] }];
+const pull = (K, fps, at) => ({ n: at.length, fps, loop: false, draw: (p, i, d) => snuffs(TALLY, p, d, { ...between(K, at[i]), ph: i * .6 }) }), WINDUP = [0, .17, .34, .5, .67, .84, 1], tl = (p, d, o) => snuffs(TALLY, p, d, { ...BASE, ...o });
+const TALLY_MOVES = {
+  idle: { n: 8, fps: 6, draw: (p, i, d) => { const u = i / 8 * TAU; tl(p, d, { ph: u * .5, bob: S(u) * .8, lean: 2, tilt: .1, a: D + S(u - .6) * .1, h1: [17, -40 + S(u - .5)], h2: [-8, -44 + S(u) * .6] }); } },
+  walk: { n: 8, fps: 14, draw: (p, i, d) => { const u = i / 8 * TAU; tl(p, d, { ph: u * .5, bob: -Math.abs(S(u)), lean: 5, sway: 1.4, tilt: .12 + S(u) * .015, h1: [18, -40 + S(u)], h2: [-8, -44 + S(u) * .6], a: D + S(u) * .16, feet: stride(u, 4.5, 3) }); } },
+  sweep_w: pull(SWEEP_W, 11, WINDUP), slam_w: pull(SLAM_W, 11, WINDUP), sweep: pull(SWEEP, 20, [.12, .32, .5, .6, .7, .8, .9, 1]), slam: pull(SLAM, 16, [.2, .5, .58, .66, .75, .84, .92, 1]), // the blow is on the picture where it counts
+  call: { n: 8, fps: 10, loop: false, draw: (p, i, d) => { const u = [.25, .75, 1, 1, 1, 1, .75, .25][i]; tl(p, d, { ph: i * .5, h1: [17 + u * 6, -40 - u * 34], h2: [-17 - u * 2, -30 - u * 4], a: D - u * PI + [0, 0, .4, -.4, .4, -.4, 0, 0][i], e: 2.4 + u, flare: u }); } },
+  stun: { n: 6, fps: 6, draw: (p, i, d) => { const u = i / 6 * TAU; tl(p, d, { ph: u, kneel: .9, lean: 4 + S(u) * 1.5, tilt: .18 + S(u) * .07, h1: [20, -38], h2: [-18, -30], a: 1.2, e: i === 3 ? 0 : 1, feet: plant }); } },
+  hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { tl(p, d, { ph: i, lean: -5 + i * 2, tilt: -.14 + i * .07, h1: [19, -46], a: 1, e: 1, feet: plant }); if (!i) flash(p); } },
+};
+export const snuffer = lamplighter(FOREMAN, 144, 120, 16), nip = lamplighter(NIP, 120, 96, 16), tally = lamplighter(TALLY, 144, 144, 16, TALLY_MOVES);
