@@ -2,7 +2,7 @@
 
 *Light the lanterns. Bring everyone home.*
 
-![The town square of Duskwick at night, with the great lamp glowing in the middle and dark woods closing in](docs/title.jpg)
+![The Duskwick logo, its i a burning candle, over the town square at night, with the great lamp glowing in the middle and dark woods closing in](docs/title.jpg)
 
 A pixel art adventure for your browser. The Dim has swallowed the town of Duskwick, and everyone outside has forgotten it. Take your shield and your lantern, find the town, and light its way back.
 
