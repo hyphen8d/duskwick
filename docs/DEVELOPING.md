@@ -50,7 +50,7 @@
 | `errands.js` | The six quests of the last three zones, in the same way |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
-| `tex.js`, `art/` | Textures and sprites, drawn by code, each sheet when it is first needed (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground) |
+| `tex.js`, `art/` | Textures and sprites, drawn by code, each sheet when it is first needed (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground, `art/town-folk.js` Wren and Joss, `art/cat.js` the cat on the bakery roof) |
 | `audio.js` | All sounds and music, made by code |
 | `input.js`, `ui.js`, `style.css` | Controls, hearts, speech, menus |
 | `dev.js` | Dev mode, the menu for testing. Loaded only with `?dev` in the address |
