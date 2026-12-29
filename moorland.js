@@ -4,9 +4,9 @@
 // Nothing here may look lit, or like something to use or walk into.
 import * as THREE from 'three';
 import { ball, glow } from './geo.js';
+import { away, stretches } from './lands.js';
 import { drift, hash } from './tex.js';
 import { patch } from './view.js';
-const PLAIN = { turf: [1.62, 1.06, .62], ground: null, near: .16 };
 export const LANDS = {
   heather: { line: [[32, 32], [27, 38], [24, 42]], turf: [3.2, .44, 1.7], ground: [2.6, .7, 1.4], tufts: [4, 4, 1, 4], stones: .75 },
   croft: { line: [[15, 44], [22, 46]], turf: [1.2, 1.2, .55], ground: [1.25, 1.15, .6], tufts: [0, 0, 1, 0], stones: .7 },
@@ -16,13 +16,9 @@ export const LANDS = {
   bracken: { line: [[54, 25], [59, 27], [65, 30]], turf: [2.9, .72, .42], ground: [2.3, .82, .5], tufts: [2, 2, 1, 2], stones: .6 },
   pasture: { line: [[38.4, 66], [39, 85]], turf: [1.35, 1.25, .5], ground: [1.5, 1.2, .5], tufts: [0, 0, 1, 3], stones: .65 },
 };
-const all = Object.entries(LANDS), away = (l, x, z) => { let d = 99; for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], u = l[i][0] - a, v = l[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v))); d = Math.min(d, Math.hypot(x - a - u * t, z - b - v * t)); } return d; };
-// how much of each stretch there is at a spot. They run into each other along uneven borders
-const shares = (x, z) => { const X = x + (drift(x * .3, z * .3, 41) - .5) * 5, Z = z + (drift(x * .3, z * .3, 42) - .5) * 5; return all.map(([id, l]) => [id, 1 / (1 + (away(l.line, X, Z) / 5.4) ** 6)]); };
-const blend = (key, plain) => (x, z) => { let n = PLAIN.near; const c = plain(x, z).map(v => v * n); for (const [id, k] of shares(x, z)) { n += k; LANDS[id][key].forEach((v, i) => { c[i] += v * k; }); } return c.map(v => v / n); };
-export const turf = blend('turf', () => PLAIN.turf), ground = (dry) => blend('ground', dry);
-// the stretch a plant belongs to. null: the open moor
-export const landAt = (x, z) => { const [id, k] = shares(x, z).sort((a, b) => b[1] - a[1])[0]; return k > .35 + (hash(x * 7, z * 7, 9) - .5) * .4 ? id : null; };
+const { blend, landAt } = stretches(LANDS);
+export { landAt };
+export const turf = blend('turf', () => [1.62, 1.06, .62]), ground = (dry) => blend('ground', dry);
 
 // ---- where the landmarks stand
 export const FOLD = { x: 23, z: 34.6, r: 2.9 }, COT = { x: 12.8, z: 40, r: 3 }, CUT = { x: 8.8, z: 52.6, r: 2.7 }, TORS = [{ x: 53.8, z: 40.4, r: 2.8, s: 1 }, { x: 46.6, z: 49, r: 2.3, s: .74 }];

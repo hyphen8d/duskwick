@@ -33,6 +33,10 @@
 | `stair.js` | Walls that move: the rules at the top of the file, the numbers in `MOVE`. The Echo Stair uses them, and so does a test room (`?dev=walls`) |
 | `moor.js`, `roads.js` | The Moor: its map, and what happens on it. `Roads` is the town's side of that zone, the way home, the ledges in older places and the jar of fireflies |
 | `moorland.js` | What makes the stretches of the Moor differ: `LANDS` has the colors and plants of each, `PLOTS` the room for its landmark, which always stands where nobody walks |
+| `lands.js` | Stretches of an open place that differ from each other: shares a spot out between them and blends their colors (used by `moorland.js` and `grove.js`) |
+| `islands.js` | What makes the houses and islands of the Mere differ: `TRADES` has the extras of each house, `beside` puts landmarks where nobody walks |
+| `grove.js` | What makes the stretches of Candlewood differ: `LANDS` has the ground, trees and plants of each, `PLOTS` its landmarks among the trees |
+| `fields.js` | The farm fields, orchard and travelers' camp along the Market Road, all where nobody walks |
 | `echo.js`, `echoing.js` | The Echo Stair: its map from a seed, and what happens in it |
 | `foes3.js`, `rivals3.js` | The Moor's creatures and its three fights, each with its numbers |
 | `market.js` | The Market Road, Marlo's stall (prices in `GOODS`) and what he can give hints about (`rumours`) |
