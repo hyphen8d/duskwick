@@ -23,7 +23,7 @@
 | `beam.js` | The burning line a jump leaves behind. `Beam.tangle(G, A, {...})` puts black roots across a path |
 | `works.js`, `wright.js`, `foes5.js` | The Old Works and the Cooling Tunnels: their maps, what happens there, their creatures. `A.doors` holds the four doors |
 | `under.js`, `rivals5.js`, `together.js` | The Underwick: its map (`A.lamps` burn out), its three fights, and a scene in the last one |
-| `night.js`, `lane.js`, `folk5.js` | The town's side of the last zone, and who is in town. A new person in the town needs a line in `EVERYONE` (`folk5.js`) |
+| `night.js`, `lane.js`, `folk5.js` | The town's side of the last zone, and who is in town. A new person in the town needs a line in `EVERYONE` (`folk5.js`) and a place in `PARTY` (`lane.js`), which holds the small groups of Lantern Night |
 | `street.js` | The street lamps that burn wickstone: Mill Row's (`COST`) and the harbor's (`QUAY`) |
 | `rockets.js` | Marlo's fireworks. `SHAPES` holds what they burst into |
 | `journal.js` | The journal behind the menu key: the map that clears as towers are lit, people, quests, gear, controls and tips. It only reads the game and changes nothing. The top of the file says how to add a place, a person or a quest |
