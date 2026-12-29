@@ -37,8 +37,8 @@ export const Home = {
     if (!G.playing || G.busy) return; const L = G.lantern; if (W.truelight && L && len(L.x - P.x, L.z - P.z) < L.r + .4) { this.show(G, A, P); return; } if (d < 3.6 && !G.fighting) { if (W.truelight) G.hint('truelight'); else if (!G.shown.has('shimmer')) { G.shown.add('shimmer'); G.say(TALK.shimmer); } }
   },
   async show(G, A, P) {
-    const W = G.state.wood; this.spot = null; G.busy++; W.found.push(P.id); G.save(); G.pan = { x: P.x, z: P.z }; await G.wait(.4); if (P.id === 'oak') this.door(G, A); const l = G.view.light({ x: P.x, y: 1.6, z: P.z, color: '#fff0c0', power: 16, range: 7 }); await G.reveal(P, P.id === 'oak' ? PLACES.oak : SECRET.found, ''); G.view.lights.delete(l);
-    if (P.id === 'oak') await G.say(TALK.oakDoor); else { if (!G.shown.has('hiddenFound')) { G.shown.add('hiddenFound'); await G.say(TALK.hiddenFound); } if (P.id === 'shimmerCut') await this.glass(G, 'honey', P); G.shards(P.x, P.z, P.id === 'shimmerCut' ? 3 : 7); } G.pan = null; G.busy--;
+    const W = G.state.wood; this.spot = null; G.busy++; W.found.push(P.id); if (P.id !== 'oak') G.owe(P.id === 'shimmerCut' ? 3 : 7); G.save(); G.pan = { x: P.x, z: P.z }; await G.wait(.4); if (P.id === 'oak') this.door(G, A); const l = G.view.light({ x: P.x, y: 1.6, z: P.z, color: '#fff0c0', power: 16, range: 7 }); await G.reveal(P, P.id === 'oak' ? PLACES.oak : SECRET.found, ''); G.view.lights.delete(l);
+    if (P.id === 'oak') await G.say(TALK.oakDoor); else { if (!G.shown.has('hiddenFound')) { G.shown.add('hiddenFound'); await G.say(TALK.hiddenFound); } if (P.id === 'shimmerCut') await this.glass(G, 'honey', P); G.pay(P.x, P.z); } G.pan = null; G.busy--;
   },
   door(G, A) { A.showDoor(); const D = A.oakDoor; G.things.push({ x: D.x, z: D.z + .3, r: 1.7, do: 'enter', tall: 2.4, use: () => G.travel('oak') }); },
   // ---- coloured glass for the lantern. It only changes the colour
@@ -54,9 +54,9 @@ export const Home = {
   // ---- what the people in town say once the forest sings again. null: nothing new
   talk(G, who, once) {
     const S = G.state, W = S.wood; if (who === 'osric') return [once('osricFirst') ? TALK.osricFirst : TALK.osricAfter, () => { this.bread(G); G.aims(); }]; if (who === 'posy') return !W.done || W.sorrel ? [TALK.posyAfter] : once('posyAsk') ? [TALK.posyAsk] : [TALK.posyWait]; if (who === 'bram') return [W.done ? TALK.bramAfter : TALK.copyOut.slice(1, 2)];
-    if (who === 'sorrel') return G.area.name === 'oak' ? [TALK.sorrelFound, () => this.wakeSorrel(G)] : [TALK.sorrelAfter, () => { if (once('sorrelPaid')) { const f = G.folk.find(p => p.who === 'sorrel'); G.shards(f.x - .8, f.z + .8, 8); G.save(); } }];
+    if (who === 'sorrel') return G.area.name === 'oak' ? [TALK.sorrelFound, () => this.wakeSorrel(G)] : [TALK.sorrelAfter, once('sorrelPaid') ? G.gift('sorrel', 8) : null];
     if (who === 'keeper' && W.flame && !S.bell) return [W.done ? TALK.leonaFlameAgain : TALK.leonaFlame, () => this.bring(G)]; if (!W.done || S.bell) return null;
-    if (who === 'child') { if (once('wrenDad')) return [TALK.wrenDad]; if (S.finds.length > 2 && once('wrenPaid')) return [TALK.wrenAll, () => { const f = G.folk.find(p => p.who === 'child'); G.shards(f.x, f.z + .6, 5); G.save(); }]; if (S.memories.includes('drawing') && once('wrenDrawing')) return [TALK.wrenDrawing]; if (W.finds.length > 2 && once('wrenWoodPaid')) return [TALK.wrenWoodAll, () => { const f = G.folk.find(p => p.who === 'child'); G.shards(f.x, f.z + .6, 6); G.save(); }]; return [S.works.night ? TALK.wrenLast : W.finds.length > 2 ? TALK.wrenDad : W.finds.length ? TALK.wrenWoodSome : TALK.wrenWoodAsk]; }
+    if (who === 'child') { if (once('wrenDad')) return [TALK.wrenDad]; if (S.finds.length > 2 && once('wrenPaid')) return [TALK.wrenAll, G.gift('child', 5)]; if (S.memories.includes('drawing') && once('wrenDrawing')) return [TALK.wrenDrawing]; if (W.finds.length > 2 && once('wrenWoodPaid')) return [TALK.wrenWoodAll, G.gift('child', 6)]; return [S.works.night ? TALK.wrenLast : W.finds.length > 2 ? TALK.wrenDad : W.finds.length ? TALK.wrenWoodSome : TALK.wrenWoodAsk]; }
     if (who === 'smith' && once('odoWoodAfter')) return [TALK.odoWoodAfter]; if (who === 'brother' && S.perrin !== 2 && once('tamBaker')) return [TALK.tamBaker]; if (who === 'hattie' && once('hattieWood')) return [TALK.hattieWood]; return null;
   },
   async wakeSorrel(G) {

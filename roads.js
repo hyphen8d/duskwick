@@ -97,7 +97,7 @@ export const Roads = {
     if (M.done) { if (who === 'keeper') { if (G.shown.has('mathiasTells') && once('leonaBorn')) return [TALK.leonaBorn]; if (once('leonaMarket')) return [TALK.leonaMarket]; } if (who === 'hattie' && once('hattieNan')) return [TALK.hattieNan]; if (who === 'perrin' && once('perrinGil')) return [TALK.perrinGil]; if (who === 'smith' && once('odoRoadAfter')) return [TALK.odoRoadAfter]; }
     if (who === 'keeper' && !M.met && G.shown.has('osricFirst')) return [TALK.leonaRoads, () => { M.met = true; G.save(); G.aims(); }]; if (!M.met) return null;
     if (who === 'keeper' && !M.done) return [!M.found.includes('gate') ? TALK.leonaRoadsWait : lit(M) > 2 ? TALK.leonaStairOn : TALK.leonaMoorOn]; if (!M.found.includes('gate')) { const k = { perrin: 'perrinRoads', brother: 'tamRoads', hattie: 'hattieRoads', smith: 'odoRoads', child: 'wrenRoads' }[who]; if (k && !(who === 'brother' && S.perrin === 2) && once(k)) return [TALK[k]]; return null; }
-    if (who === 'child' && G.shown.has('wrenDad')) { const n = M.finds.length; if (n > 2 && once('wrenMoorPaid')) return [TALK.wrenMoorFull, () => { const f = G.folk.find(p => p.who === 'child'); G.shards(f.x, f.z + .6, 6); G.save(); }]; if (once('wrenMoor' + n)) return [n ? TALK.wrenMoorSome : TALK.wrenMoorAsk]; if (n > 2 && M.done && once('wrenMoorAfter')) return [TALK.wrenMoorAfter]; } return null;
+    if (who === 'child' && G.shown.has('wrenDad')) { const n = M.finds.length; if (n > 2 && once('wrenMoorPaid')) return [TALK.wrenMoorFull, G.gift('child', 6)]; if (once('wrenMoor' + n)) return [n ? TALK.wrenMoorSome : TALK.wrenMoorAsk]; if (n > 2 && M.done && once('wrenMoorAfter')) return [TALK.wrenMoorAfter]; } return null;
   },
   // ---- the flame's way home
   async bring(G) {
