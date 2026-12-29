@@ -63,7 +63,6 @@ export const wheel = sheet({ w: 48, h: 48, foot: 10, dirs: ['f'], anims: {
 
 // ---- goat
 const FUR = ['#6a4a3c', '#96704e', '#c49c6c', '#e4c494', '#f8e6c0'], HORN = ['#4a3a44', '#78646a', '#a8948c', '#d4c4b0', '#f4ead8'];
-const DYE = [['#e0507c', '#ff80a8'], ['#4080c8', '#6ab4ff'], ['#dcb820', '#ffe860'], ['#58a848', '#8ae07a']];
 function nanny(p, dir, { step = 0, go = 0, nod = 0, chew = 0, bleat = 0, hop = 0, dye = false } = {}) {
   const coat = FUR, f = dir === 'f', G = 34 - hop, x = 22, body = G - 13, hx = x + 11, hy = body - (f ? 6 : 8) + nod;
   for (const [k, far] of [[-5, 1], [7, 1], [-7, 0], [5, 0]]) part(p, q => { const a = step + k * .9 + (far ? PI : 0), fx = x + k + C(a) * 3 * go, fy = G - (far ? 1 : 0) - Math.max(0, S(a)) * 2 * go; limb(q, x + k, body + 4, fx, fy - 1, 1.8, 1.2, coat, far ? -.4 : 0); q.rect(fx - 1, fy - 1, 3, 2, HORN[0]); });
@@ -74,10 +73,14 @@ function nanny(p, dir, { step = 0, go = 0, nod = 0, chew = 0, bleat = 0, hop = 0
     if (f) { p.rect(hx - 1, hy - 1, 2, 2, LINE); p.rect(hx + 3, hy - 1, 2, 2, LINE); p.set(hx - 1, hy - 1, '#ffffff'); p.set(hx + 3, hy - 1, '#ffffff'); part(p, q => limb(q, hx + 2, hy + 6 + bleat * 3, hx + 2, hy + 9 + bleat * 2, 1.2, .5, HORN, .2)); }
   };
   if (!f) head(); part(p, q => { limb(q, x - 6, body, x + 6, body - 1, 6, 5.6, coat); }); part(p, q => limb(q, x - 11, body - 3, x - 14, body - 7, 1.6, .8, coat, .3)); if (f) head();
-  if (dye) part(p, q => { for (const [u, v, r, c] of [[-6, -1, 3.4, 0], [0, 2, 3.6, 1], [5, -2, 3.4, 2], [-1, -4, 2.6, 3], [9, -5, 2.4, 1]]) { q.ellipse(x + u, body + v, r, r * .85, DYE[c][0]); q.ellipse(x + u - .6, body + v - .7, r * .6, r * .5, DYE[c][1]); } }, null);
-  else part(p, q => { q.ellipse(x - 3, body - 1, 3, 2.6, FUR[1]); q.ellipse(x + 3, body + 1, 2, 1.8, FUR[1]); }, null);
+  if (dye) splash(p, x, body); else part(p, q => { q.ellipse(x - 3, body - 1, 3, 2.6, FUR[1]); q.ellipse(x + 3, body + 1, 2, 1.8, FUR[1]); }, null);
   p.outline('#1a1426');
 }
+// dye that keeps the light and shade of the wool: every tone of the coat is swapped for the same tone of a color, in splashes that drip
+const hexOf = (p, k) => '#' + [0, 1, 2].map(c => p.c[k + c].toString(16).padStart(2, '0')).join('');
+const PINK = ['#7a2450', '#b83a70', '#e85a8c', '#ff8cb0', '#ffc4d4'], SKY = ['#20407a', '#3468b4', '#4c96dc', '#7cc4f4', '#c4ecff'], SUN = ['#8a5a18', '#c48c20', '#ecc030', '#ffe468', '#fff6c0'], LEAF = ['#1e5a3c', '#34884a', '#58b458', '#90dc78', '#d0f8b0'], VIOLET = ['#3e2470', '#6440a4', '#8c62cc', '#b894ec', '#e4ccff'];
+const nz = (x, y, s) => { const n = S(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
+const splash = (p, X, Y) => { const spots = [[-9, -2, 5, PINK], [-1, 1, 5.4, SKY], [6, -5, 4.2, SUN], [-4, 7, 4, LEAF], [7, 4, 4, VIOLET], [12, -10, 3.4, PINK]]; for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { if (!p.has(x, y)) continue; const i = FUR.indexOf(hexOf(p, (y * p.w + x) * 4)); if (i < 0) continue; for (const [u, v, r, R] of spots) { const dx = x - X - u, dy = y - Y - v, a = Math.atan2(dy, dx), w = r * (1 + .32 * S(a * 5 + u)); if (Math.hypot(dx, dy) < w) { p.set(x, y, R[i]); break; } if (dy > 0 && dy < r + 3 + nz(Math.round(dx), u, 1) * 4 && Math.abs(dx) < r * .8 && Math.round(dx + 20) % 3 === 0) { p.set(x, y, R[i]); break; } } } };
 const goatSheet = (dye) => sheet({ w: 48, h: 44, foot: 8, anims: {
   idle: { n: 4, fps: 4, draw: (p, i, d) => nanny(p, d, { nod: [0, 0, 1, 1][i], chew: i % 2, dye }) },
   talk: { n: 4, fps: 6, draw: (p, i, d) => nanny(p, d, { nod: [0, -2, -3, -1][i], bleat: i % 2, dye }) },

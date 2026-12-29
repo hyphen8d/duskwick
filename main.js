@@ -23,7 +23,8 @@ import { TOWN, ZONES } from './candle.js';
 import { Input, pointers } from './input.js';
 import { UI, clock } from './ui.js';
 import { Sound } from './audio.js';
-import { keeper, child, brother, smith, ada, joss, hattie } from './art/folk.js';
+import { keeper, brother, smith, ada, hattie } from './art/folk.js';
+import { child, joss } from './art/town-folk.js';
 import { bea, dov, ilse, nell } from './art/mere-folk.js';
 import { perrin } from './art/carter.js';
 import { gloam, moth } from './art/creatures.js';
@@ -75,7 +76,7 @@ class Game {
   hint(n) { if (this.shown.has(n) || !this.playing) return; this.shown.add(n); this.ui.hint(HINTS[n]); }
   // ---- places
   enter(name, at) {
-    Sound.ahead(); if (this.area) { this.area.edge?.dispose(); this.snuff(true); this.douse(); for (const w of this.wisps) this.quench(w); this.wisps = []; this.area.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of o.userData.own || []) { m.map?.dispose(); m.dispose(); } } }); this.area.group.removeFromParent(); for (const a of [this.hero, ...this.foes]) a?.remove(); for (const b of this.bolts) b.remove(); for (const p of this.folk) p.s.dispose(); for (const d of this.drops || []) d.s?.dispose(); this.view.lights.clear(); this.sparks.p.length = 0; }
+    Sound.ahead(); if (this.area) { this.area.edge?.dispose(); this.snuff(true); this.douse(); for (const w of this.wisps) this.quench(w); this.wisps = []; for (const s of this.area.sprites || []) s.dispose(); this.area.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of o.userData.own || []) { m.map?.dispose(); m.dispose(); } } }); this.area.group.removeFromParent(); for (const a of [this.hero, ...this.foes]) a?.remove(); for (const b of this.bolts) b.remove(); for (const p of this.folk) p.s.dispose(); for (const d of this.drops || []) d.s?.dispose(); this.view.lights.clear(); this.sparks.p.length = 0; }
     for (const f of this.flares) f.end(); this.flares = []; Beam.end(this); Gear.clear(this); this.glare = null; this.foes = []; this.bolts = []; this.folk = []; this.boss = null; this.rivals = []; this.fightOn = false; this.gateMove = null; const A = this.area = (name === 'town' ? town : ZONES[name].build)(this.state); A.lit = (l) => this.view.light(l); this.view.scene.add(A.group); edgeOf(A); for (const l of A.lights) this.view.light(l); this.zone = ZONES[name]; TOWN.leave(name); this.view.mood(this.zone ? this.zone.mood : MOOD); if (A.safe) U.uSafe.value.set(A.safe.x, A.safe.z, A.safe.r, 4); else U.uSafe.value.set(0, 0, 999, 4); this.pools(A.safe2 ? [A.safe2] : []);
     const p = at || A.start; this.hero = new Hero(this, p.x, p.z); this.ui.hearts(this.hero.hp, this.hero.max); this.ui.boss(null); this.ui.count(null); this.view.focus.set(p.x, .6, p.z); this.things = []; this.drops = []; this.owed = 0;
     if (name === 'town') { for (const f of A.people) this.person(f); if (this.state.done) this.millThings(); }

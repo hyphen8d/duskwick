@@ -9,7 +9,7 @@ import { patch } from './view.js';
 import { hash, rnd } from './tex.js';
 import { Px } from './art/kit.js';
 import { sunstone } from './sunstones.js';
-import { Village, bench, bigger, cartHouse, cat, dyersHouse, gardenHouse, keepersHouse, patchedHouse, planter, pumpkin, sacks, scarecrow, shutShop, smithy } from './buildings.js';
+import { Village, bench, bigger, cartHouse, dyersHouse, gardenHouse, keepersHouse, patchedHouse, planter, pumpkin, sacks, scarecrow, shutShop, smithy } from './buildings.js';
 const tuft = (cols, tall, flower) => { const p = new Px(12, 12); cols.forEach((c, i) => { const x = 2 + i * 2, h = tall - Math.abs(i - 2) - (i % 2); p.line(x, 11, x + (i - 2) * .5, 11 - h, c); }); if (flower) { p.rect(5, 11 - tall, 2, 2, flower); p.set(8, 13 - tall, flower); p.set(3, 14 - tall, flower); } return p; };
 export const TUFTS = [tuft(['#3d6b43', '#5c935a', '#6da862', '#4c7a4a', '#3d6b43'], 5), tuft(['#4c7a4a', '#6da862', '#86b96a', '#5c935a', '#447045'], 8), tuft(['#3d6b43', '#5c935a', '#5c935a', '#4c7a4a', '#3d6b43'], 7, '#f0d678'), tuft(['#3d6b43', '#5c935a', '#6da862', '#4c7a4a', '#3d6b43'], 7, '#c9a0e8'), tuft(['#8a8450', '#a89c5c', '#beb068', '#948a50', '#7a7448'], 10)];
 const WHEAT = [tuft(['#a8742c', '#d8a040', '#f0c45a', '#c98a30', '#a8742c'], 9), tuft(['#8a6a30', '#c98a30', '#e0b04a', '#d8a040', '#93582c'], 8, '#ffe08a')];

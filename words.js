@@ -1,8 +1,8 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 2.9.10';
-export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
+export const TITLE = 'Duskwick', VERSION = 'Alpha 2.9.11';
+export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Jory', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
 const bett = (t) => ({ who: 'keeper', t }), colson = (t) => ({ who: 'warden', t }), wren = (t) => ({ who: 'child', t }), odo = (t) => ({ who: 'smith', t }), tam = (t) => ({ who: 'brother', t }), mathias = (t) => ({ who: 'trainer', t }), carved = (t) => ({ who: null, t }), boss = (t) => ({ who: 'boss', t });
@@ -367,7 +367,7 @@ export const TALK = {
     colson('She used to help people get home. I wonder what happened to that boy.'),
   ],
   wrongIn: [wrong('The way out? It’s through there, no, there, no, THERE!'), colson('I’m looking for you, actually.')],
-  wrongOut: [wrong('Left, right... which way was I going?'), gil('I’m Gil, and I drive a cart. I’ve never been late in my life!'), colson('You’re very late now. Go on home, Gil.'), gil('Home! Is that slowpoke Perrin still driving?')],
+  wrongOut: [wrong('Left, right... which way was I going?'), gil('I’m Jory, and I drive a cart. I’ve never been late in my life!'), colson('You’re very late now. Go on home, Jory.'), gil('Home! Is that slowpoke Perrin still driving?')],
   deadIn: [dead('Stop. Nobody gets through here.'), colson('I only need to get past.'), dead('There is no past. There is only wall.')],
   deadOut: [dead('I don’t build walls. Why am I building walls?'), nan('Bridges! I’m Nan, and I build bridges!'), colson('Hattie’s been looking after one of yours. She’s saved you some cake.'), nan('Then what are we standing here for?')],
   waySpark1: [colson('That’s one spark. The other apprentice has the second one.')],
@@ -381,7 +381,7 @@ export const TALK = {
   leonaRoadFlame: [colson('I have her flame, Leona. The roads are waiting.'), bett('Then light it, Colson. Let’s see who comes walking in.')],
   leonaRoadAgain: [colson('I have her flame again, Leona.')],
   moorBack: 'The road is open again.',
-  gilBack: [gil('Perrin! I’m only a little bit late!'), perrin('Gil! You’re years late, and I’m still faster than you.')],
+  gilBack: [gil('Perrin! I’m only a little bit late!'), perrin('Jory! You’re years late, and I’m still faster than you.')],
   mathiasBack: [mathias('So this is Duskwick! I followed the road, and there it was.'), colson('Mathias! How did you get here?'), mathias('On a road that wasn’t there yesterday! Come and see me soon, because there’s something I have to tell you.')],
   mathiasTells: [
     colson('What did you want to tell me?'),
@@ -397,7 +397,7 @@ export const TALK = {
   gilAfter: [gil('Perrin says he’s faster than me. Perrin has never seen me go downhill.')],
   nanAfter: [nan('A good bridge doesn’t care who walks on it. It’s just happy to help.')],
   hattieNan: [hattie('Nan’s home! We had cake on the bridge, and we only stopped when it was gone.')],
-  perrinGil: [perrin('Gil’s back! We’re racing to the next town, and the loser buys the honey.')],
+  perrinGil: [perrin('Jory’s back! We’re racing to the next town, and the loser buys the honey.')],
   odoRoadAfter: [odo('I told you it was south! Nobody ever listens to the blacksmith.')],
   leonaMarket: [bett('There are travelers on the Market Road again! Marlo the peddler sells things you won’t find in town.')],
   marketTalk1: [marlo('I’m Marlo, and this is my stall. If I don’t have it, you don’t need it!'), marlo('I hear things, too. For a few pieces of wickstone, I’ll tell you about something you’ve missed.')],
@@ -1008,7 +1008,7 @@ export const MORE = {
   smith: { usual: ['odoFull', 'odoMoreWait'], more: [[1, [odo('Your shield has more dents than Joss’s helmet. I’m proud of every one.')]], [3, [odo('A traveler asked me who made your sword. I pretended not to hear, so that they’d ask again.')]], [4, [odo('Ilse wants hooks, chains and a new bell. It’s good to be busy.')], 'ilse']] },
   brother: { usual: ['tamAfter', 'tamHome'], more: [[1, [tam('The mill grumbles when it’s hungry. So do I.')]], [2, [tam('Osric wants the flour finer. Osric always wants the flour finer.')]], [3, [tam('A driver came up the Market Road for flour. I gave her an extra sack, just for finding us.')]], [4, [tam('Now the harbor wants flour too. I’ll have to get up even earlier!')]]] },
   hattie: { usual: ['hattieAfter', 'hattieMill', 'hattieLast'], more: [[1, [hattie('Mind the third plank on my bridge, dear. It only creaks to say hello.')]], [2, [hattie('Sorrel sent me a jar of honey. It lasted until lunch.')], 'sorrel'], [3, [hattie('Nan says my ropes are too old. I told her I’m older, and nobody’s changing me!')], 'nan'], [4, [hattie('I’ve never been on a ferry. I like to know that my floor is staying put.')]]] },
-  perrin: { usual: ['perrinAfter'], more: [[1, [perrin('When the cart’s heavy, I try to think light thoughts. It never works, but it passes the time.')]], [2, [perrin('Sorrel gave me three jars of honey to deliver. I’m only delivering two of them.')], 'sorrel'], [3, [perrin('Gil sings when he drives. That’s why I always go in front.')], 'gil'], [4, [perrin('You can’t drive a cart to an island. I asked Ilse twice.')], 'ilse']] },
+  perrin: { usual: ['perrinAfter'], more: [[1, [perrin('When the cart’s heavy, I try to think light thoughts. It never works, but it passes the time.')]], [2, [perrin('Sorrel gave me three jars of honey to deliver. I’m only delivering two of them.')], 'sorrel'], [3, [perrin('Jory sings when he drives. That’s why I always go in front.')], 'gil'], [4, [perrin('You can’t drive a cart to an island. I asked Ilse twice.')], 'ilse']] },
   ada: { usual: ['adaBoth', 'adaAfter'], more: [[1, [ada('Always light a lamp on the way in. Then it’s there for you on the way out.')]], [2, [ada('I hum while I dig now. Posy says I’m nearly in tune.')], 'posy'], [3, [ada('I went all the way to the Moor on my day off. There’s so much sky out there!')]], [4, [ada('Cellars under a lake? Joss says he isn’t going down there without a boat.')]]] },
   joss: { usual: ['jossBoth', 'jossAfter'], more: [[1, [joss('Do you see this dent in my helmet? You should see the rock.')]], [2, [joss('Osric gave me a loaf for lunch. I had it for breakfast.')]], [3, [joss('One of the sheep was looking at my sandwich. I had to eat it very fast.')], 'hamish'], [4, [joss('Dov says I can have soup at the inn whenever I like. I don’t think he knows me very well.')], 'dov']] },
   posy: { usual: ['posyAfter'], more: [[2, [posy('Bram says I can sing in his play! I just have to stand very far away.')], 'bram'], [3, [posy('The Moor is a wonderful place to sing. Nobody says shh!')]], [4, [posy('I sang to the lake, and a fish jumped right out. I think it liked it.')]]] },
