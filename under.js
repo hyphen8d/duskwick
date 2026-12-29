@@ -5,6 +5,7 @@ import { vein } from './cartway.js';
 import { ball, cone, cyl, glow } from './geo.js';
 import { keep, plan } from './mine.js';
 import { Dress } from './nooks.js';
+import { prop } from './props.js';
 import { patch } from './view.js';
 import { drift, hash, rnd } from './tex.js';
 import { frames, slab } from './works.js';
@@ -31,8 +32,8 @@ export function under(state) {
   for (const l of P.links) if (l.gate) {
     const s = l.side, cx = l.x + (s ? .5 : 0), cz = l.z + (s ? 0 : .5), at = (u, v = 0) => [s ? cx + v : cx + u, s ? cz + u : cz + v], box = (q, m, u, y, v, w, h, d, o) => q.box(m, at(u, v)[0], y, at(u, v)[1], s ? d : w, h, s ? w : d, o), main = l.gate === 'big'; A.posts(cx, cz, s);
     if (l.gate === 'crack') {
-      A.crack = slab(A, cells(l), (q) => q.whole(() => { for (let r = 0; r < 5; r++) for (let i = 0; i < 5; i++) { const [x, z] = at(-1.7 + i * .85 + (r % 2) * .3); q.box('brick', x, r * .42, z, s ? .8 : .82, .4, s ? .82 : .8, { turn: (hash(i, r) - .5) * .3, tint: WARM }); } })); A.crack.side = s; A.crackAt = { x: cx, z: cz };
-      const m = glow('#ffb04a', 1.5); for (const [u, y, h, r] of [[-1.1, .5, .5, .4], [-1.2, .95, .5, -.5], [-1, 1.4, .4, .3], [.35, .3, .5, -.45], [.45, .7, .5, .4], [.3, 1.15, .55, -.35]]) for (const k of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.06, h, .06), m), [x, z] = at(u, k * .6); e.position.set(x, y + h / 2, z); e.rotation[s ? 'x' : 'z'] = r; A.crack.g.add(e); }
+      let lit; A.crack = slab(A, cells(l), (q) => { lit = prop(q, 'crackwall', cx, cz, { ry: s ? Math.PI / 2 : 0, m: 'brick', tint: WARM }); }); A.crack.side = s; A.crackAt = { x: cx, z: cz };
+      A.crack.g.add(lit);
       A.crack.l = [-1, 1].map(k => { const [x, z] = at(0, k * 1.1); return A.light({ x, y: 1, z, color: '#ffb45e', power: 2.2, range: 3.6 }); }); if (S.memories.includes('card')) { A.crack.open(true); A.crack.gone = true; for (const l of A.crack.l) l.power = 0; } continue;
     }
     const g = slab(A, cells(l), (q) => q.whole(() => { for (let i = 0; i < 9; i++) box(q, 'iron', -1.68 + i * .42, 0, 0, .12, main ? 2.3 : 1.9, .12, { tint: [1.5, 1.4, 1.5] }); for (const y of main ? [.3, 1.2, 2.1] : [.3, 1.6]) box(q, 'iron', 0, y, 0, 3.6, .14, .18, { tint: [1.5, 1.4, 1.5] }); box(q, 'brass', 0, .8, 0, .6, .1, .3); box(q, 'brass', 0, 1.3, 0, .6, .1, .3); box(q, 'top', 0, .9, 0, .4, .4, .2); }));
@@ -44,7 +45,7 @@ export function under(state) {
   const lamp = (id, r, o, more) => { const p = spot(r, .5), l = A.lampPost(p.x, p.z, { power: 8, range: 8.5, ...o }); return Object.assign(l, { id, room: r.id, burn: S.done ? 0 : BURN, left: 0, ...more }); };
   A.lamps = [['hall', by.hall], ['west', by.west2], ['east', by.east2]].map(([id, r]) => { const l = lamp(id, r, { on: S.done > 0 }, { gate: true }); if (S.tunnels.includes(id)) A.gates[id].open(true); return l; }); for (const id of ['cross', 'west0', 'east0', 'west1', 'east1']) { const last = /1$/.test(id); A.lamps.push(lamp('aid-' + id, by[id], { on: last || S.done > 0 }, last && !S.done ? { gust: true, left: 1e9 } : {})); }
   A.ring = S.boss || S.done ? [] : [[-6.4, -3.2], [6.4, -3.2], [-6.6, 2.6], [6.2, 2.8]].map(([u, v]) => Object.assign(A.lampPost(hall.x + u, hall.z + v, { on: true, power: 7, range: 8 }), { id: 'ring', left: 1e9 })); A.lamps.push(...A.ring);
-  const G = A.gates.big; A.bowls = [-3.2, 3.2].map(u => { const x = G.x + u, z = G.z + 2; b.whole(() => { b.box('brick', x, 0, z, .8, .8, .8, { tint: WARM }); b.shape('brass', cyl(.55, .3, .3, 8), x, .8, z); }); A.set(x, z, 0); return { x, z, y: 1.25 }; }); for (const p of A.bowls) A.round.push({ ...p, r: .55 }); if (S.big) G.open(true);
+  const G = A.gates.big; A.bowls = [-3.2, 3.2].map(u => { const x = G.x + u, z = G.z + 2; prop(b, 'firebasket', x, z); A.set(x, z, 0); return { x, z, y: 1.15 }; }); for (const p of A.bowls) A.round.push({ ...p, r: .55 }); if (S.big) G.open(true);
   // ---- the mirrors in the glassblower's hall. Each turns when it is struck
   const E = by.east; A.mirrors = [[-3.1, -1.7], [3, -2], [0, 2.5]].map(([u, v], i) => { const g = new THREE.Group(), q = new Area(1, 1), x = E.x + u, z = E.z + v; q.b.whole(() => { q.b.box('brass', 0, .3, 0, 1.15, 1.9, .16); q.b.shape('brass', ball(.16, 0), 0, 2.3, 0); }); q.finish(); g.add(q.group); const pane = new THREE.Mesh(new THREE.BoxGeometry(.92, 1.6, .06), GLASS); pane.position.set(0, 1.25, .08); const back = pane.clone(); back.position.z = -.08; g.add(pane, back); g.position.set(x, 0, z); A.group.add(g); b.whole(() => { b.shape('iron', cyl(.42, .55, .3, 8), x, 0, z); }); A.round.push({ x, z, r: .52 }); return { x, z, g, pane, i, turn: .785, rest: 0, l: A.light({ x: x + .5, y: 1.5, z: z + .5, color: '#cfeaff', power: 3, range: 4 }) }; }); for (const m of A.mirrors) m.g.rotation.y = m.turn;
   // ---- what is hidden

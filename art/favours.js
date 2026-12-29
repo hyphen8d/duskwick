@@ -39,10 +39,11 @@ function note(p, { y = 0, lean = 0, grin = 1 } = {}) {
 export const echo = sheet({ w: 30, h: 32, foot: 4, dirs: ['f'], anims: { idle: { n: 4, fps: 6, draw: (p, i) => note(p, { y: [0, 1, 2, 1][i], lean: [0, 1, 0, -1][i], grin: 1 + (i > 1) }) }, hop: { n: 2, fps: 10, draw: (p, i) => note(p, { y: 3, lean: i * 3 - 1, grin: 2 }) } } });
 
 // painted planks on a stick
-const PINE = ['#4a3038', '#6e4a40', '#96684a', '#bc8a5c', '#dcae74'], PAINT = ['#2c2348', '#463a78', '#6656a8'];
+const PINE = ['#4a3038', '#6e4a40', '#96684a', '#bc8a5c', '#dcae74'];
 function wooden(p, fall = 0) { // fall: 0 stands, 1 lies on its back
   const G = p.h - 6, x = p.w / 2, a = fall * 1.35, at = (u, v) => [x + u * C(a) + v * S(a), G - v * C(a) * (1 - fall * .15) + u * S(a) * .3], poly = (pts, c, g) => p.poly(pts.map(o => at(...o)), c, g);
-  limb(p, ...at(0, 0), ...at(0, 12), 1.4, 1.4, PINE); poly([[-13, 9], [13, 9], [15, 20], [11, 32], [6, 28], [0, 36], [-6, 28], [-11, 32], [-15, 20]], PINE[2]); poly([[-11, 11], [11, 11], [12.5, 20], [9.5, 28], [5, 25], [0, 32], [-5, 25], [-9.5, 28], [-12.5, 20]], PAINT[1]); poly([[-10, 13], [-3, 13], [-5, 23], [-9, 25]], PAINT[2]);
-  for (const s of [-1, 1]) { poly([[s * 3, 19], [s * 8, 22], [s * 7, 17]], '#ffd27a'); } poly([[-6, 13], [6, 13], [4, 16.5], [2, 14.5], [0, 16.5], [-2, 14.5], [-4, 16.5]], '#f4e4c4'); for (const u of [-5, 5]) p.line(...at(u, 9), ...at(u, 27), PINE[1]); p.outline(LINE);
+  const oval = (u, v, r, q, c) => poly(Array.from({ length: 20 }, (_, i) => [u + C(i * PI / 10) * r, v + S(i * PI / 10) * q]), c), block = (u, v, w, h, c) => poly([[u, v], [u + w - 1, v], [u + w - 1, v - h + 1], [u, v - h + 1]], c);
+  limb(p, ...at(0, 0), ...at(0, 12), 1.6, 1.6, PINE); limb(p, ...at(-7, 1), ...at(7, 1), .8, .8, PINE); for (const [u, v] of [[-12, 37], [-4, 39], [4, 39], [11, 37]]) poly([[u - 2, v - 8], [u + 3, v - 7], [u + 1, v]], '#e8963a'); oval(0, 22, 15.4, 13.8, PINE[3]); oval(0, 22, 13.2, 11.6, '#3f8a72'); oval(-3, 26, 8, 6, '#58a888');
+  for (const [u, r] of [[-6, 5], [6, 4]]) { oval(u, 27, r + 1, r + 1, PINE[3]); oval(u, 27, r, r, '#fbf4e2'); } block(-6, 27, 3, 3, LINE); block(4, 29, 2, 3, LINE); poly([[-10, 19], [10, 19], [6, 13], [-6, 13]], '#2c1a28'); block(-8, 19, 3, 3, '#fbf4e2'); block(5, 19, 3, 3, '#fbf4e2'); block(-3, 16, 6, 7, '#e0607a'); block(0, 15, 1, 5, '#a84458'); p.outline(LINE);
 }
 export const cutout = sheet({ w: 84, h: 52, foot: 6, dirs: ['f'], anims: { idle: { n: 1, fps: 1, draw: (p) => wooden(p) }, fall: { n: 4, fps: 14, loop: false, draw: (p, i) => wooden(p, [.2, .55, .9, 1][i]) }, rise: { n: 3, fps: 10, loop: false, draw: (p, i) => wooden(p, [.7, .3, 0][i]) } } });

@@ -8,6 +8,7 @@
 | `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
 | `buildings.js` | Houses with their own shape, windows, doors, signs and colours, cloth in the wind, benches and flowers. `Village` holds the parts |
 | `gear.js` | What Odo's work on the sword, the shield and the lantern does in play, and the scene at his forge. The third steps add no strength, only something new to do (`steps`). Numbers are in `TUNE.gear` (`actors.js`), pictures in `art/gear.js`, the hero's look in `art/warden.js` |
+| `props.js` | The bigger props that are drawn with care: carts, logs, beds, statues, racks, cracked walls. `prop(b, 'handcart', x, z, { ry, s })` puts one into the meshes of a place, so it costs no draw call. To add one, write it under `DRAW` round 0,0 |
 | `sunstones.js` | The stones the best upgrades need, one call to place each. When a zone adds some, give them new ids and raise `SUNS`, and say in `near` from when on they can be reached |
 | `cartway.js` | The Cartway, the wild road between the town and the mine: bridge, carts, camp, things to find |
 | `cellar.js` | The Flour Cellar under the mill |

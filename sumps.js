@@ -6,6 +6,7 @@ import { vein } from './cartway.js';
 import { ball, cone, cyl, glow } from './geo.js';
 import { keep as clear, plan } from './mine.js';
 import { Dress } from './nooks.js';
+import { prop } from './props.js';
 import { Pool, wheel } from './tide.js';
 import { hash, rnd } from './tex.js';
 const lerp = (a, b, k) => a + (b - a) * k, soft = (k) => k * k * (3 - 2 * k), len = Math.hypot;
@@ -40,8 +41,8 @@ export function sumps(state) {
   for (const l of P.links) if (l.gate) {
     const s = l.side, cx = l.x + (s ? .5 : 0), cz = l.z + (s ? 0 : .5), at = (u, v = 0) => [s ? cx + v : cx + u, s ? cz + u : cz + v], box = (q, m, u, y, v, w, h, d, o) => q.box(m, at(u, v)[0], y, at(u, v)[1], s ? d : w, h, s ? w : d, o), big = l.gate === 'big'; A.posts(cx, cz, s);
     if (l.gate === 'crack') {
-      A.crack = slab(cells(l), (q) => q.whole(() => { for (let i = 0; i < 12; i++) { const [x, z] = at(-1.6 + (i % 4) * 1.05); q.shape('stone', ball(.58, 0), x, .4 + Math.floor(i / 4) * .62, z, { wob: .2, turn: i * 2, low: .45, tint: DAMP }); } })); A.crack.side = s; A.crackAt = { x: cx, z: cz };
-      const m = glow('#ffb04a', 1.5); for (const [u, y, h, r] of [[-1.1, .5, .5, .4], [-1.2, .95, .5, -.5], [-1, 1.4, .4, .3], [.35, .3, .5, -.45], [.45, .7, .5, .4], [.3, 1.15, .55, -.35]]) for (const k of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.06, h, .06), m), [x, z] = at(u, k * .6); e.position.set(x, y + h / 2, z); e.rotation[s ? 'x' : 'z'] = r; A.crack.g.add(e); }
+      let lit; A.crack = slab(cells(l), (q) => { lit = prop(q, 'crackwall', cx, cz, { ry: s ? Math.PI / 2 : 0, tint: DAMP }); }); A.crack.side = s; A.crackAt = { x: cx, z: cz };
+      A.crack.g.add(lit);
       A.crack.l = [-1, 1].map(k => { const [x, z] = at(0, k * 1.1); return A.light({ x, y: 1, z, color: '#ffb45e', power: 2.2, range: 3.6 }); }); if (S.memories.includes('note')) { A.crack.open(true); A.crack.gone = true; for (const l of A.crack.l) l.power = 0; } continue;
     }
     const h = big ? 2.3 : 1.9, g = slab(cells(l), (q) => q.whole(() => { for (let i = 0; i < 8; i++) box(q, 'plank', -1.72 + i * .49, 0, 0, .46, h - (i % 2) * .05, .26, { tint: i % 2 ? [1.05, .85, .75] : [.95, .78, .7] }); for (const y of [.35, h - .5]) box(q, 'iron', 0, y, 0, 3.9, .16, .34); box(q, 'brass', 0, .95, 0, .5, .5, .42); if (big) for (const u of [-1.2, 1.2]) box(q, 'brass', u, 1, 0, .28, .28, .4); }));
@@ -60,7 +61,7 @@ export function sumps(state) {
   const dry = {}, keep = (id, p, r = .95) => { (dry[id] ||= []).push({ x: p.x, z: p.z, r }); return p; };
   const spot = (r, edge, gap) => A.spot(R, r, { edge, gap, off });
   A.lamps = [['hall', by.hall], ['west', by.west2], ['east', by.east2]].map(([id, r]) => { const p = keep(r.id, spot(r, .5)), l = A.lampPost(p.x, p.z, { on: S.tunnels.includes(id), power: 7, range: 8 }); l.id = id; l.room = r.id; if (l.on) A.gates[id].open(true); return l; });
-  const G = A.gates.big; A.bowls = [-3.2, 3.2].map(u => { const x = G.x + u, z = G.z + 2; b.whole(() => { b.shape('stone', cyl(.34, .5, .7, 8), x, 0, z, { tint: DAMP }); b.shape('brass', cyl(.55, .3, .3, 8), x, .7, z); }); A.set(x, z, 0); return { x, z, y: 1.15 }; }); for (const p of A.bowls) A.round.push({ ...p, r: .5 }); if (S.big) G.open(true);
+  const G = A.gates.big; A.bowls = [-3.2, 3.2].map(u => { const x = G.x + u, z = G.z + 2; prop(b, 'firebasket', x, z); A.set(x, z, 0); return { x, z, y: 1.15 }; }); for (const p of A.bowls) A.round.push({ ...p, r: .5 }); if (S.big) G.open(true);
   // ---- what is hidden: a trunk, a cap on a hook, and a note behind the cracked wall
   A.memories = [{ id: 'trunk', x: by.tin.x, z: by.tin.z }, { id: 'cap', ...keep('east1', spot(by.east1, .5)) }, { id: 'note', x: by.drawing.x - .8, z: by.drawing.z + .4 }]; A.laid.push(...A.memories.map(m => ({ x: m.x, z: m.z, r: .6 })));
   { const m = A.memories; b.whole(() => { b.box('plank', m[0].x, 0, m[0].z - .6, 1.3, .62, .7, { tint: [.8, 1, 1.1] }); for (const u of [-.45, .45]) b.box('brass', m[0].x + u, 0, m[0].z - .6, .1, .65, .74); b.box('plaster', m[0].x + .1, .3, m[0].z - .22, .26, .2, .04, { tint: [1.3, 1.25, 1.1] }); b.box('beam', m[1].x, 0, m[1].z - .3, .1, 1.5, .1); b.shape('plank', cyl(.24, .27, .24, 10), m[1].x, 1.45, m[1].z - .3, { tint: [.8, .5, .95] }); b.shape('brass', cyl(.28, .28, .06, 10), m[1].x, 1.45, m[1].z - .3); b.box('plaster', m[2].x, .02, m[2].z, .5, .05, .36, { turn: .4, tint: [1.4, 1.4, 1.35] }); }); A.round.push({ x: m[0].x, z: m[0].z - .7, r: .6 }); }

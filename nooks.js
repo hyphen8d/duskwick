@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { glow } from './geo.js';
 import { LOOKS } from './looks.js';
+import { prop } from './props.js';
 import { drift, rnd } from './tex.js';
 const len = Math.hypot;
 
@@ -15,6 +16,8 @@ export class Nook {
   constructor(A, { x, z, side, w, k }) { Object.assign(this, { A, b: A.b, x, z, w, k, t: side ? Math.PI / 2 : 0, side }); }
   at(u, v) { u *= this.k; return this.side ? [this.x + v, this.z - u] : [this.x + u, this.z + v]; }
   box(m, u, y, v, w, h, d, { turn = 0, ...o } = {}) { const [x, z] = this.at(u, v); this.b.box(m, x, y, z, turn ? w : w * this.k, h, d, { turn: this.t + turn, ...o }); }
+  // one of props.js, in the middle of the nook. v: how far out
+  prop(name, v, { sx = 1, ...o } = {}) { const [x, z] = this.at(0, v); prop(this.b, name, x, z, { ry: this.t, sx: sx * this.k, side: this.side, group: this.A.group, ...o }); }
   shape(m, g, u, y, v, { turn = 0, ...o } = {}) { const [x, z] = this.at(u, v); this.b.shape(m, g, x, y, z, { turn: this.t + turn, ...o }); }
 }
 

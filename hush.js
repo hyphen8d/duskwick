@@ -6,6 +6,7 @@ import { vein } from './cartway.js';
 import { ball, cone, cyl, glow } from './geo.js';
 import { keep, plan } from './mine.js';
 import { Dress } from './nooks.js';
+import { prop } from './props.js';
 import { hash, rnd } from './tex.js';
 const lerp = (a, b, k) => a + (b - a) * k, soft = (k) => k * k * (3 - 2 * k);
 // slow, smooth changes of brightness, so that no square of the floor stands out
@@ -34,8 +35,8 @@ export function hush(state) {
   for (const l of P.links) if (l.gate) {
     const s = l.side, cx = l.x + (s ? .5 : 0), cz = l.z + (s ? 0 : .5), at = (u, v = 0) => [s ? cx + v : cx + u, s ? cz + u : cz + v], box = (q, m, u, y, v, w, h, d) => q.box(m, at(u, v)[0], y, at(u, v)[1], s ? d : w, h, s ? w : d), big = l.gate === 'big'; A.posts(cx, cz, s);
     if (l.gate === 'crack') {
-      A.crack = slab(cells(l), (q) => q.whole(() => { for (let i = 0; i < 12; i++) { const [x, z] = at(-1.6 + (i % 4) * 1.05); q.shape('chalk', ball(.58, 0), x, .4 + Math.floor(i / 4) * .62, z, { wob: .2, turn: i * 2, low: .45 }); } })); A.crack.side = s; A.crackAt = { x: cx, z: cz };
-      const m = glow('#ffb04a', 1.5); for (const [u, y, h, r] of [[-1.1, .5, .5, .4], [-1.2, .95, .5, -.5], [-1, 1.4, .4, .3], [.35, .3, .5, -.45], [.45, .7, .5, .4], [.3, 1.15, .55, -.35]]) for (const k of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.06, h, .06), m), [x, z] = at(u, k * .6); e.position.set(x, y + h / 2, z); e.rotation[s ? 'x' : 'z'] = r; A.crack.g.add(e); }
+      let lit; A.crack = slab(cells(l), (q) => { lit = prop(q, 'crackwall', cx, cz, { ry: s ? Math.PI / 2 : 0, swap: { rock: 'chalk' }, tint: [.85, .85, .85] }); }); A.crack.side = s; A.crackAt = { x: cx, z: cz };
+      A.crack.g.add(lit);
       A.crack.l = [-1, 1].map(k => { const [x, z] = at(0, k * 1.1); return A.light({ x, y: 1, z, color: '#ffb45e', power: 2.2, range: 3.6 }); }); if (S.memories.includes('apron')) { A.crack.open(true); A.crack.gone = true; for (const l of A.crack.l) l.power = 0; } continue;
     }
     const g = slab(cells(l), (q) => q.whole(() => { for (let i = 0; i < 9; i++) { const u = -1.68 + i * .42, h = 1.3 + Math.abs(i - 4) * .16 + (big ? .35 : 0), [x, z] = at(u); q.shape('chalk', cyl(.19, .2, h, 7), x, 0, z, { low: .55, tint: i % 2 ? PALE : ROSE }); } box(q, 'brass', 0, .55, 0, 3.7, .16, .5); if (big) box(q, 'brass', 0, 1.1, 0, 3.7, .16, .5); }));
@@ -45,7 +46,7 @@ export function hush(state) {
   const spot = (r, edge, gap) => A.spot(R, r, { edge, gap, off });
   // the lamp of a wing stands in its last room, in front of the apprentice's gate
   A.lamps = [['hall', by.hall], ['west', by.west2], ['east', by.east2]].map(([id, r]) => { const p = spot(r, .5), l = A.lampPost(p.x, p.z, { on: S.tunnels.includes(id), power: 7, range: 8 }); l.id = id; l.room = r.id; if (l.on) A.gates[id].open(true); return l; });
-  const G = A.gates.big; A.bowls = [-3.2, 3.2].map(u => { const x = G.x + u, z = G.z + 2; b.whole(() => { b.shape('chalk', cyl(.34, .5, .7, 8), x, 0, z); b.shape('brass', cyl(.55, .3, .3, 8), x, .7, z); }); A.set(x, z, 0); return { x, z, y: 1.15 }; }); for (const p of A.bowls) A.round.push({ ...p, r: .5 }); if (S.big) G.open(true);
+  const G = A.gates.big; A.bowls = [-3.2, 3.2].map(u => { const x = G.x + u, z = G.z + 2; prop(b, 'firebasket', x, z); A.set(x, z, 0); return { x, z, y: 1.15 }; }); for (const p of A.bowls) A.round.push({ ...p, r: .5 }); if (S.big) G.open(true);
   // ---- what is hidden, and the basket on the way to the big gate
   A.memories = [{ id: 'drops', x: by.tin.x, z: by.tin.z }, { id: 'score', ...spot(by.east1, .45) }, { id: 'apron', x: by.drawing.x - .8, z: by.drawing.z + .4 }]; A.laid.push(...A.memories.map(m => ({ x: m.x, z: m.z, r: .6 }))); A.practice = { x: by.drawing.x, z: by.drawing.z };
   A.basket = { x: by.cross.x + 1.5, z: by.cross.z - 2.2 }; { const { x, z } = A.basket; b.whole(() => { b.box('plank', x, 0, z, 1.2, .5, .8, { tint: [1.2, 1.1, 1] }); b.box('tile', x, .5, z, 1, .05, .9, { tint: [1.25, 1, 1] }); b.shape('plank', cyl(.52, .38, .34, 10), x, .54, z, { tint: [1.35, 1.2, 1], low: .6 }); b.shape('beam', cyl(.55, .55, .07, 10), x, .85, z, { tint: [1.5, 1.35, 1.1] }); for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI; b.box('beam', x + Math.cos(a) * .5, .86 + Math.sin(a) * .62, z, .13, .13, .1, { tint: [1.5, 1.35, 1.1] }); } b.box('plaster', x - .1, .84, z + .5, .4, .02, .3, { tint: [1.3, 1.3, 1.35] }); for (const [u, v, h] of [[-.26, .12, .92], [.24, .16, .93], [0, -.2, .95], [0, .2, 1.05]]) b.shape('plaster', ball(.2, 1), x + u, h, z + v, { scale: [1.3, .8, 1], tint: [1.15, .78, .45], low: .6 }); }); A.round.push({ x, z, r: .7 }); A.basket.l = A.light({ x: x + .4, y: 1.7, z: z + .7, color: '#ffcf8a', power: 6, range: 5 }); }

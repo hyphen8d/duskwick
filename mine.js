@@ -3,8 +3,9 @@
 import * as THREE from 'three';
 import { Area } from './area.js';
 import { vein } from './cartway.js';
-import { ball, cone, cyl, glow } from './geo.js';
+import { cone } from './geo.js';
 import { Dress } from './nooks.js';
+import { prop } from './props.js';
 import { drift, hash, rnd } from './tex.js';
 const W = 13, D = 12.5, COLS = 7, ROWS = 4, MID = 3; // the map is a board of 7 x 4 squares with at most one room in each
 const X = (c) => 8 + c * W, Z = (r) => 10 + r * D;
@@ -49,7 +50,7 @@ export function cave(state) {
   const cells = (l) => [-2, -1, 0, 1].map(j => l.side ? [l.x, l.z + j] : [l.x + j, l.z]); A.gates = {}; A.arenas = {};
   for (const l of P.links) if (l.gate) {
     const s = l.side, cx = l.x + (s ? .5 : 0), cz = l.z + (s ? 0 : .5), box = (q, m, u, y, v, w, h, d) => q.box(m, s ? cx + v : cx + u, y, s ? cz + u : cz + v, s ? d : w, h, s ? w : d), big = l.gate === 'big'; A.posts(cx, cz, s);
-    if (l.gate === 'crack') { A.crack = slab(cells(l), (q) => q.whole(() => { for (let i = 0; i < 12; i++) { const u = -1.6 + (i % 4) * 1.05; q.shape('stone', ball(.58, 0), s ? cx : cx + u, .4 + Math.floor(i / 4) * .62, s ? cz + u : cz, { wob: .2, turn: i * 2, low: .45, tint: [1, 1, 1.15] }); } })); A.crack.side = s; A.crackAt = { x: cx, z: cz }; { const m = glow('#ffb04a', 1.5); for (const [u, y, h, r] of [[-1.1, .5, .5, .4], [-1.2, .95, .5, -.5], [-1, 1.4, .4, .3], [.35, .3, .5, -.45], [.45, .7, .5, .4], [.3, 1.15, .55, -.35]]) for (const k of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.06, h, .06), m); e.position.set(s ? cx + k * .6 : cx + u, y + h / 2, s ? cz + u : cz + k * .6); e.rotation[s ? 'x' : 'z'] = r; A.crack.g.add(e); } } A.crack.l = [-1, 1].map(k => A.light({ x: cx + (s ? k * 1.1 : 0), y: 1, z: cz + (s ? 0 : k * 1.1), color: '#ffb45e', power: 2.2, range: 3.6 })); if (state.memories.includes('drawing')) { A.crack.open(true); A.crack.gone = true; for (const l of A.crack.l) l.power = 0; } continue; }
+    if (l.gate === 'crack') { let lit; A.crack = slab(cells(l), (q) => { lit = prop(q, 'crackwall', cx, cz, { ry: s ? Math.PI / 2 : 0 }); }); A.crack.side = s; A.crackAt = { x: cx, z: cz }; A.crack.g.add(lit); A.crack.l = [-1, 1].map(k => A.light({ x: cx + (s ? k * 1.1 : 0), y: 1, z: cz + (s ? 0 : k * 1.1), color: '#ffb45e', power: 2.2, range: 3.6 })); if (state.memories.includes('drawing')) { A.crack.open(true); A.crack.gone = true; for (const l of A.crack.l) l.power = 0; } continue; }
     const g = slab(cells(l), (q) => { box(q, 'stone', 0, 0, 0, 3.7, 2, .5); for (let i = 0; i < 5; i++) box(q, 'iron', -1.4 + i * .7, .1, .3, .12, 1.8, .1); box(q, 'brass', 0, .9, .32, .7, .5, .1); if (big) for (const u of [-1.1, 1.1]) box(q, 'brass', u, .5, .32, .3, 1.1, .1); });
     for (const u of [-2.1, 2.1]) box(b, 'stone', u, 0, .1, .6, big ? 3 : 2.6, .9); box(b, big ? 'brass' : 'stone', 0, big ? 2.7 : 2.3, .2, 4.7, .5, .7); A.gates[l.gate] = Object.assign(g, { x: cx, z: cz, side: s });
     if (l.gate !== 'hall') { const e = l.b; A.arenas[big ? 'boss' : l.gate] = { x: e.x, z: e.z, r: e.rx, rz: e.rz, gate: g }; }
@@ -57,7 +58,7 @@ export function cave(state) {
   // a free spot in a room: away from the tunnels, near the wall (edge 1) or further in
   const spot = (r, edge, gap) => A.spot(R, r, { edge, gap, off, room: .8 });
   A.lamps = [['hall', by.hall], ['west', by.west2], ['east', by.east2]].map(([id, r]) => { const p = spot(r, .5), l = A.lampPost(p.x, p.z, { on: state.lamps.includes(id), power: 7, range: 8 }); l.id = id; l.room = r.id; if (l.on) A.gates[id].open(true); return l; });
-  const G = A.gates.big; A.bowls = [-3.2, 3.2].map(u => { const x = G.x + u, z = G.z + 2; b.whole(() => { b.shape('stone', cyl(.34, .5, .7, 8), x, 0, z); b.shape('brass', cyl(.55, .3, .3, 8), x, .7, z); }); A.set(x, z, 0); return { x, z, y: 1.15 }; }); for (const p of A.bowls) A.round.push({ ...p, r: .5 }); if (state.gate) G.open(true);
+  const G = A.gates.big; A.bowls = [-3.2, 3.2].map(u => { const x = G.x + u, z = G.z + 2; prop(b, 'firebasket', x, z); A.set(x, z, 0); return { x, z, y: 1.15 }; }); for (const p of A.bowls) A.round.push({ ...p, r: .5 }); if (state.gate) G.open(true);
   // ---- rails down the middle of the mine, props that hold the roof, carts and boxes
   // they follow the tunnels from room to room, and are broken off where the diggers stopped
   const way = (from, to) => { const seen = new Set([from]), todo = [[from, [[from.x, from.z]]]]; for (const [r, p] of todo) { if (r === to) return p; for (const l of P.links) { const o = l.a === r ? l.b : l.b === r ? l.a : null; if (o && !seen.has(o)) { seen.add(o); todo.push([o, [...p, l.m, [o.x, o.z]]]); } } } return []; };

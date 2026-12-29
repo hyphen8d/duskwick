@@ -3,7 +3,7 @@
 // A prop is what one call of Build.whole draws, or what one line of code draws. Things that lie flat on the ground don't count.
 import { Build } from '../geo.js';
 let list = null, now = null; const P = Build.prototype, whole = P.whole, box = P.box, shape = P.shape, tri = P.tri;
-const where = () => (new Error().stack.split('\n').filter(l => /\.js/.test(l) && !/overlap|geo\.js/.test(l))[0] || '').replace(/^.*\/([a-z0-9]+\.js)[^:]*:(\d+):(\d+).*$/, '$1:$2:$3');
+const where = () => (new Error().stack.split('\n').filter(l => /\.js/.test(l) && !/overlap|geo\.js|props\.js/.test(l))[0] || '').replace(/^.*\/([a-z0-9]+\.js)[^:]*:(\d+):(\d+).*$/, '$1:$2:$3');
 let part = null; P.tri = function (m, a, b, c, ...r) { if (part) for (const p of [a, b, c]) { part.pts.push([p[0], p[2]]); for (let i = 0; i < 3; i++) { part.lo[i] = Math.min(part.lo[i], p[i]); part.hi[i] = Math.max(part.hi[i], p[i]); } } return tri.call(this, m, a, b, c, ...r); };
 P.whole = function (f) { const was = now; if (list && !now) now = { id: list.length, at: where() }; try { whole.call(this, f); } finally { now = was; } };
 for (const [k, f] of [['box', box], ['shape', shape]]) P[k] = function (m, ...a) { if (!list || !now || part) return f.call(this, m, ...a); part = { own: now, m, pts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }; try { f.call(this, m, ...a); } finally { list.push(part); part = null; } };

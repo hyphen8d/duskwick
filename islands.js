@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { ball, cone, cyl } from './geo.js';
 import { hash } from './tex.js';
+import { prop } from './props.js';
 const OLD = [.9, 1, 1.05], WET = [.7, .85, .9], DARK = [.6, .68, .75], ROPE = [.75, .72, .6], times = (n, f) => { for (let i = 0; i < n; i++) f(i, n > 1 ? i / (n - 1) : 0); };
 
 // ---- houses. a: { b, x, z, w, d, h, F, X, done } with F the front wall's z and X the right wall's x: those are the two the camera sees
@@ -33,7 +34,6 @@ const ribs = (b, x, z, turn, L, wide, tall, clad) => { const c = Math.cos(turn),
 // a roof that the lake never gave back
 const roof = (b, x, z, turn, w, tint) => { const c = Math.cos(turn), s = Math.sin(turn), P = (u, y, v) => [x + u * c + v * s, y, z - u * s + v * c], W = w / 2, D = 1.3, H = .95, uv = [[0, 0], [w / 2, 0], [w / 2, .8], [0, .8]]; b.quad('slate', P(-W, -.2, D), P(W, -.2, D), P(W, H, 0), P(-W, H, 0), uv, [.5, .5, 1, 1], tint); b.quad('slate', P(W, -.2, -D), P(-W, -.2, -D), P(-W, H, 0), P(W, H, 0), uv, [.5, .5, 1, 1], tint); for (const e of [1, -1]) b.tri('plank', P(e * W * .96, -.2, e * D), P(e * W * .96, -.2, -e * D), P(e * W * .96, H, 0), [0, 0], [1.3, 0], [.6, .6], .7, .7, .9, WET); const [X, , Z] = P(W * .5, 0, -.5); chimney(b, X, Z, .1, 1.3); };
 const fish = (b, x, z, turn, n) => { const c = Math.cos(turn), s = Math.sin(turn); for (const u of [-1, 1]) post(b, x + c * u * n * .2, z - s * u * n * .2, 1.7); for (const y of [1.5, .95]) { b.box('beam', x, y, z, n * .42, .07, .07, { turn, tint: OLD }); times(n - 1, (i) => { const u = (i - (n - 2) / 2) * .36; b.shape('iron', new THREE.SphereGeometry(.1, 5, 4), x + c * u, y - .22, z - s * u, { scale: [.6, 2, 1], tint: [1.9, 1.9, 1.75] }); }); } };
-const stook = (b, x, z, s) => { b.shape('plaster', cone(.55 * s, 1.35 * s, 7), x, 0, z, { wob: .16, low: .35, tint: [.62, .55, .36] }); b.shape('plaster', cone(.3 * s, .5 * s, 6).rotateX(Math.PI), x, 1.5 * s, z, { wob: .1, low: .5, tint: [.72, .64, .42] }); b.shape('beam', cyl(.27 * s, .29 * s, .1, 7), x, .72 * s, z, { tint: OLD }); };
 const willow = (b, x, z, s) => { times(4, (i) => b.box('bark', x + i * .1 * s, i * .55 * s - .2, z - i * .06 * s, (.5 - i * .07) * s, .65 * s, (.46 - i * .06) * s, { turn: i * .4, tint: [.9, 1, 1.05] })); b.shape('leaf', ball(1.15 * s, 1), x + .3 * s, 2.6 * s, z - .2 * s, { scale: [1.2, .7, 1.2], wob: .25, low: .55, tint: [1.2, 1.05, 1.1] }); times(11, (i) => { const a = i * .571, r = 1.15 * s, l = (1.2 + hash(i, x) * .7) * s; b.shape('leaf', cone(.26 * s, l, 5).rotateX(Math.PI), x + .3 * s + Math.cos(a) * r, 2.55 * s, z - .2 * s + Math.sin(a) * r, { tint: [1.35, 1.1, 1.1], low: .5 }); }); };
 const trunk = (b, x, y, z, w, h, turn, tint) => { b.box('plank', x, y, z, w, h, .5, { turn, tint }); for (const u of [-.3, .3]) b.box('beam', x + Math.cos(turn) * u * w, y, z - Math.sin(turn) * u * w, .08, h + .02, .53, { turn, tint: DARK }); };
 
@@ -41,7 +41,7 @@ const trunk = (b, x, y, z, w, h, turn, tint) => { b.box('plank', x, y, z, w, h, 
 export function beside(put, done) {
   // the shore: a fisher's hut on stilts, cut reeds stacked to dry, and willows over the water
   put(0, 18.6, 12, (b, x, z) => { deck(b, x, z, 4, 3.4, .7); b.box('plank', x + .3, .78, z - .3, 2.4, 1.6, 2, { tint: [.8, .95, 1] }); b.roof('slate', 'plank', x + .3, 2.38, z - .3, 2.4, .9, 2, .3); b.box('top', x, .82, z + .73, .7, 1.2, .06); b.box('plank', x - .55, .82, z + .85, .1, 1.2, .6, { tint: OLD }); times(4, (i) => b.box('beam', x - 1.2, i * .22 - .1, z + 1.8, .6, .07, .08, { tint: OLD })); fish(b, x + 1.55, z + 1.4, 1.57, 5); });
-  for (const [x, z, s] of [[3.6, 19.8, 1], [2.9, 21.2, .85], [4, 22.6, 1.05]]) put(0, x, z, (b) => stook(b, x, z, s)); put(0, 15.4, 19.6, (b, x, z) => willow(b, x, z, 1)); put(5, 16, 34.6, (b, x, z) => willow(b, x, z, 1.1));
+  for (const [x, z] of [[3.7, 20], [3.2, 22.1]]) put(0, x, z, (b) => prop(b, 'reeds', x, z)); put(0, 15.4, 19.6, (b, x, z) => willow(b, x, z, 1)); put(5, 16, 34.6, (b, x, z) => willow(b, x, z, 1.1));
   // the flats: a ship nobody finished, still on its blocks. Further out, the one that went down with its bell
   put(1, 25.4, 34.4, (b, x, z) => { ribs(b, x, z, .25, 5.4, 1.15, 1.7, .5); for (const u of [-2, 0, 2]) b.box('beam', x + u, -.5, z - u * .25, .4, .5, 2.6, { tint: OLD }); for (const [u, v] of [[-2.4, 1.9], [2.2, 1.4]]) post(b, x + u, z + v, 2.1, { tilt: .12 }); });
   put(1, 21.8, 53.4, (b, x, z) => { ribs(b, x, z, 1.2, 6, 1.3, 2, .7); b.shape('beam', cyl(.12, .2, 4.2, 7), x + .3, -.3, z - .4, { tilt: .42, turn: .7, tint: DARK }); });
