@@ -61,7 +61,7 @@ export const Journal = {
   fit() {
     const P = this.G.ui.panel, b = this.book, w = b.clientWidth - 36, h = b.clientHeight - 28, tall = w < 660 || w < h * .95; P.classList.toggle('tall', tall); const m = b.querySelector('.map'); if (!m) return;
     const under = b.querySelector('.aim').offsetHeight + 12, mw = Math.round(Math.max(w < 560 || h < 330 ? 600 : 500, Math.min(W, tall ? w : w - 270, tall ? W : (h - under) * W / H))); m.style.width = mw + 'px'; m.classList.toggle('crisp', mw * devicePixelRatio / W % 1 < .02 || mw * devicePixelRatio / W > 1.5);
-    const f = m.parentElement, at = m.querySelector('.tag.now'); f.style.maxWidth = Math.min(mw, tall ? w : Math.max(w - 270, 300)) + 'px'; if (at && this.shownAt !== at) { const side = f.parentElement; this.shownAt = at; f.scrollLeft = at.offsetLeft - f.clientWidth / 2; side.scrollTop = at.offsetTop - side.clientHeight * .7; }
+    const f = m.parentElement, at = m.querySelector('.tag.now'); f.parentElement.style.maxWidth = f.style.maxWidth = Math.min(mw, tall ? w : Math.max(w - 270, 300)) + 'px'; if (at && this.shownAt !== at) { const side = f.parentElement; this.shownAt = at; f.scrollLeft = at.offsetLeft - f.clientWidth / 2; side.scrollTop = at.offsetTop - side.clientHeight * .7; }
   },
   button(id, cls, f, ...kids) { const b = el('button', cls, ...kids); b.type = 'button'; b.dataset.id = id; b.onclick = () => { this.G.sound('ui'); f(); }; return b; },
   face(who, cls = 'face') { const f = this.G.ui.faces[who]; return f ? draw(f, `pix ${cls}`) : el('span'); },
