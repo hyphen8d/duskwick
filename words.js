@@ -919,8 +919,7 @@ Object.assign(TALK, {
   lastBack: 'Every lantern in Duskwick is burning.',
   leonaNight: [bett('Look at it, Colson. You can see all the way to the hills.'), bett('We had a party for our lanterns every year. I think it’s time we had another.'), wrenN('Lantern Night! Can it be tonight, please?'), bett('I don’t see why not.')],
   // the party
-  nightIn: [bett('Go and see everybody, Colson. They’re all over town, from the old lane to the mill.'), bett('Light a paper lantern wherever you stop. When you’re ready, come and find me.')],
-  paperAll: [colson('That’s every paper lantern in town. Look at them all up there!')],
+  nightIn: [bett('Go and see everybody, Colson. They’re all over town, from the old lane to the mill.'), bett('When you’re ready, come and find me by the lantern.')],
   nightLeona: [bett('There’s still time to go around. Shall we light the last lantern now?')],
   knots: [bett('Do you remember my cord? One knot for every place I thought we’d lost.'), bett('Penny Cut, Candlewood, the Moor, the Mere and the Old Works.'), bett('That’s all of them. I don’t need my cord any more.')],
   lastLight: [mathias('One lantern left. I gave you mine at the start of that road, and look how far you carried it.'), mathias('Will you do it with me?'), colson('On three. One, two...')],
@@ -998,7 +997,7 @@ Object.assign(TALK, {
   wrenWorksSome: [wrenN('I’m drawing that right now! Is there more?')],
   wrenWorksFull: [wrenN('That’s the last side of my map. Take this, it glows in the dark!')],
 });
-Object.assign(DO, { relight: 'Light', ready: 'Light It', paper: 'Light', night: 'Lantern Night' });
+Object.assign(DO, { relight: 'Light', ready: 'Light It', night: 'Lantern Night' });
 Object.assign(MENU, { yes: 'Put His Name On It', no: 'Leave It Blank', now: 'Light the Lantern', later: 'Look Around First' });
 Object.assign(DEV, { wright3: 'The Last Fight, Second Half', last: 'The Old Works', worksHook: 'The Lantern Flickers', worksIn: 'Into the Old Works', works2: 'The Glass Yard', works3: 'The Canal', works4: 'The Last Door', cooling: 'The Cooling Tunnels', under: 'The Underwick', shade: 'Shade', prism: 'Prism', wright: 'The Lampwright', wrightDark: 'The Lampwright, Part Two', lastFlame: 'The Last Flame', night: 'Lantern Night', after: 'After the Ending' });
 
