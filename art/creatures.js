@@ -173,7 +173,7 @@ function snuff(p, dir, o, K = FOREMAN) {
   const { ph = 0, sway = 0, bob = 0, lean = 0, kneel = 0, tilt = 0, e = 2.4, h1 = [16, -34], h2 = [-14, -30], a = -1.45, front = 34, back = 34, sq = 1, flare = 0, behind = false } = o, far = K.far || FAR, f = dir === 'f', { G, cx, ink: INK } = K, hat = (y) => headwear(p, K.hat, sx + 1 + K.stoop + S(tilt) * 12, y, tilt + K.stoop * .015, f, K.hatS);
   const top = G - K.tall + bob + kneel * 17 * K.s, sx = cx + lean, hem = G + 1 - (K.up || 0); // sx, top: between the shoulders
   const reach = (h) => [sx + h[0] * (K.s + 1) / 2, G + h[1] * K.s + bob + kneel * 14 * K.s], H1 = reach(h1), H2 = reach(h2);
-  const arm = (s, H, R) => { const q = new Px(p.w, p.h), ax = sx + s * 9.5, ay = top + 8, ex = (ax + H[0]) / 2 + s * 4, ey = (ay + H[1]) / 2 + 4; limb(q, ax, ay, ex, ey, 4.2, 3, R); limb(q, ex, ey, H[0], H[1], 3, 2, R); // a torn sleeve hanging from the forearm
+  const arm = (s, H, R) => { const q = new Px(p.w, p.h), ax = sx + s * 12.5 * K.wide, ay = top + 8, ex = (ax + H[0]) / 2 + s * 3, ey = (ay + H[1]) / 2 + 4; limb(q, ax, ay, ex, ey, 4.2, 3, R); limb(q, ex, ey, H[0], H[1], 3, 2, R); // a torn sleeve hanging from the forearm
     q.poly([[ex - 2, ey], [ex + 3, ey], [lerp(ex, H[0], .6) + 1, lerp(ey, H[1], .6) + 7], [lerp(ex, H[0], .5) - 1, lerp(ey, H[1], .5) + 4], [ex - 1, ey + 9]], R[1]); q.outline(R[0]); p.blit(q); };
   const hand = (H) => { ball(p, H[0], H[1], 3, 2.8, INK, .25); for (let k = -1; k < 2; k++) p.set(H[0] + k * 2, H[1] + 3, INK[3]); };
   const P = () => K.tool(p, H1[0], H1[1], a, front, back, sq);
@@ -198,7 +198,7 @@ function snuff(p, dir, o, K = FOREMAN) {
   if (eyes) for (const [x, y] of eyes) eye(p, Math.round(x), Math.round(y), e);
   if (flare) for (let k = 0; k < 8; k++) { const t = (k / 8 + ph / 6) % 1; p.glow(sx + S(k * 2.4) * 28, hem - 6 - t * 52, k % 2 ? CYAN2 : INK[4]); }
 }
-const rest = { h1: [17, -36], h2: [-17, -28], a: -1.5, front: 40, back: 33 };
+const rest = { h1: [22, -37], h2: [-17, -28], a: -1.5, front: 40, back: 33 };
 const snuffs = (K, p, d, o) => snuff(p, d, o, K);
 const lamplighter = (K, w, h, foot, moves = {}) => sheet({ w, h, foot, anims: {
   idle: { n: 6, fps: 6, draw: (p, i, d) => snuffs(K, p, d, { ...rest, ph: i * PI / 3, bob: Math.round(S(i * PI / 3) * 1.2), sway: S(i * PI / 3) * .5, tilt: S(i * PI / 3) * .04 }) },

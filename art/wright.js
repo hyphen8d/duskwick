@@ -84,7 +84,7 @@ function rod(p, bx, by, ex, ey, a) {
 }
 function wright(p, dir, o) {
   const { ph = 0, sway = 0, bob = 0, lean = 0, kneel = 0, tilt = 0, e = 2.4, h1 = [18, -40], h2 = [-15, -34], a = -1.45, len = 46, back = 24, tip = 0, arc = null, lit = 0, doors = 0 } = o, f = dir === 'f', G = 128, cx = 80, sx = cx + lean, top = G - 66 + bob + kneel, H1 = [sx + h1[0], G + h1[1] + bob + kneel * .8], H2 = [sx + h2[0], G + h2[1] + bob + kneel * .8];
-  const arm = (s, H, R) => part(p, (q) => { const ax = sx + s * 10, ay = top + 6, ex = (ax + H[0]) / 2 + s * 4, ey = (ay + H[1]) / 2 + 5; limb(q, ax, ay, ex, ey, 5.4, 4.4, R); limb(q, ex, ey, H[0], H[1], 4.4, 4, R); const wx = lerp(ex, H[0], .8), wy = lerp(ey, H[1], .8); limb(q, wx, wy, H[0], H[1], 4.4, 4, ASH, .05); ball(q, H[0], H[1], 3.6, 3.4, ASH, .3); }); // grey work gloves
+  const arm = (s, H, R) => part(p, (q) => { const ax = sx + s * 13.5, ay = top + 8, ex = (ax + H[0]) / 2 + s * 3, ey = (ay + H[1]) / 2 + 5; limb(q, ax, ay, ex, ey, 5.4, 4.4, R); limb(q, ex, ey, H[0], H[1], 4.4, 4, R); const wx = lerp(ex, H[0], .8), wy = lerp(ey, H[1], .8); limb(q, wx, wy, H[0], H[1], 4.4, 4, ASH, .05); ball(q, H[0], H[1], 3.6, 3.4, ASH, .3); }); // grey work gloves
   const pole = () => { const dx = C(a), dy = S(a), ex = H1[0] + dx * len, ey = H1[1] + dy * len, bx = H1[0] - dx * back, by = Math.min(G + 2, H1[1] - dy * back); rod(p, bx, by, ex, ey, a);
     if (tip) { const x = ex + 8, y = ey + 11; p.ellipse(x, y, tip * 1.6 + 2, tip + 1, VIO[1], true); p.ellipse(x, y, tip + 1, tip * .6 + .6, VIO[2], true); p.ellipse(x, y, tip * .6 + .4, tip * .3 + .5, VIO[3], true); } };
   if (arc) trail(p, sx + 2, G - 38, ...arc, VIO); arm(-1, H2, f ? COAT2 : COAT); if (!f) { pole(); arm(1, H1, COAT2); }
@@ -94,13 +94,14 @@ function wright(p, dir, o) {
   });
   const by = top + 27; part(p, (q) => { q.rect(sx - 13, by, 27, 4, HIDE[2]); q.rect(sx - 13, by, 11, 1, HIDE[4]); if (f) q.rect(sx - 2, by - 1, 5, 6, BRASS[3]); });
   if (f) [-11, -6.5, 5.5, 10, 14].forEach((x, k) => part(p, (q) => { const X = Math.round(sx + x), Y = Math.round(by + 4 + S(ph + k) * .6 + (k % 2)); q.rect(X - 1, Y, 3, 1, BRASS[3]); q.rect(X - 1, Y + 1, 3, 4, k < 4 + lit ? WICKS[k] : '#4e4056', true); q.set(X, Y + 2, '#ffffff', true); q.rect(X - 1, Y + 5, 3, 1, BRASS[1]); })); // the light he took, one little lantern for each tower
+  const tuck = f && H1[1] > top + 8; if (tuck) arm(1, H1, COAT); // the shoulder goes under the cape, unless the hand is up
   part(p, (q) => { for (let y = 0; y < 9; y++) { const w = 9 + y * .85; for (let x = -w; x <= w; x++) { const u = x / w; if (y > 7 - Math.abs(S(u * 9)) * 2) continue; q.set(sx + x, top - 2 + y, tone(COAT, light(u, -.6, Math.sqrt(1 - u * u)) - .1)); } } }); // a short cape
   const hx = sx + 1 + S(tilt) * 14, hy = top - 12 + Math.abs(tilt) * 3;
   part(p, (q) => { ball(q, hx, hy, 9, 10.4, ASH, f ? .25 : -.1); if (f) { q.line(hx - 8, hy + 3, hx - 2, hy + 10, ASH[1]); q.line(hx + 9, hy + 3, hx + 3, hy + 10, ASH[0]); for (let k = 0; k < 4; k++) q.rect(hx - 2 + k * 2, hy + 4, 1, 4, DARK); for (const [x, y] of [[-7, -3], [8, -3], [-5, 5], [7, 5]]) q.set(hx + x, hy + y, BRASS[4]); } else { q.line(hx - 9, hy, hx + 9, hy, BRASS[2], 2); } });
   if (f) { part(p, (q) => { for (const x of [-3, 5]) { q.ellipse(hx + x, hy - 1, 4, 4, BRASS[3]); q.ellipse(hx + x, hy - 1, 3, 3, DARK); } }); eye(p, hx - 2, hy, e); eye(p, hx + 6, hy, e); }
   part(p, (q) => { q.poly([[hx - 7 + tilt * 8, hy - 22], [hx + 8 + tilt * 8, hy - 21], [hx + 9, hy - 6], [hx - 8, hy - 7]], COAT[2]); q.poly([[hx - 7 + tilt * 8, hy - 22], [hx - 2 + tilt * 8, hy - 22], [hx - 3, hy - 7], [hx - 8, hy - 7]], COAT[3]); q.rect(hx - 8, hy - 10, 17, 3, HIDE[2]); q.rect(hx - 8, hy - 10, 7, 1, HIDE[4]); for (let x = -15; x <= 16; x++) { const u = x / 16, y = hy - 6 + u * u * 2.4 + u * tilt * 8; q.rect(hx + x, y - 1, 1, 3, COAT[u < -.3 ? 3 : u < .5 ? 2 : 1]); } }); // a tall, crooked hat
   part(p, (q) => { q.rect(hx + 6 + tilt * 6, hy - 27, 4, 7, CUFF[2]); q.rect(hx + 6 + tilt * 6, hy - 27, 1, 7, CUFF[4]); q.rect(hx + 9 + tilt * 6, hy - 24, 2, 5, CUFF[1]); q.rect(hx + 8 + tilt * 6, hy - 29, 1, 2, LINE); }); // a stub of candle on it, long out
-  if (f) { pole(); arm(1, H1, COAT); }
+  if (f) { pole(); if (tuck) part(p, (q) => ball(q, H1[0], H1[1], 3.6, 3.4, ASH, .3)); else arm(1, H1, COAT); }
 }
 export const lampwright = sheet({ w: 160, h: 148, foot: 20, anims: {
   idle: { n: 6, fps: 6, draw: (p, i, d) => wright(p, d, { ph: i * PI / 3, bob: Math.round(wave(i)), tilt: wave(i) * .04 }) },
@@ -112,7 +113,7 @@ export const lampwright = sheet({ w: 160, h: 148, foot: 20, anims: {
   point_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => wright(p, d, { ph: i, h1: [18 + i * 2, -44 - i * 3], h2: [-15 - i * 5, -40 - i * 5], a: -1.45, tip: i * .7, tilt: -.03 * i, e: 2.4 + i * .2 }) },
   point: { n: 4, fps: 10, loop: false, draw: (p, i, d) => wright(p, d, [{ ph: 1, lean: 6, h1: [27, -50], h2: [-28, -46], a: -.1, len: 26, back: 40, tip: 2, e: 3.2 }, { ph: 2, lean: 8, h1: [29, -46], h2: [-30, -44], a: 0, len: 26, back: 40, tip: 2, e: 3.2 }, { ph: 3, lean: 7, h1: [28, -46], h2: [-28, -44], a: 0, len: 26, back: 40, tip: 1 }, { ph: 4, lean: 3, h1: [22, -42], a: -.7 }][i]) },
   call: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { const u = [.25, .7, 1, 1, 1, .45][i]; wright(p, d, { ph: i, bob: -u * 3, tilt: -.1 * u, h1: [18 + u * 10, -44 - u * 26], h2: [-15 - u * 13, -36 - u * 36], a: -1.45 + u * .2, len: 40, tip: u * 2, e: 2.4 + u }); } },
-  stun: { n: 4, fps: 6, draw: (p, i, d) => { const s = S(i * PI / 2); wright(p, d, { ph: i, kneel: 16, lean: 6, tilt: .35 + s * .07, bob: Math.round(s), h1: [22, -26], h2: [-10, -24], a: 1.2, len: 14, back: 44, e: i === 2 ? 0 : 1 }); } },
+  stun: { n: 4, fps: 6, draw: (p, i, d) => { const s = S(i * PI / 2); wright(p, d, { ph: i, kneel: 16, lean: 6, tilt: .35 + s * .07, bob: Math.round(s), h1: [22, -26], h2: [-10, -24], a: 1.2, len: 14, back: 20, e: i === 2 ? 0 : 1 }); } },
   die: { n: 8, fps: 8, loop: false, draw: (p, i, d) => { // the coat comes apart, and his pole topples over and rests on its snuffer
     if (i < 6) { wright(p, d, { ph: i, kneel: 16, lean: 6, tilt: .3 }); dissolve(p, [.05, .2, .38, .56, .74, .9][i], 26, SKY); }
     const [x, a] = [[101, -1.45], [99, -1.38], [94, -1.18], [82, -.8], [64, -.32], [53, -.12], [51, -.2], [50, -.12]][i]; rod(p, x, 126, x + C(a) * 70, 126 + S(a) * 70, a); } },
