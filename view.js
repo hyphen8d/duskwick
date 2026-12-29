@@ -17,7 +17,7 @@ export const edgeOf = (A) => { U.uEdge.value = A.edge || OPEN; U.uEdgeAt.value.s
 const NOISE = `float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}`;
 // kinds: 'world' (walls near the camera open up round the hero), 'flat' (never opens), 'soft' (ground whose edge crumbles pixel by pixel, see Area.patches), 'sprite', 'tuft' (sways)
 export function patch(mat, kind = 'world') {
-  mat.userData.u = kind === 'sprite' ? { uFlash: { value: 0 }, uShroud: { value: 0 }, uFade: { value: 1 } } : {};
+  mat.userData.u = kind === 'sprite' ? { uFlash: { value: 0 }, uShroud: { value: 0 }, uFade: { value: 1 }, uRound: { value: 0 }, uFlip: { value: 1 }, uForm: { value: null } } : {};
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, mat.userData.u);
     s.vertexShader = 'varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec3 uHero; uniform vec2 uRes; uniform float uTime;\n' + s.vertexShader
@@ -30,15 +30,17 @@ export function patch(mat, kind = 'world') {
         vW = (modelMatrix * wp).xyz; vV = mvPosition.xyz; vH = (viewMatrix * vec4(uHero, 1.)).xyz;
         ${kind === 'sprite' ? `vec4 an = projectionMatrix * modelViewMatrix * vec4(0.,0.,0.,1.); vec2 px = (an.xy*.5+.5)*uRes; gl_Position.xy += (floor(px+.5)-px)/uRes*2.;
         gl_Position.z -= (max(0., -vW.y)/${SIN.toFixed(4)} + .12) * ${(2 / (FAR - NEAR)).toFixed(5)};` : ''}`);
-    s.fragmentShader = `varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec4 uSafe; uniform vec3 uPools[4]; uniform float uTime; uniform vec2 uCut; ${kind === 'sprite' ? '' : 'uniform vec4 uStain; uniform vec3 uStainAt, uHero; uniform sampler2D uEdge; uniform vec2 uEdgeAt;'} ${kind === 'sprite' ? 'uniform float uFlash, uShroud, uFade;' : ''}\n${NOISE}\n` + s.fragmentShader
+    s.fragmentShader = `varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec4 uSafe; uniform vec3 uPools[4]; uniform float uTime; uniform vec2 uCut; ${kind === 'sprite' ? '' : 'uniform vec4 uStain; uniform vec3 uStainAt, uHero; uniform sampler2D uEdge; uniform vec2 uEdgeAt;'} ${kind === 'sprite' ? 'uniform float uFlash, uShroud, uFade, uRound, uFlip; uniform sampler2D uForm;' : ''}\n${NOISE}\n` + s.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         ${kind === 'world' ? `{ vec2 q = (vV.xy - vH.xy - vec2(0., mix(.5, .62, uCut.y))) / mix(vec2(2.5, 2.1), vec2(1.25, 1.4), uCut.y); float near = vV.z - vH.z; vec2 g = mod(floor(gl_FragCoord.xy), 2.); float bay = (g.x + g.y*2. - g.x*g.y*2.)*.25;
           if ((uCut.y > .5 ? near - vW.y * ${SIN.toFixed(4)} > .35 : near > .9) && vW.y > .35 && dot(q,q) < uCut.x * mix(.8 + bay*.45, .3 + bay*.95, uCut.y)) discard; }` : ''}
         ${kind === 'sprite' ? `{ vec2 g = floor(gl_FragCoord.xy); if (uFade < .99 && hs(g) > uFade) discard; }` : ''}`)
       .replace('#include <alphatest_fragment>', `${kind === 'soft' ? 'vec2 grit = floor(vW.xz * 20.); diffuseColor.a += (ns(grit * .23) - .5) * .5 + (hs(grit) - .5) * .3;' : ''}\n#include <alphatest_fragment>`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        ${kind === 'sprite' ? `if (uRound > 0.) { vec2 f = (texture2D(uForm, vMapUv).rg * 255. - 128.) / 127. * uRound; normal = normalize(mix(normal, vec3(0., .3, .95), .6 * uRound) * .7 + vec3(f.x * uFlip * 1.6, f.y * .9, 0.)); }` : ''}`)
       .replace('#include <opaque_fragment>', `
         ${kind === 'sprite' ? '' : `if (uStain.w > 0.) { /* colored glass: green grass and brown earth would swallow most of it */ float g = 1. - smoothstep(1.5, 6., length(vW.xz - uHero.xz)); if (uStainAt.z > 0.) g = max(g, 1. - smoothstep(uStainAt.z*.5, uStainAt.z*1.5, length(vW.xz - uStainAt.xy))); outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.4, .45, .3)) * uStain.rgb, g * uStain.w); }`}
-        ${kind === 'sprite' ? `outgoingLight = min(outgoingLight + diffuseColor.rgb*.07, diffuseColor.rgb*1.05 + totalEmissiveRadiance); outgoingLight = mix(outgoingLight, outgoingLight*vec3(.42,.36,.78) + vec3(.012,.008,.035), uShroud); outgoingLight += uFlash * vec3(1.,.93,.8);` : ''}
+        ${kind === 'sprite' ? `outgoingLight = min(outgoingLight + (reflectedLight.directDiffuse * 1.1 - reflectedLight.indirectDiffuse * .12) * uRound + diffuseColor.rgb*.07, diffuseColor.rgb*(1.05 + uRound*.35) + totalEmissiveRadiance); outgoingLight = mix(outgoingLight, outgoingLight*vec3(.42,.36,.78) + vec3(.012,.008,.035), uShroud); outgoingLight += uFlash * vec3(1.,.93,.8);` : ''}
         { vec2 p = floor(vW.xz*10.)/10.; float d = length(p - uSafe.xy) - uSafe.z; for (int i = 0; i < 4; i++) d = min(d, length(p - uPools[i].xy) - uPools[i].z); d += (ns(p*.55 + uTime*.12) - .5)*5. + (ns(p*1.7 - uTime*.2) - .5)*2.; float k = smoothstep(0., uSafe.w, d); ${kind === 'sprite' ? '' : `{ float e = texture2D(uEdge, p / uEdgeAt).r * ${EDGE.toFixed(1)}; k = max(k, 1. - smoothstep(.5, 3.2, e + (ns(p*.55 + uTime*.12) - .5)*2.4 + (ns(p*1.7 - uTime*.2) - .5)*1.)); }`} k = floor(k*6.+hs(floor(gl_FragCoord.xy))*.5)/6.;
           float wisp = smoothstep(.62,.8, ns(p*.9 + vec2(uTime*.25,-uTime*.15))) * smoothstep(0.,.5,k)*(1.-smoothstep(.6,1.,k)); outgoingLight = mix(outgoingLight, vec3(.012,.008,.03), k) + wisp*vec3(.05,.03,.13); }
         #include <opaque_fragment>
@@ -99,7 +101,7 @@ export class View {
     const mx = Math.round(f.x), mz = Math.round(f.z); this.moon.target.position.set(mx, 0, mz); this.moon.position.set(mx + 11, 24, mz - 6);
     const near = [...this.lights].map(l => [l, (l.x - f.x) ** 2 + (l.z - f.z) ** 2 - l.range ** 2]).sort((p, q) => p[1] - q[1]);
     this.pool.forEach((p, i) => { const l = near[i]?.[0]; if (!l) { p.intensity = 0; return; } p.position.set(l.x, l.y, l.z); p.color.copy(l.color3); p.distance = l.range; p.intensity = l.power * (1 - l.flicker + l.flicker * (Math.sin(t * 9 + l.seed) * .5 + Math.sin(t * 23 + l.seed * 3) * .5)); });
-    this.lantern.position.set(hero.x + .45, 1.7, hero.z + .45); if (this.every > 1) { this.lantern.shadow.autoUpdate = false; this.lantern.shadow.needsUpdate = (this.n = (this.n || 0) + 1) % this.every === 0; } this.lantern.intensity = this.base * (hero.glow ?? 1) * (.94 + Math.sin(t * 11) * .03 + Math.sin(t * 27) * .03);
+    { const s = hero.side || 0; this.lantern.position.set(hero.x + .45 + S * s, 1.7, hero.z + .45 - S * s); } /* side: how far his lantern hangs to the right of him on the screen */ if (this.every > 1) { this.lantern.shadow.autoUpdate = false; this.lantern.shadow.needsUpdate = (this.n = (this.n || 0) + 1) % this.every === 0; } this.lantern.intensity = this.base * (hero.glow ?? 1) * (.94 + Math.sin(t * 11) * .03 + Math.sin(t * 27) * .03);
     const r = this.r; r.info.reset(); r.setRenderTarget(this.rt); r.render(this.scene, this.cam); this.stats = { calls: r.info.render.calls, tris: r.info.render.triangles };
     const pass = (m, to) => { this.quad.material = m; r.setRenderTarget(to); r.render(this.qs, this.qc); };
     this.bright.uniforms.t.value = this.rt.texture; pass(this.bright, this.b1);
@@ -113,18 +115,26 @@ const src = new Map(); // the sheets that are drawn, the one used last at the en
 const textures = (sh) => { const had = src.get(sh); src.delete(sh); if (had) src.set(sh, had); else src.set(sh, [sh.c, sh.g].map(d => { const t = new THREE.DataTexture(new Uint8Array(d.buffer), sh.tw, sh.th); t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })); return src.get(sh); };
 // lets go of the pictures nobody wears any more, the oldest first, until they take less than `keep` bytes. They are drawn again when they are needed
 export const tidy = (keep = 6e7) => { let all = 0; for (const sh of src.keys()) if (!sh.live) all += sh.tw * sh.th * 8; for (const sh of [...src.keys()]) { if (all <= keep) return; if (sh.live) continue; all -= sh.tw * sh.th * 8; src.delete(sh); sh.free?.(); } };
+// which way each pixel of a sheet faces, worked out from the picture: away from the middle of its own part (the dark lines between parts tell them apart) and of the whole figure.
+// Red is right and green is up, 128 is straight ahead. In steps, so that light falls in clean bands of pixels
+const forms = new WeakMap(), disk = (r) => { const o = []; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if ((x || y) && x * x + y * y <= r * r + 1) o.push([x, y]); return o; }, NEARBY = disk(3), ABOUT = disk(8).filter(([x, y]) => !((x + y) & 1));
+export const formOf = (sh) => { if (forms.has(sh)) return forms.get(sh);
+  const { w, h, tw, th, c } = sh, out = new Uint8Array(tw * th * 4).fill(128), solid = new Uint8Array(tw * th); for (let i = 0; i < solid.length; i++) solid[i] = c[i * 4 + 3] ? (c[i * 4] === 26 && c[i * 4 + 1] === 20 && c[i * 4 + 2] === 38 ? 1 : 3) : 0; // 1: a dark line, 3: anything else
+  const pull = (x, y, X0, Y0, at, bit) => { let a = 0, b = 0, n = 0; for (const [i, j] of at) { const X = x + i, Y = y + j; if (X < X0 || Y < Y0 || X >= X0 + w || Y >= Y0 + h || !(solid[Y * tw + X] & bit)) { a += i; b += j; } n += Math.abs(i); } return [a / n, b / n]; };
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { if (!solid[y * tw + x]) continue; const X0 = x - x % w, Y0 = y - y % h, p = pull(x, y, X0, Y0, NEARBY, 2), q = pull(x, y, X0, Y0, ABOUT, 1); let a = p[0] * .9 + q[0] * 1.5, b = p[1] * .9 + q[1] * 1.5; const l = Math.hypot(a, b); if (l > 1) { a /= l; b /= l; } const k = (y * tw + x) * 4; out[k] = 128 + Math.round(a * 4) / 4 * 127; out[k + 1] = 128 - Math.round(b * 4) / 4 * 127; }
+  const t = new THREE.DataTexture(out, tw, th); t.flipY = true; t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; forms.set(sh, t); return t; };
 export class Sprite {
   constructor(sh, { shadow = true, glow = 1.4 } = {}) {
     this.sh = sh; const [c, g] = textures(sh); sh.live = (sh.live || 0) + 1; [this.map, this.glowMap] = [c, g].map(t => { const v = t.source.version, o = t.clone(); t.source.version = v; return o; }); // clone() marks the picture itself as new, which would send the whole sheet to the graphics card again for every sprite
     const hgt = sh.h / PPU / COS, geo = new THREE.PlaneGeometry(sh.w / PPU, hgt, 1, 1); geo.translate(0, hgt / 2 - sh.foot / PPU / COS, 0); const n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, .82, .57);
-    this.mat = patch(new THREE.MeshLambertMaterial({ map: this.map, alphaTest: .5, emissive: '#ffffff', emissiveMap: this.glowMap, emissiveIntensity: glow, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), 'sprite'); this.u = this.mat.userData.u;
+    this.mat = patch(new THREE.MeshLambertMaterial({ map: this.map, alphaTest: .5, emissive: '#ffffff', emissiveMap: this.glowMap, emissiveIntensity: glow, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), 'sprite'); this.u = this.mat.userData.u; this.u.uForm.value = formOf(sh);
     this.obj = new THREE.Mesh(geo, this.mat); this.obj.rotation.y = Math.PI / 4; this.obj.castShadow = shadow; this.obj.frustumCulled = false; this.dir = sh.dirs[0]; this.flip = false; this.done = false; this.play(Object.keys(sh.anims)[0]);
   }
   play(name, again = false) { if (this.name === name && !again) return; this.name = name; this.a = this.sh.anims[name]; this.t = 0; this.done = false; this.show(); }
   get frame() { return this.a.loop ? Math.floor(this.t * this.a.fps) % this.a.n : Math.min(this.a.n - 1, Math.floor(this.t * this.a.fps)); }
   face(x, z) { const r = x * RIGHT.x + z * RIGHT.z, u = x * UP.x + z * UP.z; if (Math.abs(r) > .12) this.flip = r < 0; if (Math.abs(u) > .12) this.dir = u > 0 && this.sh.dirs.includes('b') ? 'b' : 'f'; }
   step(dt) { this.t += dt; if (!this.a.loop && this.t * this.a.fps >= this.a.n) this.done = true; this.show(); }
-  show() { const { cols, rows } = this.sh, c = this.frame, r = this.a.row[this.dir] ?? this.a.row.f; for (const m of [this.map, this.glowMap]) { m.repeat.set((this.flip ? -1 : 1) / cols, 1 / rows); m.offset.set((c + (this.flip ? 1 : 0)) / cols, 1 - (r + 1) / rows); } }
+  show() { this.u.uFlip.value = this.flip ? -1 : 1; const { cols, rows } = this.sh, c = this.frame, r = this.a.row[this.dir] ?? this.a.row.f; for (const m of [this.map, this.glowMap]) { m.repeat.set((this.flip ? -1 : 1) / cols, 1 / rows); m.offset.set((c + (this.flip ? 1 : 0)) / cols, 1 - (r + 1) / rows); } }
   at(x, z, y = 0) { this.obj.position.set(x, y, z); }
   dispose() { if (!this.over) { this.over = true; this.sh.live--; } this.obj.removeFromParent(); this.obj.geometry.dispose(); this.mat.dispose(); this.map.dispose(); this.glowMap.dispose(); }
 }

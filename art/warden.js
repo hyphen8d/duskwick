@@ -57,6 +57,13 @@ function boot(p, x, y, lift = 0, dir = 'f') { // x = middle of the foot, y = gro
   y -= lift; p.rect(x - 2, y - 7, 4, 4, PLATE[0]); p.rect(x - 2, y - 7, 2, 4, PLATE[1]); p.rect(x - 2, y - 4, 5, 3, BOOT[1]); p.rect(x - 2, y - 4, 2, 2, BOOT[3]); p.set(x, y - 4, BOOT[2]);
   if (dir === 'f') { p.rect(x - 2, y - 1, 6, 1, BOOT[0]); p.rect(x, y - 2, 4, 1, BOOT[2]); } else p.rect(x - 2, y - 1, 5, 1, BOOT[0]);
 }
+// a leg in the middle of a step. foot: [x, lift, tilt], tilt 1 = toes up (the heel comes down first), -1 = heel up (pushing off), 0 = flat. (hx, hy) is the hip
+function stepLeg(p, hx, hy, x, y, tilt, dir) {
+  const ax = x - (tilt < 0 ? 1 : 0), ay = y - (tilt < 0 ? 6 : 4), kx = (hx + ax) / 2 + 1.5, ky = (hy + ay) / 2; // the knee bends the way he walks
+  p.line(hx, hy, kx, ky, PLATE[1], 4); p.line(kx, ky, ax, ay, PLATE[0], 4); p.line(kx - 1, ky, ax - 1, ay, PLATE[1], 2);
+  if (tilt < 0) { p.poly([[x - 4, y - 6], [x + 1, y - 7], [x + 4, y - 2], [x + 4, y], [x + 1, y]], BOOT[1]); p.line(x - 3, y - 6, x + 1, y - 1, BOOT[3], 1); p.line(x - 4, y - 5, x + 1, y, BOOT[0], 1); p.rect(x + 1, y, 4, 1, BOOT[0]); }
+  else { p.rect(x - 2, y - 4, 5, 4, BOOT[1]); p.rect(x - 2, y - 4, 2, 3, BOOT[3]); p.set(x, y - 4, BOOT[2]); if (dir === 'b' && !tilt) p.rect(x - 2, y, 6, 1, BOOT[0]); else { p.rect(x + 1, y - 2 - tilt, 4, 2, BOOT[2]); p.rect(x - 2, y, 3, 1, BOOT[0]); p.rect(x + 1, y - tilt, 5, 1, BOOT[0]); } }
+}
 // a hat, on top of the hair. (x, y) is the middle of the head
 const FELT = ['#3a2028', '#5e3530', '#8a5038', '#b8784c'], TIN = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], REED = ['#5a4a2c', '#8e7a48', '#c8b478', '#ece0b0'], NAVY = ['#141c34', '#22345c', '#345488', '#6488b8'], GILT = ['#8a4a20', '#cc8428', '#f4bc48', '#fff0a8'], PLUME = ['#6e2230', '#a8383a', '#d8694e', '#f4a07a'];
 function hat(p, x, y, dir) {
@@ -101,6 +108,7 @@ function pose(p, o, dir) {
   if (b) { if (s.front !== false) { arm(shoulderS, sh); shield(p, sh[0], sh[1], s.sx, true); blade(); } }
   else part(p, INK, (q) => cloth(q, capeRows, CLOAK.map((_, i) => CLOAK[Math.max(0, i - 1)]), 3 + s.sway));
   if (s.kneel) { if (!b) part(p, INK, (q) => { orb(q, X - 9, G - 2, 3.4, 2.2, BOOT, 0.1); q.line(X - 6, G - 3, X - 1, G - 3, PLATE[1], 3); }); } // one leg back on the ground
+  else if (s.far) for (const [f, h] of [[s.far, s.farHip], [s.near, -s.farHip]]) part(p, INK, (q) => stepLeg(q, X + h, hip - 1, X + f[0], G - f[1], f[2], dir));
   else { part(p, INK, (q) => { boot(q, X + s.L[0], G, s.L[1], dir); }); part(p, INK, (q) => { boot(q, X + s.R[0], G, s.R[1], dir); }); }
   if (!b) {
     part(p, INK, (q) => { // plate, belt, tassets
@@ -111,7 +119,7 @@ function pose(p, o, dir) {
   }
   if (b) { part(p, INK, (q) => { cloth(q, capeRows, CLOAK, 3 + s.sway); for (let x = capeRows[3][1]; x <= capeRows[3][2]; x++) if (q.has(x, hip + 3 + s.flap)) q.set(x, hip + 3 + s.flap, BRASS[x < X - 2 ? 2 : 1]); }); part(p, CLOAK[0], (q) => { q.poly([[cx - 6, top + 1], [cx + 6, top + 1], [cx + 3, top + 6], [cx, top + 8], [cx - 3, top + 6]], CLOAK[1]); q.line(cx - 5, top + 1, cx - 1, top + 6, CLOAK[3]); q.rect(cx - 3, top + 1, 5, 2, CLOAK[2]); }); }
   if (s.kneel && !b) part(p, INK, (q) => { q.line(X, hip - 2, X + 5, G - 9, PLATE[1], 4); q.rect(X + 3, G - 8, 4, 5, PLATE[1]); q.rect(X + 3, G - 8, 2, 5, PLATE[2]); orb(q, X + 5, G - 9, 2.8, 2.6, PLATE, 0.3); q.rect(X + 2, G - 3, 7, 2, BOOT[2]); q.rect(X + 2, G - 1, 8, 1, BOOT[0]); }); // the other knee up
-  lantern(p, X + (b ? 8 : -6) - (b ? s.sway : 0) - (s.kneel && !b ? 1 : 0), Math.min(hip - 1 + (b ? 1 : 0), G - (LOOK.lantern ? 8 : 6)), s.lamp ?? 1); if (s.set) lantern(p, X + s.set[0] * bx, G - 7 + s.set[1]);
+  lantern(p, X + (b ? 8 : -6) + (s.swing || 0) - (b && !s.far ? s.sway : 0) - (s.kneel && !b ? 1 : 0), Math.min(hip - 1 + (b ? 1 : 0), G - (LOOK.lantern ? 8 : 6)), s.lamp ?? 1); if (s.set) lantern(p, X + s.set[0] * bx, G - 7 + s.set[1]);
   if (!b && s.headLow) blade();
   head(p, cx + s.head[0], top - 5 + s.head[1], dir, s.mood); if (HAT) hat(p, cx + s.head[0], top - 5 + s.head[1], dir);
   if (!b) { if (!s.headLow) blade(); if (s.smear && s.smearTop) { const [r, a, c] = s.smear; smear(p, X, G - 13 + s.y, r, a, c); sword(p, hand[0], hand[1], ang); } arm(shoulderS, sh); shield(p, sh[0], sh[1], s.sx); }
@@ -119,6 +127,14 @@ function pose(p, o, dir) {
 const frames = (list, base = {}) => ({ n: list.length, draw(p, i, dir) { pose(p, { ...base, ...list[i] }, dir); p.outline(INK); } });
 const W = [[-4, 0, 4, 0], [-3, 0, 3, 3], [-1, 0, 1, 4], [4, 0, -4, 0], [3, 3, -3, 0], [1, 4, -1, 0]]; // feet over one stride
 const walk = W.map(([a, la, b, lb], i) => ({ L: [-2 + a, la], R: [2 + b, lb], y: [1, 0, -1, 1, 0, -1][i], hand: [-11 + [2, 1, 0, -1, 0, 1][i], -13 + [0, -1, 0, 0, 1, 0][i]], ang: 128 + [6, 2, -4, -8, -2, 4][i], sh: [9 + [-1, 0, 1, 1, 0, -1][i], -14], sway: [1, 2, 2, 1, 2, 2][i], flap: [0, -1, 0, 0, -1, 0][i], lean: 1 }));
+// The smoother walk: eight pictures to a stride. The foot that is down slides back evenly while the other swings through, and the head stays nearly level.
+// FOOT: one foot over the stride: [forward, lift, tilt]
+const FOOT = [[7, 0, 1], [5, 0, 0], [1, 0, 0], [-3, 0, 0], [-7, 0, -1], [-7, 3, -1], [-1, 4, -1], [5, 2, 0]], SWING = [-1, -.8, -.1, .6, 1, .8, .1, -.6]; // SWING: his sword arm, against the leg on its side
+const stride = FOOT.map((_, i) => {
+  const a = FOOT[i], c = FOOT[(i + 4) % 8], w = SWING[i], at = (f, x, deep) => [x + f[0], f[1] + Math.round(f[0] / 7 * deep), f[2]], y = [-1, 0, -1, -2][i % 4], R = Math.round; // deep: a foot further from the camera stands higher up in the picture
+  return { y, head: [0, [0, 0, 0, 1][i % 4]], lean: 1, sway: [1, 2, 3, 2][i % 4], flap: [0, 0, -1, -1][i % 4], swing: R(-w * 1.4), far: at(c, 2, -1), near: at(a, -2, -1), farHip: 2, hand: [-10 + R(w * 3), -14 + R(Math.abs(w))], ang: 126 - R(w * 12), sh: [9 - R(w * 2), -15],
+    B: { far: at(c, -2, 1), near: at(a, 2, 1), farHip: -2, hand: [11 + R(w * 2), -14 + R(Math.abs(w))], ang: 44 - R(w * 8), sh: [-9 - R(w * 2), -15] } };
+});
 function tumble(p, i, dir) { // a dive, over one shoulder, up again, to the right
   if (i === 0) return pose(p, { sq: 3, y: 0, lean: 4, head: [2, 2], hand: [-7, -9], ang: 150, sh: [7, -10], mood: 'fierce', L: [-5, 0], sway: 3 }, dir); if (i === 5) return pose(p, { sq: 3, lean: 1, hand: [-9, -8], ang: 40, sh: [8, -10], sway: -2 }, dir);
   // seen from the side. Joints: shoulder, back, hip | knee and foot of each leg | head and where it looks | hand and blade | shield | cape
@@ -141,7 +157,7 @@ const TUMBLE = [
 const KNEEL = { kneel: true, sq: 3, lean: -3, pool: 1, flap: 1, head: [-2, 4], hand: [-14, -15], ang: 90, sh: [14, -8], sx: 0.55, lamp: 0.5, mood: 'bowed' };
 const anims = {
   idle: { ...frames([{}, { y: 0, head: [0, 1], hand: [-10, -12], sh: [9, -13] }, { head: [0, 1], hand: [-10, -12], sh: [9, -13], flap: 1, sway: 1 }, { sway: 1 }]), fps: 5 },
-  walk: { ...frames(walk), fps: 10 },
+  walk: { ...frames(walk), fps: 10 }, stride: { ...frames(stride), fps: 12.5 },
   atk1: { ...frames([
     { lean: -2, hand: [-12, -20], ang: 215, sh: [8, -13], L: [-4, 0], sway: -1, mood: 'fierce' }, { lean: -3, x: -1, hand: [-13, -22], ang: 235, sh: [7, -12], L: [-4, 0], R: [4, 0], sway: -2, mood: 'fierce' },
     { lean: 4, x: 2, hand: [10, -9], ang: 28, sh: [4, -16], sx: 0.6, L: [-6, 0], R: [5, 0], sway: 3, smear: [27, 150, -5], mood: 'fierce', sq: 1, B: { hand: [-3, -23], ang: 215, sh: [-10, -14], sx: 0.8, sway: 1, smear: [28, 10, -150] } }, { lean: 4, x: 2, hand: [12, -11], ang: -15, sh: [2, -15], sx: 0.6, L: [-6, 0], R: [5, 0], sway: 2, mood: 'fierce', sq: 1, B: { hand: [-9, -20], ang: 195, sh: [-9, -12], sx: 0.8, sway: 0 } }, { lean: 2, x: 1, hand: [9, -11], ang: -5, sh: [6, -14], sx: 0.8, L: [-4, 0], R: [4, 0], sway: 1 }]), fps: 16, loop: false },
