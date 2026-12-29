@@ -1,7 +1,7 @@
 // Every word the player reads, and the game's names. Change text here and nowhere else.
 // Speech boxes hold two short sentences at most. Text that explains something ends with a period.
 // Characters say outright what is wrong, what they need and where it is. Later chapters stay out of this file, the README and code comments.
-export const TITLE = 'Duskwick', VERSION = 'Alpha 2.9.2';
+export const TITLE = 'Duskwick', VERSION = 'Alpha 2.9.4';
 export const NAMES = { keeper: 'Leona', child: 'Wren', smith: 'Odo', warden: 'Colson', brother: 'Tam', trainer: 'Mathias', hattie: 'Hattie', perrin: 'Perrin', west: 'Nip', ada: 'Ada', east: 'Tally', joss: 'Joss', boss: 'The Foreman', shush: 'Shush', posy: 'Posy', copycat: 'Copycat', bram: 'Bram', choir: 'The Choirmaster', osric: 'Osric', sorrel: 'Sorrel', goat: 'Pudding', grumble: 'The Grumble', wrong: 'Wrongway', gil: 'Gil', dead: 'Dead End', nan: 'Nan', way: 'The Waymaster', saffi: 'Saffi', marlo: 'Marlo', hamish: 'Hamish', ben: 'Ben', rosa: 'Rosa', sheep: 'Button', dough: 'The Dough' };
 export const PLACES = { town: 'Duskwick', cartway: 'The Cartway', mill: 'Mill Row', cellar: 'The Flour Cellar', cave: 'Penny Cut', road: 'The Old Road', wood: 'Candlewood', hush: 'The Hush', oak: 'The Hollow Oak', stair: 'The Echo Stair', walls: 'The Moving Walls', moor: 'The Moor', market: 'The Market Road', fold: 'The Shepherd’s Hole' };
 
@@ -919,7 +919,8 @@ Object.assign(TALK, {
   lastBack: 'Every lantern in Duskwick is burning.',
   leonaNight: [bett('Look at it, Colson. You can see all the way to the hills.'), bett('We had a party for our lanterns every year. I think it’s time we had another.'), wrenN('Lantern Night! Can it be tonight, please?'), bett('I don’t see why not.')],
   // the party
-  nightIn: [bett('Go and see everybody, Colson. When you’re ready, come and find me by the lantern.')],
+  nightIn: [bett('Go and see everybody, Colson. They’re all over town, from the old lane to the mill.'), bett('Light a paper lantern wherever you stop. When you’re ready, come and find me.')],
+  paperAll: [colson('That’s every paper lantern in town. Look at them all up there!')],
   nightLeona: [bett('There’s still time to go around. Shall we light the last lantern now?')],
   knots: [bett('Do you remember my cord? One knot for every place I thought we’d lost.'), bett('Penny Cut, Candlewood, the Moor, the Mere and the Old Works.'), bett('That’s all of them. I don’t need my cord any more.')],
   lastLight: [mathias('One lantern left. I gave you mine at the start of that road, and look how far you carried it.'), mathias('Will you do it with me?'), colson('On three. One, two...')],
@@ -934,7 +935,7 @@ Object.assign(TALK, {
     keeper: [bett('I haven’t danced for years. My knees remember it better than I do.')], child: [wrenN('Dad says I can stay up as late as I want. I’m never going to bed again!')], smith: [odo('I made a hundred lantern hooks for tonight. Not one of them squeaks.')], brother: [tam('Sixty loaves, and every crumb of the flour was mine!')], perrin: [perrin('I gave six people a ride here. Nobody fell off.')], hattie: [hattie('I left the bridge down tonight, dear. Anyone who wants to come, can come.')], ada: [ada('Joss and I are saving you a seat. He’s already eating your cake.')], joss: [joss('It’s very good cake.')],
     posy: [posy('TONIGHT I DON’T HAVE TO BE QUIET AT ALL!')], bram: [bram('My play is called “The Boy with the Lantern”. You fall beautifully in it, and then you get up again.')], osric: [osric('Three kinds of bread, and a cake as big as my daughter. Eat!')], sorrel: [sorrel('I’ll only be a minute. I left the bees dancing.')], goat: [goat('Meh-eh-eh!')], trainer: [mathias('I sent you down that road with one lantern. Look at what you did with it.')],
     ilse: [ilse('I left the ferry tied up tonight. Everybody I know is already here.')], dov: [dov('This party has no door. I’ve never been so happy with nothing to do!')], bea: [bea('I brought a bucket, just in case. It’s full of lemonade now.')], nell: [nell('I brought fish for everybody. The big one got away, as usual.')],
-    saffi: [saffi('I dyed the ribbons for tonight. Don’t lean on them, they’re still wet!')], gil: [gil('I got here first! Perrin says he let me win.')], nan: [nan('Everybody I ever carried over a river is in this square, dear.')], hamish: [hamish('Button ate a tablecloth. She’s having a grand night.')],
+    saffi: [saffi('I dyed the ribbons for tonight. Don’t lean on them, they’re still wet!')], gil: [gil('I got here first! Perrin says he let me win.')], nan: [nan('Everybody I ever carried over a river is in town tonight, dear.')], hamish: [hamish('Button ate a tablecloth. She’s having a grand night.')], sheep: [{ who: 'sheep', t: 'Baa.' }],
     kit: [kit('I cleaned every single lantern for tonight. Go on, find a smudge!')], edda: [edda('Five colors of glass, one for each tower. Hold yours up to the light.')], rafe: [rafe('Twelve o’clock, and all’s well. I’ve waited a long time to say that.')], aldous: [aldous('Nobody has asked me to leave. I keep waiting for it.'), aldous('A little girl gave me a slice of cake. She wanted to know how a wick works.')],
   },
   // and afterwards, in town
@@ -978,7 +979,7 @@ Object.assign(GOALS, {
   rafe: { name: 'Help Rafe', t: 'He is in the Cooling Tunnels, guarding a door that isn’t there.' },
   lastFlame: { name: 'Take the last flame to Leona', t: 'She is waiting by her lantern in the square.' },
   goNight: { name: 'Talk to Leona', t: 'Everyone is ready for Lantern Night.' },
-  night: { name: 'Lantern Night', t: 'Go and see everybody. Then find Leona by the lantern.' },
+  night: { name: 'Lantern Night', t: 'Go and see everybody, all over town. Then find Leona in the square.' },
 });
 Object.assign(HINTS, {
   snuffTip: 'Snufflings run to any light. Plant your lantern and catch them on the way.',
@@ -997,7 +998,7 @@ Object.assign(TALK, {
   wrenWorksSome: [wrenN('I’m drawing that right now! Is there more?')],
   wrenWorksFull: [wrenN('That’s the last side of my map. Take this, it glows in the dark!')],
 });
-Object.assign(DO, { relight: 'Light', ready: 'Light It', night: 'Lantern Night' });
+Object.assign(DO, { relight: 'Light', ready: 'Light It', paper: 'Light', night: 'Lantern Night' });
 Object.assign(MENU, { yes: 'Put His Name On It', no: 'Leave It Blank', now: 'Light the Lantern', later: 'Look Around First' });
 Object.assign(DEV, { wright3: 'The Last Fight, Second Half', last: 'The Old Works', worksHook: 'The Lantern Flickers', worksIn: 'Into the Old Works', works2: 'The Glass Yard', works3: 'The Canal', works4: 'The Last Door', cooling: 'The Cooling Tunnels', under: 'The Underwick', shade: 'Shade', prism: 'Prism', wright: 'The Lampwright', wrightDark: 'The Lampwright, Part Two', lastFlame: 'The Last Flame', night: 'Lantern Night', after: 'After the Ending' });
 
