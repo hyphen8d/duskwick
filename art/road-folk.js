@@ -1,6 +1,6 @@
 // The people of the roads: gil (cart driver), nan (bridge builder), saffi (dyer), marlo (pedlar), hamish (shepherd), and his sheep.
 // One body for all, dressed by what stands in FOLK. Mathias gets a walk here too, for the day he comes to town.
-import { Px, sheet } from './kit.js'; import { orb, part, cloth } from './warden.js'; import { pair } from './wood-folk.js'; import { trainerAt, trainerBack } from './folk.js';
+import { Px, sheet } from './kit.js'; import { orb, part, cloth } from './warden.js'; import { BOB, WAVE, pair, reach } from './wood-folk.js'; import { trainerAt, trainerBack } from './folk.js';
 const INK = '#1a1426', EYE = '#fff4e4', MOUTH = '#6a2030', G = 48;
 const FAIR = ['#96504a', '#d08a6c', '#f2bb92', '#ffe0bc'], DARK = ['#3f2230', '#6b3a34', '#96583e', '#bd7c50'], OLIVE = ['#74443a', '#a66c4c', '#d09a6a', '#eec494'], TAN = ['#6a3a36', '#9a5e48', '#c98c64', '#e8b48a'];
 const RUST = ['#5a2418', '#9a4420', '#cc6c2c', '#eea050'], GREY = ['#4a4654', '#77727e', '#a8a2a6', '#d8d2cc'], SNOW = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'], COAL = ['#17121f', '#262030', '#3c3446', '#5e5468'], WALNUT = ['#2e1c1e', '#50302a', '#7a4c38', '#a4704c'];
@@ -15,7 +15,7 @@ export const FOLK = {
   rosa: { skin: TAN, hair: COAL, long: 1, top: BLUE, skirt: 1, legs: BROWN, scarf: GOLD, kerchief: BRICK, eye: '#5a3a24' },
 };
 const at = (o) => (p, i, talk, sit, back) => {
-  const x = 23, d = [0, 0, 1, 1][i] + (sit ? 7 : 0), T = o.tall || 0, w = o.wide || 0, hy = G - 26 - T + d, S = hy + 7, t = talk ? [0, -3, -1, -2][i] : 0, shut = sit || !talk && i === 2;
+  const x = 23, d = (talk ? BOB : [0, 0, 1, 1])[i] + (sit ? 7 : 0), T = o.tall || 0, w = o.wide || 0, hy = G - 26 - T + d, S = hy + 7, shut = sit || !talk && i === 2;
   const pack = (x) => part(p, INK, q => { q.poly([[x - 15, S - 7], [x - 5, S - 9], [x - 4, G - 8], [x - 14, G - 9]], BROWN[1]); q.rect(x - 14, S - 6, 3, 12, BROWN[2]); q.rect(x - 15, S - 10, 11, 4, BRICK[1]); q.rect(x - 15, S - 10, 5, 2, BRICK[3]); orb(q, x - 15, G - 13, 2.6, 2.6, GOLD, .1); q.line(x - 10, S - 14, x - 10, S - 10, CREAM[1]); orb(q, x - 10, S - 15, 1.6, 1.6, CREAM, .3); }); if (o.pack && !back) pack(x);
   if (o.crook && !sit) part(p, INK, q => { q.line(x + 13, G - 1, x + 13, hy - 5, BROWN[2]); q.line(x + 13, hy - 5, x + 11, hy - 8, BROWN[3]); q.line(x + 11, hy - 8, x + 8, hy - 7, BROWN[3]); q.set(x + 8, hy - 5, BROWN[2]); });
   if (o.long && !back) part(p, INK, q => cloth(q, [[hy - 2, x - 7, x + 6], [S + 5, x - 8, x + 2]], o.hair));
@@ -28,23 +28,23 @@ const at = (o) => (p, i, talk, sit, back) => {
     if (o.shirt) { q.poly([[x - 2, S - 1], [x + 4, S - 1], [x + 2, S + 6], [x, S + 6]], o.shirt[2]); q.line(x - 2, S, x, S + 6, o.shirt[3]); } if (o.coat) { q.line(x + 1, S + 6, x + 1, hem, o.top[0]); for (const k of [8, 12]) q.set(x + 3, S + k, GOLD[2]); } if (!o.skirt && !o.apron) { q.rect(x - 6 - w, S + 9, 14 + 2 * w, 2, BROWN[0]); q.rect(x, S + 9, 3, 2, GOLD[2]); } });
   if (o.apron && !back) part(p, INK, q => { cloth(q, [[S + 2, x - 3, x + 5], [S + 8, x - 5, x + 6], [hem + (sit ? 0 : 1), x - 6, x + 7]], o.apron); if (!sit) (o.paint || []).forEach((c, k) => { q.rect(x - 4 + k * 3, S + 9 + (k * 5) % 6, 2, 2, c); }); if (!o.paint) { q.rect(x - 2, S + 10, 6, 3, o.apron[1]); q.rect(x - 2, S + 10, 6, 1, o.apron[3]); } });
   const arm = (s, hx, hyy) => part(p, INK, q => { const a = x + (s < 0 ? -6 - w : 7 + w), b = S + 1; q.line(a, b, hx, hyy, o.top[s < 0 ? 2 : 1], 3); if (s < 0) q.line(a - 1, b, hx - 1, hyy, o.top[3]); orb(q, hx + s * .5, hyy + 2, 1.9, 1.9, o.skin, .25); if (o.paint) q.set(hx + s, hyy + 2, o.paint[s < 0 ? 0 : 1]); });
-  if (sit) { arm(-1, x - 5, S + 7); arm(1, x + 6, S + 7); } else if (talk) { arm(-1, x - 11 - w, S + 5 + t); arm(1, o.crook ? x + 12 : x + 10 + w, S + 7); } else { arm(-1, x - 8 - w, S + 8); arm(1, o.crook ? x + 12 : x + 9 + w, o.crook ? S + 4 : S + 8); }
+  if (sit) { arm(-1, x - 5, S + 7); arm(1, x + 6, S + 7); } else if (talk) { const s = o.pack ? 1 : -1, a = x + (s < 0 ? -6 - w : 7 + w); if (s > 0) arm(-1, x - 8 - w, S + 8); else arm(1, o.crook ? x + 12 : x + 9 + w, o.crook ? S + 4 : S + 8); reach(p, a, S + 1, i, o.top, o.skin, { side: s }); if (o.paint) p.set(a + s * 10, S + 4 + WAVE[i], o.paint[0]); } /* the hand that is free, away from the pack or the crook */ else { arm(-1, x - 8 - w, S + 8); arm(1, o.crook ? x + 12 : x + 9 + w, o.crook ? S + 4 : S + 8); }
   if (o.rope) part(p, INK, q => { if (back) { q.line(x + 6, S, x - 5, S + 8, CREAM[1], 2); q.line(x + 6, S - 1, x - 5, S + 7, CREAM[3]); return; } q.line(x - 5, S, x + 6, S + 8, CREAM[1], 2); q.line(x - 5, S - 1, x + 6, S + 7, CREAM[3]); orb(q, x + 9, S + 9, 3, 3.4, CREAM, -.1); q.rect(x + 8, S + 8, 2, 3, INK); });
   if (o.scarf) part(p, INK, q => { cloth(q, [[S - 2, x - 5, x + 6], [S + 1, x - 6, x + 7]], o.scarf); if (!back) q.poly([[x + 3, S], [x + 7, S], [x + 6, S + 7], [x + 3, S + 6]], o.scarf[1]); });
   part(p, INK, q => { const y = hy + (sit ? 2 : 0); if (back) { orb(q, x, y, 6.2, 6.2, o.hair, .05); q.line(x - 3, y - 3, x - 4, y + 1, o.hair[3]); if (o.long) cloth(q, [[y, x - 6, x + 6], [S + 5, x - 5, x + 5]], o.hair, 3); if (o.bun) orb(q, x, y - 6, 3.8, 3.4, o.hair, .15); return; } orb(q, x, y - 1, 6.4, 6, o.hair, .05); orb(q, x + 1, y + 1, 5.3, 5.2, o.skin, .36); q.poly([[x - 5, y - 4], [x + 6, y - 4], [x + 4, y - 2], [x - 3, y - 2], [x - 5, y + 1]], o.hair[2]); q.line(x - 4, y - 4, x + 1, y - 5, o.hair[3]);
     if (shut) { q.rect(x - 1, y + 1, 2, 1, INK); q.rect(x + 3, y + 1, 2, 1, INK); } else for (const k of [0, 4]) { q.rect(x + k, y, 1, 2, INK); q.set(x + k - 1, y, EYE); } if (o.freckles) { q.set(x - 2, y + 2, o.skin[1]); q.set(x + 5, y + 3, o.skin[1]); }
-    if (o.beard) { cloth(q, [[y + 3, x - 4, x + 6], [y + 6, x - 4, x + 6], [y + 10, x - 1, x + 3]], o.hair); q.rect(x - 4, y + 1, 1, 3, o.hair[2]); } if (talk && i % 2) { q.rect(x + 1, y + 4, 3, 2, MOUTH); q.rect(x + 1, y + 4, 3, 1, EYE); } else q.rect(x + 1, y + 4, 3, 1, MOUTH); if (o.moustache) { q.rect(x - 1, y + 3, 6, 1, o.hair[1]); q.set(x - 2, y + 2, o.hair[2]); q.set(x + 5, y + 2, o.hair[1]); } });
+    if (o.beard) { cloth(q, [[y + 3, x - 4, x + 6], [y + 6, x - 4, x + 6], [y + 10, x - 1, x + 3]], o.hair); q.rect(x - 4, y + 1, 1, 3, o.hair[2]); } if (talk && i % 2) { q.rect(x + 1, y + 3, 3, 3, MOUTH); q.rect(x + 1, y + 3, 3, 1, EYE); } else q.rect(x + 1, y + 4, 3, 1, MOUTH); if (o.moustache) { q.rect(x - 1, y + 3, 6, 1, o.hair[1]); q.set(x - 2, y + 2, o.hair[2]); q.set(x + 5, y + 2, o.hair[1]); } });
   const y = hy + (sit ? 2 : 0); if (o.hat) part(p, INK, q => { q.rect(x - 10, y - 4, 21, 2, o.hat[1]); q.rect(x - 10, y - 4, 12, 1, o.hat[3]); q.rect(x - 5, y - 9, 11, 5, o.hat[2]); q.rect(x - 5, y - 9, 6, 2, o.hat[3]); q.rect(x - 5, y - 5, 11, 1, BRICK[2]); });
   if (o.cap) part(p, INK, q => { orb(q, x, y - 5, 7, 3, o.cap, .15); orb(q, x + 1, y - 8, 1.4, 1.3, BRICK, .3); }); if (o.kerchief) part(p, INK, q => { if (back) { orb(q, x, y - 3, 6.8, 4.6, o.kerchief, .1); q.poly([[x - 4, y], [x + 4, y], [x, y + 5]], o.kerchief[1]); return; } q.poly([[x - 6, y - 1], [x - 5, y - 6], [x + 1, y - 8], [x + 6, y - 5], [x + 7, y - 2], [x, y - 4]], o.kerchief[2]); q.line(x - 4, y - 6, x + 1, y - 7, o.kerchief[3]); q.poly([[x - 6, y - 1], [x - 10, y + 2], [x - 7, y + 3]], o.kerchief[1]); });
   if (o.pack && back) pack(x + 10);
 };
 const away = (o) => { const f = at(o); return (p, i) => f(p, i, false, false, true); };
-const person = (k, a = 3, b = 7) => pair(at(FOLK[k]), a, b, away(FOLK[k]));
-const S0 = pair(at(FOLK.saffi), 3, 7, away(FOLK.saffi));
-export const gil = person('gil'), nan = person('nan'), marlo = person('marlo', 3, 8), hamish = person('hamish', 3, 5), saffi = S0, ben = person('ben', 3, 6), rosa = person('rosa', 3, 7);
+const person = (k, a = 3, b = 6) => pair(at(FOLK[k]), a, b, away(FOLK[k]));
+const S0 = pair(at(FOLK.saffi), 3, 6, away(FOLK.saffi));
+export const gil = person('gil'), nan = person('nan'), marlo = person('marlo', 3, 7), hamish = person('hamish', 3, 5), saffi = S0, ben = person('ben'), rosa = person('rosa');
 // asleep in the gorse: she sits with her head bowed
 export const dozing = sheet({ w: 48, h: 56, foot: 8, dirs: ['f'], anims: Object.fromEntries(['idle', 'talk', 'walk'].map(n => [n, { n: 4, fps: 2, draw(p, i) { at(FOLK.saffi)(p, i, false, true); } }])) });
-export const traveller = pair(trainerAt, 3, 6, trainerBack);
+export const traveller = pair(trainerAt, 3, 5, trainerBack);
 
 // ---- portraits: 48 x 48, head and shoulders
 const face = (o) => { const p = new Px(48, 48), skin = o.skin, eye = (x, y) => { p.rect(x, y, 5, 4, EYE); p.rect(x, y - 1, 5, 1, INK); p.set(x + 5, y, INK); p.rect(x + 2, y, 3, 4, o.eye); p.rect(x + 3, y + 1, 1, 2, INK); p.set(x + 2, y, '#ffffff'); p.rect(x, y + 4, 5, 1, skin[1]); };

@@ -17,6 +17,12 @@ function hood(p, dir, o) {
     limb(q, hx - 3, hy - 9, hx - 13 - S(tilt) * 6, hy - 9 + S(step) * 1.5, 6, 1.6, CLOTH); for (let y = -13; y <= 15; y++) for (let x = -13; x <= 13; x++) { const u = x / 12.4, v = (y + 1) / (y < 0 ? 12.4 : 17), d = u * u + v * v; if (d > 1) continue; if (f && y > -5 && Math.abs(x - 1) < 8 - Math.max(0, -y) * .5 && y < 13) continue; q.set(hx + x, hy + y, tone(CLOTH, light(u, v, Math.sqrt(1 - d)) + (f && y > -7 && Math.abs(x - 1) < 9.6 ? .45 : 0))); } q.rect(hx - 9, hy + 13, 19, 2, CLOTH[1]); if (f) { q.rect(hx - 1, hy + 13, 4, 4, BRASS[3]); q.set(hx - 1, hy + 13, BRASS[4]); } });
   arm(1, h1);
 }
+// what he leaves behind: a dark lamp with its hood on. (x, y): the middle of its foot
+function hooded(q, x, y, a) {
+  const R = (u, v) => [x + u * C(a) - v * S(a), y + u * S(a) + v * C(a)], fill = (u0, v0, u1, v1, c) => { for (let v = v0; v <= v1; v += .5) for (let u = u0; u <= u1; u += .5) q.set(...R(u, v), typeof c === 'string' ? c : c(u, v)); };
+  fill(-8, -20, 8, -3, '#1d1838'); q.line(...R(-5, -6), ...R(-3, -13), '#46406e'); q.line(...R(3, -6), ...R(5, -13), '#46406e'); for (const u of [-8, 0, 7]) fill(u, -20, u + 1, -3, BRASS[u < 0 ? 3 : u ? 1 : 2]); fill(-10, -3, 10, 0, (u, v) => BRASS[v < -2 ? (u < 0 ? 4 : 3) : u < 2 ? 2 : 1]);
+  limb(q, ...R(-3, -23), ...R(-14, -19), 4.4, 1.3, CLOTH); for (let v = -28; v <= -14; v += .5) for (let u = -11; u <= 11; u += .5) { const n = u / 10.2, m = (v + 18) / 10, r = n * n + (m < 0 ? m * m : 0); if (r > 1 || v > -16 + S(u * .9) * 1.5) continue; q.set(...R(u, v), tone(CLOTH, light(n, m, Math.sqrt(1 - r)) + (v > -18 ? -.25 : .15))); }
+}
 export const shade = sheet({ w: 96, h: 96, foot: 12, anims: {
   idle: { n: 6, fps: 6, draw: (p, i, d) => hood(p, d, { bob: Math.round(wave(i)), tilt: wave(i) * .06 }) },
   walk: { n: 6, fps: 11, draw: (p, i, d) => hood(p, d, { step: i / 6 * 2 * PI + .01, lean: 4, bob: Math.round(Math.abs(wave(i)) * -2), h1: [12 - wave(i) * 5, -26], h2: [-10 + wave(i) * 5, -26], tilt: .1 }) },
@@ -26,7 +32,9 @@ export const shade = sheet({ w: 96, h: 96, foot: 12, anims: {
   throw_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => hood(p, d, { lean: -i, h1: [14, -34 - i * 7], h2: [-12, -30 - i * 7], tilt: -.04 * i, flame: 0, e: 2 + i * .3 }) },
   throw: { n: 3, fps: 12, loop: false, draw: (p, i, d) => hood(p, d, [{ lean: 6, h1: [22, -36], h2: [-8, -40], e: 2.8 }, { lean: 8, crouch: 2, h1: [22, -28], h2: [-10, -32], e: 2.6 }, { lean: 3 }][i]) },
   stun: { n: 4, fps: 6, draw: (p, i, d) => hood(p, d, { crouch: 9, lean: 4, tilt: .4 + S(i * PI / 2) * .12, h1: [14, -14], h2: [-12, -14], e: i === 2 ? 0 : 1 }) },
-  die: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { hood(p, d, { crouch: 9, lean: 4, tilt: .4, h1: [14, -14], h2: [-12, -14], e: 0 }); dissolve(p, [.05, .22, .4, .58, .76, .9][i], 18, SUIT); } },
+  die: { n: 8, fps: 8, loop: false, draw: (p, i, d) => { // the suit comes apart, and the lamp rocks to rest, dark
+    if (i < 6) { hood(p, d, { crouch: 9, lean: 4, tilt: .4, h1: [14, -14], h2: [-12, -14], e: 0 }); dissolve(p, [.05, .22, .4, .58, .76, .9][i], 18, SUIT); }
+    const [x, y, a] = [[58, 51, .1], [59, 53, .15], [62, 60, .3], [65, 73, .4], [68, 82, .24], [70, 78, -.2], [71, 83, .08], [71, 84, 0]][i]; part(p, (q) => hooded(q, x, y, a)); } },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { hood(p, d, { lean: -5, tilt: -.3, h1: [14, -36], h2: [-14, -34], e: 1 }); if (!i) flash(p); } },
 } });
 
@@ -46,6 +54,11 @@ function lady(p, dir, o) {
   if (f) { p.rect(hx - 5, hy - 2, 12, 4, DARK); eye(p, hx - 2, hy, e); eye(p, hx + 5, hy, e); } arm(1, h1);
   for (let k = 0; k < ring; k++) { const a = k / ring * 2 * PI + ph, x = sx + C(a) * 30, y = G - 38 + S(a) * 24; p.line(x - 2, y + 2, x + 2, y - 2, PANES[k % 5][3], 2, true); p.set(x + 2, y - 2, '#ffffff', true); }
 }
+// what she leaves behind: her crown of splinters. (x, y): the middle of its lower edge
+function crown(q, x, y, a) {
+  const R = (u, v) => [x + u * C(a) - v * S(a), y + u * S(a) + v * C(a)]; [-3, 3, -2, 2, -1, 1, 0].forEach((k) => { const g = -PI / 2 + k * .24, L = k % 2 ? 13 : 19 - Math.abs(k), T = PANES[(k + 10) % 5], b = [k * 3.1, -3], t = [b[0] + C(g) * L, b[1] + S(g) * L]; q.poly([R(b[0] - 2.6, b[1]), R(...t), R(...b)], T[3]); q.poly([R(...b), R(...t), R(b[0] + 2.6, b[1])], T[2]); q.line(...R(b[0] - 2.4, b[1]), ...R(...t), T[4]); q.line(...R(b[0] + 2.8, b[1]), ...R(...t), LEAD); });
+  for (let u = -12; u <= 12; u += .5) for (let v = -4; v <= -.5; v += .5) q.set(...R(u, v + (1 - (u / 12) ** 2) * 1.5 - 1), v < -3 ? SKY[u < 2 ? 4 : 3] : SKY[u < -5 ? 3 : u < 6 ? 2 : 1]);
+}
 export const prism = sheet({ w: 112, h: 108, foot: 12, anims: {
   idle: { n: 6, fps: 6, draw: (p, i, d) => lady(p, d, { ph: i * PI / 3, bob: Math.round(wave(i)), gleam: i / 5 * 1.4 - .2 }) },
   walk: { n: 6, fps: 8, draw: (p, i, d) => lady(p, d, { ph: i * PI / 3, bob: Math.round(-1 + wave(i)), lean: 3, h1: [15, -32], h2: [-19, -32], gleam: i / 5 * 1.4 - .2 }) },
@@ -56,17 +69,23 @@ export const prism = sheet({ w: 112, h: 108, foot: 12, anims: {
   sweep_w: { n: 4, fps: 6, loop: false, draw: (p, i, d) => lady(p, d, { ph: i, lean: -i * 1.4, h1: [17 - i * 9, -40], h2: [-18, -32], tilt: -.04 * i, e: 2 + i * .2 }) },
   sweep: { n: 4, fps: 14, loop: false, draw: (p, i, d) => lady(p, d, [{ ph: 1, h1: [-10, -40], arc: [38, 3.6, 2.6, 6, .7] }, { ph: 2, lean: 5, h1: [20, -28], arc: [44, 3, .8, 12, .62], e: 2.8, spread: 1.1 }, { ph: 3, lean: 7, h1: [25, -36], arc: [46, 1.6, -.2, 9, .62], spread: 1.12 }, { ph: 4, lean: 2 }][i]) },
   stun: { n: 4, fps: 6, draw: (p, i, d) => lady(p, d, { ph: i, kneel: 10, lean: 4, tilt: .35 + S(i * PI / 2) * .08, h1: [17, -20], h2: [-15, -20], e: i === 2 ? 0 : 1, spread: 1.25 }) },
-  die: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { lady(p, d, { ph: i, kneel: 12, lean: 3, tilt: .2, h1: [14, -22], h2: [-14, -22], e: 0 }); dissolve(p, [.05, .22, .4, .58, .76, .9][i], 20, ROSE); } },
+  die: { n: 8, fps: 8, loop: false, draw: (p, i, d) => { // the glass comes apart, but not her crown
+    if (i < 6) { lady(p, d, { ph: i, kneel: 12, lean: 3, tilt: .2, h1: [14, -22], h2: [-14, -22], e: 0 }); dissolve(p, [.05, .22, .4, .58, .76, .9][i], 20, ROSE); }
+    const [x, y, a] = [[62, 48, .2], [63, 50, .24], [66, 58, .4], [71, 77, .6], [76, 94, .3], [79, 89, -.25], [81, 95, .12], [81, 96, 0]][i]; part(p, (q) => crown(q, x, y, a)); } },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { lady(p, d, { lean: -5, tilt: -.25, h1: [18, -46], h2: [-18, -44], e: 1 }); if (!i) flash(p); } },
 } });
 
 // ---- the lampwright: very tall, in a long sooty coat, an iron workman's mask with brass rings, five little lanterns at his belt and a long pole with a snuffer
 const COAT = ['#120e1c', '#1e182c', '#322840', '#4e4056', '#7e6c78'], COAT2 = ['#0e0b17', '#171222', '#262034', '#3a3046', '#5c4e60'], HIDE = ['#1e1420', '#38242a', '#5a3c34', '#82593f', '#b98a58'], ASH = ['#24222e', '#3a3844', '#5c5a62', '#86848a', '#b8b8b4'], WICKS = ['#ffb95a', '#b48cff', '#7ce0d0', '#8ab8ff', '#ff8ab0'];
+// his pole with the snuffer, from (bx, by) at the foot to (ex, ey) at the hook
+function rod(p, bx, by, ex, ey, a) {
+  const dx = C(a), dy = S(a); part(p, (q) => { q.line(bx, by, ex, ey, HIDE[2], 3); q.line(bx - 1, by - 1, ex - 1, ey - 1, HIDE[4]); limb(q, bx, by, bx + dx * 4, by + dy * 4, 2, 2, BRASS); });
+  part(p, (q) => { q.line(ex, ey, ex + 7, ey - 3, BRASS[2], 2); for (let v = 0; v < 13; v++) { const w = 1.5 + v * .62; for (let x = -w; x <= w; x++) { const u = x / w; q.set(ex + 8 + x, ey - 3 + v, tone(BRASS, light(u, -.3, Math.sqrt(1 - u * u)))); } } }); // the snuffer hangs from a hook
+}
 function wright(p, dir, o) {
   const { ph = 0, sway = 0, bob = 0, lean = 0, kneel = 0, tilt = 0, e = 2.4, h1 = [18, -40], h2 = [-15, -34], a = -1.45, len = 46, back = 24, tip = 0, arc = null, lit = 0, doors = 0 } = o, f = dir === 'f', G = 128, cx = 80, sx = cx + lean, top = G - 66 + bob + kneel, H1 = [sx + h1[0], G + h1[1] + bob + kneel * .8], H2 = [sx + h2[0], G + h2[1] + bob + kneel * .8];
   const arm = (s, H, R) => part(p, (q) => { const ax = sx + s * 10, ay = top + 6, ex = (ax + H[0]) / 2 + s * 4, ey = (ay + H[1]) / 2 + 5; limb(q, ax, ay, ex, ey, 5.4, 4.4, R); limb(q, ex, ey, H[0], H[1], 4.4, 4, R); const wx = lerp(ex, H[0], .8), wy = lerp(ey, H[1], .8); limb(q, wx, wy, H[0], H[1], 4.4, 4, ASH, .05); ball(q, H[0], H[1], 3.6, 3.4, ASH, .3); }); // grey work gloves
-  const pole = () => { const dx = C(a), dy = S(a), ex = H1[0] + dx * len, ey = H1[1] + dy * len, bx = H1[0] - dx * back, by = Math.min(G + 2, H1[1] - dy * back); part(p, (q) => { q.line(bx, by, ex, ey, HIDE[2], 3); q.line(bx - 1, by - 1, ex - 1, ey - 1, HIDE[4]); limb(q, bx, by, bx + dx * 4, by + dy * 4, 2, 2, BRASS); });
-    part(p, (q) => { q.line(ex, ey, ex + 7, ey - 3, BRASS[2], 2); for (let v = 0; v < 13; v++) { const w = 1.5 + v * .62; for (let x = -w; x <= w; x++) { const u = x / w; q.set(ex + 8 + x, ey - 3 + v, tone(BRASS, light(u, -.3, Math.sqrt(1 - u * u)))); } } }); // the snuffer hangs from a hook
+  const pole = () => { const dx = C(a), dy = S(a), ex = H1[0] + dx * len, ey = H1[1] + dy * len, bx = H1[0] - dx * back, by = Math.min(G + 2, H1[1] - dy * back); rod(p, bx, by, ex, ey, a);
     if (tip) { const x = ex + 8, y = ey + 11; p.ellipse(x, y, tip * 1.6 + 2, tip + 1, VIO[1], true); p.ellipse(x, y, tip + 1, tip * .6 + .6, VIO[2], true); p.ellipse(x, y, tip * .6 + .4, tip * .3 + .5, VIO[3], true); } };
   if (arc) trail(p, sx + 2, G - 38, ...arc, VIO); arm(-1, H2, f ? COAT2 : COAT); if (!f) { pole(); arm(1, H1, COAT2); }
   part(p, (q) => { for (const s of [-1, 1]) { q.rect(cx + s * 6 - 4 + sway, G - 5, 9, 6, HIDE[1]); q.rect(cx + s * 6 - 4 + sway, G - 5, 4, 2, HIDE[3]); } });
@@ -94,6 +113,8 @@ export const lampwright = sheet({ w: 160, h: 148, foot: 20, anims: {
   point: { n: 4, fps: 10, loop: false, draw: (p, i, d) => wright(p, d, [{ ph: 1, lean: 6, h1: [27, -50], h2: [-28, -46], a: -.1, len: 26, back: 40, tip: 2, e: 3.2 }, { ph: 2, lean: 8, h1: [29, -46], h2: [-30, -44], a: 0, len: 26, back: 40, tip: 2, e: 3.2 }, { ph: 3, lean: 7, h1: [28, -46], h2: [-28, -44], a: 0, len: 26, back: 40, tip: 1 }, { ph: 4, lean: 3, h1: [22, -42], a: -.7 }][i]) },
   call: { n: 6, fps: 8, loop: false, draw: (p, i, d) => { const u = [.25, .7, 1, 1, 1, .45][i]; wright(p, d, { ph: i, bob: -u * 3, tilt: -.1 * u, h1: [18 + u * 10, -44 - u * 26], h2: [-15 - u * 13, -36 - u * 36], a: -1.45 + u * .2, len: 40, tip: u * 2, e: 2.4 + u }); } },
   stun: { n: 4, fps: 6, draw: (p, i, d) => { const s = S(i * PI / 2); wright(p, d, { ph: i, kneel: 16, lean: 6, tilt: .35 + s * .07, bob: Math.round(s), h1: [22, -26], h2: [-10, -24], a: 1.2, len: 14, back: 44, e: i === 2 ? 0 : 1 }); } },
-  die: { n: 6, fps: 7, loop: false, draw: (p, i, d) => { wright(p, d, { ph: i, kneel: 16, lean: 6, tilt: .3 }); dissolve(p, [.05, .2, .38, .56, .74, .9][i], 26, SKY); } },
+  die: { n: 8, fps: 8, loop: false, draw: (p, i, d) => { // the coat comes apart, and his pole topples over and rests on its snuffer
+    if (i < 6) { wright(p, d, { ph: i, kneel: 16, lean: 6, tilt: .3 }); dissolve(p, [.05, .2, .38, .56, .74, .9][i], 26, SKY); }
+    const [x, a] = [[101, -1.45], [99, -1.38], [94, -1.18], [82, -.8], [64, -.32], [53, -.12], [51, -.2], [50, -.12]][i]; rod(p, x, 126, x + C(a) * 70, 126 + S(a) * 70, a); } },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { wright(p, d, { ph: i, lean: -6 + i * 2, tilt: -.2 + i * .1, h1: [18, -48], h2: [-18, -46], e: 1 }); if (!i) flash(p); } },
 } });

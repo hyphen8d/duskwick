@@ -124,19 +124,29 @@ export const moth = sheet({ w: 56, h: 56, foot: 8, anims: {
 export const bolt = sheet({ w: 16, h: 16, foot: 8, dirs: ['f'], anims: { fly: { n: 4, fps: 12, draw: (p, i) => ORB(p, 7.5, 7.5, i % 2 ? 5.4 : 5, i * PI / 2) } } });
 
 // ---- those who put out lamps
-// what each wears on the head: how wide it is at height t (0 top, 1 rim), and which bands are darker
+const LEAD = ['#252438', '#474a64', '#737b94', '#a5b0c0', '#e2ebee'], OAT = ['#4a3440', '#80645c', '#b49878', '#d8c49c', '#f0e4c4'], RUST = ['#3a1424', '#66222c', '#963a34', '#c05a40', '#e08a5c'];
+// what each wears on the head: how wide it is at height t (0 top, 1 rim), and which bands are darker. stripe: which are of the other wool
 const HATS = {
   bell: { h: 24, w: (v, t) => (v < 3 ? 4 + v * .9 : 6.6 + t * t * 7.5 + (v > 21 ? 1.5 : 0)), band: (v) => v > 18.5 && v <= 20 || v > 6 && v < 7.2, ramp: BRASS },
-  cone: { h: 22, w: (v, t) => 1.6 + t * 10 + (v > 19 ? 1.5 : 0), band: (v) => v > 16.5 && v <= 18, ramp: BRASS },
-  pail: { h: 21, w: (v, t) => 8.6 + t * 3.4 + (v > 18.5 || v < 1.5 ? 1 : 0), band: (v) => v > 5 && v < 6.2 || v > 15 && v < 16.2, ramp: ['#252438', '#474a64', '#737b94', '#a5b0c0', '#e2ebee'] },
+  cap: { h: 16, w: (v, t) => v > 11 ? 12.2 - Math.abs(v - 13.5) * .3 : 11 * Math.sqrt(1 - (1 - t * .9 - .1) ** 2), band: (v) => v > 10 && v <= 11, ramp: OAT, stripe: (v) => v > 11 || v > 3.5 && v < 7.5 },
+  pail: { h: 21, w: (v, t) => 8.6 + t * 3.4 + (v > 18.5 || v < 1.5 ? 1 : 0), band: (v) => v > 5 && v < 6.2 || v > 15 && v < 16.2, ramp: LEAD },
 };
+// the long end of the cap: it leaves the crown at (x, y), flops over and hangs, with a lead weight at the tip. floor: it comes to lie there
+function capTail(p, x, y, tilt, s, floor) {
+  const pts = [], n = 30, rad = (i) => (6.6 - 4.6 * (i / n) ** .8) * s, side = tilt > .7 ? 1 : -1; let a = tilt - PI / 2 + side * .35 - tilt * .5;
+  for (let i = 0; i <= n; i++) { pts.push([x, y]); const down = side < 0 ? -PI * 1.5 : PI / 2; a += (down - a) * .085; x += C(a) * 1.15 * s; y = Math.min(y + S(a) * 1.15 * s, floor - rad(i)); }
+  const [tx, ty] = pts[n], wy = Math.min(ty + 4 * s, floor - 3), wx = tx + side * (ty + 4 * s - wy); limb(p, lerp(tx, wx, .5), wy - 2, wx, wy + 1, 1.5, 2.9, LEAD);
+  const near = new Float32Array(p.w * p.h).fill(2); // how near each pixel is to the middle of the wool so far
+  pts.forEach(([X, Y], i) => { const r = rad(i); for (let y = Math.max(0, Math.ceil(Y - r)); y <= Math.min(p.h - 1, Y + r); y++) for (let x = Math.max(0, Math.ceil(X - r)); x <= Math.min(p.w - 1, X + r); x++) { const nx = (x - X) / r, ny = (y - Y) / r, d = nx * nx + ny * ny, k = y * p.w + x; if (d > 1 || d > near[k]) continue; near[k] = d; p.set(x, y, tone(i % 10 > 4 ? RUST : OAT, light(nx, ny, Math.sqrt(1 - d)) + .1)); } });
+}
 // (x, y) is the middle of the crown, tilt in radians; f shows the dark under the rim
-function headwear(p, kind, x, y, tilt, f = true, s = 1) {
-  const { h, w: wide, band, ramp } = HATS[kind], R = (u, v) => [x + (u * C(tilt) - v * S(tilt)) * s, y + (u * S(tilt) + v * C(tilt)) * s], rim = wide(h, 1) - 1.6;
-  for (let v = 0; v <= h; v += .5) { const t = v / h, w = wide(v, t); for (let u = -w; u <= w; u += .5) { const n = u / w; let l = -n * .85 + .28 - t * .12; if (v > h - 3) l += .35; if (band(v)) l -= .7; if (n > -.62 && n < -.42 && v > 7 && v < h - 6) l = 1; const [a, b] = R(u, v); p.set(a, b + (1 - n * n) * (v > h - 8 ? 2.4 * (v - h + 8) / 8 : 0) * (f ? 0 : 1), tone(ramp, l)); } }
-  if (kind === 'bell') { const [kx, ky] = R(0, -2); ball(p, kx, ky, 2.6 * s, 2.6 * s, BRASS, .1); } else for (let k = 0; k <= 12; k++) { const a = PI + k / 12 * PI, r = kind === 'cone' ? 3 : 8, [kx, ky] = R(C(a) * r, S(a) * r * (kind === 'cone' ? 1.3 : .75) - 1); p.rect(kx, ky, 2, 1, ramp[k < 6 ? 3 : 1]); }
+function headwear(p, kind, x, y, tilt, f = true, s = 1, floor = Infinity) {
+  const { h, w: wide, band, ramp, stripe } = HATS[kind], R = (u, v) => [x + (u * C(tilt) - v * S(tilt)) * s, y + (u * S(tilt) + v * C(tilt)) * s], rim = wide(h, 1) - 1.6;
+  if (kind === 'cap') capTail(p, ...R(-1, 3), tilt, s, floor);
+  for (let v = 0; v <= h; v += .5) { const t = v / h, w = wide(v, t); for (let u = -w; u <= w; u += .5) { const n = u / w; let l = -n * .85 + .28 - t * .12; if (v > h - 3) l += .35; if (band(v)) l -= .7; if (stripe) { if (v > 11 && Math.floor((u + 40) / 2) % 2) l -= .35; } else if (n > -.62 && n < -.42 && v > 7 && v < h - 6) l = 1; const [a, b] = R(u, v); p.set(a, b + (1 - n * n) * (v > h - 8 ? 2.4 * (v - h + 8) / 8 : 0) * (f ? 0 : 1), tone(stripe?.(v) ? RUST : ramp, l)); } }
+  if (kind === 'bell') { const [kx, ky] = R(0, -2); ball(p, kx, ky, 2.6 * s, 2.6 * s, BRASS, .1); } else if (kind === 'pail') for (let k = 0; k <= 12; k++) { const a = PI + k / 12 * PI, [kx, ky] = R(C(a) * 8, S(a) * 6 - 1); p.rect(kx, ky, 2, 1, ramp[k < 6 ? 3 : 1]); }
   if (!f) return null;
-  for (let u = -rim; u <= rim; u += .5) for (let v = 0; v < 6.5 * Math.sqrt(1 - (u / (rim + .5)) ** 2); v += .5) { const [a, b] = R(u, h - 1 + v); p.set(a, b, v < 1 ? ramp[0] : '#120d26'); } // under the rim
+  for (let u = -rim; u <= rim; u += .5) for (let v = 0; v < 6.5 * Math.sqrt(1 - (u / (rim + .5)) ** 2); v += .5) { const [a, b] = R(u, h - 1 + v); p.set(a, b, v < 1 ? (stripe ? RUST : ramp)[0] : '#120d26'); } // under the rim
   return [R(-3, h + 2.5), R(6, h + 2.5)];
 }
 // the pole, from the hand outwards. a: angle, front / back: length each way
@@ -157,7 +167,7 @@ function handbell(p, x, y, a) {
 function slate(p, x, y) { p.poly([[x - 8, y - 9], [x + 6, y - 11], [x + 8, y + 6], [x - 6, y + 8]], WOOD[2]); p.poly([[x - 6, y - 7], [x + 4, y - 9], [x + 6, y + 4], [x - 4, y + 6]], '#1b2233'); for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) p.line(x - 4 + k * 2 + r, y - 5 + r * 6 - k * .3, x - 4 + k * 2 + r, y - 2 + r * 6 - k * .3, '#dfe6ea'); p.line(x - 5, y - 2, x + 4, y - 5, '#dfe6ea'); }
 // tall: shoulder height. s: how far the arms reach. wide: the cloak. stoop: the head hangs forward
 const FOREMAN = { G: 104, cx: 68, tall: 58, s: 1, wide: 1, stoop: 0, hat: 'bell', hatS: .9, tool: pole, ink: INK };
-const NIP = { G: 80, cx: 56, tall: 33, s: .62, wide: .84, stoop: 0, hat: 'cone', hatS: .92, tool: (p, x, y, a, f, b, q) => pole(p, x, y, a, f * .8, b * .5, q), ink: ['#10232e', '#1b3f49', '#2b6367', '#4f9890', '#a4e6cc'] };
+const NIP = { G: 80, cx: 56, tall: 33, s: .62, wide: .84, stoop: 0, hat: 'cap', hatS: .92, tool: (p, x, y, a, f, b, q) => pole(p, x, y, a, f * .8, b * .5, q), ink: ['#10232e', '#1b3f49', '#2b6367', '#4f9890', '#a4e6cc'] };
 const TALLY = { G: 128, cx: 70, tall: 78, s: 1.16, wide: .98, stoop: 9, hat: 'pail', hatS: 1, tool: handbell, slate: true, ink: ['#2a1230', '#482046', '#6e335c', '#9c5876', '#dc9ca6'] };
 function snuff(p, dir, o, K = FOREMAN) {
   const { ph = 0, sway = 0, bob = 0, lean = 0, kneel = 0, tilt = 0, e = 2.4, h1 = [16, -34], h2 = [-14, -30], a = -1.45, front = 34, back = 34, sq = 1, flare = 0, behind = false } = o, f = dir === 'f', { G, cx, ink: INK } = K, hat = (y) => headwear(p, K.hat, sx + 1 + K.stoop + S(tilt) * 12, y, tilt + K.stoop * .015, f, K.hatS);
@@ -199,8 +209,8 @@ const lamplighter = (K, w, h, foot) => sheet({ w, h, foot, anims: {
   stun: { n: 4, fps: 6, draw: (p, i, d) => snuffs(K, p, d, { ph: i * PI / 2, kneel: 1, lean: 5, tilt: .34 + S(i * PI / 2) * .07, bob: Math.round(S(i * PI / 2)), h1: [21, -26], h2: [-13, -18], a: -.98, front: 40, back: 14, e: i === 2 ? 0 : 1 }) },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { snuffs(K, p, d, { ...rest, ph: i, lean: -6 + i * 2, tilt: -.2 + i * .1, a: -1.7, e: 1 }); if (!i) flash(p); } },
   die: { n: 8, fps: 8, loop: false, draw: (p, i, d) => {
-    const t = [.05, .2, .38, .56, .74, .9, 1, 1][i]; if (i < 6) { snuffs(K, p, d, { ph: i, kneel: Math.min(1.3, i * .4), lean: 4, tilt: .2, h1: [21, -28], h2: [-13, -20], a: -1, front: 38, back: 14, e: i ? 0 : 1 }); // the cloak comes apart, and the bell stays whole
+    const t = [.05, .2, .38, .56, .74, .9, 1, 1][i]; if (i < 6) { snuffs(K, p, d, { ph: i, kneel: Math.min(1.3, i * .4), lean: 4, tilt: .2, h1: [21, -28], h2: [-13, -20], a: -1, front: 38, back: 14, e: i ? 0 : 1 }); // the cloak comes apart, and the hat stays whole
       const b = new Px(p.w, p.h); dissolve(p, t, 24); if (i < 3) { headwear(b, K.hat, K.cx + 6, K.G - K.tall - 22 + i * 11 * K.s, .2 + i * .1, d === 'f', K.hatS); b.outline(LINE); p.blit(b); } }
-    if (i >= 3) { const b = new Px(p.w, p.h), k = i - 3, tl = [.9, 1.75, 1.35, 1.62, 1.55][k], [bx, by] = [[12, -32], [24, -12], [28, -13], [31, -11], [32, -11]][k]; headwear(b, K.hat, K.cx + bx, K.G + by, tl, true, K.hatS); b.outline(LINE); p.blit(b); } } },
+    if (i >= 3) { const b = new Px(p.w, p.h), k = i - 3, tl = [.9, 1.75, 1.35, 1.62, 1.55][k], [bx, by] = [[12, -32], [24, -12], [28, -13], [31, -11], [32, -11]][k]; headwear(b, K.hat, K.cx + bx, K.G + by, tl, true, K.hatS, K.G + 1); b.outline(LINE); p.blit(b); } } },
 } });
 export const snuffer = lamplighter(FOREMAN, 144, 120, 16), nip = lamplighter(NIP, 120, 96, 16), tally = lamplighter(TALLY, 144, 144, 16);

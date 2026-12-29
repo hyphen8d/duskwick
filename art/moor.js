@@ -13,8 +13,8 @@ const CLOAK = ['#17202e', '#22344a', '#34506a', '#587c92', '#98b8c0'], UNDER = [
 const LINE = '#0e0a1e', DARK = '#120d26', VIO = ['#6a35c8', '#a05cf0', '#d9a2ff', '#fff0ff'], S = Math.sin, C = Math.cos, PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t, wave = (i, n = 6) => S(i / n * 2 * PI);
 
 // a board that ends in an arrow. (x, y): where it is nailed on, a: which way it points, L: how long, h: half its height
-function board(q, x, y, a, L, h, R = PAINT, back = 5, words = true) {
-  const dx = C(a), dy = S(a), at = (u, v) => [x + u * dx - v * dy, y + u * dy + v * dx];
+function board(q, x, y, a, L, h, R = PAINT, back = 5, words = true, sq = 1) {
+  const dx = C(a), dy = S(a), at = (u, v) => [x + u * dx - v * dy, y + (u * dy + v * dx) * sq];
   for (let u = -back; u <= L; u += .5) { const w = u > L - h * 1.2 ? (L - u) / 1.2 : h; for (let v = -w; v <= w; v += .5) { const [i, j] = at(u, v), up = v * Math.sign(dx || 1); q.set(i, j, R[Math.abs(v) > w - 1 ? (up < 0 ? 4 : 1) : Math.sin(u * 3 + v) > .93 ? 2 : 3]); } }
   if (words) for (let u = -back + 3; u < L - h - 2; u += 1) if (Math.sin(u * 1.9 + L) > -.5) { const [i, j] = at(u, -.8); q.set(i, j, R[1]); const [k, l] = at(u + 1, 1.8); if (Math.sin(u * 2.7) > 0) q.set(k, l, R[1]); }
 }
@@ -90,6 +90,8 @@ function wrong(p, dir, o) {
   part(p, q => { limb(q, sx - 6, top - 1, sx + 7, top, 2.6, 2.6, RED, .1); for (let k = 0; k < 13; k++) q.rect(sx - 8 - k, top + 1 + S(ph + k * .5) * 2 + (1 - Math.min(1, Math.abs(lean) / 8)) * k * .7, 1, 4, RED[k % 5 === 0 ? 4 : k % 5 < 3 ? 2 : 3]); }); // scarf
   if (f) arm(1, a1, PAINT);
 }
+// what he leaves behind: one of his boards. sq: how flat it lies
+function arrow(q, x, y, a, sq) { board(q, x, y + 2, a, 19, 5, WOOD, 8, false, sq); board(q, x, y, a, 19, 5, PAINT, 8, true, sq); q.rect(x - 1, y - 1, 2, 2, IRON[2]); }
 export const wrongway = sheet({ w: 112, h: 96, foot: 14, anims: {
   idle: { n: 6, fps: 6, draw: (p, i, d) => wrong(p, d, { ph: i * PI / 3, a1: -.2 + wave(i) * .1, a2: PI + .4 + wave(i + 2) * .12, hop: 0 }) },
   walk: { n: 6, fps: 13, draw: (p, i, d) => wrong(p, d, { ph: i * PI / 3, lean: 8, hop: [0, 2, 3, 0, 2, 3][i], step: S(i * PI / 3 + .5), a1: .5 + wave(i) * .3, a2: PI + .2 + wave(i) * .4 }) },
@@ -98,7 +100,9 @@ export const wrongway = sheet({ w: 112, h: 96, foot: 14, anims: {
   gloat: { n: 4, fps: 8, draw: (p, i, d) => wrong(p, d, { ph: i, hop: [0, 3, 0, 3][i], a1: [-1.2, -.8, -1.2, -.4][i], a2: PI + [1.2, .4, 1.2, .8][i] }) },
   stun: { n: 4, fps: 6, draw: (p, i, d) => wrong(p, d, { ph: i * PI / 2, kneel: 9, lean: 4 + wave(i, 4) * 3, a1: 1.1 + wave(i, 4) * .1, a2: PI - 1.1, dizzy: 1 }) },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { wrong(p, d, { lean: -6, a1: -.8, a2: PI + .8, e: 1, x: -2 }); if (!i) flash(p); } },
-  die: { n: 8, fps: 9, loop: false, draw: (p, i, d) => { if (i > 6) return; wrong(p, d, { ph: i, kneel: Math.min(12, i * 3), lean: 4, a1: 1 + i * .05, a2: PI - 1 - i * .05, e: 0 }); dissolve(p, [.05, .2, .36, .52, .7, .86, 1][i], 22); } },
+  die: { n: 8, fps: 9, loop: false, draw: (p, i, d) => { // one board spins off its nail and stays
+    if (i < 6) { wrong(p, d, { ph: i, kneel: Math.min(12, i * 3), lean: 4, a1: 1 + i * .05, a2: PI - 1 - i * .05, e: 0 }); dissolve(p, [.05, .2, .36, .52, .7, .86][i], 22); }
+    const [x, y, a, sq] = [[71, 56, 1, 1], [73, 57, 1.3, 1], [77, 57, 1.9, 1], [82, 63, 2.6, .9], [87, 75, 3.4, .7], [89, 70, 2.95, .75], [90, 77, 3.3, .65], [90, 77, 3.24, .65]][i]; part(p, q => arrow(q, x, y, a, sq)); } },
 } });
 
 // ---- dead end: a piece of wall with arms and very short legs
@@ -114,6 +118,13 @@ function wall(p, dir, o) {
     part(p, q => { q.rect(cx - 21, bot - 9, 43, 5, TAN[2]); q.rect(cx - 21, bot - 9, 43, 1, TAN[4]); q.rect(cx - 3, bot - 10, 8, 7, GOLD[3]); q.rect(cx - 1, bot - 8, 4, 3, TAN[0]); q.rect(cx + 11, bot - 5, 7, 7, TAN[1]); q.line(cx + 13, bot - 5, cx + 13, bot - 11, WOOD[3], 2); }); arm(1, h1, 0);
   }
 }
+// what she leaves behind: one brick, with its moss. (x, y): the middle of its lower edge
+function brick(q, x, y, a) {
+  const R = (u, v) => [x + u * C(a) - v * S(a), y + u * S(a) + v * C(a)], face = (P, c) => q.poly(P.map(([u, v]) => R(u, v)), c);
+  face([[-11, -8], [8, -8], [8, 0], [-11, 0]], BRICK[2]); face([[-11, -8], [-6, -13], [13, -13], [8, -8]], BRICK[4]); face([[8, -8], [13, -13], [13, -5], [8, 0]], BRICK[1]);
+  q.line(...R(-11, -8), ...R(-11, 0), BRICK[3]); q.line(...R(-10, 0), ...R(8, 0), BRICK[1]); for (const [u, v, c] of [[-6, -3, 1], [-5, -3, 1], [3, -5, 3], [4, -5, 3], [0, -2, 1], [5, -2, 1]]) q.set(...R(u, v), BRICK[c]);
+  for (const [u, v, r] of [[-7, -10, 3.4], [-2, -12, 3.6], [3, -12, 2.6]]) ball(q, ...R(u, v), r, 2.2, MOSS, .15); q.line(...R(-8, -8), ...R(-8, -4), MOSS[2], 2); q.line(...R(-3, -9), ...R(-3, -7), MOSS[2], 2);
+}
 export const deadend = sheet({ w: 128, h: 104, foot: 16, anims: {
   idle: { n: 6, fps: 5, draw: (p, i, d) => wall(p, d, { ph: i, squat: [0, 0, 1, 2, 1, 0][i], h1: [27, -12 + wave(i)], h2: [-27, -12 - wave(i)] }) },
   walk: { n: 6, fps: 8, draw: (p, i, d) => wall(p, d, { ph: i, lean: 2 + wave(i) * 2, step: S(i * PI / 3 + .5), y: Math.round(Math.abs(wave(i)) * 2), h1: [28, -14 + wave(i) * 4], h2: [-28, -14 - wave(i) * 4] }) },
@@ -125,7 +136,9 @@ export const deadend = sheet({ w: 128, h: 104, foot: 16, anims: {
   sweep: { n: 5, fps: 13, loop: false, draw: (p, i, d) => wall(p, d, { lean: [3, 7, 8, 5, 2][i], h1: [[32, -30], [36, -12], [28, -2], [22, -4], [25, -8]][i], h2: [-29, -16], e: 2.8 }) },
   stun: { n: 4, fps: 6, draw: (p, i, d) => wall(p, d, { ph: i * PI / 2, squat: 7, lean: wave(i, 4) * 3, h1: [27, -3], h2: [-27, -3], dizzy: 1 }) },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { wall(p, d, { lean: -5, e: 1, h1: [28, -20], h2: [-28, -20] }); if (!i) flash(p); } },
-  die: { n: 8, fps: 9, loop: false, draw: (p, i, d) => { if (i > 6) return; wall(p, d, { squat: i * 3, h1: [27, -3], h2: [-27, -3], e: 0 }); dissolve(p, [.05, .2, .36, .52, .7, .86, 1][i], 20); } },
+  die: { n: 8, fps: 9, loop: false, draw: (p, i, d) => { // the wall goes, and one brick drops out of it
+    if (i < 6) { wall(p, d, { squat: i * 3, h1: [27, -3], h2: [-27, -3], e: 0 }); dissolve(p, [.05, .2, .36, .52, .7, .86][i], 20); }
+    if (i) { const [x, y, a] = [0, [77, 57, .06], [79, 62, .2], [82, 74, .4], [85, 87, .1], [88, 82, -.25], [90, 88, .08], [90, 88, 0]][i]; part(p, q => brick(q, x, y, a)); } } },
 } });
 
 // ---- the waymaster: a very tall wanderer. Every road she took winds over her cloak, and it moves
@@ -145,6 +158,12 @@ function way(p, dir, o) {
   part(p, q => { const b = [C(tilt * .5), S(tilt * .5)]; for (let u = -20 * q1; u <= 21 * q1; u += .5) for (let v = -2.4; v <= 2.4; v += .5) { if ((u / (21 * q1)) ** 2 + (v / 2.5) ** 2 > 1) continue; const droop = (u / 21) ** 2 * 3; q.set(hx + u * b[0] - v * b[1], hy - 4 + u * b[1] + v * b[0] + droop, tone(UNDER, -u / 24 - v * .24 + .28)); } ball(q, hx - 1, hy - 9, 8 * q1, 6.6, UNDER, .15); q.rect(hx - 9 * q1, hy - 7, 17 * q1, 2, BRICK[2]); q.rect(hx - 9 * q1, hy - 7, 8 * q1, 1, BRICK[3]); if (f) { q.poly([[hx + 5, hy - 6], [hx + 11, hy - 15], [hx + 8, hy - 6]], MAP[3]); q.line(hx + 7, hy - 7, hx + 10, hy - 13, MAP[1]); } }); // a wide travelling hat, with a folded map in its band
   if (f) { staff(); arm(1, H1, CLOAK); }
 }
+// what she leaves behind: her hat, map and all. (x, y): the middle of the brim, open: how much of the brim is seen from above
+function travelHat(q, x, y, a, open) {
+  const R = (u, v) => [x + u * C(a) - v * S(a), y + u * S(a) + v * C(a)]; for (let u = -21; u <= 21; u += .5) for (let v = -open; v <= open; v += .5) { const r = (u / 21) ** 2 + (v / open) ** 2; if (r <= 1) q.set(...R(u, v), UNDER[r > .8 ? (v < 0 || u < -12 ? 4 : 3) : u < -4 ? 3 : 2]); }
+  for (let v = -12; v <= 1; v += .5) { const w = 8.4 * Math.sqrt(Math.max(0, 1 - (Math.max(0, -5 - v) / 7.4) ** 2)); for (let u = -w; u <= w; u += .5) { const y = v + (v > -5 ? (1 - (u / 8.4) ** 2) * 1.4 : 0); q.set(...R(u, y), v > -3.4 && v < -.4 ? BRICK[u < -2 ? 3 : 2] : tone(UNDER, -u / 8.4 * .8 + .5 - v * .02)); } }
+  q.poly([R(3, -2), R(10, -13), R(13, -10), R(7, -1)], MAP[3]); q.line(...R(6, -3), ...R(11, -11), MAP[1]); q.line(...R(3, -2), ...R(10, -13), MAP[4]);
+}
 export const waymaster = sheet({ w: 176, h: 140, foot: 16, anims: {
   idle: { n: 6, fps: 6, draw: (p, i, d) => way(p, d, { ph: i * PI / 3, bob: Math.round(wave(i)), a: .04 + wave(i) * .02, h2: [-13, -34 + wave(i + 1)] }) },
   walk: { n: 6, fps: 8, draw: (p, i, d) => way(p, d, { ph: i * PI / 3, bob: Math.round(Math.abs(wave(i)) * -2), lean: 4, sway: 2, step: S(i * PI / 3 + .5), h1: [21, -44 + wave(i) * 2], a: .12 + wave(i) * .1, h2: [-14, -34 - wave(i) * 2] }) },
@@ -155,5 +174,7 @@ export const waymaster = sheet({ w: 176, h: 140, foot: 16, anims: {
   step: { n: 4, fps: 10, loop: false, draw: (p, i, d) => { way(p, d, { ph: i, fold: i / 3, lean: i * 3, h1: [16 - i * 3, -46], a: .04, h2: [-10 + i * 2, -34], sway: i }); if (i > 1) dissolve(p, (i - 1) * .3, 6); } },
   stun: { n: 4, fps: 6, draw: (p, i, d) => way(p, d, { ph: i * PI / 2, kneel: 16, lean: 6, tilt: .3 + wave(i, 4) * .08, h1: [20, -30], a: .2, h2: [-6, -12], e: i === 2 ? 0 : 1 }) },
   hurt: { n: 2, fps: 10, loop: false, draw: (p, i, d) => { way(p, d, { ph: i, lean: -6 + i * 2, tilt: -.2, h1: [18, -50], a: -.3, h2: [-17, -44], e: 1 }); if (!i) flash(p); } },
-  die: { n: 8, fps: 7, loop: false, draw: (p, i, d) => { if (i > 6) return; way(p, d, { ph: i * .6, kneel: Math.min(18, i * 6), lean: 5, tilt: .2, h1: [20, -30], a: .2 + i * .08, h2: [-8, -14], e: i < 3 ? 1 : 0 }); dissolve(p, [0, .06, .2, .38, .56, .76, 1][i], 26); } },
+  die: { n: 8, fps: 7, loop: false, draw: (p, i, d) => { // the cloak comes apart, and her hat sails down
+    if (i < 6) { way(p, d, { ph: i * .6, kneel: Math.min(18, i * 6), lean: 5, tilt: .2, h1: [20, -30], a: .2 + i * .08, h2: [-8, -14], e: i < 3 ? 1 : 0 }); dissolve(p, [0, .06, .2, .38, .56, .76][i], 26); }
+    if (i) { const [x, y, a, o] = [0, [97, 47, .12, 2.6], [101, 54, .3, 3], [111, 69, .1, 4], [116, 87, -.3, 4], [110, 108, -.12, 4.4], [112, 119, .1, 4.8], [113, 119, 0, 4.8]][i]; part(p, q => travelHat(q, x, y, a, o)); } } },
 } });
