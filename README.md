@@ -6,7 +6,7 @@
 
 A pixel art adventure for your browser. The Dim has swallowed the town of Duskwick, and everyone outside has forgotten it. Take your shield and your lantern, find the town, and light its way back.
 
-Free, with nothing to install. Plays on a computer or an iPad.
+Free, with nothing to install. Plays on a computer, an iPad or an iPhone.
 
 | | Keyboard and mouse | Gamepad | Touch |
 | --- | --- | --- | --- |

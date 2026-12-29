@@ -128,6 +128,11 @@ Merging to `main` publishes through GitHub Actions. This needs Settings > Pages 
 - `ui.hint(text)` puts a tip in line: one at a time, each long enough to read. `ui.hint(text, seconds)` is a passing remark, dropped when a tip is up. Tips named in `TIPS` stay in the journal, under Controls and Tips.
 - `Game.save(true)` also tells the player. Continue starts beside the last lit lamp of the place he was in, if that place is in `RESTS` (`main.js`).
 
+## iPhone and iPad
+- **Sound.** iOS takes the sound away for a timer, a call or another app, and the audio context it leaves can stay silent while it says `running`. `audio.js` watches its clock, and the next tap makes a new context that goes on with the same music. Anything the engine must remember has to be set again in `open()`.
+- **Zoom.** Safari in a tab ignores `user-scalable=no` and zooms in on what is tapped twice. `input.js` takes the second tap from it and clicks by itself.
+- **Size.** `--notch` in `style.css` is the room for the notch on a phone held upright. Safari's bars change the height of the page as they come and go, and `View.resize` keeps the scale through that.
+
 ## Dev mode
 Add `?dev` to the address, live or on your own computer. The Dev button, or the ` key, opens the menu and closes it. Esc closes it too.
 - **A tab for each zone** goes to any place, fight or story moment, in the order they are played. What has been tried gets a tick, and the tab counts them. **Again** repeats the last one, **Next** goes on to the one after it.

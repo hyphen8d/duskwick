@@ -77,7 +77,8 @@ export class View {
     this.resize(); addEventListener('resize', () => this.resize());
   }
   resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 3), W = Math.max(2, Math.round(innerWidth * dpr)), H = Math.max(2, Math.round(innerHeight * dpr)), k = this.k = Math.max(1, Math.round(Math.min(H / 320, W / 330)));
+    const dpr = Math.min(devicePixelRatio || 1, 3), W = Math.max(2, Math.round(innerWidth * dpr)), H = Math.max(2, Math.round(innerHeight * dpr)), fit = Math.min(H / 320, W / 330);
+    if (W !== this.W || Math.abs(fit - this.k) > .75) this.k = Math.max(1, Math.round(fit)); const k = this.k; // Safari's bars come and go on a phone held sideways: that must not change how near the world looks
     this.r.setSize(W, H, false); const w = Math.ceil(W / k) + 3, h = Math.ceil(H / k) + 3; this.w = w; this.h = h; this.W = W; this.H = H; this.dpr = dpr; U.uRes.value.set(w, h);
     for (const t of [this.rt, this.b1, this.b2]) t?.dispose(); const o = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
     this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }); const l = { type: THREE.HalfFloatType, depthBuffer: false }; this.b1 = new THREE.WebGLRenderTarget(w >> 1, h >> 1, l); this.b2 = new THREE.WebGLRenderTarget(w >> 1, h >> 1, l);

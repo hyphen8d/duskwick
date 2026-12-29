@@ -438,18 +438,29 @@ const MUSIC = {
 export const NAMES = { fx: Object.keys(FX), music: Object.keys(MUSIC) };
 
 // ---- what the game talks to
-const AHEAD = 0.3; let ctx = null, E = null, want = null, muted = false, paused = false, dark = 0, danger = 0, hush = 0, layers = 0, off = 0;
+const AHEAD = 0.3; let ctx = null, E = null, want = null, muted = false, paused = false, dark = 0, danger = 0, hush = 0, layers = 0, off = 0, hurt = false, born = 0, still = 0, clock = -1;
 const safe = (f) => { try { return f(); } catch (e) { console.warn('audio.js:', e); } };
 const level = () => { const g = E.out.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(muted || paused ? 0 : 1, t, 0.06); };
+// A timer, a call or a switch to another app takes the sound away from the page on an iPhone. The context it hands back may stay silent for good, even one that says it is running,
+// so after any of these it is marked as hurt, and the next touch makes a new one that goes on with the same music
+const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext, session = globalThis.navigator?.audioSession, hurts = () => { if (ctx) hurt = true; };
+const wake = () => { if (ctx && ctx.state !== 'running' && !paused) ctx.resume?.()?.catch?.(() => {}); };
+function open() {
+  const old = ctx, c = new Ctx({ latencyHint: 'interactive' }); E = engine(c); ctx = c; if (old) { old.onstatechange = null; safe(() => old.close?.()?.catch?.(() => {})); } hurt = false; still = 0; clock = -1; born = performance.now();
+  c.onstatechange = () => { if (c === ctx && c.state === 'interrupted') hurts(); };
+  E.danger = danger; if (muted) E.out.gain.value = 0; E.layers = layers; if (dark) E.dark(dark); if (hush) E.hush(hush); if (want) E.music(want);
+}
+function tick() { // the clock of a healthy context moves on between any two of these
+  if (paused || !ctx) { still = 0; return; } const on = ctx.state === 'running';
+  still = !on || ctx.currentTime === clock ? still + 1 : 0; clock = ctx.currentTime; if (still > 8) hurts(); if (on) safe(() => E.pump(clock + AHEAD));
+}
 export const Sound = {
-  start() {
+  start() { // call it on every tap
     safe(() => {
-      if (!ctx) {
-        const C = globalThis.AudioContext || globalThis.webkitAudioContext; if (!C) return; if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* an iPad set to silent still plays the game's sound */ ctx = new C({ latencyHint: 'interactive' }); E = engine(ctx); E.danger = danger; if (muted) E.out.gain.value = 0;
-        E.layers = layers; if (dark) E.dark(dark); if (hush) E.hush(hush); if (want) E.music(want);
-        setInterval(() => { if (ctx.state === 'running' && !paused) safe(() => E.pump(ctx.currentTime + AHEAD)); }, 90);
-      }
-      if (ctx.state !== 'running' && !paused) ctx.resume?.()?.catch?.(() => {}); // also after a phone call on an iPad: call start() on every tap
+      if (!Ctx) return;
+      if (!ctx) { if (session) { session.type = 'playback'; /* an iPad set to silent still plays the game's sound */ session.addEventListener?.('statechange', () => { if (session.state === 'interrupted') hurts(); }); } open(); setInterval(tick, 90); setInterval(() => safe(wake), 1000); }
+      else if (hurt && !paused && performance.now() - born > 2000) open(); // not more often: while the alarm still rings, a new one is silent too
+      wake();
     });
   },
   get state() { return ctx?.state || 'none'; },

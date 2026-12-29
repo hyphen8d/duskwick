@@ -30,7 +30,16 @@ addEventListener('keyup', (e) => down.delete(e.code)); addEventListener('blur', 
 export function pointers(el) {
   let id = null, ox = 0, oy = 0; const R = 46; addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') Input.setMode('touch'); }, true);
   // Safari lets sound begin when a finger lifts, not when it lands. Pinching must not zoom the page
-  for (const n of ['touchend', 'click', 'keydown']) addEventListener(n, () => Input.onGesture?.(), true); addEventListener('gesturestart', (e) => e.preventDefault());
+  for (const n of ['touchend', 'click', 'keydown']) addEventListener(n, () => Input.onGesture?.(), true); 
+  // Safari in a browser tab zooms in on whatever is tapped twice in a row, such as a button in the workshop, and there is no way back out. So the second tap of two is taken from it, and clicks by itself.
+  // On a page that is zoomed in already, two taps and a pinch may put it right
+  const zoomed = () => (globalThis.visualViewport?.scale || 1) > 1.01, from = new Map(); let last = { t: -1e4, x: 0, y: 0 }; addEventListener('gesturestart', (e) => { if (!zoomed()) e.preventDefault(); }); addEventListener('dblclick', (e) => { if (!zoomed()) e.preventDefault(); });
+  addEventListener('touchstart', (e) => { for (const f of e.changedTouches) from.set(f.identifier, [f.clientX, f.clientY]); }, { capture: true, passive: true }); addEventListener('touchcancel', (e) => { for (const f of e.changedTouches) from.delete(f.identifier); }, true);
+  addEventListener('touchend', (e) => {
+    const f = e.changedTouches[0], a = from.get(f.identifier), was = last; for (const g of e.changedTouches) from.delete(g.identifier); if (!a || Math.hypot(f.clientX - a[0], f.clientY - a[1]) > 10) return; // a drag
+    last = { t: e.timeStamp, x: f.clientX, y: f.clientY }; if (last.t - was.t > 500 || Math.hypot(last.x - was.x, last.y - was.y) > 60 || !e.cancelable || zoomed()) return;
+    e.preventDefault(); const b = f.target.closest?.('button') || f.target; if (b.isConnected && !b.disabled) b.click?.();
+  }, { capture: true, passive: false });
   el.addEventListener('pointerdown', (e) => { Input.onGesture?.(); if (e.pointerType === 'touch') { Input.setMode('touch'); Input.press('tap'); if (id === null && e.clientX < innerWidth * .55) { id = e.pointerId; ox = e.clientX; oy = e.clientY; Input.stick = { x: 0, y: 0, ox, oy }; } } else { Input.setMode('keys'); Input.aim = { x: e.clientX, y: e.clientY }; if (e.button === 0) { Input.press('attack'); Input.hold('attack', true); } if (e.button === 2) Input.press('bash'); } });
   addEventListener('pointermove', (e) => { if (e.pointerId === id) { Input.stick ||= { x: 0, y: 0, ox, oy }; /* a scene may have let go of it while the finger stayed down */ let x = (e.clientX - ox) / R, y = -(e.clientY - oy) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } Input.stick.x = l < .2 ? 0 : x; Input.stick.y = l < .2 ? 0 : y; } else if (e.pointerType === 'mouse') { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 0) Input.aim = { x: e.clientX, y: e.clientY }; } });
   const up = (e) => { if (e.pointerId === id) { id = null; Input.stick = null; } if (e.pointerType !== 'touch') Input.hold('attack', false); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
