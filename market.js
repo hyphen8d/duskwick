@@ -1,6 +1,7 @@
 // The Market Road, south of the Moor: the road comes out of the hills and runs along a row of stalls. It is there once the flame is home. Marlo's stall, his goods and his hints are here too.
 import * as THREE from 'three';
 import { Area } from './area.js';
+import { farms, taken } from './fields.js';
 import { ball, cone, cyl } from './geo.js';
 import { TUFTS } from './places.js';
 import { Common } from './roads.js';
@@ -33,9 +34,10 @@ export function market(state) {
   b.whole(() => { const x = 9.4, z = 13.6; for (const [u, v] of [[0, 0], [1, .5], [-.7, .8]]) b.shape('beam', cyl(.24, .28, .45, 8), x + u, 0, z + v, { tint: [1.3, 1.15, 1] }); }); A.round.push({ x: 9.4, z: 13.6, r: .4 }, { x: 10.4, z: 14.1, r: .35 }, { x: 8.7, z: 14.4, r: .35 });
   A.lamps = [[15.4, 9.4], [20, 17.4], [26.6, 24.6], [39.4, 22], [47.4, 22.8]].map(([x, z], i) => Object.assign(A.lampPost(x, z, { on: true, tall: 1.9, power: 10, range: 10 }), { id: 'm' + i, pool: 7 }));
   A.people = [{ who: 'marlo', ...A.marloAt }, { who: 'rosa', x: 24.6, z: 18.4 }, { who: 'ben', x: 35, z: 21.4 }]; for (const p of A.people) A.round.push({ x: p.x, z: p.z, r: .4 });
-  // ---- hills all around, trees and flowers
+  // ---- farms and a camp, hills all around, trees and flowers (fields.js)
   const edge = (x, z) => { let e = 9; for (let a = 0; a < 12; a++) for (let d = .3; d < e; d += .3) if (!A.solid(x + Math.cos(a * .5236) * d, z + Math.sin(a * .5236) * d)) { e = d; break; } return e; }, front = (x, z) => { for (let d = .6; d < 6; d += .4) if (!A.solid(x - d * .7, z - d * .7)) return true; return false; }, hills = [];
-  for (let i = 0; i < 2600; i++) { const x = R() * 64, z = R() * 40; if (!A.solid(x, z) || !near(x, z) || Math.abs(x - 12) < 4 && z < 4) continue; const e = edge(x, z), r = Math.min(3.6, e * .95 + .2); if (e < 1.1 || hills.some(h => len(h[0] - x, h[1] - z) < Math.max(h[2], r) * .74)) continue; hills.push([x, z, r]); const h = front(x, z) ? .4 : .3 + e * .45, t = .9 + hash(x * 5, z * 5) * .2; b.shape('grass', ball(1, 2), x, -.1, z, { scale: [r, h, r], wob: .05, low: .62, tint: [1.55 * t, 1.06 * t, .64 * t] }); }
+  farms(A, (x, z) => !A.solid(x, z) || edge(x, z) < 1.05);
+  for (let i = 0; i < 2600; i++) { const x = R() * 64, z = R() * 40; if (!A.solid(x, z) || !near(x, z) || Math.abs(x - 12) < 4 && z < 4) continue; const e = edge(x, z), r = Math.min(3.6, e * .95 + .2); if (e < 1.1 || taken(x, z, r * .8) || hills.some(h => len(h[0] - x, h[1] - z) < Math.max(h[2], r) * .74)) continue; hills.push([x, z, r]); const h = front(x, z) ? .4 : .3 + e * .45, t = .9 + hash(x * 5, z * 5) * .2; b.shape('grass', ball(1, 2), x, -.1, z, { scale: [r, h, r], wob: .05, low: .62, tint: [1.55 * t, 1.06 * t, .64 * t] }); }
   for (let i = 0; i < 500; i++) { const x = 3 + R() * 56, z = 4 + R() * 33, e = A.solid(x, z) && edge(x, z); if (e && e < 1 && e > .5 && !A.round.some(c => len(c.x - x, c.z - z) < c.r + 1.6) && Math.abs(x - 12) + Math.max(0, 8 - z) * 0 > 3.4) { if (R() < .3) A.tree(x, z, .8 + R() * .3, 'pale'); else A.boulder(x, z, .3 + R() * .25); } }
   const spots = []; for (let i = 0; i < 1500; i++) { const x = 2 + R() * 58, z = 2 + R() * 36; if (!near(x, z) || road(x, z) || square(x, z) || A.solid(x, z) && edge(x, z) > .8) continue; spots.push([x, z, R() < .5 ? 4 : R() < .4 ? 2 : 0]); } A.plants(TUFTS, spots); A.mist(); return A.finish();
 }
