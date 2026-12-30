@@ -5,6 +5,8 @@ import { Sound } from './audio.js';
 import { Dawn, SIGHT, towers } from './dawn.js';
 import { has } from './lightstep.js';
 import { FOUND, GOALS, HINTS, MOOR_FINDS, PLACES, SECRET, TALK } from './words.js';
+import { later, remark } from './chat.js';
+import { Last } from './night.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], lit = (M) => NEEDED.filter(id => M.lamps.includes(id)).length;
 // how far he can see: the fog rolls back with every lamp on the hills
 const FOG = { first: 7.6, lamp: 1.4, speed: .5 }, sight = (M, S) => (M.done ? SIGHT[Math.max(3, towers(S))] : FOG.first + lit(M) * FOG.lamp);
@@ -18,7 +20,7 @@ export const Common = {
   first(kind) { const G = this.G; if (kind === 'trip') { if (!G.shown.has('trip')) { G.shown.add('trip'); G.ui.hint(TALK.trip[0].t, 2); } return; } if (this.once(kind) && ['mislaid', 'march'].includes(kind)) G.wait(1).then(() => G.hint(kind + 'Tip')); },
   // one of three things lost here. T: its words
   async find(m, o, list, T, place, all) {
-    const G = this.G, F = T[m.id]; G.gone(o); G.busy++; G.sound('memory'); list.push(m.id); G.save(); await G.wait(.3); await G.reveal(m, F.name, FOUND(list.length, 3, place)); await G.say([{ who: null, title: F.name, t: F.t }, { who: 'warden', t: F.say }]); if (list.length > 2) await all(); G.busy--;
+    const G = this.G, F = T[m.id]; G.gone(o); G.busy++; G.sound('memory'); list.push(m.id); G.save(); await G.wait(.3); await G.reveal(m, F.name, FOUND(list.length, 3, place)); await G.say([{ who: null, title: F.name, t: F.t }, remark(G, F)]); if (list.length > 2) await all(); G.busy--;
   },
 };
 
@@ -71,7 +73,7 @@ export const Roads = {
   // is it time for this road? Once he has been told of it, or has nothing else to do
   now(S) { return S.wood.done && (S.moor.met || S.wood.sorrel && S.perrin === 3); },
   enter(G, A) {
-    const S = G.state, M = S.moor; this.spot = null; this.G = G; const L = A.ledge; if (L && !M.found.includes(L.id)) G.secret({ ...L, r: 1.9, do: 'take', tall: 1.4, use: (o) => this.ledge(o) }); if (A.name !== 'town') { if (A.name === 'wood' && M.done) { const t = A.finds.find(f => f.id === 'tree'); if (t) G.things.push({ x: t.x, z: t.z, r: 2, do: 'memory', tall: 1.8, use: () => { G.shown.add('nameTree'); G.say(TALK.nameTree); } }); } return; } if (S.wood.done && !M.found.includes('gate')) this.spot = { ...GATE };
+    const S = G.state, M = S.moor; this.spot = null; this.G = G; const L = A.ledge; if (L && !M.found.includes(L.id)) G.secret({ ...L, r: 1.9, do: 'take', tall: 1.4, use: (o) => this.ledge(o) }); if (A.name !== 'town') { if (A.name === 'wood' && M.done) { const t = A.finds.find(f => f.id === 'tree'); if (t) G.things.push({ x: t.x, z: t.z, r: 2, do: 'memory', tall: 1.8, use: () => { G.shown.add('nameTree'); G.say(later(G, TALK.nameTree)); } }); } return; } if (S.wood.done && !M.found.includes('gate')) this.spot = { ...GATE };
   },
   step(G, A, dt) {
     const P = this.spot, h = G.hero; if (G.playing && !G.busy && !G.fighting) { if (G.state.moor.bought.includes('jar')) this.jar(G, dt); if (A.ledge && !has(G) && !G.shown.has('ledge') && len(A.gaps[0].a.x - h.x, A.gaps[0].a.z - h.z) < 2.6) Common.once.call(this, 'ledge'); }
@@ -93,7 +95,7 @@ export const Roads = {
   // what people say. null: nothing about roads
   talk(G, who, once) {
     const S = G.state, M = S.moor; if (!S.wood.done) return null; if (S.bell || S.wood.flame) return { gil: [TALK.gilAfter], nan: [TALK.nanAfter], hamish: [TALK.hamishAfter], sheep: [TALK.sheep], saffi: [TALK.dyerAfter], trainer: [TALK.mathiasAfter] }[who] || null; if (who === 'keeper' && M.flame) return [M.done ? TALK.leonaRoadAgain : TALK.leonaRoadFlame, () => this.bring(G)];
-    if (who === 'saffi') return [once('dyerThanks') ? TALK.dyerThanks : TALK.dyerAfter]; if (who === 'gil') return [TALK.gilAfter]; if (who === 'nan') return [TALK.nanAfter]; if (who === 'hamish') return [TALK.hamishAfter]; if (who === 'sheep') { G.sound('sheep'); return [TALK.sheep]; }; if (who === 'trainer') return once('mathiasTells') ? [TALK.mathiasTells, () => { G.save(); G.aims(); }] : [TALK.mathiasAfter];
+    if (who === 'saffi') return [once('dyerThanks') ? TALK.dyerThanks : TALK.dyerAfter]; if (who === 'gil') return [TALK.gilAfter]; if (who === 'nan') return [TALK.nanAfter]; if (who === 'hamish') return [TALK.hamishAfter]; if (who === 'sheep') { G.sound('sheep'); return [TALK.sheep]; }; if (who === 'trainer') return once('mathiasTells') ? [G.shown.has('logbook') ? TALK.mathiasTells : TALK.mathiasTells.slice(0, -1), () => { G.save(); G.aims(); }] : S.works.night && !G.shown.has('dad') /* the ending was played before this scene was made */ ? [TALK.dadLater, () => Last.dad(G, G.folk.find(f => f.who === 'trainer'))] : [TALK.mathiasAfter];
     if (who === 'hattie' && M.finds.includes('post') && once('postHome')) return [TALK.postHome]; if (who === 'keeper' && M.dyer && once('leonaDyer')) return [TALK.leonaDyer];
     if (M.done) { if (who === 'keeper') { if (G.shown.has('mathiasTells') && once('leonaBorn')) return [TALK.leonaBorn]; if (once('leonaMarket')) return [TALK.leonaMarket]; } if (who === 'hattie' && once('hattieNan')) return [TALK.hattieNan]; if (who === 'perrin' && once('perrinGil')) return [TALK.perrinGil]; if (who === 'smith' && once('odoRoadAfter')) return [TALK.odoRoadAfter]; }
     if (who === 'keeper' && !M.met && G.shown.has('osricFirst')) return [TALK.leonaRoads, () => { M.met = true; G.save(); G.aims(); }]; if (!M.met) return null;
