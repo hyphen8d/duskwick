@@ -1,5 +1,6 @@
 // The Cartway: the old trade road from the town gate to Penny Cut, with woods on both sides. The grid is solid where the trees stand.
 // The Dim lies over all of it. It keeps off the hero's lantern, and off every lamp that has been lit again.
+import { FLOWERS, meadow } from './dawn.js';
 import * as THREE from 'three';
 import { Area } from './area.js';
 import { Build, cone, glow, mat } from './geo.js';
@@ -64,7 +65,7 @@ export function cartway(state) {
   const clear = (x, z, r) => !A.solid(x, z) && !A.solid(x + r, z) && !A.solid(x - r, z) && !A.solid(x, z + r) && !A.solid(x, z - r) && !A.round.some(c => Math.hypot(c.x - x, c.z - z) < c.r + r); for (let i = 0; i < 160; i++) { const x = 2 + R() * (W - 4), z = 10 + R() * 66, s = R(); if (off(x, z) > 2 && clear(x, z, s > .4 ? 1.1 : .5)) at(z, () => A.boulder(x, z, .18 + s * .28), x); }
   const spots = bands.map(() => []); for (let i = 0; i < 7000; i++) { const x = 2 + R() * (W - 4), z = 9 + R() * 68, q = R(), v = hash(Math.floor(x / 3), Math.floor(z / 3), 2); if (near[Math.floor(z) * W + Math.floor(x)] && !road(x, z) && Math.abs(z - river(x)) > 1.9 && v > .2 && !(z < 11 && x > 20 && x < 44)) spots[Math.floor(z / BAND) * 3 + (x < COLS[0] ? 0 : x < COLS[1] ? 1 : 2)].push([x, z, v > .8 && q < .4 ? 2 + Math.floor(q * 5) : q < .6 ? 1 : 0]); } spots.forEach((s, i) => { if (s.length) at(Math.floor(i / 3) * BAND, () => A.plants(TUFTS, s), [0, COLS[0], COLS[1]][i % 3]); });
   A.rooms = [{ id: 'yard', x: 48, z: 53, r: 4.6, mix: ['ss', 'sss'] }, { id: 'campside', x: 12, z: 47, r: 4, mix: ['ss', 'sm'] }, { id: 'bank', x: 54, z: 41, r: 2.4, mix: ['m', 's'] }, { id: 'path', x: 29, z: 44, r: 2, mix: ['s'] }, { id: 'meadow', x: 13, z: 18.5, r: 4, mix: ['mms', 'ssm'] }, { id: 'hollow', x: 50.5, z: 20.5, r: 3.4, mix: ['sss', 'ssm'] }, { id: 'hill', x: 33, z: 21, r: 2.4, mix: ['sm', 'ss'] }];
-  for (const k of bands) { k.b.mesh(k.g); root.add(k.g); } A.group = root; A.mist({ also: (x, z) => Math.abs(z - river(x)) < 2 }); return A.finish();
+  for (const k of bands) { k.b.mesh(k.g); root.add(k.g); } A.group = root; A.heart = { x: 31, z: 79, whole: state.done > 0, own: .5 }; A.plants(FLOWERS, meadow(A, [...A.finds, ...A.nodes, ...A.signs, ...A.carts, ...A.lamps].map(o => ({ x: o.x, z: o.z, r: 1.2 })), { off: road }), 'bloom'); A.mist({ also: (x, z) => Math.abs(z - river(x)) < 2 }); return A.finish();
 }
 // wickstone growing out of the ground: a cluster of chunky crystals that has broken it open, bright enough to be seen through the Dim. No stones in a ring around it: that is what a campfire looks like
 const FACE = ['#5e1c08', '#a83c0c', '#ec7414', '#ffac38', '#ffe6a0'].map((c, i) => new THREE.Color(c).multiplyScalar(1 + i * i * .05)), CRYSTAL = new THREE.MeshBasicMaterial({ vertexColors: true }), CRACK = new THREE.MeshBasicMaterial({ color: '#120a0c', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });

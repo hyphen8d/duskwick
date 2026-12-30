@@ -1,5 +1,6 @@
 // The Old Works: four yards where lanterns were made, each shut off from the next by a door that needs another of the lantern's powers.
 // The way goes south, west and north again, round a hill of slag, and ends at a mine that runs back under the town. Beside it: the Cooling Tunnels.
+import { FLOWERS, meadow } from './dawn.js';
 import * as THREE from 'three';
 import { Area } from './area.js';
 import { vein } from './cartway.js';
@@ -79,7 +80,7 @@ export function works(state) {
   // ---- loose slag and splinters of glass along the edges
   const keep = [...A.suns, ...A.finds, ...A.nodes, ...A.signs, A.heartAt, M, C, A.furnace, ...A.lamps, { x: 23.8, z: 38 }, { x: 16.2, z: 38 }, { x: 10.5, z: 30.2 }, { x: 10.5, z: 23.6 }]; for (let i = 0; i < 900; i++) { const x = 2 + R() * (W - 4), z = 4 + R() * (H - 8), s = R(); if (A.solid(x, z) || off(x, z) < 2 || wet(x, z) || x > 17 && x < 23.4 && z > 27 || keep.some(o => Math.hypot(o.x - x, o.z - z) < 1.9) || A.round.some(c => Math.hypot(c.x - x, c.z - z) < c.r + (s > .8 ? 1.2 : .4))) continue; let edge = false; for (let a = 0; a < 8; a++) if (A.solid(x + Math.cos(a * .785) * 1.1, z + Math.sin(a * .785) * 1.1)) edge = true; if (!edge && s < .9) continue; if (s > .8) at(x, z, (b) => b.whole(() => b.shape('slag', ball(.3 + s * .2, 1), x, .14, z, { wob: .22, scale: [1, .75, 1], low: .5 }))), A.round.push({ x, z, r: .42 }); else at(x, z, (b) => b.whole(() => b.shape('worn', cone(.07, .16 + s * .2, 4), x, 0, z, { turn: s * 9, tilt: s - .4, tint: GLASS[i % 5] }))); }
   A.rooms = [{ id: 'first', x: 57.6, z: 15.4, r: 3, mix: ['yyy', 'gy'] }, { id: 'glass', x: 55.6, z: 33.6, r: 3.2, mix: ['gg', 'gyy'] }, { id: 'stacks', x: 33.6, z: 38.4, r: 4, mix: ['nnng', 'nnyyy', 'nnhy'] }, { id: 'cast', x: 11.4, z: 39.4, r: 3, mix: ['ggnn', 'dgy'] }, { id: 'last', x: 12.4, z: 18, r: 3.4, mix: ['ggyy', 'hgnn'] }, { id: 'hole', x: 30.4, z: 50, r: 1.4, mix: ['yy', 'mm'] }];
-  for (const k of parts) { k.b.mesh(k.g); for (const m of k.g.children) if (m.isMesh && m.geometry.attributes.position.count < 700) m.castShadow = false; root.add(k.g); } A.group = root; A.mist({ also: wet }); return A.finish();
+  for (const k of parts) { k.b.mesh(k.g); for (const m of k.g.children) if (m.isMesh && m.geometry.attributes.position.count < 700) m.castShadow = false; root.add(k.g); } A.group = root; A.heart = { x: A.tower.x, z: A.tower.z, whole: S.done > 0, own: .3, mist: .4 }; A.plants(FLOWERS, meadow(A, keep.map(o => ({ x: o.x, z: o.z, r: 1.2 })), { on: ['cinder'], thick: .6, off: (x, z) => off(x, z) < 1.5 }), 'bloom'); A.mist({ also: wet }); return A.finish();
 }
 
 // ---- the Cooling Tunnels: a small, quiet cave with shelves of new glass. The night watchman stands before a door that is gone

@@ -19,7 +19,7 @@ import { gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller, wa
 import { Quests } from './quests.js';
 import { Journal } from './journal.js'; import { Stroll } from './stroll.js'; import { fresh } from './chat.js';
 import { Street } from './street.js';
-import { Dawn } from './dawn.js';
+import { Dawn, TOWN as MOOD } from './dawn.js';
 import { TOWN, ZONES } from './candle.js';
 import { Input, pointers } from './input.js';
 import { UI, clock } from './ui.js';
@@ -39,7 +39,6 @@ import { dev, hasGame, loadGame, NEW, onOther, saveGame, saveSettings, settings,
 import { FOUND, GOALS, HINTS, HOW, INTRO, MENU, PLACES, SECRET, TAGLINE, TALK, TITLE, UPGRADES } from './words.js';
 document.title = TITLE; const RESTS = ['cartway', 'cave', 'cellar', 'wood', 'hush', 'moor', 'stair', 'market', 'mere', 'sumps', 'works', 'cooling', 'under']; // where Continue may start
  const len = Math.hypot, Q = new URLSearchParams(location.search);
-const MOOD = { sky: '#7f8fd0', ground: '#4a3a50', hemi: .9, moon: '#a9b8ff', moonI: 1.5, lantern: 2, lanternR: 6 }; // the town's light. Every other place brings its own (ZONES)
 
 const BRASS = mat('brass'), FLAME = glow('#ffd27a', 2.6), flameOut = glow('#ff9a3c', 1.5), LB = new THREE.BoxGeometry(.24, .3, .24), LC = new THREE.BoxGeometry(.36, .09, .36), BALL = new THREE.IcosahedronGeometry(.24, 0);
 const ghost = (color, k, a) => Object.assign(glow(color, k), { transparent: true, opacity: a, depthWrite: false }), pale = ghost('#ffb04a', .95, .7), shine = ghost('#ffdf9a', 1.25, .6);
@@ -153,7 +152,7 @@ class Game {
   // the gate at the far end of the mill's quarter, until his flare opens it (TOWN.gate in candle.js)
   farGate() { return { ...this.area.farAt, gate: true, r: 1.9, do: 'memory', tall: 2.4, use: async () => { await this.say(TALK.farGate); if (!this.shown.has('far')) { this.shown.add('far'); this.save(); this.aims(); } } }; }
   // which creatures wait in each room changes on every trip. A room that was cleared stays empty until the next one
-  fill(A) { const few = [['s', 's'], ['s', 'm']], more = [['s', 's', 's'], ['s', 's', 'm'], ['m', 'm', 's'], ['m', 'm']]; for (const r of A.rooms) { if (this.cleared.has(r.id)) continue; const all = r.mix ? r.mix.map(m => [...m]) : r.id === 'hall' ? few.slice(0, 1) : /0$/.test(r.id) ? few : more, mix = all[Math.floor(Math.random() * all.length)], a0 = Math.random() * 6.28; mix.forEach((k, i) => { const a = a0 + i / mix.length * 6.28, f = this.spawn({ s: 'stray', m: 'moth', b: 'smudge', h: 'coat', d: 'drum', l: 'mislaid', t: 'march', k: 'kite', u: 'undertow', o: 'oarlock', c: 'clanger', n: 'snuff', g: 'shardling', y: 'shardlet', j: 'splinter' }[k], r.x + Math.cos(a) * r.r * .55, r.z + Math.sin(a) * r.r * .5); f.room = r.id; }); } }
+  fill(A) { if (Dawn.calm(this)) return; const few = [['s', 's'], ['s', 'm']], more = [['s', 's', 's'], ['s', 's', 'm'], ['m', 'm', 's'], ['m', 'm']]; for (const r of A.rooms) { if (this.cleared.has(r.id)) continue; const all = r.mix ? r.mix.map(m => [...m]) : r.id === 'hall' ? few.slice(0, 1) : /0$/.test(r.id) ? few : more, mix = all[Math.floor(Math.random() * all.length)], a0 = Math.random() * 6.28; mix.forEach((k, i) => { const a = a0 + i / mix.length * 6.28, f = this.spawn({ s: 'stray', m: 'moth', b: 'smudge', h: 'coat', d: 'drum', l: 'mislaid', t: 'march', k: 'kite', u: 'undertow', o: 'oarlock', c: 'clanger', n: 'snuff', g: 'shardling', y: 'shardlet', j: 'splinter' }[k], r.x + Math.cos(a) * r.r * .55, r.z + Math.sin(a) * r.r * .5); f.room = r.id; }); } }
   spawn(kind, x, z, now) { const f = new ({ stray: Stray, moth: Gutterwing, ...KINDS, ...KINDS5 }[kind])(this, x, z); this.area.move(f, .01, .01); if (now) { f.awake = true; this.sparks.burst(x, .4, z, 18, ['#8f7fe8', '#5a4bb0'], { speed: 1.5, up: 2.5, g: 0, life: .7 }); } this.foes.push(f); return f; }
   changed = new Set(); // mines he has been in, whose tunnels have moved since
   // Every trip out of the town finds new tunnels, until the tower's lantern has been lit
@@ -221,7 +220,7 @@ class Game {
     this.busy++; this.ui.goal(null); await this.say(TALK.bettBell); mid(A.great, 0, 0); Sound.music(null); await fly(A.great, 1.7); flare(A.great); await this.wait(1.4); s.done++;
     const time = s.time; s.best = s.best ? Math.min(s.best, time) : time; Object.assign(s, { bell: false, boss: false, gate: false, lamps: [], sparks: [], time: 0 }); this.save();
     if (first) { // the light runs along the road to the mill's tower, and its whole quarter comes out of the Dim
-      const T = A.tower, M = A.mill, S = A.safe2; Object.assign(S, { x: T.x, z: T.z, r: -2 }); mid(T, 0, 0); await fly(T, 2.6); this.douse(); S.r = 1; T.light(); flare(T); Sound.music('ending'); await this.wait(1.2); M.set(); this.person(A.brother); this.millThings(); A.safeTo = SQUARE_LIGHT; A.safe2To = MILL_LIGHT; S.r = 0; this.sound('secret'); await this.wait(1); mid(M, 1.5, 3); this.view.shake(.15); await this.wait(1.6); for (const y of [1, 3, 5]) this.sparks.burst(M.x + 1, y, M.z + 1, 30, ['#ffe7a8', '#ffc25e', '#b9a8ff'], { speed: 4, up: 1.6, g: .4, life: 1.8, drag: 1 }); this.ui.text(TALK.millBack); await this.wait(4); this.ui.text(null); const o = A.people.find(p => p.who === 'smith'); mid(o, -1.5, -1.2); await this.wait(1.6); await this.say(TALK.bettAfter); await this.say(TALK.bettNext); this.pan = null; await this.wait(.5); Sound.music('town'); this.aims(); this.busy--; return; }
+      const T = A.tower, M = A.mill, S = A.safe2; Object.assign(S, { x: T.x, z: T.z, r: -2 }); mid(T, 0, 0); await fly(T, 2.6); this.douse(); S.r = 1; T.light(); flare(T); Sound.music('ending'); await this.wait(1.2); M.set(); A.heart.lit = Dawn.sweep(this, A, [[T.x, T.z], [51, 27.6], [M.x + 1.5, M.z + 3]], 6); this.person(A.brother); this.millThings(); A.safeTo = SQUARE_LIGHT; A.safe2To = MILL_LIGHT; S.r = 0; this.sound('secret'); await A.heart.lit; mid(M, 1.5, 3); this.view.shake(.15); for (const y of [1, 3, 5]) this.sparks.burst(M.x + 1, y, M.z + 1, 30, ['#ffe7a8', '#ffc25e', '#b9a8ff'], { speed: 4, up: 1.6, g: .4, life: 1.8, drag: 1 }); this.ui.text(TALK.millBack); await this.wait(4); this.ui.text(null); const o = A.people.find(p => p.who === 'smith'); mid(o, -1.5, -1.2); await this.wait(1.6); await this.say(TALK.bettAfter); await this.say(TALK.bettNext); this.pan = null; await this.wait(.5); Sound.music('town'); this.aims(); this.busy--; return; }
     this.douse(); await this.wait(1.6); await this.say(TALK.bettQuiet); this.pan = null; Sound.music('town'); this.aims(); this.busy--;
   }
   // full: with the closing words. Then the last page, and back to the town
@@ -265,7 +264,7 @@ class Game {
   }
   // on the Cartway the hero's own lantern keeps the Dim off. A lit lamp holds a place open for good
   follow(A, h, dt) {
-    const c = U.uSafe.value, k = 1 - Math.exp(-dt * 6); if (len(c.x - h.x, c.y - h.z) > 12) c.set(h.x, h.z, A.follow, 4); c.set(c.x + (h.x - c.x) * k, c.y + (h.z - c.y) * k, A.follow + Math.sin(this.t * .9) * .25, 4); this.pools([...(this.spot ? [this.spot] : []), ...this.lampPools(dt), ...this.folk.filter(f => f.path).map(f => ({ x: f.x, z: f.z, r: 2.4 }))]); this.zone?.along?.(this, A);
+    const c = U.uSafe.value, k = 1 - Math.exp(-dt * 6); if (len(c.x - h.x, c.y - h.z) > 12) c.set(h.x, h.z, A.follow, 4); c.set(c.x + (h.x - c.x) * k, c.y + (h.z - c.y) * k, A.follow + Math.sin(this.t * .9) * .25, 4); U.uSpot.value = this.spot ? 1 : 0; this.pools([...(this.spot ? [this.spot] : []), ...this.lampPools(dt), ...this.folk.filter(f => f.path).map(f => ({ x: f.x, z: f.z, r: 2.4 }))]); this.zone?.along?.(this, A);
   }
   mute() { settings.muted = !settings.muted; Sound.muted = settings.muted; saveSettings(); }
   // the journal (journal.js). Its strip has the ways on that are open just now

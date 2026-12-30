@@ -2,12 +2,12 @@
 // and the way home with the flame. It plugs into main.js like the forest does (see candle.js). M is the Moor's part of the saved game.
 import { moor, NEEDED } from './moor.js';
 import { Sound } from './audio.js';
-import { Dawn, towers } from './dawn.js';
+import { Dawn, SIGHT, towers } from './dawn.js';
 import { has } from './lightstep.js';
 import { FOUND, GOALS, HINTS, MOOR_FINDS, PLACES, SECRET, TALK } from './words.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], lit = (M) => NEEDED.filter(id => M.lamps.includes(id)).length;
 // how far he can see: the fog rolls back with every lamp on the hills
-const FOG = { first: 7.6, lamp: 1.4, done: { 3: 15, 4: 22, 5: 60 }, speed: .5 }, sight = (M, S) => (M.done ? FOG.done[towers(S)] || FOG.done[3] : FOG.first + lit(M) * FOG.lamp);
+const FOG = { first: 7.6, lamp: 1.4, speed: .5 }, sight = (M, S) => (M.done ? SIGHT[Math.max(3, towers(S))] : FOG.first + lit(M) * FOG.lamp);
 const LEDGE = 10, JAR = { far: 14, many: 5 }; // wickstone on a ledge. How far the jar's fireflies notice something, and how many fly out in a second
 export const free = (A, o, r = .5) => { for (let d = 0; d < 6; d += .4) for (let i = 0; i < 12; i++) { const x = o.x + Math.cos(i * .524) * d, z = o.z + Math.sin(i * .524) * d; if ([[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => !A.solid(x + a, z + b)) && !A.round.some(c => len(c.x - x, c.z - z) < c.r + r)) return { x, z }; } return { x: o.x, z: o.z }; };
 
