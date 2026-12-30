@@ -9,7 +9,7 @@ import { patch } from './view.js';
 const len = Math.hypot, FOAM = ['#bfe6e4', '#7fc4c8', '#e8fbf6'];
 // low, high: seconds the water stays down and up. rate: how fast it moves, in levels a second. drained: seconds a wheel keeps it down. warn: how long it bubbles before it rises. wade: how much of his speed is left
 export const TIDE = { low: 6, high: 8, rate: .4, drained: 15, warn: 1.4, wade: .58 };
-const WATER = patch(new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: .5, emissive: '#0a222c', emissiveIntensity: .7 }), 'soft');
+const WATER = patch(new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: .5, emissive: '#0a222c', emissiveIntensity: .7 }), 'pool');
 
 export class Pool {
   // stones: high places that stay dry, { x, z, r }. moves: does it rise and fall by itself? level: 0 is dry, 1 is as high as it gets
