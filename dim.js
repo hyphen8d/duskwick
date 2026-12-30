@@ -8,7 +8,7 @@ import { D, FINE, REACH } from './dimfx.js';
 import { CELL, FRAMES, KINDS, atlas } from './art/lost.js';
 let seed = 90210; const R = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const ease = (x) => x * x * (3 - 2 * x), clamp = (x) => Math.max(0, Math.min(1, x)), len = Math.hypot;
-const TUNE = { fingers: 6, tick: 1 / 15, stop: 2.5, far: 6.6, cell: 4.3, lost: 26 };
+const TUNE = { fingers: 4, tick: 1 / 15, stop: 2.5, far: 6.6, cell: 4.3, lost: 26 };
 const data = D.uReach.value.image.data, HALF = REACH / FINE / 2 - .6;
 const slots = Array.from({ length: TUNE.fingers }, (_, i) => ({ wait: .3 + i * .45, on: false, crook: new Float32Array(6) })), scraps = Array.from({ length: 26 }, () => ({ left: 0, bits: new Float32Array(24) })), jolts = [0, 1].map(i => ({ v: D.uRecoil.value[i], t: 99, peak: 0, hold: 0, last: 0 }));
 let area = null, alive = 0, tick = 0, still = 0, dirty = false, lantern = null, glare = null, rimT = 0, px = 0, pz = 0, cx = 0, cz = 0, lost = null, look = 0;
