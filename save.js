@@ -14,7 +14,7 @@ const APP = 'duskwick' + (next ? '-next' : '') + (dev ? '-dev' : ''), SCHEMA = 4
     const gone = ['callflour', 'calldough', 'callecho', 'callmeadow', 'echoRuns', 'goatHelp']; return { ...o, quests: { ...q, ...kept }, trail: kept.flour, stone: (o.stone || 0) + (q.meadow === 2 ? 6 : 0) /* Hattie's thanks */, hints: Array.isArray(o.hints) ? o.hints.filter(h => !gone.includes(h)) : [] };
   },
 };
-export const testing = Q.has('test');
+export const testing = Q.has('test') || !!window.duskMock; // the mockup (mock.html) never writes a save either
 const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
 const KEY = { game: `${APP}:game`, settings: `${APP}:settings` };
 // lamps, sparks and memories: ids. gate: the big gate is open. seed: which tunnels the mine has now, 0 = none yet. bell: the Foreman's flame is carried (the name is from an older story). done: how often it was brought home. best: seconds. heart: the extra heart was found.

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Moor in three stages</title>
+<meta name="claude:search" content="A playable mockup of one area of a pixel art adventure in three stages: gray and swallowed by darkness, a tower just lit with color sweeping across the hills, and fully restored at dawn. Three buttons switch the stage, and a row of numbers moves the sky from night to morning.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three/three.module.js" } }</script>
+<style>
+.stages { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; justify-items: center; width: max-content; max-width: 96vw; }
+.stages .three, .stages .sky { display: flex; gap: 8px; align-items: center; background: #14101fd8; padding: 6px; }
+.stages button { font: 24px Text, sans-serif; min-height: 44px; padding: 4px 16px; background: #3a2c4c; color: #efe3cb; border: 0; cursor: pointer; white-space: nowrap; }
+.stages button.on { background: #ffc85a; color: #2a1a0e; } .stages button:focus-visible { outline: 3px solid #efe3cb; }
+.stages .dot { min-width: 40px; padding: 4px 0; font-size: 21px; } .stages span { font: 21px Text, sans-serif; color: #d6cdea; padding: 0 8px; white-space: nowrap; }
+@media (max-height: 460px) { .stages { grid-auto-flow: column; } .stages button { font-size: 19px; padding: 4px 9px; min-height: 40px; } .stages .dot { min-width: 32px; } .stages .sky span { display: none; } }
+@media (max-width: 480px) { .stages button { font-size: 20px; padding: 4px 11px; } .stages .dot { min-width: 34px; } .stages .three, .stages .sky { gap: 5px; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="ui"></div>
+<i id="wait"></i>
+<script type="module" src="mock.js"></script>
+</body>
+</html>
