@@ -2,11 +2,12 @@
 // and the way home with the flame. It plugs into main.js like the forest does (see candle.js). M is the Moor's part of the saved game.
 import { moor, NEEDED } from './moor.js';
 import { Sound } from './audio.js';
+import { Dawn, towers } from './dawn.js';
 import { has } from './lightstep.js';
 import { FOUND, GOALS, HINTS, MOOR_FINDS, PLACES, SECRET, TALK } from './words.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], lit = (M) => NEEDED.filter(id => M.lamps.includes(id)).length;
 // how far he can see: the fog rolls back with every lamp on the hills
-const FOG = { first: 7.6, lamp: 1.4, done: 12.6, speed: .5 }, sight = (M) => (M.done ? FOG.done : FOG.first + lit(M) * FOG.lamp);
+const FOG = { first: 7.6, lamp: 1.4, done: { 3: 15, 4: 22, 5: 60 }, speed: .5 }, sight = (M, S) => (M.done ? FOG.done[towers(S)] || FOG.done[3] : FOG.first + lit(M) * FOG.lamp);
 const LEDGE = 10, JAR = { far: 14, many: 5 }; // wickstone on a ledge. How far the jar's fireflies notice something, and how many fly out in a second
 export const free = (A, o, r = .5) => { for (let d = 0; d < 6; d += .4) for (let i = 0; i < 12; i++) { const x = o.x + Math.cos(i * .524) * d, z = o.z + Math.sin(i * .524) * d; if ([[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => !A.solid(x + a, z + b)) && !A.round.some(c => len(c.x - x, c.z - z) < c.r + r)) return { x, z }; } return { x: o.x, z: o.z }; };
 
@@ -24,12 +25,12 @@ export const Common = {
 export const hills = {
   ...Common, build: moor, mood: { sky: '#8c9cc0', ground: '#4a4a40', hemi: 1.05, moon: '#b8c8ff', moonI: 1.1, lantern: 8, lanternR: 9.5 },
   enter(G, A) {
-    const M = G.state.moor; this.G = G; this.stood = 0; this.gust = 8; A.follow = sight(M); Sound.layers?.(lit(M)); const memory = (at, r, tall, use) => G.things.push({ x: at.x, z: at.z, r, do: 'memory', tall, use });
+    const M = G.state.moor; this.G = G; this.stood = 0; this.gust = 8; A.follow = sight(M, G.state); Sound.layers?.(lit(M)); const memory = (at, r, tall, use) => G.things.push({ x: at.x, z: at.z, r, do: 'memory', tall, use });
     for (const l of A.lamps) if (!l.on) G.things.push({ x: l.x, z: l.z, r: 1.8, do: 'lamp', tall: 2.7, use: (o) => this.wake(l, o) }); for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.4, do: 'read', tall: 2.1, use: () => G.say(TALK[s.say]) });
     for (const f of A.finds) if (!M.finds.includes(f.id)) G.secret({ x: f.x, z: f.z, r: 2, do: 'memory', tall: 1.4, use: (o) => this.find(f, o, M.finds, MOOR_FINDS, 'moor', async () => G.ui.hint(HINTS.moorFinds, 4)) }); if (!M.heart) G.drops.push({ ...A.heartAt, big: true, of: M });
     G.things.push({ x: A.mouthAt.x, z: A.mouthAt.z + .6, r: 2, do: lit(M) > 2 ? 'enter' : 'memory', tall: 3.2, mouth: true, use: () => (lit(M) > 2 ? G.travel('stair') : G.say(this.shut(M))) }); if (!M.done) memory(A.block, 3, 1.8, () => G.say(TALK.southRoad));
     G.things.push({ x: A.fold.x, z: A.fold.z + .7, r: 1.7, do: 'enter', tall: 1.9, use: () => G.travel('fold') }); if (!M.dyer) this.sleeper = this.doze(G, A);
-    G.fill(A); if (!M.done && !G.cleared.has('stones')) { G.spawn('mislaid', A.ringGap.x, A.ringGap.z).room = 'stones'; G.spawn('mislaid', A.ring.x + 2.2, A.ring.z + 2.4).room = 'stones'; } if (!G.cleared.has('coffer')) { const p = A.coffers[Math.floor(Math.random() * A.coffers.length)]; G.spawn('coffer', p.x, p.z).room = 'coffer'; }
+    if (towers(G.state) > 4) { Dawn.morning(G, A); return; } G.fill(A); if (!M.done && !G.cleared.has('stones')) { G.spawn('mislaid', A.ringGap.x, A.ringGap.z).room = 'stones'; G.spawn('mislaid', A.ring.x + 2.2, A.ring.z + 2.4).room = 'stones'; } if (!G.cleared.has('coffer')) { const p = A.coffers[Math.floor(Math.random() * A.coffers.length)]; G.spawn('coffer', p.x, p.z).room = 'coffer'; }
   },
   shut: (M) => (lit(M) ? TALK.moorShutSome : TALK.moorShut),
   arrive() { if (this.G.state.moor.flame) this.G.aims(); else if (this.G.area.name === 'moor') this.once('moorIn'); },
@@ -41,7 +42,7 @@ export const hills = {
     const f = G.person({ who: 'saffi', ...A.dyerAt }); G.sound('memory'); G.sparks.burst(f.x, .8, f.z, 24, GOLD, { speed: 1.6, up: 2.4, g: -.4, life: 1.1 }); await G.aside(f); await G.say(TALK.dyerFound.slice(2)); G.leave(f, A.start); G.pan = f; await G.wait(2.4); G.pan = null; this.sleeper = null; G.busy--;
   },
   step(G, A, dt) {
-    const h = G.hero, M = G.state.moor, B = A.gate, near = (o, d) => len(o.x - h.x, o.z - h.z) < d, to = sight(M), T = A.tower; if (B.rising) { B.up = Math.min(1, B.up + dt * .7); B.g.position.y = B.up * -2.8; } A.follow += Math.sign(to - A.follow) * Math.min(Math.abs(to - A.follow), dt * FOG.speed);
+    const h = G.hero, M = G.state.moor, B = A.gate, near = (o, d) => len(o.x - h.x, o.z - h.z) < d, to = sight(M, G.state), T = A.tower; if (B.rising) { B.up = Math.min(1, B.up + dt * .7); B.g.position.y = B.up * -2.8; } A.follow += Math.sign(to - A.follow) * Math.min(Math.abs(to - A.follow), dt * FOG.speed);
     // the fog drifts by, thinner with every lamp
     if (Math.random() < dt * (M.done ? 1 : 9 - lit(M) * 2.4)) { const a = Math.random() * 6.28, r = A.follow * (.55 + Math.random() * .5); G.sparks.add({ x: h.x + Math.cos(a) * r, y: .3 + Math.random() * 1.6, z: h.z + Math.sin(a) * r, vx: .7, vz: .2, vy: .05, life: 3.4, color: '#a9b4c8', size: 3, bright: .5 }); } if ((this.gust -= dt) < 0) { this.gust = 14 + Math.random() * 16; G.sound('windGust', { vol: .5 }); }
     if (T && near(T, 16) && Math.random() < dt * 5) G.sparks.add({ x: T.x + Math.random() - .5, y: 7, z: T.z + Math.random() - .5, vy: .6, life: 1.6, color: '#ffd27a', size: 2, bright: 1.6 });
@@ -105,7 +106,7 @@ export const Roads = {
     const cut = async (name, at, look) => { G.fadeTo = 1; await G.wait(1); G.enter(name, at); Sound.music('ending'); G.ui.goal(null); for (const f of G.foes.splice(0)) f.remove(); G.pan = look(G.area); G.view.focus.set(G.pan.x, .6, G.pan.z); return G.area; }, hide = () => { G.hero.s.obj.visible = G.hero.blob.o.visible = false; };
     G.busy++; G.ui.goal(null); Sound.music(null); G.pan = { ...A.great }; G.flame.to = { x: A.great.x, y: A.great.y + .3, z: A.great.z }; G.sound('plant'); await G.wait(1.7); A.great.surge = A.great.power = 1; flare(A.great); G.douse(); M.done++; Object.assign(M, { flame: false, boss: false, big: false, tunnels: [], sparks: [], seed: again ? M.seed : 0 }); G.save(); await G.wait(1.5); if (again) { Sound.music('town'); G.pan = null; G.aims(); G.busy--; return; }
     // the Moor: the guide's tower lights, and the fog is gone
-    A = await cut('moor', { x: 36.4, z: 30 }, (A) => ({ x: A.tower.x, z: A.tower.z + 3 })); const T = A.tower; T.set(false); hide(); A.follow = 5; G.spot = { x: T.x, z: T.z + 1, r: 5 }; G.kindle(T.x - 1, 2.4, T.z + 4); G.fadeTo = 0; await G.wait(1.2); G.flame.to = { x: T.x + T.at[0], y: T.at[1], z: T.z + T.at[2] }; G.sound('plant'); await G.wait(1.9); G.douse(); T.set(true); flare({ x: T.x, z: T.z }, T.at[1]); G.sound('fogLift'); for (let k = 0; k < 1; k += .025) { G.spot.r = 5 + k * 9; await G.wait(.05); } G.ui.text(TALK.moorBack); await G.wait(3.4); G.ui.text(null);
+    A = await cut('moor', { x: 36.4, z: 30 }, (A) => ({ x: A.tower.x, z: A.tower.z + 3 })); const T = A.tower; T.set(false); hide(); Dawn.dusk(G, A); A.follow = 5; G.spot = { x: T.x, z: T.z + 1, r: 5 }; G.kindle(T.x - 1, 2.4, T.z + 4); G.fadeTo = 0; await G.wait(1.2); G.flame.to = { x: T.x + T.at[0], y: T.at[1], z: T.z + T.at[2] }; G.sound('plant'); await G.wait(1.9); G.douse(); T.set(true); flare({ x: T.x, z: T.z }, T.at[1]); G.sound('fogLift'); await Dawn.sweep(G, A, [[T.x, T.z + 3.4], [35, 29.6], [29.6, 35], [25, 38.6]]); G.ui.text(TALK.moorBack); await G.wait(3.4); G.ui.text(null);
     // the Market Road: the first travellers in a very long time
     A = await cut('market', null, (A) => A.view); hide(); G.spot = { ...G.pan, r: 13 }; G.fadeTo = 0; await G.wait(.8); G.ui.text(PLACES.market); await G.wait(3.6); G.ui.text(null);
     // the square: who comes walking in from the south
