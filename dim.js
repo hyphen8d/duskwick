@@ -88,8 +88,10 @@ class Lost {
   }
 }
 const clear = () => { if (dirty) { data.fill(0); D.uReach.value.needsUpdate = true; dirty = false; } };
+// small places without a color of their own lie under somebody else's tower
+const UNDER = { night: 'works', fold: 'moor', oak: 'wood' };
 export const Dim = {
-  level: (G, A) => A.heart && Dawn.now && (Dawn.now.whole || Dawn.now.color > 0) ? 0 : 1,
+  level: (G, A) => G.state[UNDER[A.name]]?.done > 0 || A.heart && Dawn.now && (Dawn.now.whole || Dawn.now.color > 0) ? 0 : 1,
   step(G, dt) {
     if (!lost) { lost = new Lost(); G.view.scene.add(lost.o); } const A = G.area, h = G.hero, want = this.level(G, A);
     if (A !== area) { area = A; alive = want; still = 0; rimT = 0; lost.list.length = 0; look = 0; slots.forEach((f, i) => { f.on = false; f.wait = .3 + i * .45; }); for (const s of scraps) s.left = 0; for (const j of jolts) { j.t = 99; j.v.w = 0; } px = h.x; pz = h.z; lantern = G.lantern; glare = G.glare; }
