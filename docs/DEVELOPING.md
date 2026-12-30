@@ -7,7 +7,7 @@
 | `actors.js` | The Warden, the creatures, the Foreman and his two apprentices. `TUNE` at the top holds every fight number |
 | `places.js` | The Old Road and the town, with the mill's quarter that comes back later |
 | `buildings.js` | Houses with their own shape, windows, doors, signs and colours, cloth in the wind, benches and flowers. `Village` holds the parts |
-| `gear.js` | What Odo's work on the sword, the shield and the lantern does in play, and the scene at his forge. The third steps add no strength, only something new to do (`steps`). Numbers are in `TUNE.gear` (`actors.js`), pictures in `art/gear.js`, the hero's look in `art/warden.js` |
+| `gear.js` | What Odo's work on the sword, the shield and the lantern does in play, and the scene at his forge. The round buttons and the list of controls show these pictures too. The third steps add no strength, only something new to do (`steps`). Numbers are in `TUNE.gear` (`actors.js`), pictures in `art/gear.js`, the hero's look in `art/warden.js` |
 | `props.js` | The bigger props that are drawn with care: carts, logs, beds, statues, racks, cracked walls. `prop(b, 'handcart', x, z, { ry, s })` puts one into the meshes of a place, so it costs no draw call. To add one, write it under `DRAW` round 0,0 |
 | `sunstones.js` | The stones the best upgrades need, one call to place each. When a zone adds some, give them new ids and raise `SUNS`, and say in `near` from when on they can be reached |
 | `cartway.js` | The Cartway, the wild road between the town and the mine: bridge, carts, camp, things to find |
@@ -138,6 +138,9 @@ Merging to `main` publishes through GitHub Actions. This needs Settings > Pages 
 ## iPhone and iPad
 - **Sound.** iOS takes the sound away for a timer, a call or another app, and the audio context it leaves can stay silent while it says `running`. `audio.js` watches its clock, and the next tap makes a new context that goes on with the same music. Anything the engine must remember has to be set again in `open()`.
 - **Zoom.** Safari in a tab ignores `user-scalable=no` and zooms in on what is tapped twice. `input.js` takes the second tap from it and clicks by itself.
+- **Skip and the menu button** stand in the same place, so the menu button ignores a finger that lands within 0.7 seconds of one on Skip.
+- **Hearts and the goal.** Hearts stand in rows of six (`--heart`, `--hearts` in `style.css`), and the goal keeps out of their way. On a phone held upright they share one row and get smaller from the tenth on. The part `touch` checks this for 11 hearts.
+- **Speed.** Noise in the shaders of `view.js` is only worked out near an edge of the light or of the color, as most of the screen has neither. The moon's shadows are drawn every second time while the picture stands still.
 - **Size.** `--notch` in `style.css` is the room for the notch on a phone held upright. Safari's bars change the height of the page as they come and go, and `View.resize` keeps the scale through that.
 
 ## Dev mode

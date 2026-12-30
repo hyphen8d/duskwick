@@ -3,7 +3,7 @@
 //   the camera moves in whole pixels, and the last pass adds the remainder back, so scrolling is smooth and nothing shimmers
 //   lights   a fixed pool: the nearest ones are used, so the number never changes and shaders never rebuild
 import * as THREE from 'three';
-import { BREATHE, D, DECLARE, FINGERS } from './dimfx.js';
+import { BREATH, BREATHE, D, DECLARE, FINGERS } from './dimfx.js';
 import { WILD, water, WATER_HEAD } from './water.js';
 export const PPU = 20, PITCH = 42 * Math.PI / 180, S = Math.SQRT1_2, COS = Math.cos(PITCH), SIN = Math.sin(PITCH);
 export const RIGHT = { x: S, z: -S }, UP = { x: -S, z: -S }; // the screen's right and up, on the ground
@@ -19,9 +19,11 @@ const OPEN = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat)
 export const EDGE = 5; // the furthest it measures, in world units
 export const edgeOf = (A) => { U.uEdge.value = A.edge || OPEN; U.uEdgeAt.value.set(A.w, A.h); };
 const NOISE = `float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}`;
+// Most of the screen is either wholly in color or wholly without, so the noise (dear on a phone) is worked out only near an edge.
 // how much color a spot has: all of it behind the edge that runs out from the tower, round a lit lamp, and round the hero's own lantern
 const ALIVE = `float wakeAt(vec2 p){ return min(length(p - uWake.xy) - uWake.z, length(p - uHome.xy) - uHome.z) + (ns(p*.45) - .5)*4. + (ns(p*2.1) - .5)*1.2; }
-  float alive(vec2 p){ if (uWake.w <= 0.) return 1.; float n = ns(p*1.3) - .5, a = 1. - smoothstep(-1.4, 1., wakeAt(p)); a = max(a, 1. - smoothstep(1.4, 3.8, length(p - uHero.xz) + n)); for (int i = 0; i < 4; i++) if (uPools[i].z > 0. && float(i) >= uSpot) a = max(a, 1. - smoothstep(uPools[i].z*.3, uPools[i].z*.62, length(p - uPools[i].xy) + n)); return mix(1., a, uWake.w); }`;
+  float alive(vec2 p){ if (uWake.w <= 0.) return 1.; float w = min(length(p - uWake.xy) - uWake.z, length(p - uHome.xy) - uHome.z); if (w < -4.) return 1.; float a = w > 3.6 ? 0. : 1. - smoothstep(-1.4, 1., wakeAt(p)), h = length(p - uHero.xz); bool near = h < 4.3; for (int i = 0; i < 4; i++) if (uPools[i].z > 0. && float(i) >= uSpot && length(p - uPools[i].xy) < uPools[i].z*.62 + .5) near = true;
+    if (near) { float n = ns(p*1.3) - .5; a = max(a, 1. - smoothstep(1.4, 3.8, h + n)); for (int i = 0; i < 4; i++) if (uPools[i].z > 0. && float(i) >= uSpot) a = max(a, 1. - smoothstep(uPools[i].z*.3, uPools[i].z*.62, length(p - uPools[i].xy) + n)); } return mix(1., a, uWake.w); }`;
 // kinds: 'world' (walls near the camera open up round the hero), 'flat' (never opens), 'soft' (ground whose edge crumbles pixel by pixel, see Area.patches), 'sprite', 'tuft' (sways, and lies low where the color is gone), 'bloom' (grows only where the color is back), 'water', 'stream' and 'pool' (water.js)
 export function patch(mat, kind = 'world') {
   const grass = kind === 'tuft' || kind === 'bloom', wet = kind === 'water' || kind === 'stream' || kind === 'pool', soft = kind === 'soft' || kind === 'pool';
@@ -51,8 +53,9 @@ export function patch(mat, kind = 'world') {
         ${kind === 'sprite' ? '' : `if (uCloud > 0.) outgoingLight *= 1. - uCloud * smoothstep(.45, .75, ns(floor(vW.xz*10.)*.012 + uTime*vec2(.045, .02))); if (uGleam > 0.) { float g = wakeAt(floor(vW.xz*10.)/10.); outgoingLight += uGleam * (diffuseColor.rgb*1.5 + .1) * vec3(1., .72, .34) * exp(-g*g*(g > 0. ? 2. : .5)); }`}
         ${kind === 'sprite' ? `outgoingLight = min(outgoingLight + diffuseColor.rgb*.07, diffuseColor.rgb*1.05 + totalEmissiveRadiance); outgoingLight = mix(outgoingLight, outgoingLight*vec3(.42,.36,.78) + vec3(.012,.008,.035), uShroud); outgoingLight += uFlash * vec3(1.,.93,.8);` : ''}
         ${kind === 'sprite' ? '' : 'float misty = 0.;'}
-        { vec2 p = floor(vW.xz*10.)/10.; float d = length(p - uSafe.xy) - uSafe.z; for (int i = 0; i < 4; i++) d = min(d, length(p - uPools[i].xy) - uPools[i].z); d += (ns(p*.55 + uTime*.12) - .5)*5. + (ns(p*1.7 - uTime*.2) - .5)*2.; ${BREATHE} float k = smoothstep(0., uSafe.w, d); ${kind === 'sprite' ? '' : `{ float e = texture2D(uEdge, p / uEdgeAt).r * ${EDGE.toFixed(1)}; k = max(k, 1. - smoothstep(.5, 3.2, e + (ns(p*.55 + uTime*.12) - .5)*2.4 + (ns(p*1.7 - uTime*.2) - .5)*1.)); }`} k = floor(k*6.+hs(floor(gl_FragCoord.xy))*.5)/6.;${kind === 'sprite' ? '' : ' misty = k > .99 ? 1. : k * step(.03, uDim.r); /* nothing has an edge where the Dim covers all of it */'}
-          float wisp = smoothstep(.62,.8, ns(p*.9 + vec2(uTime*.25,-uTime*.15))) * smoothstep(0.,.5,k)*(1.-smoothstep(.6,1.,k)); outgoingLight = mix(outgoingLight, uDim, k) + wisp*(uDim*.6 + vec3(.043,.025,.112)); ${FINGERS(kind !== 'sprite')} }
+        { vec2 p = floor(vW.xz*10.)/10.; float d = length(p - uSafe.xy) - uSafe.z; for (int i = 0; i < 4; i++) d = min(d, length(p - uPools[i].xy) - uPools[i].z); ${BREATHE} float e = ${kind === 'sprite' ? '9.' : `texture2D(uEdge, p / uEdgeAt).r * ${EDGE.toFixed(1)}`}, k = 0.;
+          /* wholly dark or wholly lit, whatever the noise says: 6.9 is the most it can add up to */ if (d > uSafe.w + 6.9) k = 1.; else if (d > -6.9 || e < 4.95) { float n1 = ns(p*.55 + uTime*.12) - .5, n2 = ns(p*1.7 - uTime*.2) - .5; d += n1*5. + n2*2.; ${BREATH} k = smoothstep(0., uSafe.w, d); ${kind === 'sprite' ? '' : 'k = max(k, 1. - smoothstep(.5, 3.2, e + n1*2.4 + n2));'} } k = floor(k*6.+hs(floor(gl_FragCoord.xy))*.5)/6.;${kind === 'sprite' ? '' : ' misty = k > .99 ? 1. : k * step(.03, uDim.r); /* nothing has an edge where the Dim covers all of it */'}
+          float wisp = k <= 0. || k >= 1. ? 0. : smoothstep(.62,.8, ns(p*.9 + vec2(uTime*.25,-uTime*.15))) * smoothstep(0.,.5,k)*(1.-smoothstep(.6,1.,k)); outgoingLight = mix(outgoingLight, uDim, k) + wisp*(uDim*.6 + vec3(.043,.025,.112)); ${FINGERS(kind !== 'sprite')} }
         #include <opaque_fragment>
         ${kind === 'sprite' ? 'gl_FragColor.a = .5;' : 'if (misty > .3) gl_FragColor.a = .5; /* no dark outlines in a pale mist */'}`);
     // only while a big boss comes in (cine.js). uGrey: a circle without color, x, z, how wide, how strong. uWarm: a small one inside it that keeps its color. uSil: only his shape is seen. uKeep: he keeps his color. uRim: light along his edge, w: from which side
@@ -82,14 +85,14 @@ export class View {
       uniform sampler2D t, z, b; uniform float k, hurt, fade, dark, exposure, rim, uTime; uniform vec2 sub, res; varying vec2 vUv; ${NOISE}
       float dz(ivec2 p){ return texelFetch(z, p, 0).r * ${(FAR - NEAR).toFixed(1)}; }
       uniform float zm; void main(){ vec2 pf = gl_FragCoord.xy / k; if (zm != 1.) { vec2 mid = (res - 3.) * .5; pf = (pf - mid) / zm + mid; } pf += 1. + sub; ivec2 p = ivec2(floor(pf)); vec4 s = texelFetch(t, p, 0); vec3 c = s.rgb; float d0 = dz(p), e = 0.;
-        for (int i = 0; i < 4; i++) { ivec2 o = i==0?ivec2(1,0):i==1?ivec2(-1,0):i==2?ivec2(0,1):ivec2(0,-1); float dd = d0 - dz(p+o); if (dd > .55 && texelFetch(t, p+o, 0).a > .75) e = 1.; } // a dark line where something stands in front
-        if (s.a > .75 && d0 < ${(FAR - NEAR - 1).toFixed(1)}) /* none on the empty sky */ c *= 1. - e*.45*smoothstep(.02, .07, max(c.r, max(c.g, c.b)));
+        bool lined = s.a > .75 && d0 < ${(FAR - NEAR - 1).toFixed(1)}; /* none on the empty sky */ if (lined) for (int i = 0; i < 4; i++) { ivec2 o = i==0?ivec2(1,0):i==1?ivec2(-1,0):i==2?ivec2(0,1):ivec2(0,-1); float dd = d0 - dz(p+o); if (dd > .55 && texelFetch(t, p+o, 0).a > .75) e = 1.; } // a dark line where something stands in front
+        if (lined) c *= 1. - e*.45*smoothstep(.02, .07, max(c.r, max(c.g, c.b)));
         c += texture2D(b, pf / res).rgb * .85; c *= exposure;
         c = c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); // film curve
         float l = dot(c, vec3(.3,.59,.11)); c = mix(vec3(l), c, 1.16); c += vec3(.004,.002,.014) * (1. - smoothstep(0., .3, l));
         vec2 v = vUv - .5; float vg = dot(v, v); c *= 1. - vg*(rim + dark*1.5); c = mix(c, c*vec3(.7,.62,1.), dark*.5);
         c = mix(c, vec3(.55,.03,.07), hurt * smoothstep(.08,.5,vg) );
-        float n = ns(floor(pf)*.05 + 3.); c *= 1. - smoothstep(n*.5, n*.5+.5, fade*1.001);
+        if (fade > 0.) { float n = ns(floor(pf)*.05 + 3.); c *= 1. - smoothstep(n*.5, n*.5+.5, fade*1.001); }
         c = clamp(c, 0., 1.); c = mix(c*12.92, 1.055*pow(c, vec3(1./2.4)) - .055, step(.0031308, c)); gl_FragColor = vec4(c, 1.); }`);
     this.post.uniforms.zm = { value: 1 }; // how much closer a scene looks
     this.resize(); addEventListener('resize', () => this.resize());
@@ -116,6 +119,8 @@ export class View {
     // the point on the plane through the origin that the camera looks at
     this.cam.position.copy(R3).multiplyScalar(A).addScaledVector(U3, B).addScaledVector(F3, f.dot(F3) - DIST); this.cam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R3, U3, F3.clone().negate())); this.cam.updateMatrixWorld();
     const mx = Math.round(f.x), mz = Math.round(f.z); this.moon.target.position.set(mx, 0, mz); this.moon.position.set(mx + this.sun.x, this.sun.y, mz + this.sun.z);
+    // houses and trees stand still, so the shadows of the moon are drawn anew when the picture moves on, and else only every second time, for creatures, sails, gates and the like
+    const lie = `${mx},${mz},${this.sun.x},${this.sun.y},${this.sun.z},${this.w},${this.scene.children.length}`; this.moon.shadow.autoUpdate = false; if (lie !== this.lie || (this.moonT = (this.moonT || 0) + 1) > 1) { this.moon.shadow.needsUpdate = true; this.moonT = 0; } this.lie = lie;
     const near = [...this.lights].map(l => [l, (l.x - f.x) ** 2 + (l.z - f.z) ** 2 - l.range ** 2]).sort((p, q) => p[1] - q[1]);
     this.pool.forEach((p, i) => { const l = near[i]?.[0]; if (!l) { p.intensity = 0; return; } p.position.set(l.x, l.y, l.z); p.color.copy(l.color3); p.distance = l.range; p.intensity = l.power * (1 - l.flicker + l.flicker * (Math.sin(t * 9 + l.seed) * .5 + Math.sin(t * 23 + l.seed * 3) * .5)); });
     this.lantern.position.set(hero.x + .45, 1.7, hero.z + .45); if (this.every > 1) { this.lantern.shadow.autoUpdate = false; this.lantern.shadow.needsUpdate = (this.n = (this.n || 0) + 1) % this.every === 0; } this.lantern.intensity = this.base * (hero.glow ?? 1) * (.94 + Math.sin(t * 11) * .03 + Math.sin(t * 27) * .03);
