@@ -3,7 +3,6 @@
 // To give somebody else a trade: a sheet in art/trades.js (single pictures of the work, and what is put down while they talk), and a line in TRADES. For a chat a line in CHATS is enough.
 import { TUNE } from './actors.js';
 import { ready } from './lane.js';
-import { PITCH } from './pitch.js';
 import { bakerTrade, keeperTrade, millerTrade, smithTrade } from './art/trades.js';
 import { RIGHT, Sprite } from './view.js';
 const len = Math.hypot, EMBER = ['#fff6cf', '#ffc25e', '#ff8a34', '#ff6a2a'], DUST = ['#a8988c', '#c4b4a0', '#8a7c78'], FLOUR = ['#fbf8ee', '#e4dfd6', '#c8c2c0'];
@@ -70,7 +69,7 @@ export const Trades = {
   all: [], folk: null, n: 0,
   clear() { for (const w of this.all) w.stop(); this.all = []; this.folk = null; },
   step(G, dt) {
-    const on = PITCH.people && G.area.name === 'town' && !(ready(G.state) && !G.state.works.met); if (!on) { if (this.folk) this.clear(); return; }
+    const on = G.area.name === 'town' && !(ready(G.state) && !G.state.works.met); if (!on) { if (this.folk) this.clear(); return; }
     if (this.folk !== G.folk || this.n !== G.folk.length) { this.clear(); this.folk = G.folk; this.n = G.folk.length; const by = (who) => G.folk.find(p => p.who === who); for (const f of G.folk) if (TRADES[f.who]) this.all.push(new Work(G, f, TRADES[f.who])); for (const [a, b] of CHATS) { const p = by(a), q = by(b); if (p && q && len(p.x - q.x, p.z - q.z) < 3) this.all.push(new Chat(G, p, q)); } }
     const rest = G.busy && G.pan; for (const w of this.all) w.step(dt, rest); // in the scenes of the story everybody stands and listens
   },

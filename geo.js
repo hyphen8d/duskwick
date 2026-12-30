@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { tex, hash } from './tex.js';
 import { patch } from './view.js';
 const mats = {};
-export const mat = (n, kind = 'world') => (mats[n + kind] ||= patch(new THREE.MeshLambertMaterial({ map: tex(n), vertexColors: true, side: THREE.FrontSide }), kind, n === 'grass' || n === 'moss'));
+export const mat = (n, kind = 'world') => (mats[n + kind] ||= patch(new THREE.MeshLambertMaterial({ map: tex(n), vertexColors: true, side: THREE.FrontSide }), kind));
 const FLAT = new Set(['grass', 'dirt', 'moss', 'cinder']), NOSHADE = new Set(['brass*', 'stone*']); // the feet and caps of lamp posts and signs: nobody misses their shadows, and each costs up to 7 draws
 // Makes whatever f builds bigger, without stretching its textures. o: the corner it grows from, to: where that corner goes. x, z: how much.
 // y: pairs of [old height, new height], so that a storey can grow more than a roof

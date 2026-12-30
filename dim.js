@@ -2,7 +2,6 @@
 //   G.dimLevel    how awake it is in this place, 0 to 1 (1 if nobody says). It drifts there, so a place can calm down once its tower is lit
 // It draws its luck from a well of its own (R), so that the rest of the game plays out the same with it and without.
 import * as THREE from 'three';
-import { PITCH } from './pitch.js';
 import { COS, EDGE, PPU, SIN, U, UP } from './view.js';
 import { D, FINE, REACH } from './dimfx.js';
 import { CELL, FRAMES, KINDS, atlas } from './art/lost.js';
@@ -89,9 +88,9 @@ class Lost {
 const clear = () => { if (dirty) { data.fill(0); D.uReach.value.needsUpdate = true; dirty = false; } };
 export const Dim = {
   step(G, dt) {
-    if (!lost) { lost = new Lost(); G.view.scene.add(lost.o); } const A = G.area, h = G.hero, want = PITCH.dim * (G.dimLevel ?? 1);
+    if (!lost) { lost = new Lost(); G.view.scene.add(lost.o); } const A = G.area, h = G.hero, want = this.level(G, A);
     if (A !== area) { area = A; alive = want; still = 0; rimT = 0; lost.list.length = 0; look = 0; slots.forEach((f, i) => { f.on = false; f.wait = .3 + i * .45; }); for (const s of scraps) s.left = 0; for (const j of jolts) { j.t = 99; j.v.w = 0; } px = h.x; pz = h.z; lantern = G.lantern; glare = G.glare; }
-    alive = PITCH.dim ? alive + Math.max(-dt * .4, Math.min(dt * .4, want - alive)) : 0; if (U.uSafe.value.z > 500 && !A.edge) { D.uAlive.value = 0; lost.o.visible = false; return; } D.uAlive.value = alive; if (!alive) { lost.o.visible = false; clear(); return; }
+    alive = alive + Math.max(-dt * .4, Math.min(dt * .4, want - alive)); if (U.uSafe.value.z > 500 && !A.edge) { D.uAlive.value = 0; lost.o.visible = false; return; } D.uAlive.value = alive; if (!alive) { lost.o.visible = false; clear(); return; }
     const vx = (h.x - px) / dt, vz = (h.z - pz) / dt, jump = len(vx, vz) > 40; px = h.x; pz = h.z; shrink(G, A, h, dt); reach(G, A, h, dt, G.t, jump ? 0 : vx, jump ? 0 : vz); lost.step(G, A, h, dt);
     if ((tick -= dt) > 0) return; tick = TUNE.tick; cx = h.x; cz = h.z; D.uReachAt.value.set(cx, cz); data.fill(0); for (const f of slots) if (f.on) finger(f, G.t); for (const s of scraps) if (s.left > 0) { const k = Math.min(1, s.left * 1.6), c = Math.cos(s.a), q = Math.sin(s.a); for (let i = 0; i < 24; i += 3) dab(s.x + s.bits[i] * c - s.bits[i + 1] * q, s.z + s.bits[i] * q + s.bits[i + 1] * c, s.bits[i + 2] * k); } D.uReach.value.needsUpdate = true; dirty = true;
   },

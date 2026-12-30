@@ -1,31 +1,16 @@
-// The world moves: plants that part before him and bow in the wind, water that is never still, and small creatures that mind him (lives.js).
-//   PITCH.nature switches all of it, at any moment. 0 = the shaders do what they did before, and nothing here is drawn or worked out
-//   everything lies in the world, not on the screen: view.js moves the camera in whole pixels, so each one keeps its place in a wave or a ring
+// Water that is never still: small waves, rings where something touches it, and the lights near it hanging upside down in it. Lakes, streams and pools all use it (kinds 'water', 'stream' and 'pool' in view.js).
+//   everything lies in the world, not on the screen: view.js moves the camera in whole pixels, so each pixel keeps its place in a wave or a ring
 import * as THREE from 'three';
-import { PITCH } from './pitch.js';
 import { Lives } from './lives.js';
-const len = Math.hypot, TRAIL = 10, STEP = .5, RINGS = 10, GLOWS = 6, many = (n, V) => Array.from({ length: n }, () => new V());
-// uTrail: where he was, z: how far the plants still lean there (below 0: they swing past). uRings: x, z, age, strength. uGlow: x, z, height and strength of what shines on the water, uGlowC its color. uWindy: 0 under a roof of rock
-export const WILD = { uNature: { value: 0 }, uWindy: { value: 1 }, uTrail: { value: many(TRAIL, THREE.Vector3) }, uRings: { value: many(RINGS, THREE.Vector4) }, uGlow: { value: many(GLOWS, THREE.Vector4) }, uGlowC: { value: many(GLOWS, THREE.Color) } };
+const len = Math.hypot, RINGS = 10, GLOWS = 6, many = (n, V) => Array.from({ length: n }, () => new V());
+// uRings: x, z, age, strength. uGlow: x, z, height and strength of what shines on the water, uGlowC its color
+export const WILD = { uRings: { value: many(RINGS, THREE.Vector4) }, uGlow: { value: many(GLOWS, THREE.Vector4) }, uGlowC: { value: many(GLOWS, THREE.Color) } };
 for (const r of WILD.uRings.value) r.z = 99;
-
-// ---- plants. A card leans when its two upper corners move: whole pixels, so that its rows slide over each other like drawn ones
-const GUST = `uniform float uNature, uWindy;
-  float gust(vec2 p){ float a = dot(p, vec2(.5, -.866)), b = dot(p, vec2(.866, .5)); a += sin(b*.33 + uTime*.25)*1.5 + sin(b*.12 + 1.)*2.5; float n = (uTime*4.6 - a) / 21., f = fract(n); return smoothstep(0., .04, f) * (1. - smoothstep(.08, .3, f)) * (.86 + .14*sin(floor(n)*2.4)) * uWindy; }\n`;
-export const LEAN_HEAD = `attribute vec3 root; varying float vGust; uniform vec3 uTrail[${TRAIL}];\n${GUST}`;
-export const lean = (was, cos) => `vGust = 0.; if (uNature < .5) { ${was} } else { vec2 R = vec2(.7071, -.7071); float g = gust(root.xy), q = fract(sin(dot(root.xy, vec2(12.99, 78.23)))*43758.5);
-    float side = floor(sin(uTime*1.6 + root.x*.7 + root.y*.5)*1.4*(1. - g) + g*(4.2 + 1.3*sin(uTime*13. + q*6.3)) + .5), down = floor(g*1.7*root.z), best = 0., way = 0.;
-    vec2 e = root.xy - uTrail[0].xy; if (dot(e, e) < 60.) for (int i = 0; i < ${TRAIL}; i++) { vec2 d = root.xy - uTrail[i].xy; float l = length(d), k = uTrail[i].z * (1. - smoothstep(.7, 2.1, l)); if (abs(k) > abs(best)) { best = k; way = dot(d, R)/max(l, .01); } }
-    way = (way < 0. || way == 0. && q < .5 ? -1. : 1.) * max(abs(way), .45); side = mix(side, 0., min(1., abs(best)*1.5)); side = floor((side + best*way*8.5)*root.z + .5); down = max(down, floor(max(best, 0.)*6.*root.z*(.45 + .55*step(.93, best)) + .5));
-    vGust = .18*step(.3, g) + .42*step(.8, g); if (best > .45) vGust = -.14 - .16*step(.85, best); transformed.xz += R * side * .05 * uv.y; transformed.y -= down * ${(.05 / cos).toFixed(5)} * uv.y; }`;
-export const SHEEN = 'outgoingLight *= 1. + vGust;';
-// the same gust runs over the short grass that is only drawn on the ground: the pale blades in the picture catch the light
-export const TURF_HEAD = GUST, TURF = 'if (uNature > .5) { float g = gust(floor(vW.xz*20.)/20.) + (hs(floor(vW.xz*20.)) - .5)*.5, t = texture2D(map, vMapUv).g; outgoingLight *= 1. + (step(.3, g)*.28 + step(.8, g)*.38) * step(.09, t); }';
 
 // ---- water. px: which pixel of the world this is, counted from the world's middle. Everything is one to two pixels high and as wide as a dash
 // flow: a stream carries its waves along; 'lie' says how far down the stream a spot is, and how far from its middle
-export const WATER_HEAD = `uniform float uNature; uniform vec4 uRings[${RINGS}], uGlow[${GLOWS}]; uniform vec3 uGlowC[${GLOWS}]; varying vec2 vLie;\n`;
-export const water = (flow, sin, cos) => `if (uNature > .5) { vec2 R = vec2(.7071, -.7071), V = vec2(-.7071, -.7071), px = floor(vec2(dot(vW.xz, R), dot(vW.xz, V)*${sin} + vW.y*${cos})*20. + .25); float T = uTime, by = (mod(px.x, 2.) + mod(px.y, 2.)*2. - mod(px.x, 2.)*mod(px.y, 2.)*2.)*.25, warm = 0.; vec3 lit = vec3(0.), sheen = vec3(0.);
+export const WATER_HEAD = `uniform vec4 uRings[${RINGS}], uGlow[${GLOWS}]; uniform vec3 uGlowC[${GLOWS}]; varying vec2 vLie;\n`;
+export const water = (flow, sin, cos) => `{ vec2 R = vec2(.7071, -.7071), V = vec2(-.7071, -.7071), px = floor(vec2(dot(vW.xz, R), dot(vW.xz, V)*${sin} + vW.y*${cos})*20. + .25); float T = uTime, by = (mod(px.x, 2.) + mod(px.y, 2.)*2. - mod(px.x, 2.)*mod(px.y, 2.)*2.)*.25, warm = 0.; vec3 lit = vec3(0.), sheen = vec3(0.);
     // slow broad bands, one step lighter or darker
     ${flow ? 'float n = ns(vec2(vLie.x*.55 - T*.5, vLie.y*2.1)) * .7 + ns(vec2(vLie.x*1.7 - T*1.3, vLie.y*4.)) * .3;' : 'vec2 b = px*vec2(.022, .075); float n = ns(b + vec2(T*.12, T*.1))*.65 + ns(b*2.1 - vec2(T*.16, -T*.07))*.35;'} n = floor(n*5. + by*.7); outgoingLight *= .62 + n*.17;
     // what shines near the water: its light lies on it, and hangs in it upside down as a broken streak
@@ -39,18 +24,15 @@ export const water = (flow, sin, cos) => `if (uNature > .5) { vec2 R = vec2(.707
     float ring = 0.; for (int i = 0; i < ${RINGS}; i++) { vec4 r = uRings[i]; if (r.z > 2.2) continue; vec2 d = vW.xz - r.xy; float l = length(d), o = .1 + r.z*(1.15 - r.z*.18), t = .024 + .015*abs(dot(d, V))/max(l, .01), k = (1. - r.z/2.2)*r.w, a = hs(vec2(floor(atan(d.y, d.x)*5.), float(i))); if (l < o + .1) { if (abs(l - o) < t && a < k*2.2) ring = max(ring, k > .4 ? 1. : .6); else if (o > .42 && abs(l - o + .3) < t && a < k*1.5) ring = max(ring, .5); } }
     vec3 cold = vec3(.075, .19, .235), hot = vec3(.62, .36, .13); outgoingLight += lit; outgoingLight += mix(cold, hot, min(1., warm*(ring > dash ? .6 : 1.1))) * max(dash, ring*1.05); outgoingLight = max(outgoingLight, sheen); }`;
 
-let at = 0, last = { x: 0, z: 0 }, wait = 0, idle = 0, seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, ages = new Float32Array(TRAIL), glows = []; let node = 1;
-export const Nature = {
+let at = 0, wait = 0, idle = 0, seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, glows = [];
+export const Water = {
   rnd,
   ring(x, z, k = 1) { const r = WILD.uRings.value[at = (at + 1) % RINGS]; r.set(x, z, 0, k); },
   // is there water to step in, or to fall into? A.water covers lakes and streams, A.wet the shallow pools
   wet: (A, x, z) => !!(A.water?.(x, z) || A.wet?.(x, z)),
-  enter(G, A) { const h = G.hero; seed = 77; idle = 1; wait = 0; last.x = h.x; last.z = h.z; ages.fill(9); for (const t of WILD.uTrail.value) t.set(h.x, h.z, 0); for (const r of WILD.uRings.value) r.z = 99; WILD.uWindy.value = A.edge ? 1 : 0; G.lives = Lives; Lives.enter(G, A); this.on = null; this.step(G, A, 0); },
+  enter(G, A) { seed = 77; idle = 1; wait = 0; for (const r of WILD.uRings.value) r.z = 99; G.lives = Lives; Lives.enter(G, A); this.step(G, A, 0); },
   step(G, A, dt) {
-    const on = !!PITCH.nature; if (on !== this.on) { this.on = on; WILD.uNature.value = on ? 1 : 0; for (const m of A.flecks || []) m.visible = !on; for (const m of A.thick || []) m.visible = on; Lives.show(G, A, on); } if (!on) return;
-    const h = G.hero, T = WILD.uTrail.value; T[0].set(h.x, h.z, 1); if (len(h.x - last.x, h.z - last.z) > STEP) { node = node % (TRAIL - 1) + 1; T[node].set(h.x, h.z, 1); ages[node] = 0; last.x = h.x; last.z = h.z; }
-    for (let i = 1; i < TRAIL; i++) { const t = ages[i] += dt; T[i].z = t > 2.4 ? 0 : t < .25 ? 1 : Math.exp(-(t - .25) * 2) * Math.cos((t - .25) * 4.6); }
-    for (const r of WILD.uRings.value) r.z += dt;
+    const h = G.hero; for (const r of WILD.uRings.value) r.z += dt;
     if (A.water || A.pools) this.shine(G, A, h, dt); Lives.step(G, A, dt);
   },
   shine(G, A, h, dt) {
