@@ -5,6 +5,7 @@ import { RIVALS4 } from './rivals4.js';
 import { sumps } from './sumps.js';
 import { Tide } from './tide.js';
 import { FOUND, GOALS, HINTS, MERE_CARDS, SUMPS_MEMORIES, TALK } from './words.js';
+import { entrance } from './entrances.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'];
 const DOOR = { x: 52, z: 12.6 }; // outside, in front of the inn
 const CAST = { latch: { before: 'latchIn', after: 'latchOut', who: 'dov', roar: 1.7 }, puddle: { before: 'puddleIn', after: 'puddleOut', who: 'bea', roar: 1.5 }, innkeeper: { before: 'innkeeperIn', after: 'innkeeperOut', roar: .7 } };
@@ -36,8 +37,10 @@ export const deep = {
   },
   // ---- the fights
   async meet(b) {
-    const G = this.G, C = CAST[b.id], T = MERE_CARDS[b.id], big = b.id === 'innkeeper'; G.boss = b; G.fightOn = b.id; G.busy++; G.bar(G.area.arenas[b.id].gate); Sound.music(big ? 'inn' : 'rival'); G.pan = { x: b.x - (big ? 1.5 : 1), z: b.z - (big ? 1.5 : 1) }; const shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 });
-    await G.wait(1); G.sound('bossRoar', { pitch: C.roar }); G.view.shake(big ? .35 : .15); G.ui.text(T.name, T.t); await G.wait(2.6); G.ui.text(null); await G.say(G.brief(b.id, TALK[C.before])); G.view.lights.delete(shine); G.pan = null; b.go('idle', 'idle'); b.rest = 1.2; G.ui.boss(1, b.id); G.aims(); G.busy--; G.hint(b.id);
+    const G = this.G, C = CAST[b.id], T = MERE_CARDS[b.id], big = b.id === 'innkeeper'; G.boss = b; G.fightOn = b.id; G.busy++; G.bar(G.area.arenas[b.id].gate); let shine;
+    if (big) shine = await entrance(G, b, 'inn');
+    else { Sound.music('rival'); G.pan = { x: b.x - 1, z: b.z - 1 }; shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 }); await G.wait(1); G.sound('bossRoar', { pitch: C.roar }); G.view.shake(.15); G.ui.text(T.name, T.t); await G.wait(2.6); G.ui.text(null); }
+    await G.say(G.brief(b.id, TALK[C.before])); G.view.lights.delete(shine); G.pan = null; b.go('idle', 'idle'); b.rest = 1.2; G.ui.boss(1, b.id); G.aims(); G.busy--; G.hint(b.id);
   },
   async won(b) {
     const G = this.G, A = G.area, M = G.state.mere, C = CAST[b.id], big = b.id === 'innkeeper', a = A.arenas[b.id], R = { who: C.who, after: TALK[C.after] }; let freed; G.lost[b.id] = 0; G.busy++; G.stop(.25); G.ui.count(null); G.ui.goal(null); G.ui.boss(0); if (big) M.boss = M.flame = true; else M.sparks.push(b.id); G.owe(big ? 10 : 6); G.save(); G.sound(big ? 'bossFall' : 'stun'); G.view.shake(.5); Sound.music(null); Sound.danger(0);

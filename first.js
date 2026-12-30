@@ -10,6 +10,7 @@ import { cellar as cellarMap } from './cellar.js';
 import { Boss, TUNE } from './actors.js';
 import { Sound } from './audio.js';
 import { BOSS_CARD, EAST_CARD, WEST_CARD, FINDS, FOUND, GOALS, HINTS, MEMORIES, TALK } from './words.js';
+import { entrance } from './entrances.js';
 const len = Math.hypot;
 // said once in the whole game, as he arrives
 const tell = (G, n, k = n) => { if (!k || G.shown.has(n)) return false; G.shown.add(n); G.say(TALK[k]); return true; };
@@ -89,7 +90,9 @@ async function openBig(G) { const A = G.area, g = A.gates.big; G.busy++; G.state
 async function remember(G, m, o) { G.gone(o); G.busy++; G.sound('memory'); G.sparks.burst(m.x, .6, m.z, 20, ['#c9e4ff', '#ffe7a8'], { speed: 1.4, up: 2, g: -.5, life: 1.2 }); const M = MEMORIES[m.id]; G.state.memories.push(m.id); G.save(); await G.wait(.4); await G.reveal(m, M.name, FOUND(G.state.memories.length, 3, 'cave')); await G.say([{ who: null, title: M.name, t: M.t }, { who: 'warden', t: M.say }]); if (G.state.memories.length === 3) await G.say(TALK.allMemories); G.ui.hint(G.state.memories.length >= 3 ? HINTS.stars : HINTS.memory, 3); G.busy--; }
 // ---- the apprentices and the Foreman. b: which of them
 async function meet(G, b) {
-  const R = RIVALS[b.id], big = b.id === 'boss'; G.boss = b; G.fightOn = b.id; G.busy++; G.bar(G.area.arenas[b.id].gate); Sound.music(big ? 'boss' : 'rival'); G.pan = { x: b.x - (big ? 2 : 1), z: b.z - (big ? 2 : 1) }; const shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 }); await G.wait(1); G.sound('bossRoar', { pitch: { west: 1.9, east: .8, boss: 1 }[b.id] }); G.view.shake(big ? .35 : .15); G.ui.text(R.card.name, R.card.t); await G.wait(2.6); G.ui.text(null);
+  const R = RIVALS[b.id], big = b.id === 'boss'; G.boss = b; G.fightOn = b.id; G.busy++; G.bar(G.area.arenas[b.id].gate); let shine;
+  if (big) shine = await entrance(G, b, 'boss');
+  else { Sound.music('rival'); G.pan = { x: b.x - 1, z: b.z - 1 }; shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 }); await G.wait(1); G.sound('bossRoar', { pitch: { west: 1.9, east: .8 }[b.id] }); G.view.shake(.15); G.ui.text(R.card.name, R.card.t); await G.wait(2.6); G.ui.text(null); }
   await G.say(G.brief(b.id, R.before)); G.view.lights.delete(shine); G.pan = null; b.st = 'idle'; b.rest = 1.2; G.ui.boss(1, b.id); G.aims(); G.busy--; if (!big) G.hint(b.id);
 }
 async function won(G) {

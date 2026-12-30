@@ -13,6 +13,7 @@ const NEAR = 1, FAR = 90, DIST = 45, SLOTS = 7;
 // uStain: the color of his lantern glass, w: how strong (0 = clear glass). uStainAt: his planted lantern, z: its reach, 0 = none
 export const U = { uStain: { value: new THREE.Vector4(1, 1, 1, 0) }, uStainAt: { value: new THREE.Vector3() }, uHero: { value: new THREE.Vector3() }, uSafe: { value: new THREE.Vector4(0, 0, 999, 4) }, uPools: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, -999)) }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uCut: { value: new THREE.Vector2(1, 0) }, uWake: { value: new THREE.Vector4(0, 0, 0, 0) }, uSpot: { value: 0 }, uHome: { value: new THREE.Vector3(0, 0, -999) }, uGleam: { value: 0 }, uDim: { value: new THREE.Vector3(.012, .008, .03) }, uCloud: { value: 0 }, uEdge: { value: null }, uEdgeAt: { value: new THREE.Vector2(1, 1) } }; // uCut: how far open, 0 to 1, and 0 = wide (caves) or 1 = just round the hero (town)
 // uWake: where color has come back. x, y: the tower it spreads from, z: how far it has come, w: how faded the land beyond is (0 = not at all, as everywhere so far). uHome: a circle that never lost its color (the square). uSpot: 1 while the first pool only clears the Dim for a scene, and shows no color. uGleam: how bright the edge shines. uDim: the color of the Dim and the mist. uCloud: shadows of clouds
+Object.assign(U, { uGrey: { value: new THREE.Vector4(0, 0, 0, 0) }, uWarm: { value: new THREE.Vector3(0, 0, 1) } }); // see the end of patch
 // How far every spot is from where a place ends, so that the Dim can lie over its edge (Area.mist). A place without one has no edge to hide: caves have rock all round
 const OPEN = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat); OPEN.needsUpdate = true; U.uEdge.value = OPEN;
 export const EDGE = 5; // the furthest it measures, in world units
@@ -25,6 +26,7 @@ const ALIVE = `float wakeAt(vec2 p){ return min(length(p - uWake.xy) - uWake.z, 
 export function patch(mat, kind = 'world') {
   const grass = kind === 'tuft' || kind === 'bloom', wet = kind === 'water' || kind === 'stream' || kind === 'pool', soft = kind === 'soft' || kind === 'pool';
   mat.userData.u = kind === 'sprite' ? { uFlash: { value: 0 }, uShroud: { value: 0 }, uFade: { value: 1 } } : {};
+  if (kind === 'sprite') Object.assign(mat.userData.u, { uSil: { value: 0 }, uKeep: { value: 0 }, uRim: { value: new THREE.Vector4(0, 0, 0, 0) } });
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, D, mat.userData.u, wet ? WILD : null);
     s.vertexShader = 'varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec3 uHero; uniform vec2 uRes; uniform float uTime;\n' + (grass ? `uniform vec4 uWake; uniform float uSpot; uniform vec3 uHome, uPools[4];\n${NOISE}\n${ALIVE}\n` : wet ? 'attribute vec2 lie; varying vec2 vLie;\n' : '') + s.vertexShader
@@ -53,6 +55,11 @@ export function patch(mat, kind = 'world') {
           float wisp = smoothstep(.62,.8, ns(p*.9 + vec2(uTime*.25,-uTime*.15))) * smoothstep(0.,.5,k)*(1.-smoothstep(.6,1.,k)); outgoingLight = mix(outgoingLight, uDim, k) + wisp*(uDim*.6 + vec3(.043,.025,.112)); ${FINGERS(kind !== 'sprite')} }
         #include <opaque_fragment>
         ${kind === 'sprite' ? 'gl_FragColor.a = .5;' : 'if (misty > .3) gl_FragColor.a = .5; /* no dark outlines in a pale mist */'}`);
+    // only while a big boss comes in (cine.js). uGrey: a circle without color, x, z, how wide, how strong. uWarm: a small one inside it that keeps its color. uSil: only his shape is seen. uKeep: he keeps his color. uRim: light along his edge, w: from which side
+    s.fragmentShader = `uniform vec4 uGrey; uniform vec3 uWarm; ${kind === 'sprite' ? 'uniform float uSil, uKeep; uniform vec4 uRim;' : ''}\n` + s.fragmentShader.replace('#include <opaque_fragment>', `
+        ${kind === 'sprite' ? `if (uSil > 0.) outgoingLight = mix(outgoingLight, vec3(.010, .007, .024) + totalEmissiveRadiance, uSil); if (uRim.w != 0.) { vec2 tx = dFdx(vMapUv) * sign(uRim.w), ty = dFdy(vMapUv); float e1 = 1. - step(.5, texture2D(map, vMapUv + tx).a), e2 = 1. - step(.5, texture2D(map, vMapUv + ty).a), e3 = 1. - step(.5, texture2D(map, vMapUv + tx * 2.).a), e4 = 1. - step(.5, texture2D(map, vMapUv - tx).a); outgoingLight += uRim.rgb * (max(e1, max(e2 * .75, e4 * .5)) + e3 * .3); }` : ''}
+        if (uGrey.w > 0.) { vec2 gp = floor(vW.xz*10.)/10.; float g = (1. - smoothstep(uGrey.z - .5, uGrey.z, length(gp - uGrey.xy))) * uGrey.w * smoothstep(uWarm.z * .55, uWarm.z, length(gp - uWarm.xy))${kind === 'sprite' ? ' * (1. - uKeep)' : ''}; outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.32, .5, .18)) * vec3(.80, .82, .95), g); }
+        #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => 'dusk-' + kind; return mat;
 }
@@ -74,7 +81,7 @@ export class View {
     this.post = mk({ t: { value: null }, z: { value: null }, b: { value: null }, k: { value: 1 }, sub: { value: this.sub }, res: U.uRes, hurt: { value: 0 }, fade: { value: 0 }, dark: { value: 0 }, exposure: { value: 1.15 }, rim: { value: .75 }, uTime: U.uTime }, `
       uniform sampler2D t, z, b; uniform float k, hurt, fade, dark, exposure, rim, uTime; uniform vec2 sub, res; varying vec2 vUv; ${NOISE}
       float dz(ivec2 p){ return texelFetch(z, p, 0).r * ${(FAR - NEAR).toFixed(1)}; }
-      void main(){ vec2 pf = gl_FragCoord.xy / k + 1. + sub; ivec2 p = ivec2(floor(pf)); vec4 s = texelFetch(t, p, 0); vec3 c = s.rgb; float d0 = dz(p), e = 0.;
+      uniform float zm; void main(){ vec2 pf = gl_FragCoord.xy / k; if (zm != 1.) { vec2 mid = (res - 3.) * .5; pf = (pf - mid) / zm + mid; } pf += 1. + sub; ivec2 p = ivec2(floor(pf)); vec4 s = texelFetch(t, p, 0); vec3 c = s.rgb; float d0 = dz(p), e = 0.;
         for (int i = 0; i < 4; i++) { ivec2 o = i==0?ivec2(1,0):i==1?ivec2(-1,0):i==2?ivec2(0,1):ivec2(0,-1); float dd = d0 - dz(p+o); if (dd > .55 && texelFetch(t, p+o, 0).a > .75) e = 1.; } // a dark line where something stands in front
         if (s.a > .75) c *= 1. - e*.45*smoothstep(.02, .07, max(c.r, max(c.g, c.b)));
         c += texture2D(b, pf / res).rgb * .85; c *= exposure;
@@ -84,6 +91,7 @@ export class View {
         c = mix(c, vec3(.55,.03,.07), hurt * smoothstep(.08,.5,vg) );
         float n = ns(floor(pf)*.05 + 3.); c *= 1. - smoothstep(n*.5, n*.5+.5, fade*1.001);
         c = clamp(c, 0., 1.); c = mix(c*12.92, 1.055*pow(c, vec3(1./2.4)) - .055, step(.0031308, c)); gl_FragColor = vec4(c, 1.); }`);
+    this.post.uniforms.zm = { value: 1 }; // how much closer a scene looks
     this.resize(); addEventListener('resize', () => this.resize());
   }
   resize() {

@@ -18,7 +18,7 @@ Object.assign(TUNE, {
 });
 const len = Math.hypot, turn = (a, b) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return d; };
 const DUST = ['#8a8598', '#5b5768', '#b0aabb'], GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], SHUT = [1.15, 1.1, 1.2];
-const block = (G, w, h, d) => { const b = new Build(), g = new THREE.Group(); b.whole(() => { b.box('cobble', 0, 0, 0, w, h, d, { tint: SHUT }); b.box('stone', 0, h, 0, w + .1, .18, d + .12, { tint: [1.3, 1.25, 1.3] }); b.box('stone', 0, h * .3, 0, w + .02, .14, d + .06, { tint: [1.3, 1.25, 1.3] }); }); b.mesh(g); G.view.scene.add(g); return g; };
+export const block = (G, w, h, d) => { const b = new Build(), g = new THREE.Group(); b.whole(() => { b.box('cobble', 0, 0, 0, w, h, d, { tint: SHUT }); b.box('stone', 0, h, 0, w + .1, .18, d + .12, { tint: [1.3, 1.25, 1.3] }); b.box('stone', 0, h * .3, 0, w + .02, .14, d + .06, { tint: [1.3, 1.25, 1.3] }); }); b.mesh(g); G.view.scene.add(g); return g; };
 const unblock = (g) => { g.traverse(o => o.geometry?.dispose()); g.removeFromParent(); };
 
 // ---- he runs out through one doorway and in again through another. In the light his footprints show which
