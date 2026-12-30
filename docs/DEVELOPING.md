@@ -48,6 +48,7 @@
 | `stroll.js` | The short walks townspeople take now and then. Numbers are in `TUNE.stroll`; the player test turns them off, so that people stand where it looks for them |
 | `favours.js` | The two quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
 | `errands.js` | The six quests of the last three zones, in the same way |
+| `cine.js`, `entrances.js` | How the five big bosses come in. `cine.js` is the director: it plays one scene in the game world with its own lights, props, camera and big letters, while the rest of the game waits, and gives everything back at the end. `entrances.js` holds the five scenes, and says what each part means |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
 | `view.js` | Camera, lights, shaders, sprites, sparks, marks on the ground |
 | `tex.js`, `art/` | Textures and sprites, drawn by code, each sheet when it is first needed (`art/kit.js` is the toolkit, `art/things.js` what lies on the ground, `art/town-folk.js` Wren and Joss, `art/cat.js` the cat on the bakery roof) |
@@ -62,6 +63,7 @@
 - An open place calls `A.mist()` last. It measures how far every spot is from where the ground ends (`A.edge`), and the Dim lies over that edge, so no straight line shows. Name water and gaps in `also`, or the Dim lies over them too. Call it again when more of the place comes back, as the mill's quarter does.
 - Under the open sky, give `A.rock` a `cap` (grass, moss, slag), so that its top catches the light, and `low` for how high it stands where it would hide the ground behind it. In mines the tops stay black.
 - Paths and squares are laid over the grass with `A.worn`, so that their edges crumble. `A.patches` with `over` lets a bank hang over water.
+- A big boss comes in with `await entrance(G, b, tune)`. The first time it plays whole, with a button to skip it (Escape works too). After a lost fight only its last three or four seconds are played. What a scene changes in the hall goes into `C.undo`, `C.add` or `C.own`, or it stays behind; the part `entries` of the test checks that.
 - The lantern's shadows are redrawn less often when a device is slow (`view.every`).
 - The pull request check draws up 80 mines and plays the story, the boss and the touch screen, one machine for each part of the test.
 

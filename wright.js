@@ -6,6 +6,7 @@ import { cooling, works } from './works.js';
 import { under } from './under.js';
 import { together } from './together.js';
 import { FOUND, GOALS, HINTS, KILN_CARD, LAST_CARDS, SECRET, TALK, UNDER_MEMORIES, WORKS_FINDS } from './words.js';
+import { entrance } from './entrances.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], COLORS = ['#7ccfd8', '#e0748a', '#f0b850', '#86cc98', '#ffffff'], DOORS = ['flare', 'truth', 'step', 'burn'];
 export const KILN = 50; // what the furnace in the first yard burns, in wickstone
 const CAST = { shade: { before: 'shadeIn', after: 'shadeOut', who: 'kit', roar: 1.7 }, prism: { before: 'prismIn', after: 'prismOut', who: 'edda', roar: 1.4 }, wright: { before: 'wrightIn', after: 'wrightOut', who: 'aldous', roar: .7 } };
@@ -119,8 +120,10 @@ export const cellars = {
   },
   // ---- the fights
   async meet(b) {
-    const G = this.G, C = CAST[b.id], T = LAST_CARDS[b.id], big = b.id === 'wright', again = big && together.all; G.boss = b; G.fightOn = b.id; G.busy++; for (const f of G.foes) if (f !== b && !f.gone && f.room !== b.id && len(f.x - b.x, f.z - b.z) < 12) { f.remove(); f.gone = f.dead = true; } G.bar(G.area.arenas[b.id].gate); Sound.music(big ? (again ? 'together' : 'wright') : 'rival'); G.pan = { x: b.x - (big ? 1.5 : 1), z: b.z - (big ? 1.5 : 1) }; const shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 });
-    await G.wait(1); G.sound('bossRoar', { pitch: C.roar }); G.view.shake(big ? .35 : .15); G.ui.text(T.name, T.t); await G.wait(2.6); G.ui.text(null); if (!again) await G.say(G.brief(b.id, TALK[C.before])); if (b.id === 'prism' && !G.shown.has('mirrors')) { G.shown.add('mirrors'); G.pan = G.area.mirrors[0]; await G.wait(.8); await G.say(TALK.mirrors); } G.view.lights.delete(shine); G.pan = null; b.go('idle', 'idle'); b.rest = 1.2; G.ui.boss(b.hp / b.max, b.id); if (big) together.begin(G, b); G.aims(); G.busy--; G.hint(b.id + 'Tip');
+    const G = this.G, C = CAST[b.id], T = LAST_CARDS[b.id], big = b.id === 'wright', again = big && together.all; G.boss = b; G.fightOn = b.id; G.busy++; for (const f of G.foes) if (f !== b && !f.gone && f.room !== b.id && len(f.x - b.x, f.z - b.z) < 12) { f.remove(); f.gone = f.dead = true; } G.bar(G.area.arenas[b.id].gate); let shine;
+    if (big) shine = await entrance(G, b, again ? 'together' : 'wright', again || undefined);
+    else { Sound.music('rival'); G.pan = { x: b.x - 1, z: b.z - 1 }; shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 }); await G.wait(1); G.sound('bossRoar', { pitch: C.roar }); G.view.shake(.15); G.ui.text(T.name, T.t); await G.wait(2.6); G.ui.text(null); }
+    if (!again) await G.say(G.brief(b.id, TALK[C.before])); if (b.id === 'prism' && !G.shown.has('mirrors')) { G.shown.add('mirrors'); G.pan = G.area.mirrors[0]; await G.wait(.8); await G.say(TALK.mirrors); } G.view.lights.delete(shine); G.pan = null; b.go('idle', 'idle'); b.rest = 1.2; G.ui.boss(b.hp / b.max, b.id); if (big) together.begin(G, b); G.aims(); G.busy--; G.hint(b.id + 'Tip');
   },
   async won(b) {
     const G = this.G, S = G.state.works, C = CAST[b.id], big = b.id === 'wright', R = { who: C.who, after: TALK[C.after] }; G.lost[b.id] = 0; G.busy++; G.stop(.25); G.ui.count(null); G.ui.goal(null); G.ui.boss(0); if (big) S.boss = S.flame = true; else S.sparks.push(b.id); G.owe(big ? 10 : 6); G.save(); G.sound(big ? 'bossFall' : 'stun'); G.view.shake(.5); Sound.music(null); Sound.danger(0);
