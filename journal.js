@@ -3,7 +3,7 @@
 //   To add a place: a spot in SPOTS and a line in JOURNAL.places (words.js). Someone new: a line in LIVES and one in JOURNAL.people. A quest: a line in WHERE.
 import { AMBER, STONE } from './art/things.js';
 import { gear, GOLD, SUN } from './art/gear.js';
-import { BAG, cloakPic, GLASS_PIC, POWER } from './art/journal.js';
+import { BAG, cloakPic, HAT_PIC, GLASS_PIC, POWER } from './art/journal.js';
 import { TUNE } from './actors.js';
 import { EVERYONE } from './folk5.js';
 import { Quests } from './quests.js';
@@ -98,7 +98,7 @@ export const Journal = {
     const S = this.G.state, cost = TUNE.gear.cost, tip = (e) => { e.dataset.nav = ''; e.tabIndex = -1; return e; }, item = (p, name, t) => tip(el('div', 'item', p, el('span', '', name, el('small', '', t))));
     const pieces = ['sword', 'shield', 'lantern'].map(k => { const n = S.gear[k], now = n ? UPGRADES[k][n - 1] : JOURNAL.first[k], up = UPGRADES[k][n], can = up && S.stone >= cost[n] && (!n || S.sun > 0); return tip(el('div', 'piece', el('div', '', draw(gear(k, n)), el('span', '', el('strong', '', now.name), now.t)), el('div', 'up', up && draw(gear(k, n + 1), 'pix half'), el('span', '', up ? JOURNAL.next(up.name) : MENU.full, up && el('small', '', JOURNAL.cost(cost[n], n > 0))), can && el('b', '', JOURNAL.can)))); });
     const powers = [['flare', S.flare], ['truelight', S.wood.truelight], ['lightstep', S.moor.lightstep], ['beam', S.mere.beam]].filter(p => p[1]).map(([k]) => tip(el('div', 'power', draw(POWER[k]), el('span', '', el('strong', '', JOURNAL.powers[k][0]), JOURNAL.powers[k][1]))));
-    const bag = [this.G.hasStone && [rows(STONE, AMBER), UPGRADES.stone, JOURNAL.pieces(S.stone)], S.suns.length > 0 && [rows(SUN, GOLD), UPGRADES.suns, JOURNAL.carried(S.sun)], S.wood.loaf && [draw(BAG.loaf), ...JOURNAL.loaf], ...S.wood.glass.filter(k => GLASS[k]).map(k => [draw(GLASS_PIC[k]), GLASS[k].name, GLASS[k].t]), ...['boots', 'jar'].filter(k => S.moor.bought.includes(k)).map(k => [draw(BAG[k]), STALL[k].name, STALL[k].t]), S.cloak && [draw(cloakPic(S.cloak)), JOURNAL.cloak(CLOAKS[S.cloak]), JOURNAL.dyed], S.hat && HATS[S.hat] && [draw(BAG.hat), HATS[S.hat], JOURNAL.worn]].filter(Boolean);
+    const bag = [this.G.hasStone && [rows(STONE, AMBER), UPGRADES.stone, JOURNAL.pieces(S.stone)], S.suns.length > 0 && [rows(SUN, GOLD), UPGRADES.suns, JOURNAL.carried(S.sun)], S.wood.loaf && [draw(BAG.loaf), ...JOURNAL.loaf], ...S.wood.glass.filter(k => GLASS[k]).map(k => [draw(GLASS_PIC[k]), GLASS[k].name, GLASS[k].t]), ...['boots', 'jar'].filter(k => S.moor.bought.includes(k)).map(k => [draw(BAG[k]), STALL[k].name, STALL[k].t]), S.cloak && [draw(cloakPic(S.cloak)), JOURNAL.cloak(CLOAKS[S.cloak]), JOURNAL.dyed], S.hat && HATS[S.hat] && [draw(HAT_PIC[S.hat]), HATS[S.hat], JOURNAL.worn]].filter(Boolean);
     return [el('div', 'pg', el('h2', '', JOURNAL.gear), ...pieces), el('div', 'pg', el('h2', '', JOURNAL.power), ...(powers.length ? [el('div', 'powers', ...powers)] : [el('p', '', JOURNAL.noPower)]), el('h2', '', JOURNAL.bag), bag.length ? el('div', 'bag-list', ...bag.map(i => item(...i))) : el('p', '', JOURNAL.noBag))];
   },
   tips() {

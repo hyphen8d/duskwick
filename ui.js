@@ -1,6 +1,6 @@
 // Everything flat on top of the world: hearts, buttons, speech, menus. The words come from words.js.
 import { Px } from './art/kit.js';
-import { portraits } from './art/folk.js';
+import { portraits, wardenFace } from './art/folk.js';
 import { perrinFace } from './art/carter.js';
 import { AMBER, HEART, RED, STONE } from './art/things.js';
 import { gear, GOLD, SUN } from './art/gear.js';
@@ -86,6 +86,8 @@ export class UI {
   boss(v, who) { if (who) this.bossEl.firstChild.textContent = NAMES[who]; this.bossEl.classList.toggle('on', v !== null); this.root.classList.toggle('duel', v !== null); if (v !== null) this.bossFill.style.width = v * 100 + '%'; }
   stick() { const s = Input.stick; this.stickEl.classList.toggle('on', !!s); if (s) { this.stickEl.style.transform = `translate(${s.ox}px, ${s.oy}px)`; this.stickEl.firstChild.style.transform = `translate(${s.x * 34}px, ${-s.y * 34}px)`; } }
   // speech: say() opens a box and types it out, step() runs with the game. Quick clicks can't rush a box past before it has been seen: age, and held after the last word
+  // his own face follows his cloak and his hat (actors.js)
+  dressed(cloak, hat) { const k = `${cloak}/${hat}`; if (this.dress !== k) { this.dress = k; this.faces.warden = canvas(wardenFace(cloak, hat)); } }
   say(line) { if (this.hinting && !this.passing && this.hintT > 1) this.tips.unshift(this.hintEl.textContent); /* a tip that a talk cuts short comes back after it */ this.hintEl.classList.remove('on'); this.tell(null); this.hud.classList.add('talking'); this.box.classList.add('on'); this.box.classList.toggle('plain', !line.who); this.face.replaceChildren(...(line.who ? [this.faces[line.who]] : [])); this.whoEl.textContent = line.who ? NAMES[line.who] : line.title || ''; this.line = line; this.shown = 0; this.age = this.held = 0; this.full = line.t; this.type(0); this.nextEl.textContent = ''; }
   // the unwritten rest is there but unseen, so the box has its final size from the start
   type(n) { this.textEl.replaceChildren(this.full.slice(0, n), el('i', '', this.full.slice(n))); }

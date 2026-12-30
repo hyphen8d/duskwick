@@ -28,7 +28,7 @@
 | `street.js` | The street lamps that burn wickstone: Mill Row's (`COST`) and the harbor's (`QUAY`) |
 | `rockets.js` | Marlo's fireworks. `SHAPES` holds what they burst into |
 | `journal.js` | The journal behind the menu key: the map that clears as towers are lit, people, quests, gear, controls and tips. It only reads the game and changes nothing. The top of the file says how to add a place, a person or a quest |
-| `art/journal.js` | The small pictures of the journal: lantern powers, glass, what is in the bag |
+| `art/journal.js` | The small pictures of the journal: lantern powers, glass, what is in the bag. A hat's picture is the drawing that he wears (`hatPic` in `art/warden.js`), and `wardenFace` in `art/folk.js` draws his face with the same hats and cloaks. A new hat goes into both, a new cloak only into `CLOAKS` |
 | `tools/map.mjs` | Draws the journal's map, its towers and the Dim over it: `node tools/map.mjs assets/map` |
 | `tools/logo.cjs` | Draws the logo on the title screen and the game's icon: `node tools/logo.cjs` |
 | `quests.js` | The townspeople's quests, two in each zone: who asks, what happens out there, the rewards. The top of the file says how to add one |
@@ -64,7 +64,7 @@
 
 - The mine gets a new `seed`, so new tunnels and creatures, on every trip from the town. It keeps its last shape once the tower lantern is lit. Falling keeps the shape too, and rooms that were cleared stay empty until the next trip.
 - Each lit lamp opens its own gate. The two apprentices behind the wing lamps each hold a spark, and both sparks open the big gate.
-- `U.uSafe` and `U.uPools` are the circles that the Dim stays out of: the square or the hero's own lantern, then the mill's quarter or lit lamps.
+- `U.uSafe` and `U.uPools` are the circles that the Dim stays out of: the square or the hero's own lantern, then the mill's quarter or lit lamps. In the town, `A.lee` is one more that only keeps the Dim off the house at the end of the square.
 - An open place calls `A.mist()` last. It measures how far every spot is from where the ground ends (`A.edge`), and the Dim lies over that edge, so no straight line shows. Name water and gaps in `also`, or the Dim lies over them too. Call it again when more of the place comes back, as the mill's quarter does.
 - Under the open sky, give `A.rock` a `cap` (grass, moss, slag), so that its top catches the light, and `low` for how high it stands where it would hide the ground behind it. In mines the tops stay black.
 - Paths and squares are laid over the grass with `A.worn`, so that their edges crumble. `A.patches` with `over` lets a bank hang over water.

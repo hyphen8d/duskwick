@@ -1,6 +1,6 @@
 // Pictures for the journal (journal.js): what the lantern has learned, and what is in the bag. 24 px each. Gear is in art/gear.js, wickstone and sunstones in art/things.js
 import { Px } from './kit.js';
-import { CLOAKS } from './warden.js';
+import { CLOAKS, hatPic } from './warden.js';
 // line: 0 for a picture that draws its dark edge itself, and leaves part of it without one
 const pic = (f, line = 1) => { const p = new Px(28, 28), q = new Px(24, 24); if (line) { f(q); p.blit(q, 2, 2); p.outline('#1a1426'); } else f({ set: (x, y, c) => p.set(x + 1, y + 2, c), has: (x, y) => p.has(x + 1, y + 2), rect: (x, y, w, h, c) => p.rect(x + 1, y + 2, w, h, c), outline: (c) => p.outline(c) }); return p; };
 const lamp = (p, x, y) => { p.rect(x - 3, y, 7, 8, '#ffd27a'); p.rect(x - 1, y + 1, 3, 6, '#fff6dc'); p.rect(x - 4, y - 2, 9, 2, '#c08a3c'); p.rect(x - 4, y + 8, 9, 2, '#c08a3c'); };
@@ -15,9 +15,9 @@ export const POWER = {
   beam: pic(p => { p.line(3, 20, 20, 5, '#ff7a3c', 5); p.line(3, 20, 20, 5, '#ffd27a', 3); p.line(4, 19, 20, 5, '#fff6dc'); p.ellipse(20, 5, 3, 3, '#fff6dc'); }),
 };
 export const GLASS_PIC = Object.fromEntries(Object.entries({ berry: ['#f0a0c0', '#d86a9a', '#a84478'], fern: ['#b4e08a', '#6cae5a', '#3f7d3a'], honey: ['#d0a4e4', '#9a64b8', '#6a3e88'], five: ['#ffd27a', '#e0607a', '#4a8ac0'], star: ['#ffffff', '#ffeec0', '#d8b46a'] }).map(([k, c]) => [k, pic(gem(c))]));
+export const HAT_PIC = Object.fromEntries(['brim', 'miner', 'crown', 'fisher', 'captain'].map(k => [k, pic(p => hatPic(k, p), 1)]));
 export const BAG = {
   loaf: pic(p => { p.ellipse(12, 13, 9, 6, '#b8692c'); p.ellipse(11, 12, 7, 4, '#dd9a48'); p.ellipse(10, 11, 4, 2, '#f4c878'); for (const x of [7, 12, 17]) p.line(x, 9, x - 1, 14, '#8a4a22'); }),
-  hat: pic(p => { p.ellipse(12, 16, 10, 4, '#8a5a34'); p.rect(7, 7, 11, 9, '#a8703e'); p.rect(7, 13, 11, 3, '#ae4c32'); p.rect(8, 7, 4, 5, '#c08a52'); }),
   boots: pic(p => { const boot = (x, y, [dark, mid, light]) => { p.rect(x, y, 7, 12, mid); p.rect(x, y, 2, 12, light); p.rect(x + 5, y, 2, 11, dark); p.poly([[x, y + 10], [x + 7, y + 9], [x + 11, y + 12], [x + 12, y + 16], [x, y + 16]], mid); p.line(x + 6, y + 11, x + 10, y + 13, light); p.rect(x, y + 16, 13, 2, '#3a2a28'); p.rect(x, y + 16, 3, 3, '#3a2a28'); p.rect(x - 1, y - 1, 9, 3, '#2f7f7c'); p.rect(x - 1, y - 1, 5, 1, '#5cb8a8'); }; boot(1, 1, ['#543020', '#7a4a2c', '#96603a']); p.outline('#1a1426'); boot(9, 4, ['#6e4228', '#9a6238', '#c48a54']); }),
   jar: pic(p => { p.rect(6, 6, 12, 15, '#4a7f8a'); p.rect(7, 7, 10, 13, '#23424e'); p.rect(8, 7, 2, 11, '#8fc4c8'); p.rect(7, 2, 10, 4, '#c08a3c'); p.rect(7, 2, 10, 1, '#ffd27a'); for (const [x, y] of [[13, 10], [11, 14], [15, 16]]) { p.ellipse(x, y, 1, 1, '#ffc25e'); p.set(x, y, '#fff6dc'); } }),
 };

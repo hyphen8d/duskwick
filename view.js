@@ -51,7 +51,7 @@ export function patch(mat, kind = 'world') {
         ${kind === 'sprite' ? '' : `if (uCloud > 0.) outgoingLight *= 1. - uCloud * smoothstep(.45, .75, ns(floor(vW.xz*10.)*.012 + uTime*vec2(.045, .02))); if (uGleam > 0.) { float g = wakeAt(floor(vW.xz*10.)/10.); outgoingLight += uGleam * (diffuseColor.rgb*1.5 + .1) * vec3(1., .72, .34) * exp(-g*g*(g > 0. ? 2. : .5)); }`}
         ${kind === 'sprite' ? `outgoingLight = min(outgoingLight + diffuseColor.rgb*.07, diffuseColor.rgb*1.05 + totalEmissiveRadiance); outgoingLight = mix(outgoingLight, outgoingLight*vec3(.42,.36,.78) + vec3(.012,.008,.035), uShroud); outgoingLight += uFlash * vec3(1.,.93,.8);` : ''}
         ${kind === 'sprite' ? '' : 'float misty = 0.;'}
-        { vec2 p = floor(vW.xz*10.)/10.; float d = length(p - uSafe.xy) - uSafe.z; for (int i = 0; i < 4; i++) d = min(d, length(p - uPools[i].xy) - uPools[i].z); d += (ns(p*.55 + uTime*.12) - .5)*5. + (ns(p*1.7 - uTime*.2) - .5)*2.; ${BREATHE} float k = smoothstep(0., uSafe.w, d); ${kind === 'sprite' ? '' : `{ float e = texture2D(uEdge, p / uEdgeAt).r * ${EDGE.toFixed(1)}; k = max(k, 1. - smoothstep(.5, 3.2, e + (ns(p*.55 + uTime*.12) - .5)*2.4 + (ns(p*1.7 - uTime*.2) - .5)*1.)); }`} k = floor(k*6.+hs(floor(gl_FragCoord.xy))*.5)/6.;${kind === 'sprite' ? '' : ' misty = k * step(.03, uDim.r);'}
+        { vec2 p = floor(vW.xz*10.)/10.; float d = length(p - uSafe.xy) - uSafe.z; for (int i = 0; i < 4; i++) d = min(d, length(p - uPools[i].xy) - uPools[i].z); d += (ns(p*.55 + uTime*.12) - .5)*5. + (ns(p*1.7 - uTime*.2) - .5)*2.; ${BREATHE} float k = smoothstep(0., uSafe.w, d); ${kind === 'sprite' ? '' : `{ float e = texture2D(uEdge, p / uEdgeAt).r * ${EDGE.toFixed(1)}; k = max(k, 1. - smoothstep(.5, 3.2, e + (ns(p*.55 + uTime*.12) - .5)*2.4 + (ns(p*1.7 - uTime*.2) - .5)*1.)); }`} k = floor(k*6.+hs(floor(gl_FragCoord.xy))*.5)/6.;${kind === 'sprite' ? '' : ' misty = k > .99 ? 1. : k * step(.03, uDim.r); /* nothing has an edge where the Dim covers all of it */'}
           float wisp = smoothstep(.62,.8, ns(p*.9 + vec2(uTime*.25,-uTime*.15))) * smoothstep(0.,.5,k)*(1.-smoothstep(.6,1.,k)); outgoingLight = mix(outgoingLight, uDim, k) + wisp*(uDim*.6 + vec3(.043,.025,.112)); ${FINGERS(kind !== 'sprite')} }
         #include <opaque_fragment>
         ${kind === 'sprite' ? 'gl_FragColor.a = .5;' : 'if (misty > .3) gl_FragColor.a = .5; /* no dark outlines in a pale mist */'}`);
@@ -83,7 +83,7 @@ export class View {
       float dz(ivec2 p){ return texelFetch(z, p, 0).r * ${(FAR - NEAR).toFixed(1)}; }
       uniform float zm; void main(){ vec2 pf = gl_FragCoord.xy / k; if (zm != 1.) { vec2 mid = (res - 3.) * .5; pf = (pf - mid) / zm + mid; } pf += 1. + sub; ivec2 p = ivec2(floor(pf)); vec4 s = texelFetch(t, p, 0); vec3 c = s.rgb; float d0 = dz(p), e = 0.;
         for (int i = 0; i < 4; i++) { ivec2 o = i==0?ivec2(1,0):i==1?ivec2(-1,0):i==2?ivec2(0,1):ivec2(0,-1); float dd = d0 - dz(p+o); if (dd > .55 && texelFetch(t, p+o, 0).a > .75) e = 1.; } // a dark line where something stands in front
-        if (s.a > .75) c *= 1. - e*.45*smoothstep(.02, .07, max(c.r, max(c.g, c.b)));
+        if (s.a > .75 && d0 < ${(FAR - NEAR - 1).toFixed(1)}) /* none on the empty sky */ c *= 1. - e*.45*smoothstep(.02, .07, max(c.r, max(c.g, c.b)));
         c += texture2D(b, pf / res).rgb * .85; c *= exposure;
         c = c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); // film curve
         float l = dot(c, vec3(.3,.59,.11)); c = mix(vec3(l), c, 1.16); c += vec3(.004,.002,.014) * (1. - smoothstep(0., .3, l));

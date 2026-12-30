@@ -19,7 +19,8 @@ const WHEAT = [tuft(['#a8742c', '#d8a040', '#f0c45a', '#c98a30', '#a8742c'], 9),
 export const MILL_LIGHT = { x: 54, z: 27.5, r: 17 }; export const SQUARE_LIGHT = 18; const MILL = { x: 54, z: 20.5 }, WAY = (x) => 27 + Math.sin(x * .3) * .7;
 
 export function town(state, night) {
-  const A = new Area(80, 48), b = A.b, far = new THREE.Group(), fb = new Build(); A.name = 'town'; A.safe = { x: 21.6, z: 22.9, r: state.done ? SQUARE_LIGHT : 15.8 }; A.safe2 = { ...MILL_LIGHT, r: state.done ? MILL_LIGHT.r : -9 }; A.start = { x: 22.5, z: 31 }; 
+  const A = new Area(80, 48), b = A.b, far = new THREE.Group(), fb = new Build(); A.name = 'town'; A.safe = { x: 21.6, z: 22.9, r: state.done ? SQUARE_LIGHT : 15.8 }; A.safe2 = { ...MILL_LIGHT, r: state.done ? MILL_LIGHT.r : -9 }; A.start = { x: 22.5, z: 31 }; A.lee = { x: 32.5, z: 34, less: 8 }; // the house at the end of the square stands half outside its light. This keeps the Dim off its roof, and shrinks along with the light (main.js). It is only seen: nobody can walk any further for it
+
   // ---- the hill with the mine in it
   A.fill(0, 0, 44, 6); A.fill(0, 6, 17, 8); A.fill(27, 6, 44, 7); A.fill(9, 8, 13, 9); A.fill(30, 7, 35, 9); A.fill(20, 0, 25, 8, 0); A.rock({ tall: 2.7, cap: 'grass', tint: [.8, .9, .85], only: (x, z) => z < 10 }); A.fill(44, 0, 80, 9);
   A.exits = [{ test: (h) => h.z < 7 && Math.abs(h.x - 22.5) < 3, to: 'cartway' }];
@@ -41,7 +42,7 @@ export function town(state, night) {
     T.light = () => { T.lit = true; l = A.light({ x: x + .9, y: 5.4, z: z + .9, color: '#ffc06a', power: 26, range: 15, flicker: .05 }); const low = A.light({ x: x + 1.4, y: 1.4, z: z + 2.2, color: '#ffb45e', power: 4, range: 6, flicker: .05 }); A.lit?.(l); A.lit?.(low); }; if (lit) T.light();
     A.ticks.push((dt, t) => { if (!T.lit) return; T.surge = Math.max(0, T.surge - dt * .16); const cough = T.power === 1 ? 1 : (Math.sin(t * .7) > .94 ? .55 + .4 * Math.sin(t * 40) : 1), p = (T.power + T.surge * 1.6) * cough; m.color.set('#ffcf7a').multiplyScalar(.7 + p * 1.7); l.power = (12 + p * 26) * k; globe.scale.setScalar(1.15 + T.surge * .15 + Math.sin(t * 2) * .02); }); return T;
   };
-  A.great = tower(25.5, 26.5, true); A.tower = tower(48.6, 31.6, state.done > 0, .8); if (state.done) A.great.power = A.tower.power = 1; if (!night) A.heart = { x: A.tower.x, z: A.tower.z, whole: state.done > 0, home: { x: 21.6, z: 22.9, r: 12.6 }, own: .7, lantern: 2 };
+  A.great = tower(25.5, 26.5, true); A.tower = tower(48.6, 31.6, state.done > 0, .8); if (state.done) A.great.power = A.tower.power = 1; if (!night) A.heart = { x: A.tower.x, z: A.tower.z, whole: state.done > 0, home: { x: 24.3, z: 25.8, r: 16.6 }, own: .7, lantern: 2 };
   // ---- the mill's quarter. Nothing of it can be seen until its lantern is lit. It has its own meshes, so it costs nothing when it is out of view
   A.b = fb; const quarter = () => { sunstone(A, 'mill', 60.4, 35.4, far); cartHouse(V2, 41, 18); gardenHouse(V2, 61, 19); dyersHouse(V2, 40, 33); scarecrow(V2, 57.4, 34.2); pumpkin(V2, 53.4, 32.6, .3); pumpkin(V2, 53, 33.3, .22); bigger(A, { o: [MILL.x, MILL.z], x: 1.18, z: 1.18, y: [[0, 0], [2.02, 2.75], [6.2, 7.9], [8.7, 10.6]] }, mill); field(); farGate(); hatch(); A.crate(60.4, 23.5, .7, .2); A.crate(60.3, 22.7, .55, .9); A.barrel(47.6, 23.3); /* its street lamps wait for wickstone (street.js) */ A.street = [['cart', 39.4, 25.3], ['dyer', 42.6, 28.8], ['field', 60, 29.2], ['gate', 66.4, 25]].map(([id, x, z]) => Object.assign(A.lampPost(x, z, { on: night || state.street.includes(id), power: 6, range: 8 }), { id })); };
   const mill = (M0) => {
