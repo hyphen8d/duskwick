@@ -7,6 +7,7 @@ import { under } from './under.js';
 import { together } from './together.js';
 import { FOUND, GOALS, HINTS, KILN_CARD, LAST_CARDS, SECRET, TALK, UNDER_MEMORIES, WORKS_FINDS } from './words.js';
 import { entrance } from './entrances.js';
+import { remark } from './chat.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], COLORS = ['#7ccfd8', '#e0748a', '#f0b850', '#86cc98', '#ffffff'], DOORS = ['flare', 'truth', 'step', 'burn'];
 export const KILN = 50; // what the furnace in the first yard burns, in wickstone
 const CAST = { shade: { before: 'shadeIn', after: 'shadeOut', who: 'kit', roar: 1.7 }, prism: { before: 'prismIn', after: 'prismOut', who: 'edda', roar: 1.4 }, wright: { before: 'wrightIn', after: 'wrightOut', who: 'aldous', roar: .7 } };
@@ -53,7 +54,7 @@ export const workshops = {
     for (let i = 0; i < 14; i++) { const k = i / 14; G.sparks.add({ x: h.x + (K.x - h.x) * k, y: 1 + Math.sin(k * 3.14) * .8, z: h.z + (K.z - h.z) * k, life: .5, color: GOLD[i % 3], size: 3, bright: 1.8 }); await G.wait(.04); } G.sound('furnace'); await G.wait(.7); K.set(true); G.sound('lampLit'); G.view.shake(.3); for (let i = 0; i < 4; i++) { G.sparks.burst(K.x + .3, .7 + i * .2, K.z + .4, 26, ['#ffd27a', '#ff9a3c', '#ff6a2a'], { speed: 3.4, up: 3, g: 3, life: 1.1 }); await G.wait(.2); }
     await G.reveal(K, KILN_CARD, ''); await G.say(TALK.kilnLit); G.pan = null; G.aims(); G.busy--;
   },
-  async find(f, o) { const G = this.G, S = G.state.works, F = WORKS_FINDS[f.id]; G.gone(o); G.busy++; G.sound('memory'); S.finds.push(f.id); G.save(); await G.wait(.3); await G.reveal(f, F.name, FOUND(S.finds.length, 3, 'works')); await G.say([{ who: null, title: F.name, t: F.t }, { who: 'warden', t: F.say }]); if (S.finds.length > 2) G.ui.hint(HINTS.worksFinds, 4); G.busy--; },
+  async find(f, o) { const G = this.G, S = G.state.works, F = WORKS_FINDS[f.id]; G.gone(o); G.busy++; G.sound('memory'); S.finds.push(f.id); G.save(); await G.wait(.3); await G.reveal(f, F.name, FOUND(S.finds.length, 3, 'works')); await G.say([{ who: null, title: F.name, t: F.t }, remark(G, F)]); if (S.finds.length > 2) G.ui.hint(HINTS.worksFinds, 4); G.busy--; },
   rest(G, A, who) { const h = G.hero, on = A.lamps.filter(l => l.on && !/^post/.test(l.id)) /* Kit's */, l = on.find(l => l.id === who) || on.sort((a, b) => len(a.x - h.x, a.z - h.z) - len(b.x - h.x, b.z - h.z))[0]; if (!l) return { ...A.start, room: 'first' }; const m = A.rooms.find(r => r.id === (l.id === 'gate' ? 'glass' : l.id)), d = len(m.x - l.x, m.z - l.z) || 1; return { x: l.x + (m.x - l.x) / d * 1.4, z: l.z + (m.z - l.z) / d * 1.4, room: l.id === 'gate' ? 'first' : l.id }; },
   goal: (S) => { const W = S.works, n = DOORS.findIndex(d => !W.doors.includes(d)); return W.boss || W.done ? null : n < 0 ? GOALS.under : GOALS.worksDoors(n); },
 };
@@ -111,7 +112,7 @@ export const cellars = {
     const G = this.G, A = G.area, g = A.gates.big, S = G.state.works; G.busy++; S.big = true; G.save(); G.hero.look(g.x - G.hero.x, g.z - G.hero.z); G.hero.go('free'); G.pan = { x: g.x, z: g.z + 1 }; G.sound('plant'); G.wisps.forEach((w, i) => { w.to = { x: A.bowls[i].x, y: 1.3, z: A.bowls[i].z }; }); await G.wait(1.6); G.sound('lampLit');
     for (const w of G.wisps) { w.l.power = 5; w.l.range = 6; G.sparks.burst(w.to.x, 1.5, w.to.z, 26, GOLD, { speed: 2.6, up: 2.4, g: 2, life: 1 }); } A.fires = A.bowls; await G.wait(.9); await G.raise(g); await G.say(TALK.underGate); G.pan = null; await G.wait(.3); G.aims(); G.busy--;
   },
-  async remember(m, o) { const G = this.G, S = G.state.works, M = UNDER_MEMORIES[m.id]; G.gone(o); G.busy++; G.sound('memory'); S.memories.push(m.id); G.save(); await G.wait(.3); await G.reveal(m, M.name, FOUND(S.memories.length, 3, 'under')); await G.say([{ who: null, title: M.name, t: M.t }, { who: 'warden', t: M.say }]); if (S.memories.length > 2) { await G.say(TALK.underAll); G.ui.hint(HINTS.underStars, 3); } G.busy--; },
+  async remember(m, o) { const G = this.G, S = G.state.works, M = UNDER_MEMORIES[m.id]; G.gone(o); G.busy++; G.sound('memory'); S.memories.push(m.id); G.save(); await G.wait(.3); await G.reveal(m, M.name, FOUND(S.memories.length, 3, 'under')); await G.say([{ who: null, title: M.name, t: M.t }, remark(G, M)]); if (S.memories.length > 2) { await G.say(TALK.underAll); G.ui.hint(HINTS.underStars, 3); } G.busy--; },
   step(G, A, dt) {
     const h = G.hero, S = G.state.works, near = (o, d) => len(o.x - h.x, o.z - h.z) < d; this.lamps(G, A, dt); together.step(G, A, dt); for (const m of A.mirrors) { m.rest = Math.max(0, m.rest - dt); if (m.to != null) { let d = (m.to - m.turn) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; m.turn += d * Math.min(1, dt * 12); m.g.rotation.y = m.turn; } m.pane.scale.x = m.rest > 0 ? .5 : 1; m.l.power = m.rest > 0 ? 1 : 3.5 + Math.sin(G.t * 2 + m.i) * .8; }
     if (!A.crack.gone) G.fireflies(A.crackAt.x, A.crackAt.z, 9, 1.7); if (!G.playing || G.busy) return;

@@ -11,7 +11,8 @@ import { near } from './sunstones.js';
 import { show } from './rockets.js';
 import { Sound } from './audio.js';
 import { hash, rnd } from './tex.js';
-import { GOALS, MENU, RUMOURS, STALL, TALK, WOOD_FINDS, FINDS, MEMORIES, HUSH_MEMORIES, MOOR_FINDS, STAIR_MEMORIES, UPGRADES } from './words.js';
+import { GOALS, MENU, RUMOURS, STALL, TALK, WOOD_FINDS, FINDS, MEMORIES, HUSH_MEMORIES, MOOR_FINDS, STAIR_MEMORIES, MERE_FINDS, SUMPS_MEMORIES, WORKS_FINDS, UNDER_MEMORIES, UPGRADES } from './words.js';
+import { Quay } from './street.js';
 const len = Math.hypot, GOODS = { boots: 25, jar: 20 }, HINT = 3, ROCKETS = 5; // what things cost, in wickstone. Hints and fireworks can be bought again and again
 
 export function market(state) {
@@ -45,8 +46,9 @@ export function market(state) {
 
 // ---- what he can still tell about: a list of names in RUMOURS, in the order he would come across them
 export function rumours(S) {
-  const W = S.wood, M = S.moor, all = (o, l) => l.length < Object.keys(o).length, had = (...l) => l.every(id => W.found.includes(id));
-  return [all(FINDS, S.finds) && 'finds', all(MEMORIES, S.memories) && 'memories', S.street.length < 4 && 'street', !W.found.includes('log') && 'log', !W.heart && 'isle', (all(WOOD_FINDS, W.finds) || !W.sorrel) && 'wood', (all(HUSH_MEMORIES, W.memories) || !had('trio')) && 'hush', S.suns.length < near(S) && 'suns', !M.dyer && 'dyer', all(MOOR_FINDS, M.finds) && 'moor', all(STAIR_MEMORIES, M.memories) && 'stair', !M.heart && 'heart', !M.sheep && 'fold', !(M.found.includes('ledgeWay') && M.found.includes('ledgeWood')) && 'ledges'].filter(Boolean);
+  const W = S.wood, M = S.moor, L = S.mere, O = S.works, all = (o, l) => l.length < Object.keys(o).length, had = (...l) => l.every(id => W.found.includes(id));
+  return [all(FINDS, S.finds) && 'finds', all(MEMORIES, S.memories) && 'memories', S.street.length < 4 && 'street', !W.found.includes('log') && 'log', !W.heart && 'isle', (all(WOOD_FINDS, W.finds) || !W.sorrel) && 'wood', (all(HUSH_MEMORIES, W.memories) || !had('trio')) && 'hush', S.suns.length < near(S) && 'suns', !M.dyer && 'dyer', all(MOOR_FINDS, M.finds) && 'moor', all(STAIR_MEMORIES, M.memories) && 'stair', !M.heart && 'heart', !M.sheep && 'fold', !(M.found.includes('ledgeWay') && M.found.includes('ledgeWood')) && 'ledges',
+    !W.glass.includes('berry') && 'coats', !had('shimmerWay', 'shimmerCut') && 'shimmer', ...(L.done ? [!L.nell && 'nell', all(MERE_FINDS, L.finds) && 'mere', !L.heart && 'mereHeart', all(SUMPS_MEMORIES, L.memories) && 'sumps', !Quay.all(S) && 'quay'] : []), ...(O.done ? [all(WORKS_FINDS, O.finds) && 'works', !O.rafe && 'rafe', !O.heart && 'worksHeart', !O.kiln && 'kiln', all(UNDER_MEMORIES, O.memories) && 'under'] : [])].filter(Boolean);
 }
 
 export const stalls = {

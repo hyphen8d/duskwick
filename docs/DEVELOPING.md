@@ -45,7 +45,7 @@
 | `market.js` | The Market Road, Marlo's stall (prices in `GOODS`) and what he can give hints about (`rumours`) |
 | `fold.js` | The Shepherd's Hole |
 | `art/moor.js`, `art/road-folk.js` | Pictures of the Moor's creatures and people |
-| `chat.js` | What townspeople say when their usual words are already heard. The lines are in `MORE` in `words.js` |
+| `chat.js` | What townspeople say when their usual words are already heard. The lines are in `MORE` in `words.js`. Words that go out of date are swapped by `LATER`, and a find with `needs` and `now` gets another remark once those people are home. In a mine whose tower burns, `G.pretend` is on: the Dim only looks like the apprentices and the Dimkeeper, and nobody is rescued twice |
 | `stroll.js` | The short walks townspeople take now and then. Numbers are in `TUNE.stroll`; the player test turns them off, so that people stand where it looks for them |
 | `trades.js` | What townspeople do while nobody needs them: hammer, sweep, throw dough, thump sacks, chat. A line in `TRADES` and a sheet in `art/crafts.js` give somebody else a trade |
 | `dim.js`, `dimfx.js`, `art/lost.js` | The Dim is awake: fingers that reach for him, an edge that shies away from a new light, shapes that stand in it (`HERE` says which ones where). Only to be seen, no rule asks for it. It sleeps where a tower burns (`Dim.level`) |
