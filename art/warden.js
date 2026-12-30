@@ -5,8 +5,9 @@ const INK = '#1a1426';
 // what Odo has made of his gear so far, 0 to 3 each. Only wardenOf() at the end changes it
 let LOOK = { sword: 0, shield: 0, lantern: 0 };
 export const CLOAKS = { '': ['#123040', '#1a4a56', '#257070', '#3d9688'], red: ['#3c1420', '#6e2230', '#a8383a', '#d8694e'], green: ['#14301f', '#24522c', '#3f7d3a', '#74ac55'], gold: ['#4a2c1c', '#85521f', '#c08a2c', '#ecc257'], plum: ['#2c1a3c', '#4e2e62', '#7a4a90', '#ac7cbc'], blue: ['#1a2a4a', '#2c4a78', '#4a76a8', '#84aed0'], gorse: ['#5a4410', '#9a7a14', '#dcb820', '#fae870'], patch: ['#2c1a3c', '#4e2e62', '#7a4a90', '#ac7cbc'] }; CLOAKS.patch.mix = ['red', 'gorse', 'blue', 'plum', 'green'].map(k => CLOAKS[k]); let CLOAK = CLOAKS[''], HAT = ''; // dyed at Mill Row (quests.js), and a hat from Bram's trunk (favours.js)
+let FEET = null; // Marlo's boots, once he has bought them (market.js)
 const PLATE = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'];
-const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], HAIR = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'], BOOT = ['#241a2c', '#3d2b38', '#5e4244', '#85604e'], SEA = ['#142a42', '#1c3c56', '#24506a', '#3a7090'], STEEL = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], RUST = ['#4a1c26', '#7c2f2c', '#ae4c32', '#d97a44'], MIRROR = ['#6d7a80', '#a3b1b2', '#d5dfdb', '#fbfff8'];
+const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], HAIR = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'], BOOT = ['#241a2c', '#3d2b38', '#5e4244', '#85604e'], SEA = ['#142a42', '#1c3c56', '#24506a', '#3a7090'], STEEL = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], RUST = ['#4a1c26', '#7c2f2c', '#ae4c32', '#d97a44'], TEAL = CLOAKS[''], QUICK = ['#543020', '#7a4a2c', '#9a6238', '#c48a54'], MIRROR = ['#6d7a80', '#a3b1b2', '#d5dfdb', '#fbfff8'];
 // a round thing lit from the upper left, in four tones
 export function orb(p, cx, cy, rx, ry, ramp, lift = 0) {
   for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
@@ -38,7 +39,7 @@ function smear(p, cx, cy, r, a0, a1) { // the pale trail of a fast blade, widest
 function shield(p, x, y, sx = 1, back = false) { // sx squeezes it when it is seen from the side
   const L = LOOK.shield; part(p, INK, (q) => {
     if (!L) { // pointed, with a small lantern on it
-      const at = (d, c) => q.poly([[-7, -7.4], [0, -8.2], [7, -7.4], [7, 0], [4.6, 5.4], [0, 9], [-4.6, 5.4], [-7, 0]].map(([a, b]) => [x + a * (1 - d / 7) * sx, y + b * (1 - d / 8) - (d ? 0.3 : 0)]), c); at(0, BRASS[2]); q.line(x - 6 * sx, y - 6.6, x - 6 * sx, y, BRASS[3]); at(2, back ? BOOT[1] : CLOAK[1]); if (back) { q.line(x - 1, y - 4, x - 1, y + 3, BRASS[1]); return; } at(3, CLOAK[2]);
+      const at = (d, c) => q.poly([[-7, -7.4], [0, -8.2], [7, -7.4], [7, 0], [4.6, 5.4], [0, 9], [-4.6, 5.4], [-7, 0]].map(([a, b]) => [x + a * (1 - d / 7) * sx, y + b * (1 - d / 8) - (d ? 0.3 : 0)]), c); at(0, BRASS[2]); q.line(x - 6 * sx, y - 6.6, x - 6 * sx, y, BRASS[3]); at(2, back ? BOOT[1] : TEAL[1]); if (back) { q.line(x - 1, y - 4, x - 1, y + 3, BRASS[1]); return; } at(3, TEAL[2]); // always this color, whatever the cloak: so it matches its button (art/gear.js)
       q.rect(x - 1, y - 4, 3, 1, BRASS[2]); q.rect(x - (sx > 0.8 ? 2 : 1), y - 3, sx > 0.8 ? 5 : 3, 1, BRASS[3]); q.rect(x - 1, y - 2, 3, 4, '#ffb84a', true); q.rect(x, y - 1, 1, 2, '#fff6cf', true); q.rect(x - (sx > 0.8 ? 2 : 1), y + 2, sx > 0.8 ? 5 : 3, 1, BRASS[2]); return;
     }
     if (L < 3) for (const [a, b] of [[0, -8.6], [0, 8.6], [-7.8, 0], [7.8, 0], [-5.6, -6], [5.6, -6], [-5.6, 6], [5.6, 6]]) q.rect(x + a * sx - 1, y + b - 1, 2, 2, BRASS[a + b < 0 ? 3 : 2]); // studs round the rim
@@ -50,22 +51,24 @@ function shield(p, x, y, sx = 1, back = false) { // sx squeezes it when it is se
 }
 export function lantern(p, x, y, on = 1) { // 5 wide, 7 tall, hangs from (x, y). on: below 1 it burns low, 0 is out
   if (on && on < 1) { const L = LOOK.lantern; part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 2, y + 1, 5, 1, BRASS[2]); if (L) q.rect(x - 3, y + 2, 7, 5, BRASS[1]); else q.rect(x - 2, y + 2, 5, 3, BRASS[1]); q.rect(x - 1, y + 3, 2, 2, '#e8963a', true); q.rect(x - (L ? 3 : 2), y + (L ? 7 : 5), L ? 7 : 5, 1, BRASS[1]); if (L > 1) for (const s of [-1, 1]) q.line(x + s * 4, y + 4, x + s * 5, y + 6, BRASS[2]); }); return; }
-  if (LOOK.lantern && on) { const G = LOOK.lantern > 1; part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 2, y + 1, 5, 1, BRASS[3]); q.rect(x - 3, y + 2, 7, 5, G ? '#ffe08a' : '#ff9a3c', true); q.rect(x - 2, y + 3, 4, 3, '#fff3c4', true); q.set(x - 1, y + 2, '#fff3c4', true); q.rect(x - 3, y + 7, 7, 1, BRASS[2]); if (LOOK.lantern === 2) for (const s of [-1, 1]) { q.line(x + s * 4, y + 4, x + s * 6, y + 1, '#fff3c4', 1, true); q.set(x + s * 5, y + 4, '#ffd27a', true); q.set(x + s * 6, y + 2, '#ffd27a', true); } if (LOOK.lantern > 2) { q.rect(x - 3, y + 2, 7, 5, '#c8642c', true); q.rect(x - 2, y + 4, 5, 1, '#ffd24a', true); q.rect(x, y + 2, 1, 5, '#ffd24a', true); q.set(x, y + 4, '#ffffff', true); for (const [a, b] of [[-5, 1], [5, 1], [-6, 4], [6, 4], [-5, 7], [5, 7]]) q.set(x + a, y + b, '#ffc85a', true); } }); return; } // the best: a bright star in it, with rays outside
+  if (LOOK.lantern && on) { const G = LOOK.lantern > 1; part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 2, y + 1, 5, 1, BRASS[3]); q.rect(x - 3, y + 2, 7, 5, G ? '#ffd27a' : '#ff9a3c', !G); q.rect(x - 2, y + 3, G ? 5 : 4, 3, G ? '#ffe08a' : '#fff3c4', true); q.set(x - 1, y + 2, '#fff3c4', !G); if (G) q.set(x, y + 4, '#fffbe6', true); q.rect(x - 3, y + 7, 7, 1, BRASS[2]); if (LOOK.lantern === 2) for (const s of [-1, 1]) { q.line(x + s * 4, y + 4, x + s * 6, y + 1, BRASS[3]); q.set(x + s * 5, y + 4, BRASS[2]); q.set(x + s * 6, y + 2, BRASS[2]); } /* the wings are brass: if they glowed, the shine would swallow them */ if (LOOK.lantern > 2) { q.rect(x - 3, y + 2, 7, 5, '#c8642c', true); q.rect(x - 2, y + 4, 5, 1, '#ffd24a', true); q.rect(x, y + 2, 1, 5, '#ffd24a', true); q.set(x, y + 4, '#ffffff', true); for (const [a, b] of [[-5, 1], [5, 1], [-6, 4], [6, 4], [-5, 7], [5, 7]]) q.set(x + a, y + b, '#ffc85a', true); } }); return; } // the best: a bright star in it, with rays outside
   part(p, INK, (q) => { q.set(x, y, BRASS[1]); q.rect(x - 1, y + 1, 3, 1, BRASS[2]); q.rect(x - 2, y + 2, 5, 3, on ? '#ffd27a' : '#6d7f8a', !!on); if (on) q.rect(x - 1, y + 2, 2, 2, '#fff3c4', true); q.set(x + 2, y + 3, on ? '#f09a3e' : '#4a5270', !!on); q.rect(x - 2, y + 5, 5, 1, BRASS[1]); });
 }
+// the turned-down top of Marlo's boots
+const cuff = (p, x, y, w) => { p.rect(x, y, w, 1, TEAL[2]); p.rect(x, y, 2, 1, TEAL[3]); };
 function boot(p, x, y, lift = 0, dir = 'f') { // x = middle of the foot, y = ground row
-  y -= lift; p.rect(x - 2, y - 7, 4, 4, PLATE[0]); p.rect(x - 2, y - 7, 2, 4, PLATE[1]); p.rect(x - 2, y - 4, 5, 3, BOOT[1]); p.rect(x - 2, y - 4, 2, 2, BOOT[3]); p.set(x, y - 4, BOOT[2]);
-  if (dir === 'f') { p.rect(x - 2, y - 1, 6, 1, BOOT[0]); p.rect(x, y - 2, 4, 1, BOOT[2]); } else p.rect(x - 2, y - 1, 5, 1, BOOT[0]);
+  const B = FEET || BOOT; y -= lift; p.rect(x - 2, y - 7, 4, 4, PLATE[0]); p.rect(x - 2, y - 7, 2, 4, PLATE[1]); p.rect(x - 2, y - 4, 5, 3, B[1]); p.rect(x - 2, y - 4, 2, 2, B[3]); p.set(x, y - 4, B[2]); if (FEET) cuff(p, x - 2, y - 5, 5);
+  if (dir === 'f') { p.rect(x - 2, y - 1, 6, 1, BOOT[0]); p.rect(x, y - 2, 4, 1, B[2]); } else p.rect(x - 2, y - 1, 5, 1, BOOT[0]);
 }
 // a leg in the middle of a step. foot: [x, lift, tilt], tilt 1 = toes up (the heel comes down first), -1 = heel up (pushing off), 0 = flat. (hx, hy) is the hip
 function stepLeg(p, hx, hy, x, y, tilt, dir) {
-  const ax = x - (tilt < 0 ? 1 : 0), ay = y - (tilt < 0 ? 6 : 4), kx = (hx + ax) / 2 + 1.5, ky = (hy + ay) / 2; // the knee bends the way he walks
+  const B = FEET || BOOT, ax = x - (tilt < 0 ? 1 : 0), ay = y - (tilt < 0 ? 6 : 4), kx = (hx + ax) / 2 + 1.5, ky = (hy + ay) / 2; // the knee bends the way he walks
   p.line(hx, hy, kx, ky, PLATE[1], 4); p.line(kx, ky, ax, ay, PLATE[0], 4); p.line(kx - 1, ky, ax - 1, ay, PLATE[1], 2);
-  if (tilt < 0) { p.poly([[x - 4, y - 6], [x + 1, y - 7], [x + 4, y - 2], [x + 4, y], [x + 1, y]], BOOT[1]); p.line(x - 3, y - 6, x + 1, y - 1, BOOT[3], 1); p.line(x - 4, y - 5, x + 1, y, BOOT[0], 1); p.rect(x + 1, y, 4, 1, BOOT[0]); }
-  else { p.rect(x - 2, y - 4, 5, 4, BOOT[1]); p.rect(x - 2, y - 4, 2, 3, BOOT[3]); p.set(x, y - 4, BOOT[2]); if (dir === 'b' && !tilt) p.rect(x - 2, y, 6, 1, BOOT[0]); else { p.rect(x + 1, y - 2 - tilt, 4, 2, BOOT[2]); p.rect(x - 2, y, 3, 1, BOOT[0]); p.rect(x + 1, y - tilt, 5, 1, BOOT[0]); } }
+  if (tilt < 0) { p.poly([[x - 4, y - 6], [x + 1, y - 7], [x + 4, y - 2], [x + 4, y], [x + 1, y]], B[1]); p.line(x - 3, y - 6, x + 1, y - 1, B[3], 1); p.line(x - 4, y - 5, x + 1, y, BOOT[0], 1); p.rect(x + 1, y, 4, 1, BOOT[0]); if (FEET) cuff(p, x - 4, y - 7, 5); }
+  else { p.rect(x - 2, y - 4, 5, 4, B[1]); p.rect(x - 2, y - 4, 2, 3, B[3]); p.set(x, y - 4, B[2]); if (FEET) cuff(p, x - 2, y - 5, 5); if (dir === 'b' && !tilt) p.rect(x - 2, y, 6, 1, BOOT[0]); else { p.rect(x + 1, y - 2 - tilt, 4, 2, B[2]); p.rect(x - 2, y, 3, 1, BOOT[0]); p.rect(x + 1, y - tilt, 5, 1, BOOT[0]); } }
 }
 // a hat, on top of the hair. (x, y) is the middle of the head
-const FELT = ['#3a2028', '#5e3530', '#8a5038', '#b8784c'], TIN = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], REED = ['#5a4a2c', '#8e7a48', '#c8b478', '#ece0b0'], NAVY = ['#141c34', '#22345c', '#345488', '#6488b8'], GILT = ['#8a4a20', '#cc8428', '#f4bc48', '#fff0a8'], PLUME = ['#6e2230', '#a8383a', '#d8694e', '#f4a07a'];
+export const FELT = ['#3a2028', '#5e3530', '#8a5038', '#b8784c'], TIN = ['#4a5270', '#7f8fa8', '#c2d2da', '#f4fbf6'], REED = ['#5a4a2c', '#8e7a48', '#c8b478', '#ece0b0'], NAVY = ['#141c34', '#22345c', '#345488', '#6488b8'], GILT = ['#8a4a20', '#cc8428', '#f4bc48', '#fff0a8'], PLUME = ['#6e2230', '#a8383a', '#d8694e', '#f4a07a'];
 function hat(p, x, y, dir) {
   const b = dir === 'b', w = b ? -1 : 1; if (HAT === 'brim') { // a traveller's hat with a feather
     part(p, INK, (q) => { q.line(x - 4 * w, y - 6, x - 9 * w, y - 13, PLUME[1], 2); q.line(x - 5 * w, y - 8, x - 10 * w, y - 13, PLUME[2], 2); q.line(x - 7 * w, y - 11, x - 11 * w, y - 14, PLUME[3]); });
@@ -107,7 +110,7 @@ function pose(p, o, dir) {
   if (s.smear && !s.smearTop) { const [r, a, c] = s.smear; smear(p, X, G - 15 + s.y, r, a, c); }
   if (b) { if (s.front !== false) { arm(shoulderS, sh); shield(p, sh[0], sh[1], s.sx, true); blade(); } }
   else part(p, INK, (q) => cloth(q, capeRows, CLOAK.map((_, i) => CLOAK[Math.max(0, i - 1)]), 3 + s.sway));
-  if (s.kneel) { if (!b) part(p, INK, (q) => { orb(q, X - 9, G - 2, 3.4, 2.2, BOOT, 0.1); q.line(X - 6, G - 3, X - 1, G - 3, PLATE[1], 3); }); } // one leg back on the ground
+  if (s.kneel) { if (!b) part(p, INK, (q) => { orb(q, X - 9, G - 2, 3.4, 2.2, FEET || BOOT, 0.1); q.line(X - 6, G - 3, X - 1, G - 3, PLATE[1], 3); }); } // one leg back on the ground
   else if (s.far) for (const [f, h] of [[s.far, s.farHip], [s.near, -s.farHip]]) part(p, INK, (q) => stepLeg(q, X + h, hip - 1, X + f[0], G - f[1], f[2], dir));
   else { part(p, INK, (q) => { boot(q, X + s.L[0], G, s.L[1], dir); }); part(p, INK, (q) => { boot(q, X + s.R[0], G, s.R[1], dir); }); }
   if (!b) {
@@ -118,7 +121,7 @@ function pose(p, o, dir) {
     part(p, INK, (q) => { cloth(q, [[top - 1, cx - 6, cx + 6], [top + 2, cx - 7, cx + 7], [top + 4, cx - 7, cx + 7]], CLOAK); q.rect(cx - 2, top + 3, 6, 2, null); q.rect(cx, top + 2, 2, 2, BRASS[2]); q.set(cx, top + 2, BRASS[3]); }); // the hood lies round the shoulders
   }
   if (b) { part(p, INK, (q) => { cloth(q, capeRows, CLOAK, 3 + s.sway); for (let x = capeRows[3][1]; x <= capeRows[3][2]; x++) if (q.has(x, hip + 3 + s.flap)) q.set(x, hip + 3 + s.flap, BRASS[x < X - 2 ? 2 : 1]); }); part(p, CLOAK[0], (q) => { q.poly([[cx - 6, top + 1], [cx + 6, top + 1], [cx + 3, top + 6], [cx, top + 8], [cx - 3, top + 6]], CLOAK[1]); q.line(cx - 5, top + 1, cx - 1, top + 6, CLOAK[3]); q.rect(cx - 3, top + 1, 5, 2, CLOAK[2]); }); }
-  if (s.kneel && !b) part(p, INK, (q) => { q.line(X, hip - 2, X + 5, G - 9, PLATE[1], 4); q.rect(X + 3, G - 8, 4, 5, PLATE[1]); q.rect(X + 3, G - 8, 2, 5, PLATE[2]); orb(q, X + 5, G - 9, 2.8, 2.6, PLATE, 0.3); q.rect(X + 2, G - 3, 7, 2, BOOT[2]); q.rect(X + 2, G - 1, 8, 1, BOOT[0]); }); // the other knee up
+  if (s.kneel && !b) part(p, INK, (q) => { q.line(X, hip - 2, X + 5, G - 9, PLATE[1], 4); q.rect(X + 3, G - 8, 4, 5, PLATE[1]); q.rect(X + 3, G - 8, 2, 5, PLATE[2]); orb(q, X + 5, G - 9, 2.8, 2.6, PLATE, 0.3); q.rect(X + 2, G - 3, 7, 2, (FEET || BOOT)[2]); q.rect(X + 2, G - 1, 8, 1, BOOT[0]); }); // the other knee up
   lantern(p, X + (b ? 8 : -6) + (s.swing || 0) - (b && !s.far ? s.sway : 0) - (s.kneel && !b ? 1 : 0), Math.min(hip - 1 + (b ? 1 : 0), G - (LOOK.lantern ? 8 : 6)), s.lamp ?? 1); if (s.set) lantern(p, X + s.set[0] * bx, G - 7 + s.set[1]);
   if (!b && s.headLow) blade();
   head(p, cx + s.head[0], top - 5 + s.head[1], dir, s.mood); if (HAT) hat(p, cx + s.head[0], top - 5 + s.head[1], dir);
@@ -137,7 +140,7 @@ function tumble(p, i, dir) { // a dive, over one shoulder, up again, to the righ
   if (i === 0) return pose(p, { sq: 3, y: 0, lean: 4, head: [2, 2], hand: [-7, -9], ang: 150, sh: [7, -10], mood: 'fierce', L: [-5, 0], sway: 3 }, dir); if (i === 5) return pose(p, { sq: 3, lean: 1, hand: [-9, -8], ang: 40, sh: [8, -10], sway: -2 }, dir);
   // seen from the side. Joints: shoulder, back, hip | knee and foot of each leg | head and where it looks | hand and blade | shield | cape
   const T = TUMBLE[i - 1], back = dir === 'b', limb = (pts, ramp, w) => part(p, INK, (q) => { for (let k = 0; k + 1 < pts.length; k++) q.line(...pts[k], ...pts[k + 1], ramp[k ? 1 : 2], w); });
-  const leg = ([knee, foot]) => { limb([T.hip, knee, foot], PLATE, 4); part(p, INK, (q) => { orb(q, ...foot, 3.4, 2.7, BOOT, 0.25); }); };
+  const leg = ([knee, foot]) => { limb([T.hip, knee, foot], PLATE, 4); part(p, INK, (q) => { orb(q, ...foot, 3.4, 2.7, FEET || BOOT, 0.25); }); };
   if (back) shield(p, ...T.sh, 0.8, true); leg(T.far);
   part(p, INK, (q) => { q.poly(T.cape, CLOAK[1]); q.line(...T.cape[1], ...T.cape[2], BRASS[1]); q.line(...T.cape[0], ...T.cape[1], CLOAK[2]); });
   part(p, INK, (q) => { for (let k = 0; k <= 12; k++) { const t = k / 12, m = (a) => (1 - t) ** 2 * T.top[a] + 2 * t * (1 - t) * T.mid[a] + t * t * T.hip[a]; orb(q, m(0), m(1), 5.6, 5.4, CLOAK, 0.02); } });
@@ -175,10 +178,12 @@ const anims = {
   // down on one knee, held up by his sword, his head bowed and the lantern low
   fall: { ...frames([{ lean: -3, head: [-2, 0], hand: [-12, -14], ang: 120, sh: [9, -12], sway: -2, mood: 'shut' }, { lean: 1, sq: 3, head: [1, 1], hand: [-12, -18], ang: 100, sh: [9, -10], mood: 'shut', L: [-5, 0], R: [4, 0] }, { ...KNEEL, sq: 2, head: [0, 1], hand: [-14, -17], sh: [12, -9], sx: 0.8, lamp: 1, mood: 'shut' }, { ...KNEEL, sq: 4, head: [-2, 4] }, { ...KNEEL }, { ...KNEEL, head: [-2, 5] }]), fps: 7, loop: false },
 };
+// one of his hats by itself, for the journal: the same drawing that he wears. 24 px wide
+export function hatPic(k, p, y = 19) { const was = HAT; HAT = k; hat(p, k === 'brim' ? 13 : 11, y, 'f'); HAT = was; }
 const made = new Map();
 // the hero with his gear as good as it is by now: { sword, shield, lantern }. Drawn the first time it is needed
-export function wardenOf(gear, dye = '', hat = '') { const k = `${gear.sword}${gear.shield}${gear.lantern}${dye}/${hat}`; if (!made.has(k)) {
-  const look = { ...gear }, cloak = CLOAKS[dye] || CLOAKS[''], dressed = (draw) => (...a) => { const was = [LOOK, CLOAK, HAT]; [LOOK, CLOAK, HAT] = [look, cloak, hat]; try { draw(...a); } finally { [LOOK, CLOAK, HAT] = was; } }; // a sheet is drawn long after it is made, so each picture puts his things on for itself
+export function wardenOf(gear, dye = '', hat = '', quick = false) { const k = `${gear.sword}${gear.shield}${gear.lantern}${dye}/${hat}${quick ? '+' : ''}`; if (!made.has(k)) {
+  const look = { ...gear }, cloak = CLOAKS[dye] || CLOAKS[''], dressed = (draw) => (...a) => { const was = [LOOK, CLOAK, HAT, FEET]; [LOOK, CLOAK, HAT, FEET] = [look, cloak, hat, quick ? QUICK : null]; try { draw(...a); } finally { [LOOK, CLOAK, HAT, FEET] = was; } }; // a sheet is drawn long after it is made, so each picture puts his things on for itself
   made.set(k, sheet({ w: 72, h: 64, foot: 12, anims: Object.fromEntries(Object.entries(anims).map(([n, an]) => [n, { ...an, draw: dressed(an.draw) }])) }));
 } return made.get(k); }
 export const warden = wardenOf(LOOK), wardenBest = import.meta.url.startsWith('file:') ? wardenOf({ sword: 2, shield: 2, lantern: 2 }) : null, wardenBetter = wardenBest && wardenOf({ sword: 1, shield: 1, lantern: 1 }), wardenHats = wardenBest && ['brim', 'miner', 'crown', 'fisher'].map(h => wardenOf(LOOK, '', h)); export const [wardenBrim, wardenMiner, wardenCrown, wardenFisher] = wardenHats || []; // these only for tools/sheet.mjs

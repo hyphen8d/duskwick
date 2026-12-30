@@ -1,5 +1,5 @@
 // The people of the town, facing the camera, and everyone's portrait for the dialogue box.
-import { Px, sheet } from './kit.js'; import { orb, part, cloth } from './warden.js'; import { ARMS, BOB, WAVE, reach, rear, sleeve, strides } from './wood-folk.js';
+import { Px, sheet } from './kit.js'; import { CLOAKS, FELT, GILT, NAVY, PLUME, REED, TIN, orb, part, cloth } from './warden.js'; import { ARMS, BOB, WAVE, reach, rear, sleeve, strides } from './wood-folk.js';
 const INK = '#1a1426';
 const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], OLD = ['#86504c', '#bd8068', '#e0ae8c', '#f6d3b0'], DARK = ['#3f2230', '#6b3a34', '#96583e', '#bd7c50'];
 const WHITE = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'], MUST = ['#5e3430', '#93582c', '#c98a30', '#f0bf52'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'], WOOD = ['#36232c', '#5a3a34', '#85583e', '#b07c4e'];
@@ -110,6 +110,14 @@ const minerFace = ({ HAIR, SHIRT, SKIN, plait, straw, shawl }) => pic((p) => {
   if (straw) { part(p, INK, (q) => { orb(q, 24, 9, 12, 8, STRAW, .15); q.rect(12, 11, 25, 3, RED[1]); q.rect(12, 11, 12, 1, RED[2]); q.poly([[1, 16], [10, 12], [38, 12], [47, 16], [38, 18], [10, 18]], STRAW[2]); q.line(3, 15, 22, 13, STRAW[3], 2); q.line(10, 18, 38, 18, STRAW[0]); }); return; }
   part(p, INK, (q) => { orb(q, 24, 10, 16, 8, BRASS, .1); q.rect(6, 13, 37, 3, BRASS[2]); q.rect(6, 13, 18, 1, BRASS[3]); q.rect(6, 15, 37, 1, BRASS[1]); q.rect(23, 2, 2, 10, BRASS[1]); }); part(p, INK, (q) => { orb(q, 27, 9, 4.4, 4.4, BRASS, .1); q.ellipse(27.5, 9, 2.8, 2.8, '#ffe7a8', true); q.rect(26, 7, 2, 2, '#fff6dc', true); });
 });
+// his hats from close by: each is the one in warden.js, drawn larger
+const HATS = {
+  brim(p) { part(p, INK, (q) => { q.line(14, 9, 5, 3, PLUME[1], 4); q.line(13, 7, 3, 1, PLUME[2], 3); q.line(12, 6, 3, 0, PLUME[3]); }); part(p, INK, (q) => { q.ellipse(24, 12, 21, 4, FELT[1]); q.ellipse(22, 11.4, 18, 2.6, FELT[2]); q.line(5, 11, 16, 9, FELT[3]); }); part(p, INK, (q) => { cloth(q, [[1, 17, 32], [4, 13, 35], [11, 12, 37]], FELT); q.rect(12, 9, 26, 2, GILT[2]); q.rect(12, 9, 10, 1, GILT[3]); }); },
+  miner(p) { part(p, INK, (q) => { orb(q, 24, 11, 16, 10, TIN, .1); q.rect(6, 14, 38, 10, null); q.rect(6, 12, 37, 3, TIN[1]); q.rect(6, 12, 18, 1, TIN[3]); q.rect(6, 14, 37, 1, TIN[0]); q.line(23, 2, 23, 10, TIN[3], 2); }); part(p, INK, (q) => { orb(q, 27, 8, 4.6, 4.6, GILT, .1); q.ellipse(27.5, 8, 2.8, 2.8, '#fff6cf', true); }); },
+  fisher(p) { part(p, INK, (q) => { cloth(q, [[1, 16, 32], [4, 12, 36], [10, 11, 38], [15, 3, 45]], REED); q.rect(11, 8, 27, 2, REED[0]); q.rect(30, 4, 4, 4, PLUME[2]); q.rect(30, 4, 2, 2, PLUME[3]); q.line(34, 4, 37, 1, PLUME[3]); q.line(31, 8, 31, 10, TIN[2]); }); },
+  captain(p) { part(p, INK, (q) => { cloth(q, [[0, 9, 38], [4, 5, 42], [8, 11, 38]], NAVY); q.rect(10, 7, 29, 5, '#f2ece0'); q.rect(31, 7, 8, 5, '#c9c0b4'); }); part(p, INK, (q) => { q.poly([[14, 12], [40, 12], [44, 15], [18, 15]], NAVY[0]); q.line(16, 12, 36, 12, NAVY[2]); }); p.rect(26, 2, 2, 8, GILT[2]); p.rect(24, 4, 6, 1, GILT[2]); p.line(22, 7, 25, 10, GILT[2]); p.line(31, 7, 28, 10, GILT[1]); p.rect(26, 1, 2, 1, GILT[3]); },
+  crown(p) { part(p, INK, (q) => { for (const [x, k] of [[10, 3], [18, 3], [26, 2], [33, 1]]) q.poly([[x, 7], [x + 6, 7], [x + 3, 0]], GILT[k]); q.rect(9, 6, 31, 7, GILT[2]); q.rect(9, 6, 11, 7, GILT[3]); q.rect(32, 6, 8, 7, GILT[1]); q.rect(9, 12, 31, 1, GILT[1]); q.rect(24, 8, 4, 3, PLUME[2]); q.set(24, 8, PLUME[3]); }); },
+};
 export const portraits = {
   hattie: minerFace(HATTIE), ada: minerFace(ADA),
   keeper: pic((p) => {
@@ -130,13 +138,15 @@ export const portraits = {
     part(p, GREY[0], (q) => { q.poly([[14, 26], [20, 29], [30, 29], [36, 25], [34, 34], [28, 40], [22, 39], [16, 33]], GREY[1]); q.poly([[15, 28], [20, 30], [27, 30], [26, 37], [21, 37], [17, 32]], GREY[2]); q.line(18, 31, 21, 36, GREY[3]); q.line(23, 32, 24, 38, GREY[3]); q.line(31, 30, 29, 37, GREY[0]); }); p.line(22, 31, 28, 31, '#4a1a2a'); p.line(24, 28, 17, 30, GREY[3], 2); p.line(26, 28, 33, 29, GREY[2], 2);
     part(p, INK, (q) => { cloth(q, [[36, 9, 39], [41, 3, 45], [47, 1, 47]], CLOAK, 2); q.line(8, 40, 20, 45, CLOAK[3]); q.line(40, 40, 28, 46, CLOAK[0]); q.rect(6, 43, 5, 4, MUST[1]); q.line(6, 43, 10, 46, MUST[3]); }); part(p, INK, (q) => orb(q, 24, 43, 3, 3, BRASS, 0.2));
   }),
-  warden: pic((p) => {
-    const C = ['#123040', '#1a4a56', '#257070', '#3d9688'], P = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], H = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'];
+  get warden() { return wardenFace(); },
+};
+// Colson, in the cloak and the hat he wears by now (keys as in warden.js)
+export const wardenFace = (dye = '', hat = '') => pic((p) => {
+    const C = CLOAKS[dye] || CLOAKS[''], P = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], H = ['#2e1a28', '#4d2a2e', '#7a4334', '#a8653c'];
     part(p, INK, (q) => { cloth(q, [[34, 10, 37], [38, 4, 43], [47, 2, 45]], P); q.line(8, 41, 20, 44, P[3]); q.line(5, 45, 14, 47, BRASS[2]); q.line(42, 43, 34, 47, BRASS[1]); });
     part(p, INK, (q) => { cloth(q, [[31, 11, 36], [36, 6, 41], [41, 9, 38], [44, 18, 30]], C, 2); q.line(8, 36, 22, 43, C[3]); q.line(39, 36, 27, 43, C[0]); }); part(p, INK, (q) => { orb(q, 24.5, 43, 3, 3, BRASS, 0.2); q.rect(24, 42, 2, 2, '#ffd27a', true); });
-    part(p, INK, (q) => { orb(q, 23, 18, 15, 15, H); q.line(28, 4, 33, 1, H[2], 3); q.line(33, 7, 38, 6, H[1], 3); q.line(10, 13, 7, 12, H[3], 2); });
+    part(p, INK, (q) => { orb(q, 23, 18, 15, 15, H); if (!hat) { q.line(28, 4, 33, 1, H[2], 3); q.line(33, 7, 38, 6, H[1], 3); } q.line(10, 13, 7, 12, H[3], 2); });
     part(p, SKIN[0], (q) => orb(q, 25, 21.5, 11.5, 12.5, SKIN, 0.32));
     lock(p, [[11, 20], [17, 7], [30, 6], [24, 12], [16, 17], [14, 25]], H, 2); lock(p, [[21, 13], [29, 6], [36, 11], [38, 21], [34, 15], [28, 14], [26, 17]], H, 2); p.line(15, 14, 22, 8, H[3], 2); p.line(27, 9, 33, 12, H[3]); p.rect(11, 19, 3, 9, H[1]); p.rect(37, 17, 1, 8, H[0]);
-    p.line(16, 17, 21, 17, H[0]); p.line(28, 17, 33, 16, H[0]); eye(p, 17, 20, '#2f8a80', SKIN[1]); eye(p, 28, 20, '#2f8a80', SKIN[1]); p.rect(25, 26, 2, 1, SKIN[1]); p.set(25, 25, SKIN[3]); p.line(23, 30, 29, 30, '#8a3c44'); p.set(30, 29, '#8a3c44'); p.rect(24, 31, 4, 1, SKIN[1]); p.rect(16, 26, 2, 1, '#e8906e'); p.rect(33, 25, 2, 1, '#d9805f'); p.line(32, 23, 34, 27, '#c98a72');
-  }),
-};
+    p.line(16, 17, 21, 17, H[0]); p.line(28, 17, 33, 16, H[0]); eye(p, 17, 20, '#2f8a80', SKIN[1]); eye(p, 28, 20, '#2f8a80', SKIN[1]); p.rect(25, 26, 2, 1, SKIN[1]); p.set(25, 25, SKIN[3]); p.line(23, 30, 29, 30, '#8a3c44'); p.set(30, 29, '#8a3c44'); p.rect(24, 31, 4, 1, SKIN[1]); p.rect(16, 26, 2, 1, '#e8906e'); p.rect(33, 25, 2, 1, '#d9805f'); p.line(32, 23, 34, 27, '#c98a72'); HATS[hat]?.(p);
+});
