@@ -1,8 +1,9 @@
 // The Dim is awake: it reaches for him, shies away from light, and there are things standing in it. All of it is only to be seen: no rule of the game asks this file anything.
-//   G.dimLevel    how awake it is in this place, 0 to 1 (1 if nobody says). It drifts there, so a place can calm down once its tower is lit
+// Where a tower burns it sleeps, and there it is only the quiet mist it always was.
 // It draws its luck from a well of its own (R), so that the rest of the game plays out the same with it and without.
 import * as THREE from 'three';
 import { COS, EDGE, PPU, SIN, U, UP } from './view.js';
+import { Dawn } from './dawn.js';
 import { D, FINE, REACH } from './dimfx.js';
 import { CELL, FRAMES, KINDS, atlas } from './art/lost.js';
 let seed = 90210; const R = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -65,15 +66,15 @@ class Lost {
     this.spot = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage); this.look = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('spot', this.spot); g.setAttribute('look', this.look); g.instanceCount = 0;
     const t = new THREE.DataTexture(atlas(), CELL * FRAMES, CELL, THREE.RedFormat); t.unpackAlignment = 1; t.flipY = false; t.needsUpdate = true;
     // spot: x, z, how much of it is there. look: frame, flipped, its own time, how far it sways
-    this.m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uRes: U.uRes, uAlive: D.uAlive, t: { value: t } },
+    this.m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uRes: U.uRes, uAlive: D.uAlive, uDim: U.uDim, t: { value: t } },
       vertexShader: `attribute vec3 spot; attribute vec4 look; varying vec2 q; varying float there; flat varying vec4 lk; uniform float uAlive; uniform vec2 uRes;
         void main(){ vec2 a = spot.xy; there = spot.z*uAlive; lk = look; q = uv*${CELL}.; vec3 v = vec3(a.x + position.x*.7071, position.y, a.y - position.x*.7071);
           gl_Position = projectionMatrix*viewMatrix*vec4(v, 1.); vec4 an = projectionMatrix*viewMatrix*vec4(a.x, 0., a.y, 1.); vec2 px = (an.xy*.5 + .5)*uRes; gl_Position.xy += (floor(px + .5) - px)/uRes*2.; if (there < .02) gl_Position = vec4(2., 2., 2., 1.); }`,
-      fragmentShader: `uniform sampler2D t; varying vec2 q; varying float there; flat varying vec4 lk; float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+      fragmentShader: `uniform sampler2D t; uniform vec3 uDim; varying vec2 q; varying float there; flat varying vec4 lk; float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
         void main(){ vec2 p = floor(q); float gone = 1. - there, n = ns(vec2(p.x*.16, p.y*.07 - lk.z*1.1)); // it goes up in wisps: strands of it rise and lean, and thin out
           p.y -= floor(gone*n*34.); p.x += floor(sin(lk.z*.9 + p.y*.035)*lk.w*p.y/${CELL}. + .5 + gone*(sin(p.y*.17 + lk.z*2.)*5.)*n); if (p.y < 0. || p.x < 0. || p.x >= ${CELL}.) discard; if (lk.y > .5) p.x = ${CELL - 1}. - p.x;
           float c = floor(texture2D(t, vec2((p.x + .5 + lk.x*${CELL}.)/${CELL * FRAMES}., (p.y + .5)/${CELL}.)).r*255. + .5); if (c < .5) discard; vec2 g = mod(q - fract(q), 4.); float bay = fract(dot(floor(mod(g, 2.)), vec2(.5, .75)) + dot(floor(g*.5), vec2(.125, .1875))) + .03;
-          float thin = smoothstep(0., 20., p.y + n*7.)*1.; if (n*.75 + bay*.25 > there*1.06 || bay > thin) discard; vec3 col = c > 2.5 ? vec3(.012,.008,.03) : c > 1.5 ? vec3(.075,.050,.17) : vec3(.033,.022,.076); gl_FragColor = vec4(col, .5); }` });
+          float thin = smoothstep(0., 20., p.y + n*7.)*1.; if (n*.75 + bay*.25 > there*1.06 || bay > thin) discard; vec3 col = c > 2.5 ? uDim : uDim + (c > 1.5 ? vec3(.063,.042,.14) : vec3(.021,.014,.046)); gl_FragColor = vec4(col, .5); }` });
     this.o = new THREE.Mesh(g, this.m); this.o.frustumCulled = false; this.o.visible = false; this.list = [];
   }
   step(G, A, h, dt) {
@@ -87,6 +88,7 @@ class Lost {
 }
 const clear = () => { if (dirty) { data.fill(0); D.uReach.value.needsUpdate = true; dirty = false; } };
 export const Dim = {
+  level: (G, A) => A.heart && Dawn.now && (Dawn.now.whole || Dawn.now.color > 0) ? 0 : 1,
   step(G, dt) {
     if (!lost) { lost = new Lost(); G.view.scene.add(lost.o); } const A = G.area, h = G.hero, want = this.level(G, A);
     if (A !== area) { area = A; alive = want; still = 0; rimT = 0; lost.list.length = 0; look = 0; slots.forEach((f, i) => { f.on = false; f.wait = .3 + i * .45; }); for (const s of scraps) s.left = 0; for (const j of jolts) { j.t = 99; j.v.w = 0; } px = h.x; pz = h.z; lantern = G.lantern; glare = G.glare; }
