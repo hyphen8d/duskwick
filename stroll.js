@@ -19,7 +19,7 @@ export const Stroll = {
   },
   // someone in sight, a free spot a few steps off, and a clear way there
   pick(G) {
-    const A = G.area, h = G.hero, T = TUNE.stroll, can = G.folk.filter(f => { const d = len(f.x - h.x, f.z - h.z); return !STAY.has(f.who) && !f.path && !f.anim && d > T.near + 1.5 && d < 14; }), f = can[Math.floor(Math.random() * can.length)]; if (!f) return null;
+    const A = G.area, h = G.hero, T = TUNE.stroll, can = G.folk.filter(f => { const d = len(f.x - h.x, f.z - h.z); return !STAY.has(f.who) && !f.trade && !f.path && !f.anim && d > T.near + 1.5 && d < 14; }), f = can[Math.floor(Math.random() * can.length)]; if (!f) return null;
     const thing = G.things.find(o => o.do === 'talk' && o.x === f.x && o.z === f.z), ring = A.round.find(c => len(c.x - f.x, c.z - f.z) < .05); if (!thing || !ring) return null;
     for (let k = 0; k < 10; k++) { const a = Math.random() * 6.283, l = T.far[0] + Math.random() * (T.far[1] - T.far[0]), x = f.x + Math.cos(a) * l, z = f.z + Math.sin(a) * l; let ok = len(x - h.x, z - h.z) > T.near + .5 && !G.things.some(o => o !== thing && len(o.x - x, o.z - z) < 1.6); for (let i = 2; ok && i <= 6; i++) ok = open(A, ring, f.x + (x - f.x) * i / 6, f.z + (z - f.z) * i / 6, i < 4 ? .5 : 1.1); if (ok) return { f, thing, ring, way: [{ x, z }, { x: f.x, z: f.z }], rest: 0 }; } return null;
   },

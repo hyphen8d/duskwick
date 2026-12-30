@@ -46,6 +46,7 @@
 | `art/moor.js`, `art/road-folk.js` | Pictures of the Moor's creatures and people |
 | `chat.js` | What townspeople say when their usual words are already heard. The lines are in `MORE` in `words.js` |
 | `stroll.js` | The short walks townspeople take now and then. Numbers are in `TUNE.stroll`; the player test turns them off, so that people stand where it looks for them |
+| `trades.js` | What townspeople do while nobody needs them: hammer, sweep, throw dough, thump sacks, chat. A line in `TRADES` and a sheet in `art/trades.js` give somebody else a trade |
 | `favours.js` | The two quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
 | `errands.js` | The six quests of the last three zones, in the same way |
 | `area.js`, `geo.js` | Walking and walls, path-finding, rock grown from a grid, trees, lamps, merged meshes |
