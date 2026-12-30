@@ -1,5 +1,5 @@
 // The people of the town, facing the camera, and everyone's portrait for the dialogue box.
-import { Px, sheet } from './kit.js'; import { orb, part, cloth } from './warden.js'; import { BOB, WAVE, reach, rear, sleeve, strides } from './wood-folk.js';
+import { Px, sheet } from './kit.js'; import { orb, part, cloth } from './warden.js'; import { ARMS, BOB, WAVE, reach, rear, sleeve, strides } from './wood-folk.js';
 const INK = '#1a1426';
 const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], OLD = ['#86504c', '#bd8068', '#e0ae8c', '#f6d3b0'], DARK = ['#3f2230', '#6b3a34', '#96583e', '#bd7c50'];
 const WHITE = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'], MUST = ['#5e3430', '#93582c', '#c98a30', '#f0bf52'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'], WOOD = ['#36232c', '#5a3a34', '#85583e', '#b07c4e'];
@@ -62,7 +62,7 @@ function minerAt(p, i, talk, { tall, wide: w, HAIR, SHIRT, SKIN, plait, straw, s
   part(p, INK, (q) => { q.rect(x - w + 1, G - 9, w * 2 - 1, 6, BLUE[1]); q.rect(x - w + 1, G - 9, w - 2, 6, BLUE[2]); q.line(x, G - 7, x, G - 3, BLUE[0]); });
   const braid = () => part(p, INK, (q) => { for (let k = 0; k < 4; k++) q.rect((back ? x - 1 : x - 7) - (k > 2 ? 1 : 0), hy + (back ? 4 : 2) + k * 3, 3, 2, HAIR[k % 2 ? 2 : 1]); }); if (plait && !back) braid();
   part(p, INK, (q) => { cloth(q, [[sy, x - w, x + w], [sy + 4, x - w - 1, x + w + 1], [G - 8, x - w, x + w]], SHIRT); for (const k of [-3, 4]) q.line(x + k, sy, x + k, G - 9, LEATH[k < 0 ? 3 : 1]); q.rect(x - w, G - 9, w * 2 + 1, 1, WOOD[0]); });
-  part(p, INK, (q) => { q.line(x + w, sy + 2, x + w + 3 - a, sy + 7, SHIRT[1], 3); orb(q, x + w + 3 - a, sy + 10, 1.8, 1.8, SKIN, .2); }); if (talk) reach(p, x - w, sy + 2, i, SHIRT, SKIN, { out: 7 }); else part(p, INK, (q) => { q.line(x - w, sy + 2, x - w - 3 - a, sy + 6, SHIRT[2], 3); orb(q, x - w - 2 - a, sy + 9, 1.8, 1.8, SKIN, .2); });
+  if (!ARMS.off) part(p, INK, (q) => { q.line(x + w, sy + 2, x + w + 3 - a, sy + 7, SHIRT[1], 3); orb(q, x + w + 3 - a, sy + 10, 1.8, 1.8, SKIN, .2); }); if (talk) reach(p, x - w, sy + 2, i, SHIRT, SKIN, { out: 7 }); else if (!ARMS.off) part(p, INK, (q) => { q.line(x - w, sy + 2, x - w - 3 - a, sy + 6, SHIRT[2], 3); orb(q, x - w - 2 - a, sy + 9, 1.8, 1.8, SKIN, .2); });
   part(p, INK, (q) => { orb(q, x, hy, 5.8, 5.6, HAIR, .05); if (back) return; orb(q, x + 1.3, hy + 1, 4.7, 4.5, SKIN, .32); q.rect(x - 4, hy - 1, 2, 4, HAIR[1]); face(q, x, hy, !talk && i === 2, talk ? MOUTH[i] : 1); });
   if (shawl) part(p, INK, (q) => { cloth(q, [[sy, x - w, x + w], [sy + 3, x - w - 1, x + w + 1], [sy + 5, x - 3, x + 4]], shawl); });
   if (straw) part(p, INK, (q) => { orb(q, x + .5, hy - 5, 5, 3.6, STRAW, .15); q.rect(x - 4, hy - 4, 10, 1, RED[1]); q.rect(x - 10, hy - 3, 22, 2, STRAW[2]); q.rect(x - 9, hy - 3, 10, 1, STRAW[3]); q.rect(x - 8, hy - 1, 18, 1, STRAW[0]); }); else part(p, INK, (q) => { orb(q, x + .5, hy - 5, 6.4, 3.4, BRASS, .1); q.rect(x - 7, hy - 4, 16, 1, BRASS[1]); q.rect(x - 6, hy - 4, 6, 1, BRASS[3]); if (!back) q.rect(x + 3, hy - 7, 3, 3, '#ffe7a8', true); }); if (plait && back) braid();
@@ -81,6 +81,7 @@ export const smith = sheet({ ...base, anims: { ...pair(smithAt, 4, 6), work: { n
 export const trainer = sheet({ ...base, anims: { ...pair(trainerAt, 3, 5), walk: strides(trainerAt, trainerBack) } });
 export const brother = sheet({ ...base, anims: { ...pair((p, i, t) => smithAt(p, i, t, MILLER), 3, 6), walk: strides((p, i, t) => smithAt(p, i, t, MILLER), smithBack(MILLER)) } });
 const miner = (who) => (p, i, t, ...o) => minerAt(p, i, t, who, ...o), both = { ...base, dirs: ['f', 'b'] };
+export const hattieAt = miner(HATTIE);
 export const hattie = sheet({ ...both, anims: walker(miner(HATTIE), 3, 6) });
 export const ada = sheet({ ...both, anims: walker(miner(ADA), 4, 6) });
 

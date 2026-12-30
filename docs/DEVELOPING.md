@@ -47,6 +47,10 @@
 | `art/moor.js`, `art/road-folk.js` | Pictures of the Moor's creatures and people |
 | `chat.js` | What townspeople say when their usual words are already heard. The lines are in `MORE` in `words.js` |
 | `stroll.js` | The short walks townspeople take now and then. Numbers are in `TUNE.stroll`; the player test turns them off, so that people stand where it looks for them |
+| `trades.js` | What townspeople do while nobody needs them: hammer, sweep, throw dough, thump sacks, chat. A line in `TRADES` and a sheet in `art/crafts.js` give somebody else a trade |
+| `dim.js`, `dimfx.js`, `art/lost.js` | The Dim is awake: fingers that reach for him, an edge that shies away from a new light, shapes that stand in it (`HERE` says which ones where). Only to be seen, no rule asks for it. It sleeps where a tower burns (`Dim.level`) |
+| `water.js` | Moving water: the kinds `water`, `stream` and `pool` for `patch` in `view.js`, rings (`Water.ring`) and lights mirrored in it. A stream needs the attribute `lie`, and a place says where its water is with `A.water(x, z)` |
+| `lives.js`, `art/lives.js` | Sparrows, frogs and rabbits that mind him. `HOME` says how many live where |
 | `favours.js` | The two quests of Candlewood's people, and their rewards. They use the list and the menu of `quests.js` |
 | `errands.js` | The six quests of the last three zones, in the same way |
 | `cine.js`, `entrances.js` | How the five big bosses come in. `cine.js` is the director: it plays one scene in the game world with its own lights, props, camera and big letters, while the rest of the game waits, and gives everything back at the end. `entrances.js` holds the five scenes, and says what each part means |

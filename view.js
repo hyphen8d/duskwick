@@ -3,6 +3,8 @@
 //   the camera moves in whole pixels, and the last pass adds the remainder back, so scrolling is smooth and nothing shimmers
 //   lights   a fixed pool: the nearest ones are used, so the number never changes and shaders never rebuild
 import * as THREE from 'three';
+import { BREATHE, D, DECLARE, FINGERS } from './dimfx.js';
+import { WILD, water, WATER_HEAD } from './water.js';
 export const PPU = 20, PITCH = 42 * Math.PI / 180, S = Math.SQRT1_2, COS = Math.cos(PITCH), SIN = Math.sin(PITCH);
 export const RIGHT = { x: S, z: -S }, UP = { x: -S, z: -S }; // the screen's right and up, on the ground
 const R3 = new THREE.Vector3(S, 0, -S), U3 = new THREE.Vector3(-S * SIN, COS, -S * SIN), F3 = new THREE.Vector3(-S * COS, -SIN, -S * COS);
@@ -20,15 +22,15 @@ const NOISE = `float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758
 // how much color a spot has: all of it behind the edge that runs out from the tower, round a lit lamp, and round the hero's own lantern
 const ALIVE = `float wakeAt(vec2 p){ return min(length(p - uWake.xy) - uWake.z, length(p - uHome.xy) - uHome.z) + (ns(p*.45) - .5)*4. + (ns(p*2.1) - .5)*1.2; }
   float alive(vec2 p){ if (uWake.w <= 0.) return 1.; float n = ns(p*1.3) - .5, a = 1. - smoothstep(-1.4, 1., wakeAt(p)); a = max(a, 1. - smoothstep(1.4, 3.8, length(p - uHero.xz) + n)); for (int i = 0; i < 4; i++) if (uPools[i].z > 0. && float(i) >= uSpot) a = max(a, 1. - smoothstep(uPools[i].z*.3, uPools[i].z*.62, length(p - uPools[i].xy) + n)); return mix(1., a, uWake.w); }`;
-// kinds: 'world' (walls near the camera open up round the hero), 'flat' (never opens), 'soft' (ground whose edge crumbles pixel by pixel, see Area.patches), 'sprite', 'tuft' (sways, and lies low where the color is gone), 'bloom' (grows only where the color is back)
+// kinds: 'world' (walls near the camera open up round the hero), 'flat' (never opens), 'soft' (ground whose edge crumbles pixel by pixel, see Area.patches), 'sprite', 'tuft' (sways, and lies low where the color is gone), 'bloom' (grows only where the color is back), 'water', 'stream' and 'pool' (water.js)
 export function patch(mat, kind = 'world') {
-  const grass = kind === 'tuft' || kind === 'bloom';
+  const grass = kind === 'tuft' || kind === 'bloom', wet = kind === 'water' || kind === 'stream' || kind === 'pool', soft = kind === 'soft' || kind === 'pool';
   mat.userData.u = kind === 'sprite' ? { uFlash: { value: 0 }, uShroud: { value: 0 }, uFade: { value: 1 } } : {};
   if (kind === 'sprite') Object.assign(mat.userData.u, { uSil: { value: 0 }, uKeep: { value: 0 }, uRim: { value: new THREE.Vector4(0, 0, 0, 0) } });
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U, mat.userData.u);
-    s.vertexShader = 'varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec3 uHero; uniform vec2 uRes; uniform float uTime;\n' + (grass ? `uniform vec4 uWake; uniform float uSpot; uniform vec3 uHome, uPools[4];\n${NOISE}\n${ALIVE}\n` : '') + s.vertexShader
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${grass ? `transformed.y *= ${kind === 'bloom' ? 'smoothstep(.45, 1., alive(position.xz))' : 'mix(.45, 1., alive(position.xz))'}; transformed.xz += vec2(.7071,-.7071) * floor(sin(uTime*1.6 + position.x*.7 + position.z*.5)*1.4 + .5) * .05 * uv.y;` : ''}`)
+    Object.assign(s.uniforms, U, D, mat.userData.u, wet ? WILD : null);
+    s.vertexShader = 'varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec3 uHero; uniform vec2 uRes; uniform float uTime;\n' + (grass ? `uniform vec4 uWake; uniform float uSpot; uniform vec3 uHome, uPools[4];\n${NOISE}\n${ALIVE}\n` : wet ? 'attribute vec2 lie; varying vec2 vLie;\n' : '') + s.vertexShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${grass ? `transformed.y *= ${kind === 'bloom' ? 'smoothstep(.45, 1., alive(position.xz))' : 'mix(.45, 1., alive(position.xz))'}; transformed.xz += vec2(.7071,-.7071) * floor(sin(uTime*1.6 + position.x*.7 + position.z*.5)*1.4 + .5) * .05 * uv.y;` : wet ? 'vLie = lie;' : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         vec4 wp = vec4(transformed, 1.);
         #ifdef USE_INSTANCING
@@ -37,19 +39,20 @@ export function patch(mat, kind = 'world') {
         vW = (modelMatrix * wp).xyz; vV = mvPosition.xyz; vH = (viewMatrix * vec4(uHero, 1.)).xyz;
         ${kind === 'sprite' ? `vec4 an = projectionMatrix * modelViewMatrix * vec4(0.,0.,0.,1.); vec2 px = (an.xy*.5+.5)*uRes; gl_Position.xy += (floor(px+.5)-px)/uRes*2.;
         gl_Position.z -= (max(0., -vW.y)/${SIN.toFixed(4)} + .12) * ${(2 / (FAR - NEAR)).toFixed(5)};` : ''}`);
-    s.fragmentShader = `varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec4 uSafe; uniform vec3 uPools[4]; uniform float uTime; uniform vec2 uCut; ${kind === 'sprite' ? '' : 'uniform vec4 uStain; uniform vec3 uStainAt, uHero; uniform sampler2D uEdge; uniform vec2 uEdgeAt; uniform vec4 uWake; uniform vec3 uHome; uniform float uGleam, uCloud, uSpot;'} uniform vec3 uDim; ${kind === 'sprite' ? 'uniform float uFlash, uShroud, uFade;' : ''}\n${NOISE}\n${kind === 'sprite' ? '' : ALIVE}\n` + s.fragmentShader
+    s.fragmentShader = `varying vec3 vW; varying vec3 vV; varying vec3 vH; uniform vec4 uSafe; uniform vec3 uPools[4]; uniform float uTime; uniform vec2 uCut; ${DECLARE} ${kind === 'sprite' ? '' : 'uniform vec4 uStain; uniform vec3 uStainAt, uHero; uniform sampler2D uEdge; uniform vec2 uEdgeAt; uniform vec4 uWake; uniform vec3 uHome; uniform float uGleam, uCloud, uSpot;'} uniform vec3 uDim; ${kind === 'sprite' ? 'uniform float uFlash, uShroud, uFade;' : ''}\n${NOISE}\n${kind === 'sprite' ? '' : ALIVE}\n${wet ? WATER_HEAD : ''}` + s.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         ${kind === 'world' ? `{ vec2 q = (vV.xy - vH.xy - vec2(0., mix(.5, .62, uCut.y))) / mix(vec2(2.5, 2.1), vec2(1.25, 1.4), uCut.y); float near = vV.z - vH.z; vec2 g = mod(floor(gl_FragCoord.xy), 2.); float bay = (g.x + g.y*2. - g.x*g.y*2.)*.25;
           if ((uCut.y > .5 ? near - vW.y * ${SIN.toFixed(4)} > .35 : near > .9) && vW.y > .35 && dot(q,q) < uCut.x * mix(.8 + bay*.45, .3 + bay*.95, uCut.y)) discard; }` : ''}
         ${kind === 'sprite' ? `{ vec2 g = floor(gl_FragCoord.xy); if (uFade < .99 && hs(g) > uFade) discard; }` : ''}`)
-      .replace('#include <alphatest_fragment>', `${kind === 'soft' ? 'vec2 grit = floor(vW.xz * 20.); diffuseColor.a += (ns(grit * .23) - .5) * .5 + (hs(grit) - .5) * .3;' : ''}\n${kind === 'sprite' ? '' : `if (uWake.w > 0.) { /* worn paths stay lighter than the grass, so that the way can still be found */ vec2 q = floor(vW.xz*10.)/10.; float a = floor(alive(q)*5. + hs(floor(gl_FragCoord.xy))*.8)/5.; diffuseColor.rgb = mix(dot(diffuseColor.rgb, vec3(.35, .5, .15)) * vec3(.8, .86, 1.04)${kind === 'soft' ? ' * 1.5' : kind === 'flat' ? ' * vec3(.3, .42, .6)' : ''}, diffuseColor.rgb, clamp(a, 0., 1.)); }`}\n#include <alphatest_fragment>`)
+      .replace('#include <alphatest_fragment>', `${soft ? 'vec2 grit = floor(vW.xz * 20.); diffuseColor.a += (ns(grit * .23) - .5) * .5 + (hs(grit) - .5) * .3;' : ''}\n${kind === 'sprite' ? '' : `if (uWake.w > 0.) { /* worn paths stay lighter than the grass, so that the way can still be found */ vec2 q = floor(vW.xz*10.)/10.; float a = floor(alive(q)*5. + hs(floor(gl_FragCoord.xy))*.8)/5.; diffuseColor.rgb = mix(dot(diffuseColor.rgb, vec3(.35, .5, .15)) * vec3(.8, .86, 1.04)${kind === 'soft' ? ' * 1.5' : kind === 'flat' || wet ? ' * vec3(.3, .42, .6)' : ''}, diffuseColor.rgb, clamp(a, 0., 1.)); }`}\n#include <alphatest_fragment>`)
       .replace('#include <opaque_fragment>', `
+        ${wet ? water(kind === 'stream', SIN.toFixed(5), COS.toFixed(5)) : ''}
         ${kind === 'sprite' ? '' : `if (uStain.w > 0.) { /* colored glass: green grass and brown earth would swallow most of it */ float g = 1. - smoothstep(1.5, 6., length(vW.xz - uHero.xz)); if (uStainAt.z > 0.) g = max(g, 1. - smoothstep(uStainAt.z*.5, uStainAt.z*1.5, length(vW.xz - uStainAt.xy))); outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.4, .45, .3)) * uStain.rgb, g * uStain.w); }`}
         ${kind === 'sprite' ? '' : `if (uCloud > 0.) outgoingLight *= 1. - uCloud * smoothstep(.45, .75, ns(floor(vW.xz*10.)*.012 + uTime*vec2(.045, .02))); if (uGleam > 0.) { float g = wakeAt(floor(vW.xz*10.)/10.); outgoingLight += uGleam * (diffuseColor.rgb*1.5 + .1) * vec3(1., .72, .34) * exp(-g*g*(g > 0. ? 2. : .5)); }`}
         ${kind === 'sprite' ? `outgoingLight = min(outgoingLight + diffuseColor.rgb*.07, diffuseColor.rgb*1.05 + totalEmissiveRadiance); outgoingLight = mix(outgoingLight, outgoingLight*vec3(.42,.36,.78) + vec3(.012,.008,.035), uShroud); outgoingLight += uFlash * vec3(1.,.93,.8);` : ''}
         ${kind === 'sprite' ? '' : 'float misty = 0.;'}
-        { vec2 p = floor(vW.xz*10.)/10.; float d = length(p - uSafe.xy) - uSafe.z; for (int i = 0; i < 4; i++) d = min(d, length(p - uPools[i].xy) - uPools[i].z); d += (ns(p*.55 + uTime*.12) - .5)*5. + (ns(p*1.7 - uTime*.2) - .5)*2.; float k = smoothstep(0., uSafe.w, d); ${kind === 'sprite' ? '' : `{ float e = texture2D(uEdge, p / uEdgeAt).r * ${EDGE.toFixed(1)}; k = max(k, 1. - smoothstep(.5, 3.2, e + (ns(p*.55 + uTime*.12) - .5)*2.4 + (ns(p*1.7 - uTime*.2) - .5)*1.)); }`} k = floor(k*6.+hs(floor(gl_FragCoord.xy))*.5)/6.;${kind === 'sprite' ? '' : ' misty = k * step(.03, uDim.r);'}
-          float wisp = smoothstep(.62,.8, ns(p*.9 + vec2(uTime*.25,-uTime*.15))) * smoothstep(0.,.5,k)*(1.-smoothstep(.6,1.,k)); outgoingLight = mix(outgoingLight, uDim, k) + wisp*(uDim*.6 + vec3(.043,.025,.112)); }
+        { vec2 p = floor(vW.xz*10.)/10.; float d = length(p - uSafe.xy) - uSafe.z; for (int i = 0; i < 4; i++) d = min(d, length(p - uPools[i].xy) - uPools[i].z); d += (ns(p*.55 + uTime*.12) - .5)*5. + (ns(p*1.7 - uTime*.2) - .5)*2.; ${BREATHE} float k = smoothstep(0., uSafe.w, d); ${kind === 'sprite' ? '' : `{ float e = texture2D(uEdge, p / uEdgeAt).r * ${EDGE.toFixed(1)}; k = max(k, 1. - smoothstep(.5, 3.2, e + (ns(p*.55 + uTime*.12) - .5)*2.4 + (ns(p*1.7 - uTime*.2) - .5)*1.)); }`} k = floor(k*6.+hs(floor(gl_FragCoord.xy))*.5)/6.;${kind === 'sprite' ? '' : ' misty = k * step(.03, uDim.r);'}
+          float wisp = smoothstep(.62,.8, ns(p*.9 + vec2(uTime*.25,-uTime*.15))) * smoothstep(0.,.5,k)*(1.-smoothstep(.6,1.,k)); outgoingLight = mix(outgoingLight, uDim, k) + wisp*(uDim*.6 + vec3(.043,.025,.112)); ${FINGERS(kind !== 'sprite')} }
         #include <opaque_fragment>
         ${kind === 'sprite' ? 'gl_FragColor.a = .5;' : 'if (misty > .3) gl_FragColor.a = .5; /* no dark outlines in a pale mist */'}`);
     // only while a big boss comes in (cine.js). uGrey: a circle without color, x, z, how wide, how strong. uWarm: a small one inside it that keeps its color. uSil: only his shape is seen. uKeep: he keeps his color. uRim: light along his edge, w: from which side

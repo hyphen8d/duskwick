@@ -1,11 +1,11 @@
 // The people of the harbour and their portraits, drawn like those in wood-folk.js: dov (doorman), bea (ferry hand), ilse (harbourmaster), nell (fisher).
 import { orb, part, cloth } from './warden.js';
-import { BOB, reach, eye, eyes, feet, nose, pair, pic, rear, sing, sleeve, tufts, DARK, FAIR, OLIVE } from './wood-folk.js';
+import { ARMS, BOB, reach, eye, eyes, feet, nose, pair, pic, rear, sing, sleeve, tufts, DARK, FAIR, OLIVE } from './wood-folk.js';
 const INK = '#1a1426', EYE = '#fff4e4', MOUTH = '#6a2030', G = 48;
 const PLUM = ['#2c1838', '#4c2a54', '#70406e', '#a06a90'], GOLD = ['#8a4a20', '#cc8428', '#f4bc48', '#ffe696'], GINGER = ['#5c2420', '#8e3c28', '#c46432', '#e8985a'], OIL = ['#7a4a1c', '#b87a22', '#e4ae34', '#fcdc74'], NAVY = ['#141a34', '#22305a', '#34508a', '#6a8cbc'], WHITE = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'], GREY = ['#46465c', '#707088', '#a0a2b4', '#d8dae0'], COAL = ['#17121f', '#262030', '#3c3446', '#5e5468'], RED = ['#5c1c36', '#962c3c', '#cf4a3e', '#f0805a'], SEA = ['#17343c', '#24565c', '#3c8080', '#78b8a8'], WOOL = ['#8a6a5c', '#c4a07c', '#ead2a4', '#fff2cc'], BROWN = ['#24181e', '#40282a', '#643e36', '#8e6048'], ROSE = ['#6a2a44', '#a04858', '#cc7468', '#f0a88c'], WOOD = ['#36232c', '#5a3a34', '#85583e', '#b07c4e'];
 const smile = (q, x, y, w = 4, c = MOUTH) => { q.rect(x, y, w, 1, c); q.set(x - 1, y - 1, c); q.set(x + w, y - 1, c); };
 
-function dovAt(p, i, talk) {
+export function dovAt(p, i, talk) {
   const x = 23, d = (talk ? BOB : [0, 0, 1, 1])[i], hy = G - 30 + d;
   feet(p, x, 3, COAL); part(p, INK, (q) => { for (const s of [-1, 1]) q.rect(x + s * 3 - 1, G - 9, 4, 6, COAL[s < 0 ? 2 : 1]); });
   part(p, INK, (q) => { cloth(q, [[G - 24 + d, x - 5, x + 6], [G - 20 + d, x - 7, x + 8], [G - 14 + d, x - 6, x + 7], [G - 7 + d, x - 8, x + 9]], PLUM); q.line(x + 1, G - 22 + d, x + 1, G - 8 + d, PLUM[0]); for (const k of [-20, -17, -14, -11]) { q.set(x - 1, G + k + d, GOLD[3]); q.set(x + 4, G + k + d, GOLD[2]); } q.rect(x - 8, G - 8 + d, 18, 1, GOLD[1]); q.rect(x - 8, G - 23 + d, 4, 2, GOLD[2]); q.rect(x + 5, G - 23 + d, 4, 2, GOLD[1]); }); // a doorman's coat with two rows of buttons
@@ -14,7 +14,7 @@ function dovAt(p, i, talk) {
   part(p, INK, (q) => { orb(q, x, hy, 6, 5.8, GINGER, 0); orb(q, x + 1.2, hy + .6, 5.2, 5.4, FAIR, .36); q.rect(x - 5, hy - 1, 2, 4, GINGER[2]); eyes(q, x + 1, hy - 1, !talk && i === 2); q.rect(x + 3, hy + 1, 2, 1, FAIR[3]); q.rect(x - 1, hy + 3, 8, 2, GINGER[2]); q.rect(x - 1, hy + 3, 3, 1, GINGER[3]); q.set(x - 2, hy + 4, GINGER[2]); q.set(x + 7, hy + 4, GINGER[1]); if (talk && i % 2) q.rect(x + 1, hy + 5, 4, 2, MOUTH); });
   part(p, INK, (q) => { cloth(q, [[hy - 9, x - 5, x + 6], [hy - 4, x - 6, x + 7]], PLUM); q.rect(x - 6, hy - 5, 13, 1, GOLD[2]); q.rect(x - 2, hy - 4, 11, 1, COAL[1]); q.rect(x + 1, hy - 8, 2, 2, GOLD[3]); });
 }
-function beaAt(p, i, talk) {
+export function beaAt(p, i, talk) {
   const x = 23, d = (talk ? BOB : [0, 0, 1, 1])[i], hy = G - 25 + d;
   feet(p, x, 4, SEA);
   part(p, INK, (q) => { cloth(q, [[G - 20 + d, x - 6, x + 7], [G - 15 + d, x - 8, x + 9], [G - 10, x - 7, x + 8], [G - 5, x - 9, x + 10]], OIL); q.line(x + 1, G - 18 + d, x + 1, G - 6, OIL[0]); for (const k of [-16, -12, -8]) q.rect(x - 1, G + k, 4, 1, WOOD[0]); q.rect(x - 9, G - 5, 20, 1, OIL[1]); q.rect(x + 4, G - 11, 4, 1, OIL[0]); q.rect(x - 6, G - 11, 4, 1, OIL[0]); q.rect(x - 7, G - 4, 6, 2, SEA[2]); q.rect(x + 3, G - 4, 6, 2, SEA[1]); }); // yellow oilskins
@@ -23,12 +23,12 @@ function beaAt(p, i, talk) {
   part(p, INK, (q) => { tufts(q, [[x - 6, hy + 2, 3, .1], [x + 7, hy + 2, 2.6, -.2], [x - 6, hy + 5, 2.4, 0]], BROWN); orb(q, x, hy, 6.4, 6, BROWN, 0); orb(q, x + 1.2, hy + 1, 5.4, 5.2, OLIVE, .36); eyes(q, x + 1, hy + 1, (!talk && i === 2)); q.set(x - 2, hy + 3, '#e08a68'); q.set(x + 7, hy + 3, '#d07a5c'); if (talk && i % 2) sing(q, x + 1, hy + 4, 4, 3); else smile(q, x + 1, hy + 5); });
   part(p, INK, (q) => { orb(q, x + .5, hy - 4, 7, 4, RED, .15); q.rect(x - 6, hy - 3, 13, 2, RED[2]); q.rect(x - 6, hy - 3, 5, 1, RED[3]); for (const k of [-4, 0, 4]) q.set(x + k, hy - 5, EYE); q.poly([[x - 7, hy - 3], [x - 11, hy - 5], [x - 10, hy]], RED[2]); }); // a spotted headscarf
 }
-function ilseAt(p, i, talk) {
+export function ilseAt(p, i, talk) {
   const x = 23, d = (talk ? BOB : [0, 0, 1, 1])[i], hy = G - 32 + d;
   part(p, INK, (q) => { for (const s of [-1, 1]) { q.rect(x + s * 3 - 1, G - 11, 4, 8, COAL[s < 0 ? 2 : 1]); q.rect(x + s * 3 - 2, G - 5, 5, 5, COAL[1]); q.rect(x + s * 3 - 2, G - 5, 2, 4, COAL[3]); } });
   part(p, INK, (q) => { tufts(q, [[x - 6, hy + 3, 2.6, .1], [x - 7, hy + 7, 2.6, 0], [x + 7, hy + 4, 2.2, -.2], [x - 7, hy + 11, 2.2, -.05]], GREY); });
   part(p, INK, (q) => { cloth(q, [[G - 26 + d, x - 6, x + 7], [G - 21 + d, x - 7, x + 8], [G - 15 + d, x - 6, x + 7], [G - 6 + d, x - 9, x + 10]], NAVY); q.poly([[x - 1, G - 26 + d], [x + 4, G - 26 + d], [x + 2, G - 19 + d]], WHITE[3]); q.line(x + 2, G - 18 + d, x + 2, G - 7 + d, NAVY[0]); for (const k of [-17, -14, -11]) { q.set(x, G + k + d, GOLD[3]); q.set(x + 5, G + k + d, GOLD[2]); } q.rect(x - 9, G - 7 + d, 20, 1, GOLD[2]); q.rect(x - 7, G - 25 + d, 4, 2, GOLD[2]); q.rect(x + 5, G - 25 + d, 4, 2, GOLD[1]); });
-  if (talk) reach(p, x - 7, G - 23 + d, i, NAVY, DARK); else { sleeve(p, x - 7, G - 23 + d, x - 9, G - 15 + d, NAVY, DARK); } part(p, INK, (q) => { q.rect(x + 9, G - 14 + d, 9, 3, GOLD[2]); q.rect(x + 9, G - 14 + d, 9, 1, GOLD[3]); q.rect(x + 17, G - 15 + d, 2, 5, GOLD[1]); }); sleeve(p, x + 8, G - 23 + d, x + 10, G - 15 + d, NAVY, DARK, 3, 1); // a brass spyglass in the hand
+  if (talk) reach(p, x - 7, G - 23 + d, i, NAVY, DARK); else { sleeve(p, x - 7, G - 23 + d, x - 9, G - 15 + d, NAVY, DARK); } if (!ARMS.off) part(p, INK, (q) => { q.rect(x + 9, G - 14 + d, 9, 3, GOLD[2]); q.rect(x + 9, G - 14 + d, 9, 1, GOLD[3]); q.rect(x + 17, G - 15 + d, 2, 5, GOLD[1]); }); sleeve(p, x + 8, G - 23 + d, x + 10, G - 15 + d, NAVY, DARK, 3, 1); // a brass spyglass in the hand
   part(p, INK, (q) => { q.rect(x, hy + 5, 3, 2, DARK[1]); orb(q, x, hy - 1, 6, 5.6, GREY, .05); orb(q, x + 1.2, hy + .6, 5.2, 5.4, DARK, .4); q.rect(x - 5, hy - 1, 2, 4, GREY[2]); eyes(q, x + 1, hy, !talk && i === 2); q.rect(x, hy - 2, 2, 1, GREY[0]); q.rect(x + 4, hy - 2, 2, 1, GREY[0]); q.rect(x + 3, hy + 2, 2, 1, DARK[3]); if (talk && i % 2) sing(q, x + 1, hy + 3, 4, 3); else smile(q, x + 1, hy + 4, 4, '#4a1a24'); });
   part(p, INK, (q) => { orb(q, x + .5, hy - 6, 8, 3.4, WHITE, .2); q.rect(x - 6, hy - 5, 13, 2, NAVY[1]); q.rect(x - 6, hy - 5, 13, 1, NAVY[2]); q.rect(x - 1, hy - 3, 10, 1, COAL[0]); q.rect(x + 1, hy - 6, 3, 2, GOLD[3]); }); // the harbourmaster's cap
 }
