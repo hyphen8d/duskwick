@@ -17,7 +17,7 @@ import { Home } from './home.js';
 import { Roads } from './roads.js';
 import { gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller } from './art/road-folk.js';
 import { Quests } from './quests.js';
-import { Journal } from './journal.js'; import { Stroll } from './stroll.js'; import { fresh } from './chat.js';
+import { PITCH } from './pitch.js'; import { Journal } from './journal.js'; import { Stroll } from './stroll.js'; import { fresh } from './chat.js';
 import { Street } from './street.js';
 import { TOWN, ZONES } from './candle.js';
 import { Input, pointers } from './input.js';
@@ -308,5 +308,5 @@ export const pace = (raw, view) => { usual = Math.min(usual * 1.0005, Math.max(r
 const loop = (now) => { if (!G.manual) { requestAnimationFrame(loop); const raw = (now - last) / 1000 || .016; last = now; const dt = Math.min(.05, raw); G.step(dt); G.draw(dt); pace(raw, G.view); } };
 // the small creatures that are called into a fight are drawn while nothing else happens, not when they first turn up. The big ones are drawn with their place
 (function warm(list) { const sh = list.shift(); if (sh) setTimeout(() => { sh.c; warm(list); }, 120); })([heart, stone, gloam, moth, smudge, smudge2, smudge3, boots1, boots2, boots3, shardBig, ...shardMid, ...shardSmall]);
-requestAnimationFrame(loop); window.__dusk = { G, Sound, Input, TUNE, testing, NEW, UP, RIGHT, RESTS, pace, resume: () => { G.manual = false; requestAnimationFrame(loop); } };
+requestAnimationFrame(loop); window.__dusk = { G, pitch: PITCH, Sound, Input, TUNE, testing, NEW, UP, RIGHT, RESTS, pace, resume: () => { G.manual = false; requestAnimationFrame(loop); } };
 if (dev) import('./dev.js').then(({ Dev }) => { window.__dusk.dev = new Dev(G); });
