@@ -1,4 +1,5 @@
 // The town's part of the last zone: how it begins, the way home, and after. candle.js asks here first (TOWN).
+import { Dawn } from './dawn.js';
 import * as THREE from 'three';
 import { Sound } from './audio.js';
 import { wrenMap } from './art/map.js';
@@ -37,8 +38,8 @@ export const Last = {
   // ---- bringing the flame home
   async home(G) {
     const S = G.state, W = S.works; let A = G.area; const T = A.great, flare = (x, y, z) => { G.sound('lampLit', { vol: 1.4 }); G.view.shake(.25); G.sparks.burst(x, y, z, 90, GOLD, { speed: 7, up: 3, g: 1.5, life: 1.8, drag: 1 }); }; G.busy++; G.ui.goal(null); Sound.music(null); G.pan = { x: T.x, z: T.z }; G.flame.to = { x: T.x, y: T.y + .3, z: T.z }; G.sound('plant'); await G.wait(1.8); G.douse(); W.done++; W.flame = false; W.big = false; T.power = 1; T.surge = 1; flare(T.x, T.y, T.z); G.save(); await G.wait(2);
-    G.fadeTo = 1; await G.wait(1.1); const C = { x: 18.6, z: 12.2 }; W.done--; G.enter('works', { x: C.x - 4, z: C.z + 4 }); W.done++; Sound.music(null); G.ui.goal(null); A = G.area; const h = G.hero; h.s.obj.visible = h.blob.o.visible = false; for (const f of G.foes.splice(0)) f.remove(); G.kindle(C.x + 7, 4, C.z + 9); G.flame.to = { ...A.tower, y: 10 }; G.spot = { x: C.x - 2, z: C.z + 3, r: 5 }; const V = { x: C.x - 5.6, z: C.z - 3.6 }; G.pan = V; G.view.focus.set(V.x, .6, V.z); G.fadeTo = 0; await G.wait(2.6);
-    G.douse(); A.tower.set(true); flare(C.x, 9.7, C.z); Sound.music('ending'); for (let k = 0; k < 1; k += .025) { G.spot.r = 5 + k * 13; await G.wait(.05); } G.ui.text(TALK.lastBack); await G.wait(3.6); G.ui.text(null); G.fadeTo = 1; await G.wait(1.1); G.spot = G.pan = null;
+    G.fadeTo = 1; await G.wait(1.1); const C = { x: 18.6, z: 12.2 }; W.done--; G.enter('works', { x: C.x - 4, z: C.z + 4 }); W.done++; Dawn.dusk(G, G.area); Sound.music(null); G.ui.goal(null); A = G.area; const h = G.hero; h.s.obj.visible = h.blob.o.visible = false; for (const f of G.foes.splice(0)) f.remove(); G.kindle(C.x + 7, 4, C.z + 9); G.flame.to = { ...A.tower, y: 10 }; G.spot = { x: C.x - 2, z: C.z + 3, r: 5 }; const V = { x: C.x - 5.6, z: C.z - 3.6 }; G.pan = V; G.view.focus.set(V.x, .6, V.z); G.fadeTo = 0; await G.wait(2.6);
+    G.douse(); A.tower.set(true); flare(C.x, 9.7, C.z); Sound.music('ending'); await Dawn.sweep(G, A, [[V.x, V.z], [12.5, 17], [11, 27], [11, 38], [22, 38]], 8); G.ui.text(TALK.lastBack); await G.wait(3.6); G.ui.text(null); G.fadeTo = 1; await G.wait(1.1); G.spot = G.pan = null;
     G.enter('town', { x: 22.6, z: 30.2 }); Sound.music('ending'); G.ui.goal(null); G.fadeTo = 0; const L = G.folk.find(p => p.who === 'keeper'); G.pan = { x: L.x, z: L.z }; G.view.focus.set(L.x, .6, L.z); await G.wait(1.4); await G.say(TALK.leonaNight); G.pan = null; G.save(); G.busy--; G.travel('night');
   },
   // ---- Lantern Night

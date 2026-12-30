@@ -1,4 +1,5 @@
 // The Market Road, south of the Moor: the road comes out of the hills and runs along a row of stalls. It is there once the flame is home. Marlo's stall, his goods and his hints are here too.
+import { FLOWERS, meadow } from './dawn.js';
 import * as THREE from 'three';
 import { Area } from './area.js';
 import { farms, taken } from './fields.js';
@@ -39,7 +40,7 @@ export function market(state) {
   farms(A, (x, z) => !A.solid(x, z) || edge(x, z) < 1.05);
   for (let i = 0; i < 2600; i++) { const x = R() * 64, z = R() * 40; if (!A.solid(x, z) || !near(x, z) || Math.abs(x - 12) < 4 && z < 4) continue; const e = edge(x, z), r = Math.min(3.6, e * .95 + .2); if (e < 1.1 || taken(x, z, r * .8) || hills.some(h => len(h[0] - x, h[1] - z) < Math.max(h[2], r) * .74)) continue; hills.push([x, z, r]); const h = front(x, z) ? .4 : .3 + e * .45, t = .9 + hash(x * 5, z * 5) * .2; b.shape('grass', ball(1, 2), x, -.1, z, { scale: [r, h, r], wob: .05, low: .62, tint: [1.55 * t, 1.06 * t, .64 * t] }); }
   for (let i = 0; i < 500; i++) { const x = 3 + R() * 56, z = 4 + R() * 33, e = A.solid(x, z) && edge(x, z); if (e && e < 1 && e > .5 && !A.round.some(c => len(c.x - x, c.z - z) < c.r + 1.6) && Math.abs(x - 12) + Math.max(0, 8 - z) * 0 > 3.4) { if (R() < .3) A.tree(x, z, .8 + R() * .3, 'pale'); else A.boulder(x, z, .3 + R() * .25); } }
-  const spots = []; for (let i = 0; i < 1500; i++) { const x = 2 + R() * 58, z = 2 + R() * 36; if (!near(x, z) || road(x, z) || square(x, z) || A.solid(x, z) && edge(x, z) > .8) continue; spots.push([x, z, R() < .5 ? 4 : R() < .4 ? 2 : 0]); } A.plants(TUFTS, spots); A.mist(); return A.finish();
+  const spots = []; for (let i = 0; i < 1500; i++) { const x = 2 + R() * 58, z = 2 + R() * 36; if (!near(x, z) || road(x, z) || square(x, z) || A.solid(x, z) && edge(x, z) > .8) continue; spots.push([x, z, R() < .5 ? 4 : R() < .4 ? 2 : 0]); } A.plants(TUFTS, spots); A.heart = { ...A.view, whole: true, own: .5 }; A.plants(FLOWERS, meadow(A, A.signs, { thick: .7, off: (x, z) => road(x, z) || square(x, z) }), 'bloom'); A.mist(); return A.finish();
 }
 
 // ---- what he can still tell about: a list of names in RUMOURS, in the order he would come across them
