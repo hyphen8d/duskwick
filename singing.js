@@ -5,6 +5,7 @@ import { hush } from './hush.js';
 import { RIVALS2 } from './rivals2.js';
 import { Sound } from './audio.js';
 import { FOUND, GOALS, HINTS, HUSH_MEMORIES, SECRET, TALK, WOOD_CARDS } from './words.js';
+import { entrance } from './entrances.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'];
 const DOOR = { x: 44.5, z: 11.7 }; // outside, in the forest
 const PIPE = { r: 5.6, speed: 10, rest: 13, arena: 22, stun: 2.4 }; // rest: seconds until a pipe can sound again, arena: the same in the Choirmaster's hall
@@ -54,8 +55,10 @@ export const singing = {
   },
   // ---- the fights
   async meet(b) {
-    const G = this.G, C = CAST[b.id], T = WOOD_CARDS[b.id], big = b.id === 'choir'; G.boss = b; G.fightOn = b.id; G.busy++; Sound.hush?.(0); G.bar(G.area.arenas[b.id].gate); Sound.music(big ? 'choir' : 'rival'); G.pan = { x: b.x - (big ? 1.5 : 1), z: b.z - (big ? 1.5 : 1) }; const shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 });
-    await G.wait(1); G.sound('bossRoar', { pitch: C.roar }); G.view.shake(big ? .35 : .15); G.ui.text(T.name, T.t); await G.wait(2.6); G.ui.text(null); await G.say(G.brief(b.id, TALK[C.before])); G.view.lights.delete(shine); G.pan = null; b.go('idle', 'idle'); b.rest = 1.2; G.ui.boss(1, b.id); G.aims(); G.busy--; G.hint(b.id);
+    const G = this.G, C = CAST[b.id], T = WOOD_CARDS[b.id], big = b.id === 'choir'; G.boss = b; G.fightOn = b.id; G.busy++; Sound.hush?.(0); G.bar(G.area.arenas[b.id].gate); let shine;
+    if (big) shine = await entrance(G, b, 'choir');
+    else { Sound.music('rival'); G.pan = { x: b.x - 1, z: b.z - 1 }; shine = G.view.light({ x: b.x + .9, y: 3, z: b.z + .9, color: '#ffc06a', power: 9, range: 4 }); await G.wait(1); G.sound('bossRoar', { pitch: C.roar }); G.view.shake(.15); G.ui.text(T.name, T.t); await G.wait(2.6); G.ui.text(null); }
+    await G.say(G.brief(b.id, TALK[C.before])); G.view.lights.delete(shine); G.pan = null; b.go('idle', 'idle'); b.rest = 1.2; G.ui.boss(1, b.id); G.aims(); G.busy--; G.hint(b.id);
   },
   async won(b) {
     const G = this.G, W = G.state.wood, C = CAST[b.id], big = b.id === 'choir', R = { who: C.who, after: TALK[C.after] }; let freed; G.lost[b.id] = 0; G.busy++; G.stop(.25); G.ui.count(null); G.ui.goal(null); G.ui.boss(0); if (big) W.boss = W.flame = true; else W.sparks.push(b.id); G.owe(big ? 10 : 6); G.save(); G.sound(big ? 'bossFall' : 'stun'); G.view.shake(.5); Sound.music(null); Sound.danger(0);
