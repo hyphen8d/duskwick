@@ -8,6 +8,7 @@ const SKIN = ['#8a4a44', '#c07a58', '#e6a877', '#f8cf9e'], OLD = ['#86504c', '#b
 const WHITE = ['#7c7c9c', '#aeb0c4', '#dbdce2', '#fbf8ee'], MUST = ['#5e3430', '#93582c', '#c98a30', '#f0bf52'], BRASS = ['#6b3b2a', '#a8642c', '#dc9c3c', '#ffe08a'], WOOD = ['#36232c', '#5a3a34', '#85583e', '#b07c4e'];
 const BLUE = ['#2a2c50', '#40507c', '#5f7ea0', '#92b4c0'], GLASS = ['#3a4660', '#56708a', '#7c9caa', '#b8d4d0'], CURL = ['#24182a', '#3c2630', '#5a3a38', '#85583e'], CREAM = ['#8a6a5c', '#c4a07c', '#ead2a4', '#fff2cc'], RED = ['#5c1c36', '#962c3c', '#cf4a3e', '#f0805a'], STRAW = ['#7a4e24', '#b88434', '#e6bc58', '#fce69a'], STEEL = ['#3a3f5c', '#5f6a88', '#93a3b8', '#d3dfe2'], SACK = ['#5c4032', '#9c764e', '#ccaa74', '#eed69e'], DOUGH = ['#a8886c', '#d8bc94', '#f2deb6', '#fffaea'];
 const SMITH = { LINEN: ['#5c5470', '#8d869a', '#bdb6b4', '#e8e0cc'], LEATH: ['#38222a', '#62392e', '#8f5638', '#b97c4c'], BEARD: ['#4a2028', '#7c3428', '#b25630', '#e0884a'] }, MILLER = { LINEN: ['#4a3a5c', '#6a5a8c', '#8f86b8', '#bdb8dc'], LEATH: ['#8a7a68', '#c2b49c', '#e6dcc4', '#fff8e4'], BEARD: ['#6a5648', '#a08a70', '#cdba98', '#f0e4c8'], cap: true };
+export { arm, figure, trade, INK, W, H, G, X };
 const P = (p, f, e = INK) => part(p, e, f);
 // lean: how far the head goes to the right. sink: how much the knees give (below 0 he stretches). at(x, y) says where a point of the upright body has gone
 const HIP = 9;

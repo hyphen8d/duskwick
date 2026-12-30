@@ -10,11 +10,13 @@ export const feet = (p, x, gap = 3, R = WOOD) => part(p, INK, (q) => { for (cons
 export const eyes = (q, x, y, shut, wide = 4) => { if (shut) { q.rect(x - 1, y + 1, 2, 1, INK); q.rect(x + wide - 1, y + 1, 2, 1, INK); } else for (const k of [0, wide]) { q.rect(x + k, y, 1, 2, INK); q.set(x + k - 1, y, EYE); } }; // looking a little right
 // an open mouth, w wide and h tall, with teeth above and a tongue below
 export const sing = (q, x, y, w, h) => { q.rect(x, y, w, h, MOUTH); q.rect(x, y, w, 1, EYE); if (h > 2) q.rect(x + 1, y + h - 1, w - 2, 1, TONGUE); };
-export const sleeve = (p, x0, y0, x1, y1, R, S, w = 3, lit = 2) => part(p, INK, (q) => { q.line(x0, y0, x1, y1, R[lit], w); q.line(x0 - 1, y0, x1 - 1, y1, R[Math.min(3, lit + 1)]); orb(q, x1, y1 + 2, 1.9, 1.9, S, .25); });
+// a figure without its arms and what it holds, for pictures in which the arms are busy (crafts.js)
+export const ARMS = { off: false };
+export const sleeve = (p, x0, y0, x1, y1, R, S, w = 3, lit = 2) => !ARMS.off && part(p, INK, (q) => { q.line(x0, y0, x1, y1, R[lit], w); q.line(x0 - 1, y0, x1 - 1, y1, R[Math.min(3, lit + 1)]); orb(q, x1, y1 + 2, 1.9, 1.9, S, .25); });
 // how everybody talks, one round in four pictures: the body rises and settles, one hand swings up and out past the outline, the mouth opens every other time
 export const BOB = [0, -1, -2, -1], WAVE = [0, -3, -5, -2];
 // an arm that talks along: from the shoulder at x, y down to the elbow, then out to an open hand. side: 1 is the arm on the right. up: how far the hand rises
-export const reach = (p, x, y, i, R, S, { side = -1, out = 8, w = 3, up = WAVE } = {}) => part(p, INK, (q) => { const lit = side < 0 ? 2 : 1, ex = x + side * Math.round(out * .4), ey = y + 5, hx = x + side * out, hy = y + 4 + up[i]; q.line(x, y, ex, ey, R[lit], w); q.line(ex, ey, hx, hy, R[lit], w); q.line(x - 1, y, ex - 1, ey, R[lit + 1]); orb(q, hx + side * 1.5, hy - 1, 2, 2, S, .3); q.set(hx + side * 3, hy - 3, S[side < 0 ? 3 : 2]); });
+export const reach = (p, x, y, i, R, S, { side = -1, out = 8, w = 3, up = WAVE } = {}) => !ARMS.off && part(p, INK, (q) => { const lit = side < 0 ? 2 : 1, ex = x + side * Math.round(out * .4), ey = y + 5, hx = x + side * out, hy = y + 4 + up[i]; q.line(x, y, ex, ey, R[lit], w); q.line(ex, ey, hx, hy, R[lit], w); q.line(x - 1, y, ex - 1, ey, R[lit + 1]); orb(q, hx + side * 1.5, hy - 1, 2, 2, S, .3); q.set(hx + side * 3, hy - 3, S[side < 0 ? 3 : 2]); });
 export const tufts = (q, spots, R) => { for (const [x, y, r, lift] of spots) orb(q, x, y, r, r, R, lift); }; // curls
 
 function posyAt(p, i, talk) {

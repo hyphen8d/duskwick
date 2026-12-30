@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { COS, EDGE, PPU, SIN, U, UP } from './view.js';
 import { Dawn } from './dawn.js';
 import { D, FINE, REACH } from './dimfx.js';
-import { CELL, FRAMES, KINDS, atlas } from './art/lost.js';
+import { CELL, FRAMES, HERE, KINDS, atlas } from './art/lost.js';
 let seed = 90210; const R = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const ease = (x) => x * x * (3 - 2 * x), clamp = (x) => Math.max(0, Math.min(1, x)), len = Math.hypot;
 const TUNE = { fingers: 4, tick: 1 / 15, stop: 2.5, far: 6.6, cell: 4.3, lost: 26 };
@@ -47,9 +47,10 @@ function reach(G, A, h, dt, t, vx, vz) {
 // a new light at x, z. peak: how far the edge jumps back. hold: how far it stays back while the light lasts. bits: how many scraps are torn off
 function jolt(G, x, z, peak, hold, last, bits, felt = 15) {
   const j = jolts[0].t > jolts[1].t ? jolts[0] : jolts[1]; Object.assign(j, { t: 0, peak, hold, last }); j.v.set(x, z, felt, 0); rimT = Math.min(1, .35 + bits / 20);
-  const A = area, h = G.hero; for (const s of scraps) { if (bits <= 0) break; if (s.left > 0) continue; const a = R() * 6.283, e = edge(A, h.x, h.z, a); if (!e || len(h.x + Math.cos(a) * e - x, h.z + Math.sin(a) * e - z) > felt * .8) { bits -= .34; continue; } bits--;
+  let torn = 0; const A = area, h = G.hero; for (const s of scraps) { if (bits <= 0) break; if (s.left > 0) continue; const a = R() * 6.283, e = edge(A, h.x, h.z, a); if (!e || len(h.x + Math.cos(a) * e - x, h.z + Math.sin(a) * e - z) > felt * .8) { bits -= .34; continue; } bits--; torn++;
     const r = e - .8 - R() * 1.2, v = 1.8 + R() * 2.4; Object.assign(s, { x: h.x + Math.cos(a) * r, z: h.z + Math.sin(a) * r, vx: Math.cos(a + R() - .5) * v, vz: Math.sin(a + R() - .5) * v, spin: (R() - .5) * 2.4, a: a + R() - .5, left: 1, slow: .45 + R() * .5 }); { const w = .1 + R() * .1, L = .16 + R() * .1, up = R() - .5; for (let i = 0; i < 8; i++) { s.bits[i * 3] = (i - 3.5) * L; s.bits[i * 3 + 1] = Math.sin(i * 1.3 + up * 9) * .1 + (i - 3.5) ** 2 * up * .05; s.bits[i * 3 + 2] = w * Math.sin((i + .6) / 8.2 * Math.PI) * (i & 1 ? .75 : 1.2); } /* a shred, not a drop: round ones look like eyes */ }
     for (let i = 0; i < 3; i++) G.sparks.add({ x: s.x, y: .3 + R() * .7, z: s.z, vx: s.vx * (.6 + R()), vz: s.vz * (.6 + R()), vy: .5 + R(), g: 1.2, drag: 1.4, life: .7 + R() * .8, size: R() < .5 ? 3 : 2, color: i ? '#4a2f96' : '#7a56d0', bright: 1 }); }
+  if (torn && G.playing) G.sound('shy', { vol: felt > 10 ? .8 : .3, pitch: felt > 10 ? 1 : 1.25 });
 }
 function shrink(G, A, h, dt) {
   const L = G.lantern && !G.lantern.held ? G.lantern : null, B = G.glare; if (L && L !== lantern) jolt(G, L.x, L.z, 4.6, 2.4, L.t, 15); lantern = L; if (B && B !== glare) jolt(G, B.x, B.z, 5.6, 1.6, 2, 20); glare = B;
@@ -79,7 +80,7 @@ class Lost {
   }
   step(G, A, h, dt) {
     if ((look -= dt) < 0) { look = .3; const C = TUNE.cell, ci = Math.floor(h.x / C), cj = Math.floor(h.z / C); for (let i = ci - 4; i <= ci + 4; i++) for (let j = cj - 4; j <= cj + 4; j++) { if (hash(i, j, 1) > .42 || this.list.some(l => l.i === i && l.j === j) || this.list.length >= TUNE.lost) continue; const x = (i + .2 + hash(i, j, 2) * .6) * C, z = (j + .2 + hash(i, j, 3) * .6) * C; if (len(x - h.x, z - h.z) > 17) continue;
-        const K = KINDS[Math.floor(hash(i, j, 4) * KINDS.length)]; this.list.push({ i, j, x, z, K, there: 0, t: hash(i, j, 5) * 40, flip: hash(i, j, 6) > .5, turned: 0, next: 2 + hash(i, j, 7) * 5 }); } }
+        const own = HERE[A.name] || HERE.mine, K = KINDS[own[Math.floor(hash(i, j, 4) * own.length)]]; this.list.push({ i, j, x, z, K, there: 0, t: hash(i, j, 5) * 40, flip: hash(i, j, 6) > .5, turned: 0, next: 2 + hash(i, j, 7) * 5 }); } }
     let n = 0; const all = this.list; for (let i = all.length - 1; i >= 0; i--) if (len(all[i].x - h.x, all[i].z - h.z) > 18.5) all.splice(i, 1);
     for (const l of all) { l.t += dt; const d = len(l.x - h.x, l.z - h.z); const up = l.K.tall / PPU / SIN, k = Math.min(deep(A, l.x, l.z), deep(A, l.x + UP.x * up * .5, l.z + UP.z * up * .5), deep(A, l.x + UP.x * up, l.z + UP.z * up), l.K.wide ? Math.min(deep(A, l.x + 1.3, l.z - 1.3), deep(A, l.x - 1.3, l.z + 1.3)) : 1); /* no part of it may stand before lit ground */ let lit = d < 7.5 || rimT > .55 && d < 15 || k < (l.lit ? .75 : .5); for (const f of G.flares) if (len(f.x - l.x, f.z - l.z) < 6) lit = true; l.lit = lit; l.there = clamp(l.there + (lit ? -dt / .7 : dt / 2.6)); if (l.K.turn && (l.next -= dt) < 0) { l.turned ^= 1; l.next = l.turned ? 1.6 + R() * 2.5 : 3 + R() * 5; if (l.turned) l.flip = (h.x - l.x) * Math.SQRT1_2 - (h.z - l.z) * Math.SQRT1_2 < 0; }
       this.spot.setXYZ(n, l.x, l.z, l.there); this.look.setXYZW(n++, l.K.at + l.turned, l.flip ? 1 : 0, l.t, l.K.sway); }

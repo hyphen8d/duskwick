@@ -9,9 +9,9 @@ const len = Math.hypot, SHEET = { sparrow, frog, rabbit }, SEEN = 13; // how far
 const HOME = { town: [5, 0, 0], cartway: [4, 9, 4], wood: [4, 8, 4], moor: [6, 0, 9], market: [6, 0, 0], mere: [2, 14, 0], road: [3, 0, 3] };
 const FOAM = ['#bfe6e4', '#7fc4c8', '#e8fbf6'];
 export const Lives = {
-  // where they live is the same on every visit. None in a room where creatures wait, none on a way out or beside something to use
+  // where they live is the same on every visit, and once the color is back there are twice as many. None in a room where creatures wait, none on a way out or beside something to use
   enter(G, A) {
-    A.lives = []; A.sprites ||= []; const [flocks, frogs, rabbits] = HOME[A.name] || [0, 0, 0], W = A.w, H = A.h; let n = 0; const R = () => hash(++n * 1.7, W, 5);
+    A.lives = []; A.sprites ||= []; const [flocks, frogs, rabbits] = (HOME[A.name] || [0, 0, 0]).map(n => A.heart && !A.heart.whole ? Math.ceil(n / 2) : n), W = A.w, H = A.h; let n = 0; const R = () => hash(++n * 1.7, W, 5);
     const free = (x, z, r) => !A.solid(x, z) && !A.solid(x + r, z) && !A.solid(x - r, z) && !A.solid(x, z + r) && !A.solid(x, z - r) && !!A.under(x, z) && A.under(x, z) !== 'plank' && !(A.rooms || []).some(o => len(o.x - x, o.z - z) < o.r + 2) && !G.things.some(o => len(o.x - x, o.z - z) < 1.6) && !A.round.some(c => len(c.x - x, c.z - z) < c.r + r) && !A.lives.some(o => len(o.cx - x, o.cz - z) < 9) && len(x - A.start.x, z - A.start.z) > 4;
     const find = (k, r, f) => { for (let i = 0; i < 4000 && k > 0; i++) { const x = 2 + R() * (W - 4), z = 2 + R() * (H - 4); if (free(x, z, r) && f(x, z) !== false) k--; } };
     find(flocks, 1.1, (x, z) => this.flock(A, x, z, 3 + Math.floor(R() * 3))); find(frogs, .2, (x, z) => { if (!/grass|moss|dirt/.test(A.under(x, z))) return false; for (let i = 0; i < 8; i++) { const a = i * .785 + .39, u = x + Math.cos(a) * 1.5, v = z + Math.sin(a) * 1.5; if (A.water?.(u, v)) return this.add(A, 'frog', x, z, { tx: u, tz: v }); } return false; }); find(rabbits, .6, (x, z) => (A.under(x, z) === 'grass' ? this.add(A, 'rabbit', x, z) : false));
@@ -27,13 +27,13 @@ export const Lives = {
   sparrow(G, A, o, d, dt) {
     const h = G.hero; if (this.back(o, len(o.hx - h.x, o.hz - h.z), 14, 14) || !o.s) return;
     if (o.st === 'home') { const u = (o.t * .5 + o.q * 5) % 2.6; o.s.play(u < 1.3 ? 'peck' : 'idle'); if (u > 2.2) { if (!o.hop) { o.hop = 1; const a = Water.rnd() * 6.283; o.nx = o.cx + Math.cos(a) * 1.1 * o.q; o.nz = o.cz + Math.sin(a) * 1.1; o.fx = o.x; o.fz = o.z; o.s.face(o.nx - o.x, o.nz - o.z); } const k = (u - 2.2) / .4; o.x = o.fx + (o.nx - o.fx) * k * .5; o.z = o.fz + (o.nz - o.fz) * k * .5; o.y = Math.abs(Math.sin(k * 6.283)) * .16; } else { o.hop = 0; o.y = 0; }
-      if (len(o.cx - h.x, o.cz - h.z) < 2.9 || d < 2.2) { o.st = 'up'; o.t = -o.q * .22; const a = Math.atan2(o.cz - h.z, o.cx - h.x) + (o.q - .5) * 1.7; o.vx = Math.cos(a) * .8 - .45; o.vz = Math.sin(a) * .8 - .45; /* always a little away from the camera, so that they climb on the screen */ o.s.play('fly'); o.s.face(o.vx, o.vz); G.sound('swoop', { vol: .2, pitch: 1.8 }); } }
+      if (len(o.cx - h.x, o.cz - h.z) < 2.9 || d < 2.2) { o.st = 'up'; o.t = -o.q * .22; const a = Math.atan2(o.cz - h.z, o.cx - h.x) + (o.q - .5) * 1.7; o.vx = Math.cos(a) * .8 - .45; o.vz = Math.sin(a) * .8 - .45; /* always a little away from the camera, so that they climb on the screen */ o.s.play('fly'); o.s.face(o.vx, o.vz); if (!(this.heard > G.t - .5 && this.heard <= G.t)) { this.heard = G.t; G.sound('flutter', { vol: .5 }); }; } }
     else if (o.t > 0) { const v = 2.2 + o.t * 3.4; o.x += o.vx * v * dt; o.z += o.vz * v * dt; o.y += (4.6 - o.t * .8 + Math.sin(o.t * 15 + o.q * 6) * 1.1) * dt; if (o.t > 2.6) { o.st = 'gone'; o.t = 0; } }
   },
   frog(G, A, o, d, dt) {
     const h = G.hero; if (o.st === 'gone') { if (this.back(o, len(o.hx - h.x, o.hz - h.z), 9, 6.5)) return; } if (!o.s) return;
     if (o.st === 'home') { o.s.face(o.tx - o.x, 0); o.s.play('idle'); if (d < 2.9) { o.st = 'leap'; o.t = -o.q * .15; } }
-    else if (o.t > 0) { o.s.play('leap'); const k = Math.min(1, o.t / .5); o.x = o.hx + (o.tx - o.hx) * k; o.z = o.hz + (o.tz - o.hz) * k; o.s.face(o.tx - o.hx, o.tz - o.hz); o.y = Math.sin(k * 3.1416) * .95 - k * .16; if (k === 1) { o.st = 'gone'; o.t = 0; Water.ring(o.tx, o.tz, 1); Water.ring(o.tx + .06, o.tz, .8); G.sparks.burst(o.tx, .05, o.tz, 9, FOAM, { speed: 1.1, up: 2.6, life: .45, bright: .8 }); G.sound('splash', { vol: .3, pitch: 1.7 }); } }
+    else if (o.t > 0) { o.s.play('leap'); const k = Math.min(1, o.t / .5); o.x = o.hx + (o.tx - o.hx) * k; o.z = o.hz + (o.tz - o.hz) * k; o.s.face(o.tx - o.hx, o.tz - o.hz); o.y = Math.sin(k * 3.1416) * .95 - k * .16; if (k === 1) { o.st = 'gone'; o.t = 0; Water.ring(o.tx, o.tz, 1); Water.ring(o.tx + .06, o.tz, .8); G.sparks.burst(o.tx, .05, o.tz, 9, FOAM, { speed: 1.1, up: 2.6, life: .45, bright: .8 }); G.sound('plop', { vol: .5 }); } }
   },
   rabbit(G, A, o, d, dt) {
     const h = G.hero; if (this.back(o, len(o.hx - h.x, o.hz - h.z), 16, 11) || !o.s) return;
