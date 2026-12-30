@@ -86,6 +86,7 @@ export const JUMPS = [
   { id: 'waymaster', group: PLACES.moor, name: NAMES.way, area: 'stair', state: moor(WAY, 'moorIn', 'stairIn', 'logbook'), gear: ready, at: (G) => G.wake('way') },
   { id: 'moorflame', group: PLACES.moor, name: DEV.moorFlame, area: 'town', state: moor({ ...WAY, boss: true, flame: true, lightstep: true, dyer: true, finds: ['mile', 'post', 'hat'] }, 'moorIn', 'stairIn', 'logbook'), gear: ready },
   { id: 'road2', group: PLACES.moor, name: DEV.road, area: 'moor', state: moor(OPEN, 'moorIn', ...home), gear: ready, at: () => ({ x: 34, z: 30 }) },
+  { id: 'dawn', group: PLACES.moor, name: DEV.dawn, area: 'moor', state: HOME5({}), gear: best, at: () => ({ x: 38.4, z: 28 }) },
   { id: 'market', group: PLACES.moor, name: PLACES.market, area: 'market', state: { ...moor(OPEN, 'moorIn', ...home), stone: 60 }, gear: ready },
   { id: 'fold', group: PLACES.moor, name: PLACES.fold, area: 'fold', state: moor(OPEN, 'moorIn', ...home), gear: ready },
   { id: 'ledges', group: PLACES.moor, name: DEV.ledges, area: 'cartway', state: moor(OPEN, 'moorIn', ...home), gear: ready, at: () => ({ x: 54, z: 39.4 }) },

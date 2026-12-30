@@ -9,6 +9,7 @@ import { prop } from './props.js';
 import { sunstone } from './sunstones.js';
 import { boards, ground, landAt, LANDS, landmarks, shrub, taken, turf } from './moorland.js';
 import { patch } from './view.js';
+import { FLOWERS, meadow } from './dawn.js';
 import { drift, hash, rnd } from './tex.js';
 import { Px } from './art/kit.js';
 const W = 94, H = 86, BAND = 22, COLS = [32, 63], N = COLS.length + 1, col = (x) => COLS.filter(c => x >= c).length, MOUTH = { x: 50.5, z: 9.6 };
@@ -84,7 +85,7 @@ export function moor(state) {
   A.rooms = [{ id: 'first', x: 22, z: 23, r: 2.8, mix: ['k', 'l'] }, { id: 'cross', x: 35.4, z: 31, r: 3.6, mix: ['t', 'lk', 'kk'] }, { id: 'near', x: 21, z: 46.6, r: 3.6, mix: ['kkk'] }, { id: 'dyer', x: 13, z: 57, r: 2, mix: ['ll', 'bbbb'] }, { id: 'fork', x: 44, z: 39, r: 2.4, mix: ['t', 'll'] }, { id: 'bank', x: 63, z: 29.4, r: 2.6, mix: ['tk', 'kks', 'lk'] }, { id: 'edge', x: 66.6, z: 56, r: 2, mix: ['kk', 'ss'] }, { id: 'hill', x: 50.5, z: 17, r: 3, mix: ['tk', 'llk', 'tl'] }, ...(S.done ? [{ id: 'south', x: 39, z: 73, r: 3, mix: ['t', 'kk'] }] : [{ id: 'south', x: 38, z: 52, r: 2, mix: ['l', 'k'] }])];
   A.coffers = [{ x: 27, z: 49 }, { x: 62, z: 47 }, { x: 46.6, z: 41 }, { x: 13, z: 65.6 }];
   const few = { b: new Build(), g: new THREE.Group() }; for (const k of bands) for (const [m, o] of Object.entries(k.b.b)) if (o.p.length < 1500) { const to = few.b.b[m] ||= { p: [], n: [], u: [], c: [] }; for (const part in to) for (const v of o[part]) to[part].push(v); delete k.b.b[m]; } bands.push(few);
-  for (const k of bands) { k.b.mesh(k.g); for (const m of k.g.children) if (k === few || m.geometry.attributes.position.count < 500) m.castShadow = false; root.add(k.g); } A.group = root; A.mist({ also: gully }); return A.finish();
+  for (const k of bands) { k.b.mesh(k.g); for (const m of k.g.children) if (k === few || m.geometry.attributes.position.count < 500) m.castShadow = false; root.add(k.g); } A.group = root; A.heart = { x: 40, z: 22.4, whole: S.done > 0 }; /* where its tower stands, and color comes back from */ A.plants(FLOWERS, meadow(A, [...props, { x: 13, z: 62.4, r: 2.4 }]), 'bloom'); A.mist({ also: gully }); return A.finish();
 }
 // landing stones go into the band they lie in
 const at0 = (A, at, z) => ({ get b() { return at(z, (b) => b, 72); }, get gaps() { return A.gaps; }, set gaps(v) { A.gaps = v; } });

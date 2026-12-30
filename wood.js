@@ -1,5 +1,6 @@
 // Candlewood: the forest behind the iron gate at the end of Mill Row. It is built the way the Cartway is: the grid is solid where the trees stand,
 // and the Dim keeps off the hero's lantern and off every lamp that has been lit again.
+import { FLOWERS, meadow } from './dawn.js';
 import * as THREE from 'three';
 import { Area } from './area.js';
 import { vein } from './cartway.js';
@@ -90,5 +91,5 @@ export function wood(state) {
   A.coffers = [{ x: 24.5, z: 24.6 }, { x: 56.6, z: 52.6 }, { x: 74, z: 31.6 }, { x: 20.6, z: 40.6 }];
   // every piece is a draw call: the small ones of a material go together in one, wherever they stand
   const few = { b: new Build(), g: new THREE.Group() }; for (const k of bands) for (const [m, o] of Object.entries(k.b.b)) if (o.p.length < 1500) { const to = few.b.b[m] ||= { p: [], n: [], u: [], c: [] }; for (const part in to) for (const v of o[part]) to[part].push(v); delete k.b.b[m]; } bands.push(few);
-  for (const k of bands) { k.b.mesh(k.g); for (const m of k.g.children) if (k === few || m.geometry.attributes.position.count < 500) m.castShadow = false; root.add(k.g); } /* a shadow costs a draw of its own: small things go without */ A.group = root; A.mist({ also: (x, z) => z > 8 && Math.abs(x - river(z)) < wide(z) }); return A.finish();
+  for (const k of bands) { k.b.mesh(k.g); for (const m of k.g.children) if (k === few || m.geometry.attributes.position.count < 500) m.castShadow = false; root.add(k.g); } /* a shadow costs a draw of its own: small things go without */ A.group = root; A.heart = { x: 50.6, z: 10.7, whole: S.done > 0, own: .5 }; A.plants(FLOWERS, meadow(A, [...A.finds, ...A.nodes, ...A.signs, ...A.lamps, A.oakDoor, A.log, A.heartAt].map(o => ({ ...o, r: 1.2 })), { on: ['moss'], off: path }), 'bloom'); A.mist({ also: (x, z) => z > 8 && Math.abs(x - river(z)) < wide(z) }); return A.finish();
 }

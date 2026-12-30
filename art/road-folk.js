@@ -12,6 +12,8 @@ export const FOLK = {
   marlo: { skin: TAN, hair: WALNUT, moustache: 1, top: GREEN, coat: 1, shirt: CREAM, legs: BROWN, scarf: BRICK, pack: 1, hat: BROWN, eye: '#6a4a24', tall: 1 },
   hamish: { skin: FAIR, hair: SNOW, beard: 1, top: MOOR, coat: 1, legs: BROWN, scarf: BRICK, cap: BLUE, crook: 1, eye: '#5c839a', tall: -1 },
   ben: { skin: DARK, hair: COAL, top: TEAL, coat: 1, shirt: CREAM, legs: BROWN, scarf: GOLD, eye: '#4a3020', tall: 1, wide: 1 },
+  walker1: { skin: OLIVE, hair: RUST, bun: 1, top: BRICK, skirt: 1, legs: WALNUT, scarf: CREAM, eye: '#4a6a4a' },
+  walker2: { skin: TAN, hair: GREY, moustache: 1, top: MOOR, shirt: CREAM, legs: BLUE, hat: WALNUT, eye: '#5a3a24', tall: 1, wide: 1 },
   rosa: { skin: TAN, hair: COAL, long: 1, top: BLUE, skirt: 1, legs: BROWN, scarf: GOLD, kerchief: BRICK, eye: '#5a3a24' },
 };
 const at = (o) => (p, i, talk, sit, back) => {
@@ -41,7 +43,7 @@ const at = (o) => (p, i, talk, sit, back) => {
 const away = (o) => { const f = at(o); return (p, i) => f(p, i, false, false, true); };
 const person = (k, a = 3, b = 6) => pair(at(FOLK[k]), a, b, away(FOLK[k]));
 const S0 = pair(at(FOLK.saffi), 3, 6, away(FOLK.saffi));
-export const gil = person('gil'), nan = person('nan'), marlo = person('marlo', 3, 7), hamish = person('hamish', 3, 5), saffi = S0, ben = person('ben'), rosa = person('rosa');
+export const gil = person('gil'), nan = person('nan'), marlo = person('marlo', 3, 7), hamish = person('hamish', 3, 5), saffi = S0, ben = person('ben'), rosa = person('rosa'), walker1 = person('walker1'), walker2 = person('walker2');
 // asleep in the gorse: she sits with her head bowed
 export const dozing = sheet({ w: 48, h: 56, foot: 8, dirs: ['f'], anims: Object.fromEntries(['idle', 'talk', 'walk'].map(n => [n, { n: 4, fps: 2, draw(p, i) { at(FOLK.saffi)(p, i, false, true); } }])) });
 export const traveller = pair(trainerAt, 3, 5, trainerBack);

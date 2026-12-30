@@ -1,5 +1,6 @@
 // What happens in Candlewood: its lamps, secrets and gate, and what the townspeople say about it. main.js asks here first (see ZONES),
 // so the forest needs only a line or two over there. G is the game, A the area, W the forest's part of the saved game.
+import { Dawn } from './dawn.js';
 import { FIRST } from './first.js';
 import { stalls } from './market.js';
 import { holed } from './fold.js';
@@ -25,7 +26,7 @@ const forest = {
     for (const s of A.signs) G.things.push({ x: s.x, z: s.z, r: 2.9, do: 'read', tall: 2.1, use: () => G.say(TALK[s.say]) }); for (const f of A.finds) if (!W.finds.includes(f.id)) G.secret({ x: f.x, z: f.z, r: 2, do: 'memory', tall: 1.6, use: (o) => this.find(f, o) });
     if (!W.found.includes('log')) G.secret({ x: A.log.x + 1.4, z: A.log.z + 1, r: 2.2, do: 'search', tall: 1.5, use: (o) => this.log(o) }); if (!W.heart) G.drops.push({ ...A.heartAt, big: true, of: W });
     G.things.push({ ...A.mouthAt, z: A.mouthAt.z + .5, r: 2, do: lit(W) > 2 ? 'enter' : 'memory', tall: 3.2, use: () => (lit(W) > 2 ? G.travel('hush') : G.say(this.shut(W))) });
-    G.fill(A); if (!G.cleared.has('coats')) { this.coat = G.spawn('coat', A.line.x + .8, A.line.z); Object.assign(this.coat, { room: 'coats', hung: true, x: A.line.x + .8, z: A.line.z + .1 }); } for (const f of G.foes) if (f.room === 'stage') f.hung = true;
+    G.fill(A); if (Dawn.calm(G)) return; if (!G.cleared.has('coats')) { this.coat = G.spawn('coat', A.line.x + .8, A.line.z); Object.assign(this.coat, { room: 'coats', hung: true, x: A.line.x + .8, z: A.line.z + .1 }); } for (const f of G.foes) if (f.room === 'stage') f.hung = true;
     if (!G.cleared.has('coffer')) { const p = A.coffers[Math.floor(Math.random() * A.coffers.length)]; G.spawn('coffer', p.x, p.z).room = 'coffer'; }
   },
   shut: (W) => (lit(W) ? TALK.mineShutSome : TALK.mineShut),

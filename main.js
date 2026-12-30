@@ -15,10 +15,11 @@ import { KINDS5 } from './foes5.js';
 import { Last } from './night.js';
 import { Home } from './home.js';
 import { Roads } from './roads.js';
-import { gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller } from './art/road-folk.js';
+import { gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller, walker1, walker2 } from './art/road-folk.js';
 import { Quests } from './quests.js';
 import { Journal } from './journal.js'; import { Stroll } from './stroll.js'; import { fresh } from './chat.js';
 import { Street } from './street.js';
+import { Dawn, TOWN as MOOD } from './dawn.js';
 import { TOWN, ZONES } from './candle.js';
 import { Input, pointers } from './input.js';
 import { UI, clock } from './ui.js';
@@ -38,7 +39,6 @@ import { dev, hasGame, loadGame, NEW, onOther, saveGame, saveSettings, settings,
 import { FOUND, GOALS, HINTS, HOW, INTRO, MENU, PLACES, SECRET, TAGLINE, TALK, TITLE, UPGRADES } from './words.js';
 document.title = TITLE; const RESTS = ['cartway', 'cave', 'cellar', 'wood', 'hush', 'moor', 'stair', 'market', 'mere', 'sumps', 'works', 'cooling', 'under']; // where Continue may start
  const len = Math.hypot, Q = new URLSearchParams(location.search);
-const MOOD = { sky: '#7f8fd0', ground: '#4a3a50', hemi: .9, moon: '#a9b8ff', moonI: 1.5, lantern: 2, lanternR: 6 }; // the town's light. Every other place brings its own (ZONES)
 
 const BRASS = mat('brass'), FLAME = glow('#ffd27a', 2.6), flameOut = glow('#ff9a3c', 1.5), LB = new THREE.BoxGeometry(.24, .3, .24), LC = new THREE.BoxGeometry(.36, .09, .36), BALL = new THREE.IcosahedronGeometry(.24, 0);
 const ghost = (color, k, a) => Object.assign(glow(color, k), { transparent: true, opacity: a, depthWrite: false }), pale = ghost('#ffb04a', .95, .7), shine = ghost('#ffdf9a', 1.25, .6);
@@ -77,14 +77,16 @@ class Game {
   // ---- places
   enter(name, at) {
     this.cine?.stop(true); Sound.ahead(); if (this.area) { this.area.edge?.dispose(); this.snuff(true); this.douse(); for (const w of this.wisps) this.quench(w); this.wisps = []; for (const s of this.area.sprites || []) s.dispose(); this.area.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of o.userData.own || []) { m.map?.dispose(); m.dispose(); } } }); this.area.group.removeFromParent(); for (const a of [this.hero, ...this.foes]) a?.remove(); for (const b of this.bolts) b.remove(); for (const p of this.folk) p.s.dispose(); for (const d of this.drops || []) d.s?.dispose(); this.view.lights.clear(); this.sparks.p.length = 0; }
-    for (const f of this.flares) f.end(); this.flares = []; Beam.end(this); Gear.clear(this); this.glare = null; this.foes = []; this.bolts = []; this.folk = []; this.boss = null; this.rivals = []; this.fightOn = false; this.gateMove = null; const A = this.area = (name === 'town' ? town : ZONES[name].build)(this.state); A.lit = (l) => this.view.light(l); this.view.scene.add(A.group); edgeOf(A); for (const l of A.lights) this.view.light(l); this.zone = ZONES[name]; TOWN.leave(name); this.view.mood(this.zone ? this.zone.mood : MOOD); if (A.safe) U.uSafe.value.set(A.safe.x, A.safe.z, A.safe.r, 4); else U.uSafe.value.set(0, 0, 999, 4); this.pools(A.safe2 ? [A.safe2] : []);
+    for (const f of this.flares) f.end(); this.flares = []; Beam.end(this); Gear.clear(this); this.glare = null; this.foes = []; this.bolts = []; this.folk = []; this.boss = null; this.rivals = []; this.fightOn = false; this.gateMove = null; const A = this.area = (name === 'town' ? town : ZONES[name].build)(this.state); A.lit = (l) => this.view.light(l); this.view.scene.add(A.group); edgeOf(A); for (const l of A.lights) this.view.light(l); this.zone = ZONES[name]; TOWN.leave(name); this.view.mood(this.zone ? this.zone.mood : MOOD); Dawn.enter(this, A); if (A.safe) U.uSafe.value.set(A.safe.x, A.safe.z, A.safe.r, 4); else U.uSafe.value.set(0, 0, 999, 4); this.pools(A.safe2 ? [A.safe2] : []);
     const p = at || A.start; this.hero = new Hero(this, p.x, p.z); this.ui.hearts(this.hero.hp, this.hero.max); this.ui.boss(null); this.ui.count(null); this.view.focus.set(p.x, .6, p.z); this.things = []; this.drops = []; this.owed = 0;
     if (name === 'town') { for (const f of A.people) this.person(f); if (this.state.done) this.millThings(); }
     else this.zone.enter(this, A);
     for (const n of A.nodes || []) if (this.cleared.has(n.id)) { n.gone = true; n.g.visible = false; n.l.power = 0; } this.ui.stones(this.state.stone, this.hasStone); this.ui.learned(this.state.flare); this.ui.geared(this.state.gear); if (name !== 'town') this.sunstones();
     for (const d of this.drops) if (!d.s) this.dress(d); if (this.state.bell || this.state.wood.flame || this.state.moor.flame || this.state.mere.flame || this.state.works.flame) this.kindle(p.x - .5, 1.6, p.z + .5); Home.enter(this, A); Roads.enter(this, A); Last.enter(this, A); Shore.roots(this, A); Quests.enter(this, A); Stroll.enter(); Sound.music(A.music || name); this.aims(); tidy();
   }
-  sheets = { keeper, child, brother, smith, trainer: traveller, ada, joss, hattie, perrin, posy, bram, osric, sorrel, goat, dyed, gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller, kit, edda, rafe, aldous, dov, bea, ilse, nell };
+  sheets = { keeper, child, brother, smith, trainer: traveller, ada, joss, hattie, perrin, posy, bram, osric, sorrel, goat, dyed, gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller, walker1, walker2, kit, edda, rafe, aldous, dov, bea, ilse, nell };
+  // one sheep of many: nobody to talk to
+  herd() { const s = new Sprite(this.sheets.sheep, { shadow: false }); this.view.scene.add(s.obj); return s; }
   person(f) { const s = new Sprite(this.sheets[f.who]); s.at(f.x, f.z); s.obj.castShadow = false; this.view.scene.add(s.obj); const p = { ...f, s }; this.folk.push(p); this.things.push({ x: f.x, z: f.z, r: 1.5, do: 'talk', tall: 2, use: () => this.talk(f.who) }); return p; }
   // gold fireflies gather wherever something is hidden. Call it every step
   fireflies(x, z, n = 7, wide = 1) { const h = this.hero; if (len(x - h.x, z - h.z) > 17) return; for (let i = 0; i < n; i++) { const a = this.t * (.5 + i * .09) * (i % 2 ? 1 : -1) + i * 2.4 + x, r = wide * (.55 + .4 * Math.sin(this.t * .7 + i * 1.9)); if (Math.sin(this.t * 1.7 + i * 2.1) > -.75) this.sparks.add({ x: x + Math.cos(a) * r, y: .9 + Math.sin(this.t * 1.1 + i * 1.3) * .55, z: z + Math.sin(a) * r, life: .16, color: '#ffd84a', size: i % 3 ? 2 : 3, bright: 2 }); } }
@@ -150,7 +152,7 @@ class Game {
   // the gate at the far end of the mill's quarter, until his flare opens it (TOWN.gate in candle.js)
   farGate() { return { ...this.area.farAt, gate: true, r: 1.9, do: 'memory', tall: 2.4, use: async () => { await this.say(TALK.farGate); if (!this.shown.has('far')) { this.shown.add('far'); this.save(); this.aims(); } } }; }
   // which creatures wait in each room changes on every trip. A room that was cleared stays empty until the next one
-  fill(A) { const few = [['s', 's'], ['s', 'm']], more = [['s', 's', 's'], ['s', 's', 'm'], ['m', 'm', 's'], ['m', 'm']]; for (const r of A.rooms) { if (this.cleared.has(r.id)) continue; const all = r.mix ? r.mix.map(m => [...m]) : r.id === 'hall' ? few.slice(0, 1) : /0$/.test(r.id) ? few : more, mix = all[Math.floor(Math.random() * all.length)], a0 = Math.random() * 6.28; mix.forEach((k, i) => { const a = a0 + i / mix.length * 6.28, f = this.spawn({ s: 'stray', m: 'moth', b: 'smudge', h: 'coat', d: 'drum', l: 'mislaid', t: 'march', k: 'kite', u: 'undertow', o: 'oarlock', c: 'clanger', n: 'snuff', g: 'shardling', y: 'shardlet', j: 'splinter' }[k], r.x + Math.cos(a) * r.r * .55, r.z + Math.sin(a) * r.r * .5); f.room = r.id; }); } }
+  fill(A) { if (Dawn.calm(this)) return; const few = [['s', 's'], ['s', 'm']], more = [['s', 's', 's'], ['s', 's', 'm'], ['m', 'm', 's'], ['m', 'm']]; for (const r of A.rooms) { if (this.cleared.has(r.id)) continue; const all = r.mix ? r.mix.map(m => [...m]) : r.id === 'hall' ? few.slice(0, 1) : /0$/.test(r.id) ? few : more, mix = all[Math.floor(Math.random() * all.length)], a0 = Math.random() * 6.28; mix.forEach((k, i) => { const a = a0 + i / mix.length * 6.28, f = this.spawn({ s: 'stray', m: 'moth', b: 'smudge', h: 'coat', d: 'drum', l: 'mislaid', t: 'march', k: 'kite', u: 'undertow', o: 'oarlock', c: 'clanger', n: 'snuff', g: 'shardling', y: 'shardlet', j: 'splinter' }[k], r.x + Math.cos(a) * r.r * .55, r.z + Math.sin(a) * r.r * .5); f.room = r.id; }); } }
   spawn(kind, x, z, now) { const f = new ({ stray: Stray, moth: Gutterwing, ...KINDS, ...KINDS5 }[kind])(this, x, z); this.area.move(f, .01, .01); if (now) { f.awake = true; this.sparks.burst(x, .4, z, 18, ['#8f7fe8', '#5a4bb0'], { speed: 1.5, up: 2.5, g: 0, life: .7 }); } this.foes.push(f); return f; }
   changed = new Set(); // mines he has been in, whose tunnels have moved since
   // Every trip out of the town finds new tunnels, until the tower's lantern has been lit
@@ -218,7 +220,7 @@ class Game {
     this.busy++; this.ui.goal(null); await this.say(TALK.bettBell); mid(A.great, 0, 0); Sound.music(null); await fly(A.great, 1.7); flare(A.great); await this.wait(1.4); s.done++;
     const time = s.time; s.best = s.best ? Math.min(s.best, time) : time; Object.assign(s, { bell: false, boss: false, gate: false, lamps: [], sparks: [], time: 0 }); this.save();
     if (first) { // the light runs along the road to the mill's tower, and its whole quarter comes out of the Dim
-      const T = A.tower, M = A.mill, S = A.safe2; Object.assign(S, { x: T.x, z: T.z, r: -2 }); mid(T, 0, 0); await fly(T, 2.6); this.douse(); S.r = 1; T.light(); flare(T); Sound.music('ending'); await this.wait(1.2); M.set(); this.person(A.brother); this.millThings(); A.safeTo = SQUARE_LIGHT; A.safe2To = MILL_LIGHT; S.r = 0; this.sound('secret'); await this.wait(1); mid(M, 1.5, 3); this.view.shake(.15); await this.wait(1.6); for (const y of [1, 3, 5]) this.sparks.burst(M.x + 1, y, M.z + 1, 30, ['#ffe7a8', '#ffc25e', '#b9a8ff'], { speed: 4, up: 1.6, g: .4, life: 1.8, drag: 1 }); this.ui.text(TALK.millBack); await this.wait(4); this.ui.text(null); const o = A.people.find(p => p.who === 'smith'); mid(o, -1.5, -1.2); await this.wait(1.6); await this.say(TALK.bettAfter); await this.say(TALK.bettNext); this.pan = null; await this.wait(.5); Sound.music('town'); this.aims(); this.busy--; return; }
+      const T = A.tower, M = A.mill, S = A.safe2; Object.assign(S, { x: T.x, z: T.z, r: -2 }); mid(T, 0, 0); await fly(T, 2.6); this.douse(); S.r = 1; T.light(); flare(T); Sound.music('ending'); await this.wait(1.2); M.set(); A.heart.lit = Dawn.sweep(this, A, [[T.x, T.z], [51, 27.6], [M.x + 1.5, M.z + 3]], 6); this.person(A.brother); this.millThings(); A.safeTo = SQUARE_LIGHT; A.safe2To = MILL_LIGHT; S.r = 0; this.sound('secret'); await A.heart.lit; mid(M, 1.5, 3); this.view.shake(.15); for (const y of [1, 3, 5]) this.sparks.burst(M.x + 1, y, M.z + 1, 30, ['#ffe7a8', '#ffc25e', '#b9a8ff'], { speed: 4, up: 1.6, g: .4, life: 1.8, drag: 1 }); this.ui.text(TALK.millBack); await this.wait(4); this.ui.text(null); const o = A.people.find(p => p.who === 'smith'); mid(o, -1.5, -1.2); await this.wait(1.6); await this.say(TALK.bettAfter); await this.say(TALK.bettNext); this.pan = null; await this.wait(.5); Sound.music('town'); this.aims(); this.busy--; return; }
     this.douse(); await this.wait(1.6); await this.say(TALK.bettQuiet); this.pan = null; Sound.music('town'); this.aims(); this.busy--;
   }
   // full: with the closing words. Then the last page, and back to the town
@@ -262,7 +264,7 @@ class Game {
   }
   // on the Cartway the hero's own lantern keeps the Dim off. A lit lamp holds a place open for good
   follow(A, h, dt) {
-    const c = U.uSafe.value, k = 1 - Math.exp(-dt * 6); if (len(c.x - h.x, c.y - h.z) > 12) c.set(h.x, h.z, A.follow, 4); c.set(c.x + (h.x - c.x) * k, c.y + (h.z - c.y) * k, A.follow + Math.sin(this.t * .9) * .25, 4); this.pools([...(this.spot ? [this.spot] : []), ...this.lampPools(dt), ...this.folk.filter(f => f.path).map(f => ({ x: f.x, z: f.z, r: 2.4 }))]); this.zone?.along?.(this, A);
+    const c = U.uSafe.value, k = 1 - Math.exp(-dt * 6); if (len(c.x - h.x, c.y - h.z) > 12) c.set(h.x, h.z, A.follow, 4); c.set(c.x + (h.x - c.x) * k, c.y + (h.z - c.y) * k, A.follow + Math.sin(this.t * .9) * .25, 4); U.uSpot.value = this.spot ? 1 : 0; this.pools([...(this.spot ? [this.spot] : []), ...this.lampPools(dt), ...this.folk.filter(f => f.path).map(f => ({ x: f.x, z: f.z, r: 2.4 }))]); this.zone?.along?.(this, A);
   }
   mute() { settings.muted = !settings.muted; Sound.muted = settings.muted; saveSettings(); }
   // the journal (journal.js). Its strip has the ways on that are open just now
@@ -277,7 +279,7 @@ class Game {
     this.t += dt; for (const w of [...this.waits]) if ((w.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(w), 1); w.r(); } this.ui.hintStep(dt); this.howTo(); if (this.ui.step(dt)) { const r = this.onSaid; this.onSaid = null; r?.(); }
     this.fade += Math.sign(this.fadeTo - this.fade) * Math.min(Math.abs(this.fadeTo - this.fade), dt * 1.7); this.redness = Math.max(0, this.redness - dt * 2.2); if (this.freeze > 0) { this.freeze -= dt; return; }
     if (this.cine) { this.gates(dt); this.cine.step(dt); return; } // a big boss comes in, and everything else waits
-    const A = this.area, h = this.hero; if (this.playing && this.state.met) this.state.time += dt; if (!this.playing) { h.s.play('idle'); h.end(dt); } else h.update(dt); for (const k of A.ticks) k(dt, this.t); this.zone?.step(this, A, dt); Home.step(this, A, dt); Roads.step(this, A, dt); Last.step(this, A, dt); Street.step(this, A); Quests.step(this, A, dt);
+    const A = this.area, h = this.hero; if (this.playing && this.state.met) this.state.time += dt; if (!this.playing) { h.s.play('idle'); h.end(dt); } else h.update(dt); for (const k of A.ticks) k(dt, this.t); this.zone?.step(this, A, dt); Dawn.step(this, A, dt); Home.step(this, A, dt); Roads.step(this, A, dt); Last.step(this, A, dt); Street.step(this, A); Quests.step(this, A, dt);
     if (!this.busy && this.playing) for (const e of A.exits || []) if (e.test(h)) { if (A.name === 'town' && !this.state.met) { h.z = 7.1; if ((this.dimT || 0) < this.t) { this.dimT = this.t + 9; this.ui.hint(HINTS.dim, 2.5); } } else if (A.name === 'town' && !this.state.bridge && !this.shown.has('odofalse') && !this.shown.has('odoCall')) { this.shown.add('odoCall'); h.z = 7.1; this.say(TALK.odoCall); } else this.travel(e.to, e.at); break; }
     if (A.wild) { this.ft = (this.ft || 0) - dt; if (this.ft < 0) { this.ft = .2; A.flow(h.x, h.z); } if (this.playing) this.glints(A, h, dt); }
     if (A.follow) this.follow(A, h, dt); if (A.bridge?.falling && A.bridge.up > 0) { const B = A.bridge; B.v = (B.v || 0) + dt * 1.1; B.up = Math.max(0, B.up - B.v * dt); B.set(B.up); } this.fly(dt); Light.float(this, dt); Beam.step(this, dt); Gear.step(this, dt);
