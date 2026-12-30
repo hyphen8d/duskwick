@@ -93,6 +93,7 @@ export class Area {
     const W = this.w * 2 + 1, { f, q } = T; const away = (n) => Math.abs(n % W - goal.x * 2) + Math.abs(Math.floor(n / W) - goal.z * 2);
     for (const far of [2, 4, 6]) { // a goal squeezed in behind a prop has only a pocket round it, cut off from the rest: then from a little further out
       f.fill(-1); let a = 0, b = 0; for (let j = Math.ceil(goal.z * 2 - far); j <= goal.z * 2 + far; j++) for (let i = Math.ceil(goal.x * 2 - far); i <= goal.x * 2 + far; i++) if (i >= 0 && j >= 0 && i < W && j * W + i < room.length && room[j * W + i] && this.sees(goal, { x: i / 2, z: j / 2 })) q[b++] = j * W + i;
+      let n = 0; for (let i = 0; i < b; i++) if (this.clear(goal, { x: q[i] % W / 2, z: Math.floor(q[i] / W) / 2 }, .26)) { const k = q[n]; q[n++] = q[i]; q[i] = k; } if (n) b = n; // the far side of a prop is not there yet, if any point is on his own side
       q.subarray(0, b).sort((m, n) => away(m) - away(n)); for (let i = 0; i < b; i++) f[q[i]] = Math.round(away(q[i]));
       while (a < b) { const c = q[a++], d = f[c] + 1; if (d > 180) break; for (const o of [1, -1, W, -W]) { const n = c + o; if (n < 0 || n >= f.length || !room[n] || f[n] >= 0 || o === 1 && n % W === 0 || o === -1 && c % W === 0) continue; f[n] = d; q[b++] = n; } } if (b > (r > .26 ? 0 : 60)) break; // the wide ones then try the way of a small creature (hunt)
     } return T;
