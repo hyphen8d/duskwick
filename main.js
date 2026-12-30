@@ -17,7 +17,7 @@ import { Home } from './home.js';
 import { Roads } from './roads.js';
 import { gil, nan, saffi, dozing, marlo, hamish, sheep, ben, rosa, traveller } from './art/road-folk.js';
 import { Quests } from './quests.js';
-import { PITCH } from './pitch.js'; import { Journal } from './journal.js'; import { Stroll } from './stroll.js'; import { fresh } from './chat.js';
+import { PITCH } from './pitch.js'; import { Dim } from './dim.js'; import { Journal } from './journal.js'; import { Stroll } from './stroll.js'; import { fresh } from './chat.js';
 import { Street } from './street.js';
 import { TOWN, ZONES } from './candle.js';
 import { Input, pointers } from './input.js';
@@ -295,7 +295,7 @@ class Game {
     for (const o of this.things) if (o.shine) this.fireflies(o.x, o.z); for (const p of this.folk) { p.s.play(p.path || p.stroll ? 'walk' : p.anim ? p.anim : this.speaker === p.who && this.ui.line && this.ui.shown < this.ui.full.length || p.s.name === 'talk' && p.s.frame /* the hand comes down first */ ? 'talk' : 'idle'); p.s.step(dt); } this.walkers(dt); Stroll.step(this, dt);
     // what is close enough to use
     let near = null, best = 9; if (this.playing && !this.busy) for (const o of this.things) { const d = len(o.x - h.x, o.z - h.z); if (d < o.r && d < best && !(o.do === 'lamp' && this.fighting)) { near = o; best = d; } } this.near = near; this.ui.use(near); if (near && Input.take('use')) { this.near = null; this.ui.use(null); near.use(near); }
-    this.sparks.step(dt); const P = this.pan || (this.fightOn && this.boss && !this.boss.gone ? { x: h.x * .68 + this.boss.x * .32, z: h.z * .68 + this.boss.z * .32 } : this.playing ? h : { x: 24.5, z: 25.5 }), k = 1 - Math.exp(-dt * (this.pan ? 3 : 6)), F = this.view.focus; F.x += (P.x - F.x) * k; F.z += (P.z - F.z) * k; F.y = .6;
+    Dim.step(this, dt); this.sparks.step(dt); const P = this.pan || (this.fightOn && this.boss && !this.boss.gone ? { x: h.x * .68 + this.boss.x * .32, z: h.z * .68 + this.boss.z * .32 } : this.playing ? h : { x: 24.5, z: 25.5 }), k = 1 - Math.exp(-dt * (this.pan ? 3 : 6)), F = this.view.focus; F.x += (P.x - F.x) * k; F.z += (P.z - F.z) * k; F.y = .6;
     this.ui.rest(h.rest.lantern > 0 && Light.canStep(this, h) ? { ...h.rest, lantern: 0 } : h.rest.lantern > 0 && Gear.canCall(this) ? { ...h.rest, lantern: h.rest.call / TUNE.gear.call.rest * TUNE.hero.lantern.rest } : h.rest, { bash: TUNE.hero.bash.rest, lantern: TUNE.hero.lantern.rest, flare: TUNE.hero.flare.rest });
   }
   draw(dt) { const p = this.view.post.uniforms; p.hurt.value = Math.max(this.redness * .5, this.hero.hp <= 2 && this.playing ? .22 + Math.sin(this.t * 5) * .08 : 0); p.fade.value = this.fade; p.dark.value += ((this.dark || 0) - p.dark.value) * Math.min(1, dt * 4); const A = this.area, cut = U.uCut.value; if (A.covers.length) { cut.y = 1; cut.x += ((A.hides(this.hero) ? 1 : 0) - cut.x) * Math.min(1, dt * 9); if (cut.x < .02) cut.x = 0; } else cut.set(1, 0); this.view.draw(dt, this.t, this.hero); const n = this.near; if (n) this.ui.place(this.ui.prompt, this.view.toPage(n.x, n.tall, n.z)); if (this.ui.countAt) this.ui.place(this.ui.countEl, this.view.toPage(this.ui.countAt.x, 4.6, this.ui.countAt.z)); this.ui.stick(); }
