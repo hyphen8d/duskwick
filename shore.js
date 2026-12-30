@@ -11,6 +11,7 @@ import './foes4.js';
 import { mere } from './mere.js';
 import { Tide } from './tide.js';
 import { FOUND, GOALS, HATS, HINTS, MENU, MERE_FINDS, PLACES, RIDE, TALK } from './words.js';
+import { remark } from './chat.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'], FOAM = ['#bfe6e4', '#7fc4c8', '#e8fbf6'], LAMPS = ['jetty', 'boats', 'pier'], lit = (M) => LAMPS.filter(id => M.lamps.includes(id)).length;
 const LAND = { town: { x: 52, z: 27.4 }, cartway: { x: 31, z: 13 }, wood: { x: 53.4, z: 74.6 }, mere: { x: 66.4, z: 29 } }; // where the ferry lets him off
 const ROOTS = { cartway: { id: 'cartway', x: 25.6, z: 38.4, r: 1.6, prize: { x: 27.6, z: 39 }, n: 8 }, wood: { id: 'wood', x: 61.2, z: 13.2, r: 1.7, prize: { x: 60.4, z: 15 }, n: 8 } };
@@ -40,7 +41,7 @@ const lake = {
   },
   // the water goes down, and what lies there comes up out of it
   async rise(s, t = 3) { const G = this.G; G.sound('drain'); for (let k = 0; k < 1; k += .012 / t * 1.4) { s.rise(k * k * (3 - 2 * k)); G.view.shake(.06); for (let i = 0; i < 3; i++) { const a = Math.random() * 6.283, r = Math.random() * 9; G.sparks.add({ x: s.at.x + Math.cos(a) * r, y: .1, z: s.at.z + Math.sin(a) * r * .8, vy: 1.4, g: 3, life: .8, color: FOAM[i], size: 2, bright: .9 }); } await G.wait(.016); } s.open(); },
-  async find(f, o) { const G = this.G, M = G.state.mere, F = MERE_FINDS[f.id]; G.gone(o); G.busy++; G.sound('memory'); M.finds.push(f.id); G.save(); await G.wait(.3); await G.reveal(f, F.name, FOUND(M.finds.length, 3, 'mere')); await G.say([{ who: null, title: F.name, t: F.t }, { who: 'warden', t: F.say }]); if (M.finds.length > 2) G.ui.hint(HINTS.mereFinds, 4); G.busy--; },
+  async find(f, o) { const G = this.G, M = G.state.mere, F = MERE_FINDS[f.id]; G.gone(o); G.busy++; G.sound('memory'); M.finds.push(f.id); G.save(); await G.wait(.3); await G.reveal(f, F.name, FOUND(M.finds.length, 3, 'mere')); await G.say([{ who: null, title: F.name, t: F.t }, remark(G, F)]); if (M.finds.length > 2) G.ui.hint(HINTS.mereFinds, 4); G.busy--; },
   step(G, A, dt) {
     Tide.step(G, A, dt); Quay.step(G, A); const h = G.hero, M = G.state.mere, near = (o, d) => len(o.x - h.x, o.z - h.z) < d; if (!M.nell && A.stages[1].up) G.fireflies(A.steps.x, A.steps.z + .3, 6, 1); if (!G.playing || G.busy || G.fighting) return;
     if (A.stages[1].up && !M.nell && near(A.steps, 5)) this.once('stepsSeen'); if (A.stages[2].up && lit(M) < 3 && near(A.landing, 4)) this.once('pier');

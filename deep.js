@@ -6,6 +6,7 @@ import { sumps } from './sumps.js';
 import { Tide } from './tide.js';
 import { FOUND, GOALS, HINTS, MERE_CARDS, SUMPS_MEMORIES, TALK } from './words.js';
 import { entrance } from './entrances.js';
+import { remark } from './chat.js';
 const len = Math.hypot, GOLD = ['#ffe7a8', '#ffc25e', '#fff6dc'];
 const DOOR = { x: 52, z: 12.6 }; // outside, in front of the inn
 const CAST = { latch: { before: 'latchIn', after: 'latchOut', who: 'dov', roar: 1.7 }, puddle: { before: 'puddleIn', after: 'puddleOut', who: 'bea', roar: 1.5 }, innkeeper: { before: 'innkeeperIn', after: 'innkeeperOut', roar: .7 } };
@@ -29,7 +30,7 @@ export const deep = {
     const G = this.G, A = G.area, g = A.gates.big, M = G.state.mere; G.busy++; M.big = true; G.save(); G.hero.look(g.x - G.hero.x, g.z - G.hero.z); G.hero.go('free'); G.pan = { x: g.x, z: g.z + 1 }; G.sound('plant'); G.wisps.forEach((w, i) => { w.to = { x: A.bowls[i].x, y: 1.3, z: A.bowls[i].z }; }); await G.wait(1.6); G.sound('lampLit');
     for (const w of G.wisps) { w.l.power = 5; w.l.range = 6; G.sparks.burst(w.to.x, 1.5, w.to.z, 26, GOLD, { speed: 2.6, up: 2.4, g: 2, life: 1 }); } A.fires = A.bowls; await G.wait(.9); await G.raise(g); await G.say(TALK.mereGate); G.pan = null; await G.wait(.3); G.aims(); G.busy--;
   },
-  async remember(m, o) { const G = this.G, M = G.state.mere, X = SUMPS_MEMORIES[m.id]; G.gone(o); G.busy++; G.sound('memory'); M.memories.push(m.id); G.save(); await G.wait(.3); await G.reveal(m, X.name, FOUND(M.memories.length, 3, 'sumps')); await G.say([{ who: null, title: X.name, t: X.t }, { who: 'warden', t: X.say }]); if (M.memories.length > 2) G.ui.hint(HINTS.sumpsStars, 3); G.busy--; },
+  async remember(m, o) { const G = this.G, M = G.state.mere, X = SUMPS_MEMORIES[m.id]; G.gone(o); G.busy++; G.sound('memory'); M.memories.push(m.id); G.save(); await G.wait(.3); await G.reveal(m, X.name, FOUND(M.memories.length, 3, 'sumps')); await G.say([{ who: null, title: X.name, t: X.t }, remark(G, X)]); if (M.memories.length > 2) G.ui.hint(HINTS.sumpsStars, 3); G.busy--; },
   step(G, A, dt) {
     Tide.step(G, A, dt); const h = G.hero, M = G.state.mere, near = (o, d) => len(o.x - h.x, o.z - h.z) < d; if (!A.crack.gone) G.fireflies(A.crackAt.x, A.crackAt.z, 9, 1.7); if (!G.playing || G.busy) return;
     if (!G.fightOn) for (const b of G.rivals) { const a = A.arenas[b.id]; if (len((h.x - a.x) / a.r, (h.z - a.z) / a.rz) < .8) { this.meet(b); return; } }
@@ -45,8 +46,8 @@ export const deep = {
   async won(b) {
     const G = this.G, A = G.area, M = G.state.mere, C = CAST[b.id], big = b.id === 'innkeeper', a = A.arenas[b.id], R = { who: C.who, after: TALK[C.after] }; let freed; G.lost[b.id] = 0; G.busy++; G.stop(.25); G.ui.count(null); G.ui.goal(null); G.ui.boss(0); if (big) M.boss = M.flame = true; else M.sparks.push(b.id); G.owe(big ? 10 : 6); G.save(); G.sound(big ? 'bossFall' : 'stun'); G.view.shake(.5); Sound.music(null); Sound.danger(0);
     for (const d of a.doors || []) d.hot(0); if (a.pool) { if (a.pool.level > .2) G.sound('drain'); a.pool.to = 0; } for (const f of G.foes) if (f !== b && !f.gone && f.awake && f.st !== 'wait') f.die(); for (const o of G.bolts) o.dead = true; b.hidden = false; G.pan = { x: b.x, z: b.z };
-    if (big) { await G.wait(2.2); G.ui.boss(null); G.kindle(b.x, .4, b.z); G.flame.to = { x: b.x, y: 2.1, z: b.z }; G.sound('memory'); await G.wait(.9); await G.say(R.after); G.flame.to = null; G.sound('pickup'); if (!M.beam) { await G.wait(.8); G.sparks.burst(G.hero.x, 1.2, G.hero.z, 40, GOLD, { speed: 2.4, up: 2.4, g: .5, life: 1.2 }); G.sound('secret'); M.beam = true; G.save(); await G.say(TALK.beamGet); } if (!M.book) await this.book(); } else freed = await G.freed(b, R);
-    G.pay(b.x, b.z); G.fightOn = false; b.remove(); G.foes = G.foes.filter(f => f !== b); G.rivals = G.rivals.filter(f => f !== b); G.boss = null; G.sparks.burst(b.x, .5, b.z, 24, GOLD, { speed: 2 }); G.hero.heal(20); if (!big) await G.say(M.sparks.length > 1 ? TALK.mereSpark2 : TALK.mereSpark1); G.raise(a.gate); if (freed) { await G.wait(.5); G.leave(freed, A.out); G.pan = freed; await G.wait(2.4); }
+    if (big) { await G.wait(2.2); G.ui.boss(null); G.kindle(b.x, .4, b.z); G.flame.to = { x: b.x, y: 2.1, z: b.z }; G.sound('memory'); await G.wait(.9); await G.say(G.won(R.after)); G.flame.to = null; G.sound('pickup'); if (!M.beam) { await G.wait(.8); G.sparks.burst(G.hero.x, 1.2, G.hero.z, 40, GOLD, { speed: 2.4, up: 2.4, g: .5, life: 1.2 }); G.sound('secret'); M.beam = true; G.save(); await G.say(TALK.beamGet); } if (!M.book) await this.book(); } else freed = await G.freed(b, R);
+    G.pay(b.x, b.z); G.fightOn = false; b.remove(); G.foes = G.foes.filter(f => f !== b); G.rivals = G.rivals.filter(f => f !== b); G.boss = null; G.sparks.burst(b.x, .5, b.z, 24, GOLD, { speed: 2 }); G.hero.heal(20); if (!big) await G.say(G.won(M.sparks.length > 1 ? TALK.mereSpark2 : TALK.mereSpark1, M.sparks.length)); G.raise(a.gate); if (freed) { await G.wait(.5); G.leave(freed, A.out); G.pan = freed; await G.wait(2.4); }
     G.pan = null; G.aims(); Sound.music('sumps'); G.busy--; if (big) G.hint('beamTip');
   },
   // the guest book on its stand. Everybody sees this page
